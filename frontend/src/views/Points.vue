@@ -1,0 +1,54 @@
+<template>
+  <div class="evolution-page"><PageHeader title="我的积分" back-to="/assets" />
+    <main class="evolution-content">
+      <nav class="evolution-actions"><router-link to="/membership">会员抽奖与生日奖励</router-link><router-link to="/promotions">积分促销活动</router-link></nav>
+      <section v-if="snapshot" class="evolution-panel"><h2>积分账户</h2><p>总积分 {{ snapshot.total }} · 冻结 {{ snapshot.frozen }} · 可用 {{ snapshot.available }}</p><p class="evolution-hint">支付订单获得的奖励先冻结，确认收货后解冻，取消订单则撤销。冻结期间也会到期。</p><div v-if="snapshot.frozenBatches?.length" class="evolution-scroll"><table class="evolution-table"><thead><tr><th>来源</th><th>冻结积分</th><th>到期时间</th></tr></thead><tbody><tr v-for="item in snapshot.frozenBatches" :key="item.id"><td>{{ sources[item.source]||item.source }}</td><td>{{ item.amount }}</td><td>{{ date(item.expiresAt) }}</td></tr></tbody></table></div></section>
+      <p v-if="message" role="status" class="evolution-message">{{ message }}</p>
+      <div class="evolution-actions"><button @click="load" :disabled="busy">刷新账户</button><button @click="checkin" :disabled="busy">每日签到</button></div>
+      <section v-if="snapshot" class="evolution-hero"><span>可用积分</span><h2>{{ snapshot.available }}</h2><p>{{ snapshot.expiringSoon }} 积分将在3天内到期 · {{ snapshot.policy.pointsPerYuan }} 积分抵扣1元 · 每单最高抵扣 {{ Number(snapshot.policy.maxDiscountRate)*100 }}%</p></section>
+      <section class="evolution-panel"><h2>积分商城</h2><p class="evolution-hint">兑换即时扣减积分与库存，确认后不可取消。积分奖励在订单完成、评价或签到后异步到账。</p><label>配送地址 <select v-model="addressId"><option value="">请选择地址</option><option v-for="address in addresses" :key="address.id" :value="address.id">{{ address.contactName }} · {{ address.address }}</option></select></label><router-link to="/userAddress">管理地址</router-link><div class="evolution-grid" style="margin-top:18px"><article v-for="product in products" :key="product.id" class="evolution-product"><h3>{{ product.name }}</h3><p>{{ product.pointsCost }} 积分 · 库存 {{ product.stock }}</p><button :disabled="busy || !addressId || product.stock < 1" @click="redeem(product)">确认兑换</button></article></div></section>
+      <section v-if="snapshot" class="evolution-panel"><h2>积分批次 · 优先使用临近过期的积分</h2><div class="evolution-scroll"><table class="evolution-table"><thead><tr><th>来源</th><th>剩余</th><th>到期时间</th></tr></thead><tbody><tr v-for="batch in snapshot.batches" :key="batch.id"><td>{{ sources[batch.source] || batch.source }}</td><td>{{ batch.remaining }}</td><td>{{ date(batch.expiresAt) }}</td></tr></tbody></table></div></section>
+      <section class="evolution-panel"><h2>积分明细</h2><div class="evolution-form"><label>类型<select v-model="kind" @change="loadHistory"><option value="">全部</option><option value="EARN">获得</option><option value="SPEND">消费</option><option value="REFUND">退款</option><option value="EXPIRE">过期</option><option value="UNFREEZE">解冻</option><option value="REVOKE">撤销</option></select></label><label>来源<select v-model="source" @change="loadHistory"><option value="">全部</option><option v-for="(label,value) in sources" :key="value" :value="value">{{ label }}</option></select></label></div><div class="evolution-scroll"><table class="evolution-table"><thead><tr><th>说明</th><th>变动</th><th>时间</th></tr></thead><tbody><tr v-for="item in history" :key="item.id"><td>{{ item.description }}</td><td>{{ item.pointsDelta > 0 ? '+' : '' }}{{ item.pointsDelta }}</td><td>{{ date(item.createdAt) }}</td></tr></tbody></table></div></section>
+      <section class="evolution-panel"><h2>兑换记录</h2><p v-for="item in redemptions" :key="item.id">{{ item.productName }} · {{ item.pointsCost }}积分 · {{ item.addressSnapshot }} · {{ date(item.createdAt) }}</p><p v-if="!redemptions.length" class="evolution-hint">暂无兑换记录</p></section>
+    </main>
+  </div>
+</template>
+<script setup>
+import { onMounted, ref } from 'vue';
+import PageHeader from '../components/PageHeader.vue';
+import { apiData, errorMessage, requestKey } from '../services/evolutionService';
+import '../assets/styles/evolution.css';
+const snapshot=ref(null),products=ref([]),addresses=ref([]),redemptions=ref([]),history=ref([]);
+const addressId=ref(''),kind=ref(''),source=ref(''),busy=ref(false),message=ref('');
+const sources={ORDER:'订单消费',REVIEW:'订单评价',ACTIVITY:'活动签到',MEMBERSHIP:'开通会员',LOTTERY:'会员抽奖',LIKE:'首次点赞',COLLECT:'首次收藏',REPAY:'还款奖励',BIRTHDAY:'生日礼遇',LEGACY:'原有积分',LEGACY_REFUND:'原有订单退款'};
+const pending=new Map();
+const date=value=>new Date(value).toLocaleString('zh-CN');
+async function loadHistory() {
+  try { history.value=await apiData('get',`/api/v1/points/transactions?kind=${kind.value}&source=${source.value}`); }
+  catch(error) { message.value=errorMessage(error); }
+}
+async function fetchState() {
+  [snapshot.value,products.value,redemptions.value,addresses.value]=await Promise.all([
+    apiData('get','/api/v1/points/me'),apiData('get','/api/v1/points/products'),apiData('get','/api/v1/points/redemptions'),apiData('get','/api/addresses/me')
+  ]);
+  await loadHistory();
+}
+async function load() {
+  if(busy.value)return; busy.value=true;
+  try { await fetchState(); message.value=''; } catch(error){message.value=errorMessage(error);} finally{busy.value=false;}
+}
+async function checkin(){
+  if(busy.value)return; busy.value=true;
+  try{await apiData('post','/api/v1/points/check-in'); message.value='签到已提交，积分将在数秒内到账；每日仅奖励一次。';}
+  catch(error){message.value=errorMessage(error);}finally{busy.value=false;}
+}
+async function redeem(product){
+  if(busy.value)return; busy.value=true;
+  const fingerprint=`${product.id}:${addressId.value}`;
+  if(!pending.has(fingerprint))pending.set(fingerprint,requestKey());
+  let committed=false;
+  try{await apiData('post','/api/v1/points/redemptions',{productId:product.id,addressId:Number(addressId.value),requestKey:pending.get(fingerprint)});committed=true;pending.delete(fingerprint);await fetchState();message.value='兑换成功，可在兑换记录中查看。';}
+  catch(error){message.value=committed?'兑换已成功，记录刷新失败；请点击刷新账户查看。':errorMessage(error);}finally{busy.value=false;}
+}
+onMounted(load);
+</script>

@@ -1,0 +1,44 @@
+[
+  {
+    "filename": "ev-test-backend-mvn.png",
+    "title": "本次后端回归日志节选排版图",
+    "note": "2026-11-17：实际输出节选；58 类结果详见 JUnit XML。",
+    "text": "[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.715 s -- in elm_bk.auth.CheckoutCartJourneyTest\n[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.661 s -- in elm_bk.auth.AdminUserJourneyTest\n[INFO] Tests run: 14, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.125 s -- in elm_bk.auth.AuthenticationHardeningTest\n[INFO] Tests run: 46, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.947 s -- in elm_bk.auth.AuthenticationJourneyTest\n[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.092 s -- in elm_bk.auth.GuestCatalogTest\n[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.007 s -- in elm_bk.auth.AuthenticationTestEnvironmentTest\n[INFO] Tests run: 17, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.111 s -- in elm_bk.auth.ApiContractCleanupTest\n[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.001 s -- in elm_bk.constant.DeliveryTaskStatusTest\n[WARNING] Tests run: 398, Failures: 0, Errors: 0, Skipped: 4\n[INFO] BUILD SUCCESS\n[INFO] Total time:  37.312 s\n[INFO] Finished at: 2026-11-17T05:21:50Z",
+    "provenance": "来源 docs/report-assets/evidence/backend-summary.txt · SHA256 349f3d8a9fff2e1242664423"
+  },
+  {
+    "filename": "ev-test-frontend-node.png",
+    "title": "本次前端测试日志节选排版图",
+    "note": "2026-11-17：实际 Node 原生测试输出，不是终端原始截图。",
+    "text": "#     at Test.processPendingSubtests (node:internal/test_runner/test:744:18)\n#     at async Test.processPendingSubtests (node:internal/test_runner/test:744:7)\n# tests 243\n# pass 243\n# fail 0\n# skipped 0\n# duration_ms 974.66243\n",
+    "provenance": "来源 docs/report-assets/evidence/frontend-summary.txt · SHA256 781c6fd01eefd9ad08233452"
+  },
+  {
+    "filename": "ev-test-native-infra.png",
+    "title": "历史浏览器与故障注入原始记录排版图",
+    "note": "执行日期 2026-11-16；本次仅复核既有记录，未重新停启中间件。",
+    "text": "PASS Redis outage falls back to MySQL for reads and birthday award writes\nPASS Redis reconnect repopulates cache with the committed database balance\nPASS real RabbitMQ shutdown triggers database outbox fallback without losing check-in reward\nPASS RabbitMQ listener reconnects to restored durable topology\nPASS persistent AMQP message survives a real RabbitMQ process restart while consumer is offline\nPASS restarted application restores membership and consumes persisted message exactly once\nPASS replayed recovered event does not duplicate points\n",
+    "provenance": "来源 docs/report-assets/evidence/faults-historical.log · SHA256 4e0a6175e30f712f8cf32685"
+  },
+  {
+    "filename": "ev-mysql-ledger-audit.png",
+    "title": "历史 MySQL 落库查询节选排版图",
+    "note": "2026-11-17 已保存的真实查询；不代表新执行转账。",
+    "text": "id\towner_type\towner_id\tbalance\tfrozen\tbonus\tdebt\tinterest\n1\tUSER\t3\t3356.38\t0.00\t300.00\t0.00\t0.00000000\n2\tPLATFORM\t1\t9.90\t0.00\t0.00\t0.00\t0.00000000\n3\tBUSINESS\t1\t16.86\t16.86\t0.00\t0.00\t0.00000000\nid\tbusiness_key\ttype\tfrom_wallet_id\tto_wallet_id\tamount\tfee\tbonus\tborrowed\tstatus\n8\tRECHARGE:USER:3:0f2a56b220cb68dca273fcd5b1cb879d\tRECHARGE\tNULL\t1\t1000.00\t0.00\t100.00\t0.00\tCOMPLETED\n7\tRECHARGE:USER:3:e6df14768aad01e23268ab1ebdcf957c\tRECHARGE\tNULL\t1\t1000.00\t0.00\t100.00\t0.00\tCOMPLETED\n6\tRECHARGE:USER:3:c9388c26ccf36deecee73cb26ce3e431\tRECHARGE\tNULL\t1\t1000.00\t0.00\t100.00\t0.00\tCOMPLETED\n5\tORDER:1035\tPAYMENT\t1\t3\t16.86\t0.00\t0.00\t0.00\tFROZEN\n4\tREFUND:1034\tREFUND\t3\t1\t19.05\t0.00\t0.00\t0.00\tCOMPLETED\n3\tORDER:1034\tPAYMENT\t1\t3\t19.05\t0.00\t0.00\t0.00\tREFUNDED\n2\tORDER:1033\tPAYMENT\t1\t3\t16.86\t0.00\t0.00\t0.00\tCOMPLETED\n1\tMEMBERSHIP:3:1135a9b4e33ebdfc22116c6e0971cb40\tMEMBERSHIP\t1\t2\t9.90\t0.00\t0.00\t0.00\tCOMPLETED",
+    "provenance": "来源 docs/report-assets/evidence/mysql-audit-historical.txt · SHA256 f04de71ccbfd7225997c091c"
+  },
+  {
+    "filename": "ev-smtp-alert-mail.png",
+    "title": "历史 SMTP 报文解码排版图",
+    "note": "本地演示 SMTP 于 2026-11-17 收到的 API 告警邮件；本次未发送新邮件。",
+    "text": "捕获时间：2026-11-17T05:02:30.326Z\nFrom: monitor@eleme.test\nTo: ops@eleme.test\nSubject: [饿了吧API告警] ERROR_RATE GET /api/v1/wallet/business/{businessId}/transactions\n\n时间：2026-11-17T05:02:30.317215361Z\n接口：GET /api/v1/wallet/business/{businessId}/transactions\n监控指标：ERROR_RATE\n当前值：1.0\n阈值：0.05\n",
+    "provenance": "来源 docs/report-assets/evidence/smtp-historical.txt"
+  },
+  {
+    "filename": "ev-arch-repo-check.png",
+    "title": "本次仓库与架构检查输出排版图",
+    "note": "2026-11-17：直接节选真实脚本标准输出。",
+    "text": "Repository checks passed: documentation links, deployment configuration, portable paths, Compose mounts.\n[ OK ] 活跃页面不再调用旧购物车变更接口\n[ OK ] AI 客服不使用硬编码演示用户\n[ OK ] 订单页不直接比较魔法状态码\n[ OK ] 商品接口失败时不伪造模拟商品\n[ OK ] 活跃地址页不使用携带用户 ID 的旧查询接口\n[ OK ] 收藏与点赞由登录态确定用户\n[ OK ] 活跃搜索页不调用上一版 Controller 接口\n[ OK ] 普通用户页面不再给通知接口上传 userId\n[ OK ] 用户个人页不再承担多身份切换\n[ OK ] 用户端登录不再被无条件放行\n[ OK ] 登录请求会把所选登录端交给后端校验\n[ OK ] 商家页面不再提供跨端切换入口\n[ OK ] 商家登录失效时不再误跳用户端\n[ OK ] 页面退出登录不再清空无关本地偏好\n[ OK ] 页面不再绕过统一实时连接服务\n[ OK ] 生产前端不保留调试输出\n[ OK ] 前端启动入口不挂载未管理的全局工具\n[ OK ] 管理端接口失败时不伪造本地成功数据\n架构约束检查通过。\n",
+    "provenance": "来源 docs/report-assets/evidence/architecture-final.txt"
+  }
+]

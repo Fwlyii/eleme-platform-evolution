@@ -1,0 +1,10 @@
+捕获时间：2026-11-17T05:02:30.326Z
+From: monitor@eleme.test
+To: ops@eleme.test
+Subject: [饿了吧API告警] ERROR_RATE GET /api/v1/wallet/business/{businessId}/transactions
+
+时间：2026-11-17T05:02:30.317215361Z
+接口：GET /api/v1/wallet/business/{businessId}/transactions
+监控指标：ERROR_RATE
+当前值：1.0
+阈值：0.05

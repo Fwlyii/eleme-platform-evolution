@@ -1,0 +1,7 @@
+PASS Redis outage falls back to MySQL for reads and birthday award writes
+PASS Redis reconnect repopulates cache with the committed database balance
+PASS real RabbitMQ shutdown triggers database outbox fallback without losing check-in reward
+PASS RabbitMQ listener reconnects to restored durable topology
+PASS persistent AMQP message survives a real RabbitMQ process restart while consumer is offline
+PASS restarted application restores membership and consumes persisted message exactly once
+PASS replayed recovered event does not duplicate points

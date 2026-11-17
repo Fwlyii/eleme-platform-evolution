@@ -1,0 +1,11 @@
+PASS four roles authenticate against production MySQL seed
+PASS paid renewal preserves expiry and grants grade reward once
+PASS browser lottery persists and consumes monthly quota
+PASS promotion immediate purchase, default points and wallet payment freeze merchant funds and points
+PASS merchant and rider fulfillment releases funds and points on customer receipt
+PASS review award consumed through live RabbitMQ
+PASS paid cancellation restores wallet and original point batches and revokes frozen awards
+PASS mall redemption charges stock and points once on retry
+PASS customer and admin Vue pages run against production schema
+PASS role boundaries reject customer access to admin and merchant assets
+PASS real SMTP, persisted site alerts and standalone API monitoring

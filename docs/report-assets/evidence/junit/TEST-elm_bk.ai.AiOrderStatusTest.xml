@@ -1,0 +1,13 @@
+<?xml version='1.0' encoding='utf-8'?>
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="elm_bk.ai.AiOrderStatusTest" time="0.022" tests="10" errors="0" skipped="0" failures="0">
+  <testcase name="aiUsesTheSameOrderStatusLabelsAsTheRestOfThePlatform(OrderStatus)[1]" classname="elm_bk.ai.AiOrderStatusTest" time="0.003" />
+  <testcase name="aiUsesTheSameOrderStatusLabelsAsTheRestOfThePlatform(OrderStatus)[2]" classname="elm_bk.ai.AiOrderStatusTest" time="0.001" />
+  <testcase name="aiUsesTheSameOrderStatusLabelsAsTheRestOfThePlatform(OrderStatus)[3]" classname="elm_bk.ai.AiOrderStatusTest" time="0.001" />
+  <testcase name="aiUsesTheSameOrderStatusLabelsAsTheRestOfThePlatform(OrderStatus)[4]" classname="elm_bk.ai.AiOrderStatusTest" time="0.001" />
+  <testcase name="aiUsesTheSameOrderStatusLabelsAsTheRestOfThePlatform(OrderStatus)[5]" classname="elm_bk.ai.AiOrderStatusTest" time="0.001" />
+  <testcase name="aiUsesTheSameOrderStatusLabelsAsTheRestOfThePlatform(OrderStatus)[6]" classname="elm_bk.ai.AiOrderStatusTest" time="0.0" />
+  <testcase name="aiUsesTheSameOrderStatusLabelsAsTheRestOfThePlatform(OrderStatus)[7]" classname="elm_bk.ai.AiOrderStatusTest" time="0.001" />
+  <testcase name="aiUsesTheSameOrderStatusLabelsAsTheRestOfThePlatform(OrderStatus)[8]" classname="elm_bk.ai.AiOrderStatusTest" time="0.001" />
+  <testcase name="aiUsesTheSameOrderStatusLabelsAsTheRestOfThePlatform(OrderStatus)[9]" classname="elm_bk.ai.AiOrderStatusTest" time="0.001" />
+  <testcase name="aiUsesTheSameOrderStatusLabelsAsTheRestOfThePlatform(OrderStatus)[10]" classname="elm_bk.ai.AiOrderStatusTest" time="0.001" />
+</testsuite>

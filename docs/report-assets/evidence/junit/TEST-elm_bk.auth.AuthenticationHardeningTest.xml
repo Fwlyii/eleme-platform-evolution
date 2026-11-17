@@ -1,0 +1,31 @@
+<?xml version='1.0' encoding='utf-8'?>
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="elm_bk.auth.AuthenticationHardeningTest" time="2.125" tests="14" errors="0" skipped="0" failures="0">
+  <testcase name="anonymousUserCannotReadCurrentProfile" classname="elm_bk.auth.AuthenticationHardeningTest" time="0.007">
+    </testcase>
+  <testcase name="concurrentRegistrationsOfOnePhoneHaveExactlyOneWinner" classname="elm_bk.auth.AuthenticationHardeningTest" time="0.145">
+    </testcase>
+  <testcase name="oversizedImageCannotCreateAnAccountOrAFile" classname="elm_bk.auth.AuthenticationHardeningTest" time="0.018">
+    </testcase>
+  <testcase name="concurrentRegistrationsOfOneUsernameHaveExactlyOneWinner" classname="elm_bk.auth.AuthenticationHardeningTest" time="0.113">
+    </testcase>
+  <testcase name="missingMultipartUserIsAClientError" classname="elm_bk.auth.AuthenticationHardeningTest" time="0.007">
+    </testcase>
+  <testcase name="databaseItselfRejectsDuplicateUsername" classname="elm_bk.auth.AuthenticationHardeningTest" time="0.105">
+    </testcase>
+  <testcase name="applicantTokenCannotBeReusedAfterApproval" classname="elm_bk.auth.AuthenticationHardeningTest" time="0.237">
+    </testcase>
+  <testcase name="deletedAccountCannotKeepUsingItsToken" classname="elm_bk.auth.AuthenticationHardeningTest" time="0.153">
+    </testcase>
+  <testcase name="fakeImageCannotCreateAnAccountOrAFile" classname="elm_bk.auth.AuthenticationHardeningTest" time="0.005">
+    </testcase>
+  <testcase name="accountUpdateInvalidatesOlderToken" classname="elm_bk.auth.AuthenticationHardeningTest" time="0.152">
+    </testcase>
+  <testcase name="rollbackAlsoRemovesUploadedAvatar" classname="elm_bk.auth.AuthenticationHardeningTest" time="0.079">
+    </testcase>
+  <testcase name="uploadedAvatarIsStoredAndCanBeReadBack" classname="elm_bk.auth.AuthenticationHardeningTest" time="0.104">
+    </testcase>
+  <testcase name="currentProfileUsesAuthenticatedIdentityNotQueryUserId" classname="elm_bk.auth.AuthenticationHardeningTest" time="0.23">
+    </testcase>
+  <testcase name="databaseItselfRejectsDuplicatePhone" classname="elm_bk.auth.AuthenticationHardeningTest" time="0.151">
+    </testcase>
+</testsuite>

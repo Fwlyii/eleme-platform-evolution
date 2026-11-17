@@ -1,0 +1,120 @@
+server:
+  port: 8080
+
+spring:
+  data:
+    redis:
+      host: ${REDIS_HOST:127.0.0.1}
+      port: ${REDIS_PORT:6379}
+      connect-timeout: 500ms
+      timeout: 500ms
+  rabbitmq:
+    host: ${RABBITMQ_HOST:127.0.0.1}
+    port: ${RABBITMQ_PORT:5672}
+    username: ${RABBITMQ_USERNAME:eleme}
+    password: ${RABBITMQ_PASSWORD:eleme-demo}
+    connection-timeout: 1s
+    publisher-confirm-type: simple
+    template:
+      mandatory: true
+    listener:
+      simple:
+        default-requeue-rejected: false
+  mail:
+    host: ${SMTP_HOST:127.0.0.1}
+    port: ${SMTP_PORT:1025}
+    username: ${SMTP_USERNAME:}
+    password: ${SMTP_PASSWORD:}
+    properties:
+      mail.smtp.auth: ${SMTP_AUTH:false}
+      mail.smtp.starttls.enable: ${SMTP_STARTTLS:false}
+      mail.smtp.connectiontimeout: 2000
+      mail.smtp.timeout: 2000
+      mail.smtp.writetimeout: 2000
+  application:
+    name: elm
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: ${SPRING_DATASOURCE_URL:${DB_URL:jdbc:mysql://localhost:3306/elm_v2}}
+    username: ${SPRING_DATASOURCE_USERNAME:${DB_USERNAME:root}}
+    password: ${SPRING_DATASOURCE_PASSWORD:${DB_PASSWORD:}}
+  servlet:
+    multipart:
+      max-file-size: 5MB
+      max-request-size: 6MB
+
+
+#  data:
+#    redis:
+#      host: 110.42.60.144
+#      port: 6379
+#      password: ${REDIS_PASSWORD:}
+logging:
+  level:
+    org.springframework.jdbc.support.JdbcTransactionManager: debug
+
+mybatis:
+  configuration:
+    #开启驼峰命名
+    map-underscore-to-camel-case: true
+  # 指定XML映射文件位置
+  mapper-locations: classpath:elm_bk/mapper/*.xml
+
+
+jwt:
+  # 不提供可预测的默认签名密钥；演示启动脚本会在本机 .env 中自动生成随机值。
+  secret: ${JWT_SECRET}
+  token-validity-in-seconds: 86400
+  token-validity-in-seconds-for-remember-me: 108000
+
+# swagger
+springdoc:
+  api-docs:
+    enabled: true
+    path: /v3/api-docs
+  swagger-ui:
+    enabled: true
+    path: /swagger-ui
+
+app:
+  integrations:
+    redis:
+      enabled: ${POINTS_REDIS_ENABLED:false}
+    rabbitmq:
+      enabled: ${POINTS_RABBITMQ_ENABLED:false}
+  upload:
+    # 用户上传图片保存在本地持久化目录；Docker 演示环境会将该目录挂载到宿主机。
+    directory: ${APP_UPLOAD_DIR:./uploads}
+  demo:
+    # 模拟支付、模拟充值和免费会员只能在显式开启的演示环境使用。
+    enabled: ${APP_DEMO_ENABLED:false}
+
+  monitoring:
+    email:
+      enabled: ${API_ALERT_EMAIL_ENABLED:false}
+    server:
+      enabled: ${API_MONITOR_ENABLED:true}
+      host: ${API_MONITOR_HOST:127.0.0.1}
+      port: ${API_MONITOR_PORT:8888}
+  points:
+    worker:
+      enabled: ${POINTS_WORKER_ENABLED:true}
+
+# DeepSeek AI配置
+deepseek:
+  api-key: ${DEEPSEEK_API_KEY:}
+  base-url: https://api.deepseek.com
+  chat-endpoint: /chat/completions
+  model: deepseek-chat
+  max-tokens: 1024
+  temperature: 0.7
+  top-p: 0.9
+  timeout-seconds: 10
+  max-retries: 3
+
+# Optional image and speech provider; unavailable until both values are configured.
+multimodal-ai:
+  api-key: ${DASHSCOPE_API_KEY:}
+  base-url: ${DASHSCOPE_BASE_URL:}
+  vision-model: ${DASHSCOPE_VISION_MODEL:qwen-vl-plus}
+  speech-model: ${DASHSCOPE_SPEECH_MODEL:qwen3-asr-flash}

@@ -1,0 +1,15 @@
+<?xml version='1.0' encoding='utf-8'?>
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="elm_bk.evolution.NativeInfrastructureJourneyTest" time="0.001" tests="4" errors="0" skipped="4" failures="0">
+  <testcase name="realRedisCacheInvalidatesAfterPointWritesAndPolicyChanges" classname="elm_bk.evolution.NativeInfrastructureJourneyTest" time="0.0">
+    <skipped message="Environment variable [ELEME_NATIVE_TESTS] does not exist" />
+  </testcase>
+  <testcase name="malformedMessageIsRoutedToRealDeadLetterQueue" classname="elm_bk.evolution.NativeInfrastructureJourneyTest" time="0.0">
+    <skipped message="Environment variable [ELEME_NATIVE_TESTS] does not exist" />
+  </testcase>
+  <testcase name="failedConsumerTransactionRollsBackAndCanBeRetriedAfterRepair" classname="elm_bk.evolution.NativeInfrastructureJourneyTest" time="0.0">
+    <skipped message="Environment variable [ELEME_NATIVE_TESTS] does not exist" />
+  </testcase>
+  <testcase name="confirmedRabbitPublicationIsConsumedAndDuplicateDeliveryCannotAwardTwice" classname="elm_bk.evolution.NativeInfrastructureJourneyTest" time="0.0">
+    <skipped message="Environment variable [ELEME_NATIVE_TESTS] does not exist" />
+  </testcase>
+</testsuite>

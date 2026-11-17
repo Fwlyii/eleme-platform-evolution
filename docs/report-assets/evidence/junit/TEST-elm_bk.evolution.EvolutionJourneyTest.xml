@@ -1,0 +1,75 @@
+<?xml version='1.0' encoding='utf-8'?>
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="elm_bk.evolution.EvolutionJourneyTest" time="2.581" tests="36" errors="0" skipped="0" failures="0">
+  <testcase name="mallRedemptionDeductsStockAndPointsOnceAndRejectsWrongOwnerAddress" classname="elm_bk.evolution.EvolutionJourneyTest" time="0.031">
+    </testcase>
+  <testcase name="rechargeAndWithdrawalAreIdempotentAndDoNotPermitRewardArbitrage" classname="elm_bk.evolution.EvolutionJourneyTest" time="0.017">
+    </testcase>
+  <testcase name="concurrentPurchasesCannotOverdrawTheSameWallet" classname="elm_bk.evolution.EvolutionJourneyTest" time="0.02">
+    </testcase>
+  <testcase name="pointsUseEarliestExpiryAndRefundPreservesOriginalExpiry" classname="elm_bk.evolution.EvolutionJourneyTest" time="0.022">
+    </testcase>
+  <testcase name="concurrentFirstPointAwardsImportLegacyBalanceOnlyOnce" classname="elm_bk.evolution.EvolutionJourneyTest" time="0.03">
+    </testcase>
+  <testcase name="frozenExpiryIsFoundByBackgroundScanAndCannotBeReleasedLater" classname="elm_bk.evolution.EvolutionJourneyTest" time="0.017">
+    </testcase>
+  <testcase name="foreignAddressCannotConsumeStockOrPoints" classname="elm_bk.evolution.EvolutionJourneyTest" time="0.01">
+    </testcase>
+  <testcase name="adminCanConfigureRulesAndValidationRejectsInvalidRates" classname="elm_bk.evolution.EvolutionJourneyTest" time="0.06">
+    </testcase>
+  <testcase name="optionalEndpointsEnforceRoleAndBirthdayValidation" classname="elm_bk.evolution.EvolutionJourneyTest" time="0.042">
+    </testcase>
+  <testcase name="concurrentLotteryCannotExceedMonthlyQuota" classname="elm_bk.evolution.EvolutionJourneyTest" time="0.051">
+    </testcase>
+  <testcase name="birthdayRewardIsAnnualAndBirthdayCannotBeChangedToFarmRewards" classname="elm_bk.evolution.EvolutionJourneyTest" time="0.021">
+    </testcase>
+  <testcase name="highestPriorityTimedRuleWinsAndOutboxIsIdempotent" classname="elm_bk.evolution.EvolutionJourneyTest" time="0.013">
+    </testcase>
+  <testcase name="guestsCannotAccessAssetsOrMonitoringAdministration" classname="elm_bk.evolution.EvolutionJourneyTest" time="0.008">
+    </testcase>
+  <testcase name="expiryWarningIsConfigurableAndDeduplicatesEachBatch" classname="elm_bk.evolution.EvolutionJourneyTest" time="0.012">
+    </testcase>
+  <testcase name="promotionRequiresAllConditionsAndOnlyHighestPriorityWins" classname="elm_bk.evolution.EvolutionJourneyTest" time="0.014">
+    </testcase>
+  <testcase name="loanHistoryTracksRefundOfSpecificOrderAndPrincipalRepayment" classname="elm_bk.evolution.EvolutionJourneyTest" time="0.022">
+    </testcase>
+  <testcase name="concurrentPaymentsNeverOverdrawOrInventMerchantCredit" classname="elm_bk.evolution.EvolutionJourneyTest" time="0.021">
+    </testcase>
+  <testcase name="promotionCatalogHasStableFieldsAndHidesUnsellableFoods" classname="elm_bk.evolution.EvolutionJourneyTest" time="0.016">
+    </testcase>
+  <testcase name="receiptBeforeWorkerProcessesEventAwardsAvailablePointsDirectly" classname="elm_bk.evolution.EvolutionJourneyTest" time="0.012">
+    </testcase>
+  <testcase name="receiptAndAnotherPaymentCanShareTheSamePointsAccountAndMerchant" classname="elm_bk.evolution.EvolutionJourneyTest" time="1.02">
+    </testcase>
+  <testcase name="paymentRewardIsFrozenThenReleasedExactlyOnceOnReceipt" classname="elm_bk.evolution.EvolutionJourneyTest" time="0.013">
+    </testcase>
+  <testcase name="dailyCheckInApiEnqueuesOneRewardEvent" classname="elm_bk.evolution.EvolutionJourneyTest" time="0.01">
+    </testcase>
+  <testcase name="mallRedemptionIsAtomicIdempotentAndCannotOversell" classname="elm_bk.evolution.EvolutionJourneyTest" time="0.012">
+    </testcase>
+  <testcase name="failedMembershipPaymentRollsBackAllRightsAndExpiredMembershipLosesCredit" classname="elm_bk.evolution.EvolutionJourneyTest" time="0.013">
+    </testcase>
+  <testcase name="failedCashPaymentRollsBackPreviouslyDeductedPoints" classname="elm_bk.evolution.EvolutionJourneyTest" time="0.01">
+    </testcase>
+  <testcase name="expiredMemberCannotBorrowAndFailedTransferWritesNeitherSide" classname="elm_bk.evolution.EvolutionJourneyTest" time="0.005">
+    </testcase>
+  <testcase name="paymentTransfersToFrozenMerchantFundsAndConfirmationSettlesOnce" classname="elm_bk.evolution.EvolutionJourneyTest" time="0.008">
+    </testcase>
+  <testcase name="behaviorEventsRewardEachShopOnceEvenAfterRepeatedToggleRequests" classname="elm_bk.evolution.EvolutionJourneyTest" time="0.016">
+    </testcase>
+  <testcase name="legacyBalanceAndPointsImportOnlyOnce" classname="elm_bk.evolution.EvolutionJourneyTest" time="0.01">
+    </testcase>
+  <testcase name="expiredBatchesCannotBeSpentAndProduceOneExpiryLedger" classname="elm_bk.evolution.EvolutionJourneyTest" time="0.008">
+    </testcase>
+  <testcase name="cancellationRevokesFrozenRewardAndLateEventCannotAwardRefundedOrder" classname="elm_bk.evolution.EvolutionJourneyTest" time="0.01">
+    </testcase>
+  <testcase name="httpBoundaryRejectsAdminActionsAndInvalidAmounts" classname="elm_bk.evolution.EvolutionJourneyTest" time="0.021">
+    </testcase>
+  <testcase name="refundReversesBothFrozenPaymentAndBorrowedPrincipalExactlyOnce" classname="elm_bk.evolution.EvolutionJourneyTest" time="0.01">
+    </testcase>
+  <testcase name="optionalMigrationCanBeRepeatedWithoutDuplicatingDefaultPromotion" classname="elm_bk.evolution.EvolutionJourneyTest" time="0.007">
+    </testcase>
+  <testcase name="lotteryDoublesOnlyAvailablePointsAndRetryDoesNotSpendAnotherChance" classname="elm_bk.evolution.EvolutionJourneyTest" time="0.017">
+    </testcase>
+  <testcase name="membershipPurchaseChargesOnceAndRenewalDoesNotRepeatSignupReward" classname="elm_bk.evolution.EvolutionJourneyTest" time="0.025">
+    </testcase>
+</testsuite>

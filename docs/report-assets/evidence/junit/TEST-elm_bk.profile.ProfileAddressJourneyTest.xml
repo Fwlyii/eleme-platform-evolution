@@ -1,0 +1,61 @@
+<?xml version='1.0' encoding='utf-8'?>
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="elm_bk.profile.ProfileAddressJourneyTest" time="1.282" tests="29" errors="0" skipped="0" failures="0">
+  <testcase name="riderSessionCannotUseCustomerAddressOrFavoriteEndpoints" classname="elm_bk.profile.ProfileAddressJourneyTest" time="0.01">
+    </testcase>
+  <testcase name="favoritesReflectNewReviewsWithoutResavingFavorite" classname="elm_bk.profile.ProfileAddressJourneyTest" time="0.13">
+    </testcase>
+  <testcase name="cannotFavoriteUnapprovedStore" classname="elm_bk.profile.ProfileAddressJourneyTest" time="0.009">
+    </testcase>
+  <testcase name="cannotReadOrChangeAnotherPersonsAddress(String)[1]" classname="elm_bk.profile.ProfileAddressJourneyTest" time="0.008">
+    </testcase>
+  <testcase name="cannotReadOrChangeAnotherPersonsAddress(String)[2]" classname="elm_bk.profile.ProfileAddressJourneyTest" time="0.015">
+    </testcase>
+  <testcase name="cannotReadOrChangeAnotherPersonsAddress(String)[3]" classname="elm_bk.profile.ProfileAddressJourneyTest" time="0.006">
+    </testcase>
+  <testcase name="cannotReadOrChangeAnotherPersonsAddress(String)[4]" classname="elm_bk.profile.ProfileAddressJourneyTest" time="0.007">
+    </testcase>
+  <testcase name="profileRejectsInvalidEmailAndPhone" classname="elm_bk.profile.ProfileAddressJourneyTest" time="0.028">
+    </testcase>
+  <testcase name="avatarUploadOnlyChangesTheAuthenticatedAccountAndPreservesProfile" classname="elm_bk.profile.ProfileAddressJourneyTest" time="0.026">
+    </testcase>
+  <testcase name="switchingAndDeletingDefaultLeavesExactlyOneDefault" classname="elm_bk.profile.ProfileAddressJourneyTest" time="0.02">
+    </testcase>
+  <testcase name="duplicatePhoneCannotPartiallyUpdateProfile" classname="elm_bk.profile.ProfileAddressJourneyTest" time="0.007">
+    </testcase>
+  <testcase name="emptyInteractionUpdateCannotCreateARow" classname="elm_bk.profile.ProfileAddressJourneyTest" time="0.005">
+    </testcase>
+  <testcase name="avatarRejectsExecutableContentDisguisedAsAnImage" classname="elm_bk.profile.ProfileAddressJourneyTest" time="0.006">
+    </testcase>
+  <testcase name="invalidPhoneSexAndOversizedAddressAreRejected" classname="elm_bk.profile.ProfileAddressJourneyTest" time="0.011">
+    </testcase>
+  <testcase name="mapCoordinatesRoundTripAndPartialCoordinatesCannotBeSaved" classname="elm_bk.profile.ProfileAddressJourneyTest" time="0.012">
+    </testcase>
+  <testcase name="partialInteractionUpdatePreservesTheOtherFlag" classname="elm_bk.profile.ProfileAddressJourneyTest" time="0.015">
+    </testcase>
+  <testcase name="avatarUploadRequiresLogin" classname="elm_bk.profile.ProfileAddressJourneyTest" time="0.004">
+    </testcase>
+  <testcase name="profileUpdateCannotChangeIdentityRolePasswordOrAvatarUrl" classname="elm_bk.profile.ProfileAddressJourneyTest" time="0.011">
+    </testcase>
+  <testcase name="parallelFavoritesKeepOneRelationship" classname="elm_bk.profile.ProfileAddressJourneyTest" time="0.016">
+    </testcase>
+  <testcase name="parallelFirstAddressesHaveExactlyOneDefault" classname="elm_bk.profile.ProfileAddressJourneyTest" time="0.015">
+    </testcase>
+  <testcase name="requiredAddressFieldsAreValidatedOnServer(String)[1]" classname="elm_bk.profile.ProfileAddressJourneyTest" time="0.008">
+    </testcase>
+  <testcase name="requiredAddressFieldsAreValidatedOnServer(String)[2]" classname="elm_bk.profile.ProfileAddressJourneyTest" time="0.006">
+    </testcase>
+  <testcase name="requiredAddressFieldsAreValidatedOnServer(String)[3]" classname="elm_bk.profile.ProfileAddressJourneyTest" time="0.005">
+    </testcase>
+  <testcase name="hiddenStoreDisappearsButCanStillBeUnfavorited" classname="elm_bk.profile.ProfileAddressJourneyTest" time="0.013">
+    </testcase>
+  <testcase name="favoriteIsIdempotentAndSharesLiveRatingWithSearch" classname="elm_bk.profile.ProfileAddressJourneyTest" time="0.028">
+    </testcase>
+  <testcase name="cannotLikeUnapprovedStore" classname="elm_bk.profile.ProfileAddressJourneyTest" time="0.006">
+    </testcase>
+  <testcase name="anonymousCannotReadPersonalData" classname="elm_bk.profile.ProfileAddressJourneyTest" time="0.005">
+    </testcase>
+  <testcase name="optionalProfileFieldsCanBeCleared" classname="elm_bk.profile.ProfileAddressJourneyTest" time="0.006">
+    </testcase>
+  <testcase name="addressCrudAndFirstDefaultUseServerIdentity" classname="elm_bk.profile.ProfileAddressJourneyTest" time="0.018">
+    </testcase>
+</testsuite>

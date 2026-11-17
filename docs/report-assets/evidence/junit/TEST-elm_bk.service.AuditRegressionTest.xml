@@ -1,0 +1,10 @@
+<?xml version='1.0' encoding='utf-8'?>
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="elm_bk.service.AuditRegressionTest" time="0.107" tests="7" errors="0" skipped="0" failures="0">
+  <testcase name="actualSalesQueryCountsOnlyRecentCompletedOrders" classname="elm_bk.service.AuditRegressionTest" time="0.03" />
+  <testcase name="hiddenReviewRemainsVisibleToOwnerButNotPublic" classname="elm_bk.service.AuditRegressionTest" time="0.019" />
+  <testcase name="monthlySalesExcludeDemoBaselineAndOldOrders" classname="elm_bk.service.AuditRegressionTest" time="0.014" />
+  <testcase name="deletionMustGuardActiveOrdersAndSerializeWithSubmission" classname="elm_bk.service.AuditRegressionTest" time="0.0" />
+  <testcase name="productEditsLockBeforeReadingStock" classname="elm_bk.service.AuditRegressionTest" time="0.003" />
+  <testcase name="clearingPromotionExplicitlyWritesBothColumnsToNull" classname="elm_bk.service.AuditRegressionTest" time="0.025" />
+  <testcase name="databaseRefusesDeletionForEveryUnfinishedOrderState" classname="elm_bk.service.AuditRegressionTest" time="0.012" />
+</testsuite>

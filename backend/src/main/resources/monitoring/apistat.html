@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>外卖平台 · API 运行监控</title>
+<style>
+body{margin:0;background:#f2f6fa;color:#183249;font:15px system-ui,sans-serif}main{max-width:1240px;margin:auto;padding:40px 24px}h1{font-size:30px}p{color:#60768a}.cards{display:flex;gap:16px;flex-wrap:wrap}.card,section{background:white;border:1px solid #dce5ef;border-radius:16px;padding:24px;margin:16px 0}.card{flex:1;min-width:180px}.card strong{display:block;font-size:32px;color:#087eaa}.scroll{overflow:auto}table{border-collapse:collapse;width:100%;text-align:left;white-space:nowrap}th,td{padding:14px;border-bottom:1px solid #e8eef4}th{color:#60768a;font-size:13px}.bars{height:42px;display:flex;align-items:flex-end;gap:2px;min-width:180px}.bars i{background:#12a5c7;min-width:2px;flex:1}li{margin:12px 0;color:#b64c27}#status{min-height:24px}small{color:#60768a}
+</style>
+<main>
+<small>PLATFORM OPERATIONS / SIMPLE HTTP SERVER</small>
+<h1>API 运行监控</h1>
+<p id="status" role="status">正在连接…</p>
+<div class="cards"><div class="card">累计请求<strong id="total">0</strong></div><div class="card">上一完整秒 TPS<strong id="tps">0</strong></div><div class="card">累计 HTTP 错误<strong id="errors">0</strong></div></div>
+<section><h2>接口流量</h2><p>每秒更新。按路由模板聚合；趋势展示最近60秒，延迟与错误率按同一窗口计算。</p><div class="scroll"><table><thead><tr><th>接口</th><th>TPS</th><th>窗口峰值</th><th>平均延迟</th><th>错误率</th><th>最近60秒</th></tr></thead><tbody id="rows"></tbody></table></div></section>
+<section><h2>告警记录</h2><p>阈值和冷却时间可在管理员的运营中心设置。当前进程最多保留200条。</p><ul id="alerts"></ul></section>
+</main>
+<script>
+const textCell = value => { const cell = document.createElement('td'); cell.textContent = value; return cell; };
+async function refresh() {
+  try {
+    const response = await fetch('/apistat/data', {cache:'no-store'});
+    if (!response.ok) throw new Error('HTTP ' + response.status);
+    const data = await response.json();
+    document.querySelector('#status').textContent = '连接正常 · ' + new Date(data.time).toLocaleString();
+    document.querySelector('#total').textContent = data.endpoints.reduce((sum, item) => sum + item.totalRequests, 0);
+    document.querySelector('#tps').textContent = data.endpoints.reduce((sum, item) => sum + item.tps, 0);
+    document.querySelector('#errors').textContent = data.endpoints.reduce((sum, item) => sum + item.totalErrors, 0);
+    const rows = document.querySelector('#rows'); rows.replaceChildren();
+    for (const item of data.endpoints) {
+      const row = document.createElement('tr');
+      [item.endpoint, item.tps, item.peakTps, item.averageLatencyMs.toFixed(1) + ' ms', (item.errorRate*100).toFixed(1)+'%'].forEach(value => row.append(textCell(value)));
+      const cell = document.createElement('td'), bars = document.createElement('div'); bars.className='bars';
+      const maximum = Math.max(1, ...item.history);
+      for (const count of item.history) { const bar = document.createElement('i'); bar.style.height=Math.max(1,count/maximum*40)+'px'; bar.title=count+' TPS'; bars.append(bar); }
+      cell.append(bars); row.append(cell); rows.append(row);
+    }
+    const alerts = document.querySelector('#alerts'); alerts.replaceChildren();
+    for (const alert of data.alerts) { const item = document.createElement('li'); item.textContent = new Date(alert.time).toLocaleTimeString()+' · '+alert.endpoint+' · '+alert.metric+' '+alert.actual.toFixed(2)+' > '+alert.threshold; alerts.append(item); }
+    if (!data.alerts.length) { const item=document.createElement('li'); item.textContent='暂无告警'; alerts.append(item); }
+  } catch (error) { document.querySelector('#status').textContent='连接失败，将自动重试 · '+error.message; }
+  setTimeout(refresh, 1000);
+}
+refresh();
+</script>
+</html>

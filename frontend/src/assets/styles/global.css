@@ -1,0 +1,210 @@
+*, *::before, *::after { box-sizing: border-box; }
+
+:root {
+  --skin-brand-soft: #45b6ee; --skin-brand-rgb: 22,139,209; --skin-brand-strong-rgb: 8,109,169;
+  --skin-brand: #168bd1; --skin-brand-strong: #086da9; --skin-surface: #f4f7fb; --skin-border: #e1e8f0; --skin-ink: #253b50; --skin-ink-rgb: 37,59,80; --skin-muted: #718294;
+  /* 主要颜色 */
+  --primary-color: #3a7bd5; /* 深蓝色 */
+  --secondary-color: #00d2ff; /* 浅蓝色 */
+  --tertiary-color:   #0097ff; /* 亮蓝色 */
+  --accent-color: #3498db; /* 强调蓝 */
+  --background-light: #f8f9fa; /* 浅灰色背景 */
+  --text-dark: #2c3e50;
+  --text-medium: #495057;
+  --text-light: #666;
+  --border-color: #e9ecef;
+
+  /* 阴影效果 */
+  --shadow-small: 0 2px 4px rgba(0, 0, 0, 0.05);
+  --shadow-medium: 0 5px 15px rgba(0, 0, 0, 0.05);
+  --shadow-large: 0 8px 24px rgba(0, 0, 0, 0.08);
+  --shadow-primary: 0 6px 20px rgba(0, 151, 255, 0.3);
+
+  /* 边框半径 */
+  --border-radius-small: 8px;
+  --border-radius-medium: 12px;
+  --border-radius-large: 16px;
+
+  /* 字体大小 */
+  --font-size-h1: 1.8rem;
+  --font-size-h2: 1.1rem;
+  --font-size-text: 0.95rem;
+  --font-size-small: 0.9rem;
+
+  /* 过渡效果 */
+  --transition-ease: all 0.3s ease;
+}
+
+/* Rider reference palette stays centralized; other saved themes keep their shared tokens. */
+html[data-theme="light"] :is(.rider-page, .rider-information, .role-footer[aria-label="骑手导航"], .merchant-ui, .merchant-shop-popup, .merchant-order-dialog, .role-footer[aria-label="商家导航"]) {
+  --skin-brand: #0095ff;
+  --skin-brand-strong: #0751a0;
+  --skin-ink: #14243f;
+  --skin-muted: #7c8da5;
+  --rider-purple: #7453ff;
+  --rider-purple-soft: #f1edff;
+}
+
+/* 深色主题仍沿用平台蓝色体系，只降低背景与卡片亮度，避免出现“炫技式”配色。 */
+html[data-theme="dark"] {
+  --skin-brand: #65b7ed; --skin-brand-strong: #367cae; --skin-surface: #101b28; --skin-border: #29445a; --skin-ink: #e7f0f7; --skin-ink-rgb: 231,240,247; --skin-muted: #9fb2c2;
+  color-scheme: dark;
+  --background-light: #101b28;
+  --text-dark: #e7f0f7;
+  --text-medium: #c4d4e1;
+  --text-light: #9fb2c2;
+  --border-color: #29445a;
+  --shadow-small: 0 2px 4px rgba(0, 0, 0, 0.2);
+  --shadow-medium: 0 5px 15px rgba(0, 0, 0, 0.24);
+  --shadow-large: 0 8px 24px rgba(0, 0, 0, 0.3);
+}
+
+html[data-theme="dark"],
+html[data-theme="dark"] body,
+html[data-theme="dark"] #app {
+  background: #101b28;
+  color: #e7f0f7;
+}
+
+html[data-theme="dark"] input,
+html[data-theme="dark"] select,
+html[data-theme="dark"] textarea {
+  background-color: #17283a;
+  color: #e7f0f7;
+  border-color: #36536b;
+}
+
+/* 兼容旧页面的硬编码白色卡片；新页面优先使用 CSS 变量。 */
+html[data-theme="dark"] .card,
+html[data-theme="dark"] .panel,
+html[data-theme="dark"] .container-card,
+html[data-theme="dark"] .balance-card,
+html[data-theme="dark"] .asset-grid > div,
+html[data-theme="dark"] .coupon-card,
+html[data-theme="dark"] .membership-card,
+html[data-theme="dark"] .stats-card,
+html[data-theme="dark"] .ledger-card {
+  background: #17283a !important;
+  border-color: #29445a !important;
+  color: #e7f0f7;
+}
+
+html[data-theme="dark"] .preferences-page {
+  background: #101b28 !important;
+  color: #e7f0f7 !important;
+}
+
+html[data-theme="dark"] .settings-card {
+  background: #17283a !important;
+  border-color: #29445a !important;
+  color: #e7f0f7;
+}
+
+html[data-theme="dark"] .card-heading h2,
+html[data-theme="dark"] .field-row,
+html[data-theme="dark"] .input-field {
+  color: #e7f0f7;
+}
+
+html[data-theme="dark"] .card-heading p,
+html[data-theme="dark"] .field-hint {
+  color: #9fb2c2;
+}
+
+html[data-theme="dark"] .heading-icon {
+  background: #203b52;
+  color: #76bde9;
+}
+
+html[data-theme="dark"] .field-row,
+html[data-theme="dark"] .input-field {
+  border-color: #29445a;
+}
+
+html[data-theme="dark"] .secondary-button {
+  background: #203b52;
+  color: #c4d4e1;
+}
+
+html[data-theme="dark"] .assets-page {
+  background: #101b28 !important;
+  color: #e7f0f7 !important;
+}
+
+html[data-theme="dark"] .footer,
+html[data-theme="dark"] .role-footer,
+html[data-theme="dark"] .bottom-nav {
+  background: #142437 !important;
+  border-color: #29445a !important;
+  box-shadow: 0 -3px 12px rgba(0, 0, 0, .24) !important;
+}
+
+html[data-theme="dark"] .footer > li,
+html[data-theme="dark"] .nav-item {
+  color: #9fb2c2;
+}
+
+/* 主题变体：保持信息层级和交互语义不变，只替换平台的色彩令牌。 */
+html[data-theme="mint"] {
+  color-scheme: light;
+  --primary-color: #159a78;
+  --secondary-color: #8bd1b6;
+  --tertiary-color: #1aaa82;
+  --accent-color: #159a78;
+  --background-light: #f3fbf8;
+  --text-dark: #244d45;
+  --text-medium: #4f7068;
+  --text-light: #77928b;
+  --border-color: #cfe9df;
+}
+
+html[data-theme="warm"] {
+  color-scheme: light;
+  --primary-color: #ad620c;
+  --secondary-color: #e9bd78;
+  --tertiary-color: #ad620c;
+  --accent-color: #ad620c;
+  --background-light: #fffaf2;
+  --text-dark: #5b432c;
+  --text-medium: #80664b;
+  --text-light: #80664b;
+  --border-color: #f0dfc5;
+}
+
+/* 统一皮肤令牌：页面只引用语义色，不再依赖 header/button 等宽泛覆盖。
+ * 蓝白默认使用各组件的兼容回退值；彩色皮肤覆盖文字、浅底、边线与透明阴影。
+ * RGB 伴随值用于 rgba，保留原来的透明度和视觉层级。
+ */
+html[data-theme="warm"] {
+  --skin-brand: #ad620c; --skin-brand-rgb: 173, 98, 12;
+  --skin-brand-strong: #824608; --skin-brand-strong-rgb: 130, 70, 8;
+  --skin-brand-soft: #ecc078; --skin-brand-soft-rgb: 236, 192, 120;
+  --skin-surface: #fffaf2; --skin-surface-rgb: 255, 250, 242;
+  --skin-border: #f0dfc5; --skin-border-rgb: 240, 223, 197;
+  --skin-ink: #5b432c; --skin-ink-rgb: 91, 67, 44;
+  --skin-muted: #80664b; --skin-muted-rgb: 128, 102, 75;
+  --skin-subtle: #947958; --skin-subtle-rgb: 148, 121, 88;
+}
+html[data-theme="mint"] {
+  --primary-color: #11765c; --tertiary-color: #11765c; --accent-color: #11765c;
+  --skin-brand: #11765c; --skin-brand-rgb: 17, 118, 92;
+  --skin-brand-strong: #0c5947; --skin-brand-strong-rgb: 12, 89, 71;
+  --skin-brand-soft: #8bd1b6; --skin-brand-soft-rgb: 139, 209, 182;
+  --skin-surface: #f3fbf8; --skin-surface-rgb: 243, 251, 248;
+  --skin-border: #cfe9df; --skin-border-rgb: 207, 233, 223;
+  --skin-ink: #244d45; --skin-ink-rgb: 36, 77, 69;
+  --skin-muted: #4f7068; --skin-muted-rgb: 79, 112, 104;
+  --skin-subtle: #607e74; --skin-subtle-rgb: 96, 126, 116;
+}
+html[data-theme="warm"], html[data-theme="mint"] {
+  --shadow-primary: 0 6px 20px rgba(var(--skin-brand-rgb), .3);
+}
+html[data-theme="warm"] body, html[data-theme="mint"] body {
+  background: var(--background-light);
+  color: var(--text-dark);
+}
+input, select, textarea { accent-color: var(--primary-color); }
+
+/* 通知库通过 JS 建立的控件也遵循当前皮肤，不覆盖成功/错误图标的语义色。 */
+.swal2-popup { --swal2-confirm-button-background-color: var(--primary-color); }
+.swal2-confirm { background-color: var(--primary-color) !important; }
