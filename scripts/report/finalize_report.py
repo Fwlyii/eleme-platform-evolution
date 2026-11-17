@@ -16,6 +16,7 @@ from docx.oxml.ns import qn
 
 import base_report as base
 from appendices import api_appendix, closing_index, dto_appendix, evidence_appendix, mask_java, schema_appendix, test_appendix
+from render_latex import compile_latex_pdf
 from review_notes import review_blocks
 
 
@@ -316,13 +317,7 @@ def main():
     (ASSETS / 'inventory.json').write_text(json.dumps(manifest, ensure_ascii=False, indent=2))
     base.generate_docx(blocks)
     word_navigation()
-    base.generate_pdf(blocks)
-    html_file = base.OUT_HTML
-    text = html_file.read_text()
-    text = text.replace('.code-wrap { margin: 8px 0 12px 0; break-inside: avoid; }', '.code-wrap { margin: 8px 0 12px 0; break-inside: auto; }')
-    text = text.replace('word-break: break-all;', 'overflow-wrap: anywhere; word-break: break-word;')
-    text = text.replace('word-break: break-word;', 'overflow-wrap: anywhere; word-break: break-word;')
-    html_file.write_text(text)
+    compile_latex_pdf(blocks)
     summary = {'current': stats(base.OUT_DOCX), 'references': {file.stem: stats(file) for file in sorted((ROOT / 'guide').glob('*.docx'))}, 'pdf_pages': len(pypdf.PdfReader(base.OUT_PDF).pages), 'api_endpoints': len(api_inventory), 'test_methods': len(test_inventory)}
     (ASSETS / 'verification.json').write_text(json.dumps(summary, ensure_ascii=False, indent=2))
     print(json.dumps(summary, ensure_ascii=False, indent=2))

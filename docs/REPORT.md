@@ -16,7 +16,7 @@
 | 插图出现次数 | 80 | 86 |
 | 不同嵌入图片（当前按 SHA256 去重） | 80 | 84 |
 
-当前 PDF 为 137 页。篇幅超过参考指字符与中文说明量均达标，不要求页数相同；版心、字号和图表排列会影响页数。
+PDF 已切换为复用上游 `lightweight-takeout-platform` 仓库中的天津大学实验报告 LaTeX 模板（源码位于 `docs/source/`），由 Tectonic / XeLaTeX 编译生成。篇幅超过参考指字符与中文说明量均达标，不要求页数相同；版心、字号和图表排列会影响页数。
 
 ## 内容和证据
 
@@ -39,24 +39,21 @@
 
 比较口径保持一致：总字符数为 DOCX 正文段落加表格单元格字符，包含中文、英文、数字和代码，不能称为同等数量的汉字。另给出 XML 去重文本字符与纯汉字数，避免表格布局或源代码长度掩盖中文说明篇幅。图片同时统计插入次数与嵌入图像 SHA256 去重数。表格总数含代码框及双图排版表，不单独把该数字作为内容质量结论。
 
-Word 使用原生 Heading 1/2/3 与 TOC 目录域。首次打开、改正文或改封面后，在 Word 中更新全部域或右击目录更新，以计算 Word 自身的页码。PDF 目录页码按实际导出页数自动迭代核对。
+Word 使用原生 Heading 1/2/3 与 TOC 目录域。首次打开、改正文或改封面后，在 Word 中更新全部域或右击目录更新，以计算 Word 自身的页码。PDF 版的封面、罗马数字目录与章节交叉引用由 LaTeX（`docs/source/tjumain.tex`）在多轮编译中自动排版生成。
 
 ## 再生成
 
-图片、内容、图表渲染器和经过整理的运行证据均已保存到仓库，不依赖临时聊天中的图片数据。请先准备 Python 3.10 或以上、Node.js 与可运行的 Chrome/Chromium。示例依赖安装到临时目录，避免混入项目依赖：
+图片、内容、LaTeX 模板（`docs/source/`）、图表渲染器和经过整理的运行证据均已保存到仓库，不依赖临时聊天中的图片数据。请先准备 Python 3.10 或以上以及 Tectonic（或 XeLaTeX）。示例 Python 依赖安装到临时目录，避免混入项目依赖：
 
 ```bash
 python3 -m venv /tmp/eleme-report-venv
 /tmp/eleme-report-venv/bin/pip install -r scripts/report/requirements.txt
-npm install --prefix /tmp/eleme-report-node playwright@1.65.1
-export REPORT_PLAYWRIGHT=/tmp/eleme-report-node/node_modules/playwright
-export REPORT_CHROME=/opt/google/chrome/chrome
-export REPORT_NODE=node
+export REPORT_TECTONIC=/home/wenli/.local/share/course-report-tools/tectonic/tectonic
 /tmp/eleme-report-venv/bin/python scripts/report/finalize_report.py
 /tmp/eleme-report-venv/bin/python scripts/report/verify_report.py
 ```
 
-`REPORT_CHROME` 可改为本机 Chrome/Chromium 的实际路径。需要系统有中文字体，例如 Noto Sans CJK SC。现有图片无需重新渲染；修改图文后，可分别运行 `scripts/report/render_diagrams.mjs`、`render_extra_diagrams.mjs`、`render_batch3.mjs` 和 `render_evidence.mjs`，再生成文档。所有这些命令只生成本地报告，不调用业务写接口或发送邮件。
+也可在 `docs/source/` 目录直接运行 `tectonic -C tjumain.tex` 或 `xelatex tjumain.tex` 编译 PDF。现有图片无需重新渲染；修改图文后，可分别运行 `scripts/report/render_diagrams.mjs`、`render_extra_diagrams.mjs`、`render_batch3.mjs` 和 `render_evidence.mjs`（需 Node.js 与 Playwright/Chrome），再生成文档。所有这些命令只生成本地报告，不调用业务写接口或发送邮件。
 
 `finalize_report.py` 优先保留当前证据目录；在本次原始临时日志仍存在时，会读取该批日志更新摘要。本次日期与记录明确固定为 2026 年 11 月 17 日；未来重新验收时应采集新的日志并更新日期，不把旧记录冒充新验证。
 

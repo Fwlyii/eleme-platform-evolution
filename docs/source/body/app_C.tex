@@ -1,0 +1,318 @@
+\chapter{请求模型、返回模型与配置校验全集}
+
+本附录补充接口表中的数据对象定义，列出项目自有 Java record 的实际字段、类型与注解。@Valid 负责对象级联校验，RequestKeys.require 和领域方法另有业务校验，因此没有字段注解不等于无约束。record 数据载体不应与钱包充血领域聚合混为一谈。
+
+
+\section{Wallet\allowbreak Controller 中的数据契约}
+
+来源：backend/src/main/java/elm\_bk/wallet/controller/WalletController.java。以下字段按 Java 声明顺序列出；接口 JSON 字段名称与 record 分量名称对应，日期、金额和列表保留其真实类型。
+
+
+\begin{lstlisting}[caption={Wallet\allowbreak Controller.\allowbreak Money\allowbreak Request 的完整字段与校验注解}]
+record MoneyRequest(@NotNull BigDecimal amount, String requestKey)
+\end{lstlisting}
+
+\section{Virtual\allowbreak Wallet 中的数据契约}
+
+来源：backend/src/main/java/elm\_bk/wallet/domain/VirtualWallet.java。以下字段按 Java 声明顺序列出；接口 JSON 字段名称与 record 分量名称对应，日期、金额和列表保留其真实类型。
+
+
+\begin{lstlisting}[caption={Virtual\allowbreak Wallet.\allowbreak Debit 的完整字段与校验注解}]
+record Debit(BigDecimal borrowed, BigDecimal bonus)
+\end{lstlisting}
+
+\begin{lstlisting}[caption={Virtual\allowbreak Wallet.\allowbreak Withdrawal 的完整字段与校验注解}]
+record Withdrawal(BigDecimal received, BigDecimal fee, BigDecimal reclaimedBonus)
+\end{lstlisting}
+
+\section{Wallet\allowbreak Policy 中的数据契约}
+
+来源：backend/src/main/java/elm\_bk/wallet/domain/WalletPolicy.java。以下字段按 Java 声明顺序列出；接口 JSON 字段名称与 record 分量名称对应，日期、金额和列表保留其真实类型。
+
+
+\begin{lstlisting}[caption={Wallet\allowbreak Policy.\allowbreak Wallet\allowbreak Policy 的完整字段与校验注解}]
+record WalletPolicy(
+        @NotNull @DecimalMin("0.01") @DecimalMax("1000000") BigDecimal rechargeThreshold,
+        @NotNull @DecimalMin("0") @DecimalMax("1") BigDecimal rewardRate,
+        @NotNull @DecimalMin("0") @DecimalMax("0.5") BigDecimal withdrawalFeeRate,
+        @NotNull @DecimalMin("0") @DecimalMax("100000") BigDecimal memberCreditLimit,
+        @Min(0) @Max(365) int graceDays,
+        @NotNull @DecimalMin("0") @DecimalMax("0.01") BigDecimal dailyInterestRate)
+\end{lstlisting}
+
+\section{Wallet\allowbreak Repository 中的数据契约}
+
+来源：backend/src/main/java/elm\_bk/wallet/repository/WalletRepository.java。以下字段按 Java 声明顺序列出；接口 JSON 字段名称与 record 分量名称对应，日期、金额和列表保留其真实类型。
+
+
+\begin{lstlisting}[caption={Wallet\allowbreak Repository.\allowbreak Loan 的完整字段与校验注解}]
+record Loan(long id,String paymentKey,BigDecimal principal,BigDecimal outstanding,LocalDate borrowedOn,LocalDate dueDate,BigDecimal dailyRate,String status)
+\end{lstlisting}
+
+\begin{lstlisting}[caption={Wallet\allowbreak Repository.\allowbreak Transaction 的完整字段与校验注解}]
+record Transaction(long id, String businessKey, String type, Long fromWalletId, Long toWalletId,
+                              BigDecimal amount, BigDecimal fee, BigDecimal bonus, BigDecimal borrowed,
+                              Long orderId, String status, LocalDateTime createdAt)
+\end{lstlisting}
+
+\section{Wallet\allowbreak Service 中的数据契约}
+
+来源：backend/src/main/java/elm\_bk/wallet/service/WalletService.java。以下字段按 Java 声明顺序列出；接口 JSON 字段名称与 record 分量名称对应，日期、金额和列表保留其真实类型。
+
+
+\begin{lstlisting}[caption={Wallet\allowbreak Service.\allowbreak Snapshot 的完整字段与校验注解}]
+record Snapshot(VirtualWallet wallet, BigDecimal creditLimit, BigDecimal availableCredit, WalletPolicy policy)
+\end{lstlisting}
+
+\section{Points\allowbreak Controller 中的数据契约}
+
+来源：backend/src/main/java/elm\_bk/points/controller/PointsController.java。以下字段按 Java 声明顺序列出；接口 JSON 字段名称与 record 分量名称对应，日期、金额和列表保留其真实类型。
+
+
+\begin{lstlisting}[caption={Points\allowbreak Controller.\allowbreak Redemption\allowbreak Request 的完整字段与校验注解}]
+record RedemptionRequest(@Positive long productId, @Positive long addressId, String requestKey)
+\end{lstlisting}
+
+\section{Points\allowbreak Policy 中的数据契约}
+
+来源：backend/src/main/java/elm\_bk/points/domain/PointsPolicy.java。以下字段按 Java 声明顺序列出；接口 JSON 字段名称与 record 分量名称对应，日期、金额和列表保留其真实类型。
+
+
+\begin{lstlisting}[caption={Points\allowbreak Policy.\allowbreak Points\allowbreak Policy 的完整字段与校验注解}]
+record PointsPolicy(@Min(1) @Max(100000) int pointsPerYuan,
+                           @NotNull @DecimalMin("0") @DecimalMax("1") BigDecimal maxDiscountRate)
+\end{lstlisting}
+
+\section{Points\allowbreak Rule 中的数据契约}
+
+来源：backend/src/main/java/elm\_bk/points/domain/PointsRule.java。以下字段按 Java 声明顺序列出；接口 JSON 字段名称与 record 分量名称对应，日期、金额和列表保留其真实类型。
+
+
+\begin{lstlisting}[caption={Points\allowbreak Rule.\allowbreak Points\allowbreak Rule 的完整字段与校验注解}]
+record PointsRule(Long id,
+                         @NotBlank @Size(max=100) String name,
+                         @NotNull @Pattern(regexp="ORDER|REVIEW|ACTIVITY") String source,
+                         @NotNull @DecimalMin("0") @DecimalMax("1000") BigDecimal pointsPerYuan,
+                         @Min(0) @Max(1000000) int fixedPoints,
+                         @NotNull @DecimalMin("0") @DecimalMax("1000000") BigDecimal minimumAmount,
+                         @Min(1) @Max(3650) int validityDays,
+                         @Min(0) @Max(100000) int priority,
+                         LocalDateTime startsAt, LocalDateTime endsAt, boolean enabled)
+\end{lstlisting}
+
+\section{Points\allowbreak Event\allowbreak Repository 中的数据契约}
+
+来源：backend/src/main/java/elm\_bk/points/repository/PointsEventRepository.java。以下字段按 Java 声明顺序列出；接口 JSON 字段名称与 record 分量名称对应，日期、金额和列表保留其真实类型。
+
+
+\begin{lstlisting}[caption={Points\allowbreak Event\allowbreak Repository.\allowbreak Event 的完整字段与校验注解}]
+record Event(long id,long userId,String source,String eventKey,BigDecimal amount,String status,java.time.LocalDateTime createdAt)
+\end{lstlisting}
+
+\begin{lstlisting}[caption={Points\allowbreak Event\allowbreak Repository.\allowbreak Event\allowbreak Status 的完整字段与校验注解}]
+record EventStatus(long id, String eventKey, String status, int attempts, String lastError)
+\end{lstlisting}
+
+\section{Points\allowbreak Mall\allowbreak Repository 中的数据契约}
+
+来源：backend/src/main/java/elm\_bk/points/repository/PointsMallRepository.java。以下字段按 Java 声明顺序列出；接口 JSON 字段名称与 record 分量名称对应，日期、金额和列表保留其真实类型。
+
+
+\begin{lstlisting}[caption={Points\allowbreak Mall\allowbreak Repository.\allowbreak Product 的完整字段与校验注解}]
+record Product(Long id, @NotBlank @Size(max=100) String name, @Min(1) @Max(1000000) int pointsCost,
+                          @Min(0) @Max(1000000) int stock, boolean enabled)
+\end{lstlisting}
+
+\begin{lstlisting}[caption={Points\allowbreak Mall\allowbreak Repository.\allowbreak Redemption 的完整字段与校验注解}]
+record Redemption(long id, long productId, long addressId, String productName, int pointsCost,
+                             String addressSnapshot, java.time.LocalDateTime createdAt)
+\end{lstlisting}
+
+\section{Points\allowbreak Repository 中的数据契约}
+
+来源：backend/src/main/java/elm\_bk/points/repository/PointsRepository.java。以下字段按 Java 声明顺序列出；接口 JSON 字段名称与 record 分量名称对应，日期、金额和列表保留其真实类型。
+
+
+\begin{lstlisting}[caption={Points\allowbreak Repository.\allowbreak Frozen\allowbreak Batch 的完整字段与校验注解}]
+record FrozenBatch(long id,int amount,String source,String referenceKey,LocalDateTime expiresAt)
+\end{lstlisting}
+
+\begin{lstlisting}[caption={Points\allowbreak Repository.\allowbreak Batch 的完整字段与校验注解}]
+record Batch(long id, long userId, int remaining, LocalDateTime expiresAt, String source)
+\end{lstlisting}
+
+\begin{lstlisting}[caption={Points\allowbreak Repository.\allowbreak Operation 的完整字段与校验注解}]
+record Operation(long id, String kind, int pointsDelta, String description, LocalDateTime createdAt)
+\end{lstlisting}
+
+\section{Points\allowbreak Service 中的数据契约}
+
+来源：backend/src/main/java/elm\_bk/points/service/PointsService.java。以下字段按 Java 声明顺序列出；接口 JSON 字段名称与 record 分量名称对应，日期、金额和列表保留其真实类型。
+
+
+\begin{lstlisting}[caption={Points\allowbreak Service.\allowbreak Snapshot 的完整字段与校验注解}]
+record Snapshot(long available,long expiringSoon,List<PointsRepository.Batch> batches,PointsPolicy policy,
+                           long frozen,long total,List<PointsRepository.FrozenBatch> frozenBatches)
+\end{lstlisting}
+
+\section{Loyalty\allowbreak Admin\allowbreak Controller 中的数据契约}
+
+来源：backend/src/main/java/elm\_bk/loyalty/controller/LoyaltyAdminController.java。以下字段按 Java 声明顺序列出；接口 JSON 字段名称与 record 分量名称对应，日期、金额和列表保留其真实类型。
+
+
+\begin{lstlisting}[caption={Loyalty\allowbreak Admin\allowbreak Controller.\allowbreak Settings 的完整字段与校验注解}]
+record Settings(LoyaltyPolicy loyalty,ExpiryWarningPolicy warning,EmailAlertPolicy email)
+\end{lstlisting}
+
+\section{Loyalty\allowbreak Controller 中的数据契约}
+
+来源：backend/src/main/java/elm\_bk/loyalty/controller/LoyaltyController.java。以下字段按 Java 声明顺序列出；接口 JSON 字段名称与 record 分量名称对应，日期、金额和列表保留其真实类型。
+
+
+\begin{lstlisting}[caption={Loyalty\allowbreak Controller.\allowbreak Purchase\allowbreak Request 的完整字段与校验注解}]
+record PurchaseRequest(@NotNull MembershipLevel level,@NotBlank String requestKey)
+\end{lstlisting}
+
+\begin{lstlisting}[caption={Loyalty\allowbreak Controller.\allowbreak Draw\allowbreak Request 的完整字段与校验注解}]
+record DrawRequest(@NotBlank String requestKey)
+\end{lstlisting}
+
+\begin{lstlisting}[caption={Loyalty\allowbreak Controller.\allowbreak Birthday\allowbreak Request 的完整字段与校验注解}]
+record BirthdayRequest(@NotNull @PastOrPresent LocalDate birthday)
+\end{lstlisting}
+
+\section{Expiry\allowbreak Warning\allowbreak Policy 中的数据契约}
+
+来源：backend/src/main/java/elm\_bk/loyalty/domain/ExpiryWarningPolicy.java。以下字段按 Java 声明顺序列出；接口 JSON 字段名称与 record 分量名称对应，日期、金额和列表保留其真实类型。
+
+
+\begin{lstlisting}[caption={Expiry\allowbreak Warning\allowbreak Policy.\allowbreak Expiry\allowbreak Warning\allowbreak Policy 的完整字段与校验注解}]
+record ExpiryWarningPolicy(boolean enabled,@Min(1) @Max(365) int daysAhead,
+                                  @Min(1) @Max(1440) int intervalMinutes,
+                                  @NotBlank @Size(max=300) String template)
+\end{lstlisting}
+
+\section{Loyalty\allowbreak Policy 中的数据契约}
+
+来源：backend/src/main/java/elm\_bk/loyalty/domain/LoyaltyPolicy.java。以下字段按 Java 声明顺序列出；接口 JSON 字段名称与 record 分量名称对应，日期、金额和列表保留其真实类型。
+
+
+\begin{lstlisting}[caption={Loyalty\allowbreak Policy.\allowbreak Loyalty\allowbreak Policy 的完整字段与校验注解}]
+record LoyaltyPolicy(@NotNull @Size(min=4,max=4) List<@NotNull @Valid Tier> tiers,
+                            @Min(1) @Max(3650) int rewardValidityDays,
+                            @Min(1) @Max(3650) int lotteryValidityDays,
+                            @NotNull @Size(min=1,max=100) List<@NotNull @Valid Prize> prizes)
+\end{lstlisting}
+
+\begin{lstlisting}[caption={Loyalty\allowbreak Policy.\allowbreak Tier 的完整字段与校验注解}]
+record Tier(@NotNull MembershipLevel level,@NotBlank @Size(max=30) String name,
+                       @NotNull @DecimalMin("0") @DecimalMax("100000") BigDecimal price,
+                       @NotNull @DecimalMin("0") @DecimalMax("1000000") BigDecimal creditLimit,
+                       @NotNull @DecimalMin("0") @DecimalMax("1000") BigDecimal pointsPerYuan,
+                       @Min(0) @Max(1000000) int signupPoints,@Min(0) @Max(100) int monthlyDraws,
+                       @Min(0) @Max(1000000) int behaviorPoints,@Min(0) @Max(1000000) int birthdayPoints)
+\end{lstlisting}
+
+\begin{lstlisting}[caption={Loyalty\allowbreak Policy.\allowbreak Prize 的完整字段与校验注解}]
+record Prize(@NotNull MembershipLevel level,@NotBlank @Size(max=100) String name,
+                        @Min(0) @Max(1000000) int points,
+                        @NotNull @DecimalMin("1") @DecimalMax("10") BigDecimal multiplier,
+                        @Min(1) @Max(10000) int probabilityBps)
+\end{lstlisting}
+
+\section{Promotion 中的数据契约}
+
+来源：backend/src/main/java/elm\_bk/loyalty/domain/Promotion.java。以下字段按 Java 声明顺序列出；接口 JSON 字段名称与 record 分量名称对应，日期、金额和列表保留其真实类型。
+
+
+\begin{lstlisting}[caption={Promotion.\allowbreak Promotion 的完整字段与校验注解}]
+record Promotion(Long id,@NotBlank @Size(max=100) String name,@NotNull @Size(max=500) String description,
+                        @NotNull MembershipLevel minimumLevel,
+                        @NotNull @DecimalMin("0") @DecimalMax("1000000") BigDecimal minimumAmount,
+                        @DecimalMin("0") @DecimalMax("1000000") BigDecimal maximumAmount,
+                        @NotNull @Size(max=100) List<@NotNull @Positive Long> foodIds,
+                        @NotNull @DecimalMin("1") @DecimalMax("100") BigDecimal multiplier,
+                        @Min(0) @Max(100000) int priority,LocalDateTime startsAt,LocalDateTime endsAt,boolean enabled)
+\end{lstlisting}
+
+\section{Loyalty\allowbreak Repository 中的数据契约}
+
+来源：backend/src/main/java/elm\_bk/loyalty/repository/LoyaltyRepository.java。以下字段按 Java 声明顺序列出；接口 JSON 字段名称与 record 分量名称对应，日期、金额和列表保留其真实类型。
+
+
+\begin{lstlisting}[caption={Loyalty\allowbreak Repository.\allowbreak Promotion\allowbreak Food 的完整字段与校验注解}]
+record PromotionFood(long id,long businessId,String foodName,BigDecimal foodPrice,String foodImg)
+\end{lstlisting}
+
+\begin{lstlisting}[caption={Loyalty\allowbreak Repository.\allowbreak Profile 的完整字段与校验注解}]
+record Profile(long userId,MembershipLevel level,LocalDate birthday,LocalDateTime expiresAt)
+\end{lstlisting}
+
+\begin{lstlisting}[caption={Loyalty\allowbreak Repository.\allowbreak Purchase 的完整字段与校验注解}]
+record Purchase(MembershipLevel level,BigDecimal amount,LocalDateTime expiresAt)
+\end{lstlisting}
+
+\begin{lstlisting}[caption={Loyalty\allowbreak Repository.\allowbreak Draw 的完整字段与校验注解}]
+record Draw(long id,String requestKey,String level,String prizeName,int pointsAwarded,LocalDateTime createdAt)
+\end{lstlisting}
+
+\section{Membership\allowbreak Service 中的数据契约}
+
+来源：backend/src/main/java/elm\_bk/loyalty/service/MembershipService.java。以下字段按 Java 声明顺序列出；接口 JSON 字段名称与 record 分量名称对应，日期、金额和列表保留其真实类型。
+
+
+\begin{lstlisting}[caption={Membership\allowbreak Service.\allowbreak Status 的完整字段与校验注解}]
+record Status(MembershipLevel level,LoyaltyPolicy.Tier tier,LocalDateTime expiresAt,LocalDate birthday,int remainingDraws,LoyaltyPolicy policy)
+\end{lstlisting}
+
+\section{Api\allowbreak Metrics 中的数据契约}
+
+来源：backend/src/main/java/elm\_bk/monitoring/ApiMetrics.java。以下字段按 Java 声明顺序列出；接口 JSON 字段名称与 record 分量名称对应，日期、金额和列表保留其真实类型。
+
+
+\begin{lstlisting}[caption={Api\allowbreak Metrics.\allowbreak Snapshot 的完整字段与校验注解}]
+record Snapshot(String endpoint, long totalRequests, long totalErrors, long tps, long peakTps,
+                           double averageTps, double errorRate, double averageLatencyMs, List<Long> history)
+\end{lstlisting}
+
+\section{Email\allowbreak Alert\allowbreak Policy 中的数据契约}
+
+来源：backend/src/main/java/elm\_bk/monitoring/EmailAlertPolicy.java。以下字段按 Java 声明顺序列出；接口 JSON 字段名称与 record 分量名称对应，日期、金额和列表保留其真实类型。
+
+
+\begin{lstlisting}[caption={Email\allowbreak Alert\allowbreak Policy.\allowbreak Email\allowbreak Alert\allowbreak Policy 的完整字段与校验注解}]
+record EmailAlertPolicy(boolean enabled,@NotEmpty @Size(max=10) List<@NotBlank @Email String> recipients,
+                               @NotBlank @Email String from)
+\end{lstlisting}
+
+\section{Monitoring\allowbreak Service 中的数据契约}
+
+来源：backend/src/main/java/elm\_bk/monitoring/MonitoringService.java。以下字段按 Java 声明顺序列出；接口 JSON 字段名称与 record 分量名称对应，日期、金额和列表保留其真实类型。
+
+
+\begin{lstlisting}[caption={Monitoring\allowbreak Service.\allowbreak Rule 的完整字段与校验注解}]
+record Rule(@NotBlank @Size(max=200) String endpoint, @NotBlank String metric,
+                       @DecimalMin("0") @DecimalMax("1000000") double threshold,
+                       @Min(1) @Max(86400) int cooldownSeconds, boolean enabled)
+\end{lstlisting}
+
+\begin{lstlisting}[caption={Monitoring\allowbreak Service.\allowbreak Alert 的完整字段与校验注解}]
+record Alert(Instant time, String endpoint, String metric, double actual, double threshold)
+\end{lstlisting}
+
+\begin{lstlisting}[caption={Monitoring\allowbreak Service.\allowbreak Dashboard 的完整字段与校验注解}]
+record Dashboard(Instant time, List<ApiMetrics.Snapshot> endpoints, List<Alert> alerts, List<Rule> rules)
+\end{lstlisting}
+
+\section{Evolution\allowbreak Admin\allowbreak Controller 中的数据契约}
+
+来源：backend/src/main/java/elm\_bk/evolution/EvolutionAdminController.java。以下字段按 Java 声明顺序列出；接口 JSON 字段名称与 record 分量名称对应，日期、金额和列表保留其真实类型。
+
+
+\begin{lstlisting}[caption={Evolution\allowbreak Admin\allowbreak Controller.\allowbreak Policies 的完整字段与校验注解}]
+record Policies(WalletPolicy wallet, PointsPolicy points)
+\end{lstlisting}
+
+\begin{lstlisting}[caption={Evolution\allowbreak Admin\allowbreak Controller.\allowbreak Rule\allowbreak Request 的完整字段与校验注解}]
+record RuleRequest(@jakarta.validation.constraints.NotNull @Size(max=100) List<@Valid Rule> rules)
+\end{lstlisting}

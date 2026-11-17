@@ -1,0 +1,138 @@
+\chapter{代码重构、设计原则与设计模式实践}
+
+\section{演进重构总体策略与前后对比}
+
+遵循《代码重构》与《阿里巴巴 Java 开发手册》对高内聚、低耦合、可测试、可演进工程的规范要求，我们对饿了吧 1.0 基线代码进行了依赖诊断与边界整理：将原本混杂在根目录与旧工程路径中的代码统一规整至 backend/、frontend/、docs/、scripts/ 标准结构，消除重复控制器与硬编码演示参数，并将核心演进能力按领域边界拆分为 wallet、points、loyalty、monitoring、evolution 五个高内聚包。
+
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\linewidth,height=0.68\textheight,keepaspectratio]{../report-assets/diagrams/diag-refactoring-before-after.png}
+\caption{演进重构前后依赖结构与分层解耦对比图}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\linewidth,height=0.68\textheight,keepaspectratio]{../report-assets/diagrams/diag-class-domain-overview.png}
+\caption{平台演进后端六大业务包与核心组件依赖全景图}
+\end{figure}
+
+本次重构坚持“防腐兼容、核心收敛、增量可控”三原则：对外部客户端仍在使用的旧资产接口（/api/v1/assets/*），保留 AssetController 与 AssetService 作为轻量适配器委托至新域服务，确保原有基线测试用例与前端页面零中断；而对于所有订单支付、取消、超时关闭、配送完成后的资金积分变更，一律废除旧服务中的散落实现，强制收敛至唯一事务门面 OrderSettlementService。
+
+
+后端代表性测试以附录 D 的实际测试类、方法与本次 JUnit XML 对照为准；该附录记录领域资金校验、批次退款、并发抽奖、缓存竞态及监控窗口等断言。
+
+
+\section{面向对象设计原则（SOLID）落地方案}
+
+本次开发将面向对象设计原则系统性贯彻到后端领域建模与前端组件解耦中，下表列出六大核心原则在本项目中的具体落地点与反例规避策略：
+
+
+{
+\small
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.25}
+\begin{longtable}{L{0.16\linewidth}L{0.22\linewidth}L{0.24\linewidth}L{0.28\linewidth}}
+\toprule
+\textbf{设计原则} & \textbf{核心工程含义} & \textbf{在本项目中的落地类 /\allowbreak  模块} & \textbf{规避的反模式} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{设计原则} & \textbf{核心工程含义} & \textbf{在本项目中的落地类 /\allowbreak  模块} & \textbf{规避的反模式} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+单一职责原则 (\allowbreak SRP) & 每个类/\allowbreak 服务只承担单一维度的变化原因 & Wallet\allowbreak Service（锁序与仓储协调）、Virtual\allowbreak Wallet（资金数学与不变量）、Points\allowbreak Mall\allowbreak Service（兑换库存与地址快照）、Points\allowbreak Event\allowbreak Service（Outbox 事件投递） & 避免出现数千行的上帝 Order\allowbreak Service\allowbreak Impl \\
+开闭原则 (\allowbreak OCP) & 对扩展开放，对修改关闭 & elm\_\allowbreak bk.\allowbreak monitoring.\allowbreak Alert\allowbreak Condition（TPS/\allowbreak LATENCY\_\allowbreak MS/\allowbreak ERROR\_\allowbreak RATE）与 Alert\allowbreak Channel（Log/\allowbreak Site/\allowbreak Email）；Points\allowbreak Rule/\allowbreak Points\allowbreak Promotion 动态规则表 & 新增告警指标或邮件/\allowbreak 企微/\allowbreak 钉钉通知时无需改动 Monitoring\allowbreak Service 调度主循环 \\
+里氏替换原则 (\allowbreak LSP) & 子类/\allowbreak 接口实现可无缝替换父类型且不破坏契约 & 所有 Alert\allowbreak Channel 实现类均通过通道级 try-\allowbreak catch 隔离故障；Redis 缓存实现与直连回源路径向 Points\allowbreak Query\allowbreak Service 暴露一致 Snapshot 契约 & 避免某一通道抛出异常导致其余告警通道失效或主流程中断 \\
+接口隔离原则 (\allowbreak ISP) & 客户端不应被迫依赖不需要的接口方法 & 拆分 Points\allowbreak Query\allowbreak Service（高并发读）与 Points\allowbreak Service（写账务）、Loyalty\allowbreak Controller（用户活动）与 Loyalty\allowbreak Admin\allowbreak Controller（后台治理） & 避免后台运维权限方法混入普通顾客控制层引起越权面扩大 \\
+依赖倒置原则 (\allowbreak DIP) & 高层业务逻辑依赖抽象接口而非底层中间件细节 & Monitoring\allowbreak Service 仅注入 List<Alert\allowbreak Condition> 与 List<Alert\allowbreak Channel>；Points\allowbreak Event\allowbreak Service 通过开关解耦 Rabbit\allowbreak Template 与定时轮询 & 消除业务核心对特定 MQ 客户端或邮件 SDK 的强绑定 \\
+迪米特法则 \& 合成复用 & 最少知识原则，优先组合而非继承 & Order\allowbreak Settlement\allowbreak Service 不直接操作钱包字段与积分批次行，仅通过 Service 门面交互；Virtual\allowbreak Wallet 组合 Wallet\allowbreak Policy 值对象与 Withdrawal/\allowbreak Debit 记录 & 杜绝跨包直接修改底层表状态造成不变量被绕过 \\
+\end{longtable}
+}
+
+\section{核心设计模式应用剖析}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\linewidth,height=0.68\textheight,keepaspectratio]{../report-assets/diagrams/diag-refactoring-patterns.png}
+\caption{代码重构、SOLID 原则与设计模式全景映射图}
+\end{figure}
+
+{
+\small
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.25}
+\begin{longtable}{L{0.16\linewidth}L{0.22\linewidth}L{0.24\linewidth}L{0.28\linewidth}}
+\toprule
+\textbf{设计模式} & \textbf{在本项目中的具体实现类} & \textbf{解决的核心工程问题} & \textbf{关键代码协作机制} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{设计模式} & \textbf{在本项目中的具体实现类} & \textbf{解决的核心工程问题} & \textbf{关键代码协作机制} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+DDD 充血领域模型 & Virtual\allowbreak Wallet + Wallet\allowbreak Policy + Withdrawal /\allowbreak  Debit & 保证余额、奖励、冻款、透支、8位小数利息等财务状态始终满足非负与资金守恒不变量 & 业务方法修改状态后末尾统一调用 private verify(\allowbreak )；Service 只负责加锁、落库与审计 \\
+门面模式 (\allowbreak Facade) & Order\allowbreak Settlement\allowbreak Service & 统一订单支付、取消退款、收货解冻多模块联动的复杂协调入口 & 在单一 @\allowbreak Transactional 边界内按序锁 user\_\allowbreak asset $\rightarrow$ 积分 $\rightarrow$ 钱包 $\rightarrow$ 优惠券 $\rightarrow$ 写 Outbox \\
+策略模式 (\allowbreak Strategy) & Alert\allowbreak Condition、Points\allowbreak Rule 优先级匹配、Points\allowbreak Promotion 匹配器 & 将易变的监控判断指标、积分发奖公式、会员等级权益与组合促销规则解耦为可插拔策略 & Spring 自动收集所有 Alert\allowbreak Condition Bean；规则按 priority DESC 查询后选择首条匹配 \\
+观察者 /\allowbreak  发布订阅 & Alert\allowbreak Channel 多通道广播 + Rabbit\allowbreak MQ Direct Exchange & 实现告警多通道异步分派以及订单/\allowbreak 评价事件与积分入账的异步解耦 & Monitoring\allowbreak Service 触发后遍历 List<Alert\allowbreak Channel>；Points\allowbreak Event\allowbreak Service 提交后发布 AMQP 消息 \\
+事务发件箱 + 幂等键 & Points\allowbreak Event\allowbreak Service + points\_\allowbreak event + Request\allowbreak Keys & 防止本地数据库事务提交与 MQ 消息发送双写不一致，以及网络超时重放导致的重复入账 & 同事务落库 PENDING 事件，由 request\allowbreak Key /\allowbreak  event\allowbreak Key 唯一索引保证精确一次 \\
+适配器模式 (\allowbreak Adapter) & Asset\allowbreak Service /\allowbreak  Asset\allowbreak Controller & 向原饿了吧 1.0 前端旧测试或兼容路径提供统一资产视图 & 内部转发至 Wallet\allowbreak Service 与 Points\allowbreak Query\allowbreak Service，消除双份账本分叉 \\
+模板 /\allowbreak  过滤器链 & Api\allowbreak Metrics\allowbreak Filter (\allowbreak Once\allowbreak Per\allowbreak Request\allowbreak Filter) & 对全站 /\allowbreak api/\allowbreak  请求实现零侵入耗时采集与路由模板归并 & do\allowbreak Filter\allowbreak Internal 记录纳秒耗时与 HTTP 状态码，在 finally 中投递至 Api\allowbreak Metrics \\
+\end{longtable}
+}
+
+\begin{lstlisting}[caption={唯一结算门面与严格锁序关键实现（Order\allowbreak Settlement\allowbreak Service.\allowbreak java 节选）（原文）}]
+public void settlePayment(Order order, Long userId, String requestedMethod,
+                              Integer requestedPoints, Long couponId) {
+        String method = normalizePaymentMethod(requestedMethod);
+        boolean wallet = "wallet".equals(method);
+        int points = normalizePoints(requestedPoints);
+        BigDecimal orderAmount = zero(order.getOrderTotal());
+
+        UserCoupon coupon = validateCoupon(couponId, userId, order, orderAmount);
+        BigDecimal couponDiscount = couponDiscount(coupon, order, orderAmount);
+        BigDecimal afterCoupon = orderAmount.subtract(couponDiscount).max(BigDecimal.ZERO);
+        lockAssets(userId);
+        BigDecimal pointDiscount = pointsService.useForOrder(userId, order.getId(), points, afterCoupon);
+        BigDecimal payable = afterCoupon.subtract(pointDiscount)
+                .max(BigDecimal.ZERO).setScale(2, RoundingMode.HALF_UP);
+        deductWallet(order, userId, wallet, payable);
+        consumeCoupon(coupon, order.getId());
+
+        String storedMethod = wallet ? "WALLET" : "SIMULATED";
+        if (ordersMapper.updateOrderPayment(order.getId(), payable, storedMethod, points, wallet, userId) != 1) {
+            throw new APIException("支付记录保存失败，请重试");
+        }
+        order.setOrderTotal(payable);
+        order.setPointsUsed(points);
+        order.setWalletPaid(wallet);
+        order.setPaymentStatus("PAID");
+        pointsEvents.enqueue(userId,"ORDER","ORDER_REWARD:"+order.getId(),payable);
+    }
+\end{lstlisting}
+
+\section{架构防退化与安全边界约束}
+
+为避免后续多人协作或二次重构引入历史坏味道（如越权传参 userId、伪造前端兜底数据、魔法数字状态、硬编码路径等），仓库在 scripts/ 目录下固化了两道自动化门禁脚本：
+
+
+\begin{itemize}
+\item 1. scripts/check-architecture.sh：包含 18 条正则与语义防线，强制检查活跃前端页面不绕过统一接口服务、登录端角色经后端校验、禁止在接口失败时伪造成功数据或模拟商品、禁止生产代码残留 console.log 等。
+\item 2. scripts/check-repository.mjs：自动检查 README 与 docs/ 下所有 Markdown 相对链接有效性、docker-compose.demo.yml 挂载路径与端口回环绑定安全性、以及不允许出现开发者本机绝对路径。
+\end{itemize}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\linewidth,height=0.68\textheight,keepaspectratio]{../report-assets/diagrams/diag-frontend-role-guards.png}
+\caption{Vue 3 四端路由守卫、懒加载与统一接口契约图}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\linewidth,height=0.68\textheight,keepaspectratio]{../report-assets/diagrams/ev-arch-repo-check.png}
+\caption{仓库规范静态扫描与 18 条架构防退化校验实录}
+\end{figure}

@@ -1,0 +1,507 @@
+\chapter{数据一致性、索引与迁移审查}
+
+字段字典描述存储形式，本附录进一步说明各表为何拆分、业务键如何防重、哪些约束由数据库执行、哪些约束必须在服务层完成。逐表解释只使用当前 SQL 和仓储访问路径，避免把计划中的能力写成已经实现。
+
+
+\section{platform\_\allowbreak policy：全局策略配置与发布边界}
+
+以文本主键区分各个策略域，policy\_value 保存对应 Java record 的 JSON 表达。策略不是新增一列就能上线的新业务功能，读取方必须通过 PolicyRepository.get 指定目标类型与默认值。管理员更新先完成参数校验，再覆盖整份配置，因此应保存变更前快照以支持人工回退；监控规则生效还需替换内存列表。初始化标记也在本表，不能把 evolution\_initialized 当成普通可编辑钱包参数。
+
+
+{
+\small
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.25}
+\begin{longtable}{L{0.34\linewidth}L{0.60\linewidth}}
+\toprule
+\textbf{仓储源文件} & \textbf{与该表有关的 SQL /\allowbreak  调用语句（选择不同访问类型）} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{仓储源文件} & \textbf{与该表有关的 SQL /\allowbreak  调用语句（选择不同访问类型）} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+backend/\allowbreak src/\allowbreak main/\allowbreak java/\allowbreak elm\_\allowbreak bk/\allowbreak evolution/\allowbreak Policy\allowbreak Repository.\allowbreak java & var rows =\allowbreak  jdbc.\allowbreak query\allowbreak For\allowbreak List(\allowbreak "SELECT policy\_\allowbreak value FROM platform\_\allowbreak policy WHERE policy\_\allowbreak key=\allowbreak ?",\allowbreak  String.\allowbreak class,\allowbreak  key); \\
+backend/\allowbreak src/\allowbreak main/\allowbreak java/\allowbreak elm\_\allowbreak bk/\allowbreak evolution/\allowbreak Policy\allowbreak Repository.\allowbreak java & jdbc.\allowbreak update(\allowbreak "INSERT INTO platform\_\allowbreak policy(\allowbreak policy\_\allowbreak key,\allowbreak policy\_\allowbreak value) VALUES(\allowbreak ?,\allowbreak ?) " \\
+\end{longtable}
+}
+
+\section{virtual\_\allowbreak wallet：资金聚合根与账户身份}
+
+owner\_type 与 owner\_id 联合唯一，同一用户号与店铺号不会混成同一钱包。balance 包含 bonus，所以可提现本金必须以两者之差计算；frozen 独立于 balance，不应再次加入支付能力。读取个人快照也会计息并持久化，故此查询存在受控写入和行锁。interest 为八位小数，而多数金额为两位小数，这一精度差异必须保留到 JDBC 映射与导出中。
+
+
+{
+\small
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.25}
+\begin{longtable}{L{0.34\linewidth}L{0.60\linewidth}}
+\toprule
+\textbf{仓储源文件} & \textbf{与该表有关的 SQL /\allowbreak  调用语句（选择不同访问类型）} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{仓储源文件} & \textbf{与该表有关的 SQL /\allowbreak  调用语句（选择不同访问类型）} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+backend/\allowbreak src/\allowbreak main/\allowbreak java/\allowbreak elm\_\allowbreak bk/\allowbreak wallet/\allowbreak repository/\allowbreak Wallet\allowbreak Repository.\allowbreak java & var existing =\allowbreak  jdbc.\allowbreak query\allowbreak For\allowbreak List(\allowbreak "SELECT id FROM virtual\_\allowbreak wallet WHERE owner\_\allowbreak type=\allowbreak ? AND owner\_\allowbreak id=\allowbreak ?",\allowbreak  Long.\allowbreak class,\allowbreak  owner\allowbreak Type,\allowbreak  owner\allowbreak Id); \\
+backend/\allowbreak src/\allowbreak main/\allowbreak java/\allowbreak elm\_\allowbreak bk/\allowbreak wallet/\allowbreak repository/\allowbreak Wallet\allowbreak Repository.\allowbreak java & jdbc.\allowbreak update(\allowbreak "INSERT INTO virtual\_\allowbreak wallet(\allowbreak owner\_\allowbreak type,\allowbreak owner\_\allowbreak id,\allowbreak balance) VALUES(\allowbreak ?,\allowbreak ?,\allowbreak ?) " \\
+backend/\allowbreak src/\allowbreak main/\allowbreak java/\allowbreak elm\_\allowbreak bk/\allowbreak wallet/\allowbreak repository/\allowbreak Wallet\allowbreak Repository.\allowbreak java & return jdbc.\allowbreak query\allowbreak For\allowbreak Object(\allowbreak "SELECT id FROM virtual\_\allowbreak wallet WHERE owner\_\allowbreak type=\allowbreak ? AND owner\_\allowbreak id=\allowbreak ? FOR UPDATE",\allowbreak  \\
+backend/\allowbreak src/\allowbreak main/\allowbreak java/\allowbreak elm\_\allowbreak bk/\allowbreak wallet/\allowbreak repository/\allowbreak Wallet\allowbreak Repository.\allowbreak java & return jdbc.\allowbreak query\allowbreak For\allowbreak Object(\allowbreak "SELECT * FROM virtual\_\allowbreak wallet WHERE id=\allowbreak ? FOR UPDATE",\allowbreak  this:\allowbreak :\allowbreak wallet,\allowbreak  id); \\
+backend/\allowbreak src/\allowbreak main/\allowbreak java/\allowbreak elm\_\allowbreak bk/\allowbreak wallet/\allowbreak repository/\allowbreak Wallet\allowbreak Repository.\allowbreak java & return jdbc.\allowbreak query(\allowbreak "SELECT * FROM virtual\_\allowbreak wallet WHERE id IN (\allowbreak ?,\allowbreak ?) ORDER BY id FOR UPDATE",\allowbreak  this:\allowbreak :\allowbreak wallet,\allowbreak  first,\allowbreak  second); \\
+\end{longtable}
+}
+
+\section{wallet\_\allowbreak transaction：单流水双账户与幂等账证}
+
+一条记录同时保存 from\_wallet\_id 与 to\_wallet\_id，符合任务书推荐的双钱包信息单记录方案。外部充值没有平台出账钱包，提现也没有内部入账钱包，因此两侧外键允许空值。business\_key 与业务类型共同编码来源，发生超时重试时先锁钱包再查对应流水。订单支付状态从 FROZEN 变为 COMPLETED 或 REFUNDED，不能把状态更新算成第二笔支付。
+
+
+{
+\small
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.25}
+\begin{longtable}{L{0.34\linewidth}L{0.60\linewidth}}
+\toprule
+\textbf{仓储源文件} & \textbf{与该表有关的 SQL /\allowbreak  调用语句（选择不同访问类型）} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{仓储源文件} & \textbf{与该表有关的 SQL /\allowbreak  调用语句（选择不同访问类型）} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+backend/\allowbreak src/\allowbreak main/\allowbreak java/\allowbreak elm\_\allowbreak bk/\allowbreak wallet/\allowbreak repository/\allowbreak Wallet\allowbreak Repository.\allowbreak java & var rows =\allowbreak  jdbc.\allowbreak query(\allowbreak "SELECT * FROM wallet\_\allowbreak transaction WHERE business\_\allowbreak key=\allowbreak ?",\allowbreak  this:\allowbreak :\allowbreak transaction,\allowbreak  key); \\
+backend/\allowbreak src/\allowbreak main/\allowbreak java/\allowbreak elm\_\allowbreak bk/\allowbreak wallet/\allowbreak repository/\allowbreak Wallet\allowbreak Repository.\allowbreak java & var rows =\allowbreak  jdbc.\allowbreak query(\allowbreak "SELECT * FROM wallet\_\allowbreak transaction WHERE business\_\allowbreak key=\allowbreak ? FOR UPDATE",\allowbreak  this:\allowbreak :\allowbreak transaction,\allowbreak  key); \\
+backend/\allowbreak src/\allowbreak main/\allowbreak java/\allowbreak elm\_\allowbreak bk/\allowbreak wallet/\allowbreak repository/\allowbreak Wallet\allowbreak Repository.\allowbreak java & jdbc.\allowbreak update(\allowbreak "INSERT INTO wallet\_\allowbreak transaction(\allowbreak business\_\allowbreak key,\allowbreak type,\allowbreak from\_\allowbreak wallet\_\allowbreak id,\allowbreak to\_\allowbreak wallet\_\allowbreak id,\allowbreak amount,\allowbreak fee,\allowbreak bonus,\allowbreak borrowed,\allowbreak order\_\allowbreak id,\allowbreak status) " \\
+backend/\allowbreak src/\allowbreak main/\allowbreak java/\allowbreak elm\_\allowbreak bk/\allowbreak wallet/\allowbreak repository/\allowbreak Wallet\allowbreak Repository.\allowbreak java & jdbc.\allowbreak update(\allowbreak "UPDATE wallet\_\allowbreak transaction SET status=\allowbreak ? WHERE business\_\allowbreak key=\allowbreak ?",\allowbreak  status,\allowbreak  key); \\
+backend/\allowbreak src/\allowbreak main/\allowbreak java/\allowbreak elm\_\allowbreak bk/\allowbreak wallet/\allowbreak repository/\allowbreak Wallet\allowbreak Repository.\allowbreak java & return jdbc.\allowbreak query(\allowbreak "SELECT * FROM wallet\_\allowbreak transaction WHERE from\_\allowbreak wallet\_\allowbreak id=\allowbreak ? OR to\_\allowbreak wallet\_\allowbreak id=\allowbreak ? ORDER BY id DESC LIMIT ?",\allowbreak  \\
+\end{longtable}
+}
+
+\section{points\_\allowbreak account：积分账户锁与用户约束}
+
+这张表只有 user\_id 并不代表遗漏余额字段：可用余额来自批次 remaining 汇总，冻结积分来自冻结奖励表汇总，账户行承担用户存在性与串行化支点。批次汇总避免同时维护可用、总分、冻结三个冗余数字后发生漂移。旧 user\_asset 中的积分首次访问时迁入批次，迁移步骤必须受同一用户锁保护，否则并发首次查询会重复导入。
+
+
+{
+\small
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.25}
+\begin{longtable}{L{0.34\linewidth}L{0.60\linewidth}}
+\toprule
+\textbf{仓储源文件} & \textbf{与该表有关的 SQL /\allowbreak  调用语句（选择不同访问类型）} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{仓储源文件} & \textbf{与该表有关的 SQL /\allowbreak  调用语句（选择不同访问类型）} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+backend/\allowbreak src/\allowbreak main/\allowbreak java/\allowbreak elm\_\allowbreak bk/\allowbreak points/\allowbreak repository/\allowbreak Points\allowbreak Repository.\allowbreak java & jdbc.\allowbreak update(\allowbreak "INSERT INTO points\_\allowbreak account(\allowbreak user\_\allowbreak id) VALUES(\allowbreak ?) ON DUPLICATE KEY UPDATE user\_\allowbreak id=\allowbreak VALUES(\allowbreak user\_\allowbreak id)",\allowbreak  user\allowbreak Id); \\
+backend/\allowbreak src/\allowbreak main/\allowbreak java/\allowbreak elm\_\allowbreak bk/\allowbreak points/\allowbreak repository/\allowbreak Points\allowbreak Repository.\allowbreak java & jdbc.\allowbreak query\allowbreak For\allowbreak Object(\allowbreak "SELECT user\_\allowbreak id FROM points\_\allowbreak account WHERE user\_\allowbreak id=\allowbreak ? FOR UPDATE",\allowbreak  Long.\allowbreak class,\allowbreak  user\allowbreak Id); \\
+\end{longtable}
+}
+
+\section{points\_\allowbreak batch：批次有效期与最早到期优先}
+
+original\_points 记录原始发放量，remaining 表示当前可用量，expires\_at 决定其是否参与抵扣。用户与过期时间的联合索引支撑最早到期排序，相同时间用 id 打破平局。reference\_key 的唯一性给奖励发放增加数据库兜底。退款不能简单生成新的三十天批次，必须通过分配表找回原批次并检查其是否仍然有效。
+
+
+{
+\small
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.25}
+\begin{longtable}{L{0.34\linewidth}L{0.60\linewidth}}
+\toprule
+\textbf{仓储源文件} & \textbf{与该表有关的 SQL /\allowbreak  调用语句（选择不同访问类型）} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{仓储源文件} & \textbf{与该表有关的 SQL /\allowbreak  调用语句（选择不同访问类型）} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+backend/\allowbreak src/\allowbreak main/\allowbreak java/\allowbreak elm\_\allowbreak bk/\allowbreak points/\allowbreak repository/\allowbreak Points\allowbreak Repository.\allowbreak java & return jdbc.\allowbreak query(\allowbreak "SELECT * FROM points\_\allowbreak batch WHERE user\_\allowbreak id=\allowbreak ? AND remaining>0 ORDER BY expires\_\allowbreak at,\allowbreak id FOR UPDATE",\allowbreak  \\
+backend/\allowbreak src/\allowbreak main/\allowbreak java/\allowbreak elm\_\allowbreak bk/\allowbreak points/\allowbreak repository/\allowbreak Points\allowbreak Repository.\allowbreak java & jdbc.\allowbreak update(\allowbreak "INSERT INTO points\_\allowbreak batch(\allowbreak user\_\allowbreak id,\allowbreak original\_\allowbreak points,\allowbreak remaining,\allowbreak expires\_\allowbreak at,\allowbreak source,\allowbreak reference\_\allowbreak key) VALUES(\allowbreak ?,\allowbreak ?,\allowbreak ?,\allowbreak ?,\allowbreak ?,\allowbreak ?)",\allowbreak  \\
+backend/\allowbreak src/\allowbreak main/\allowbreak java/\allowbreak elm\_\allowbreak bk/\allowbreak points/\allowbreak repository/\allowbreak Points\allowbreak Repository.\allowbreak java & jdbc.\allowbreak update(\allowbreak "UPDATE points\_\allowbreak batch SET remaining=\allowbreak remaining+? WHERE id=\allowbreak ?",\allowbreak  delta,\allowbreak  batch\allowbreak Id); \\
+backend/\allowbreak src/\allowbreak main/\allowbreak java/\allowbreak elm\_\allowbreak bk/\allowbreak points/\allowbreak repository/\allowbreak Points\allowbreak Repository.\allowbreak java & + "AND (\allowbreak ? IS NULL OR EXISTS (\allowbreak SELECT 1 FROM points\_\allowbreak batch b WHERE b.\allowbreak user\_\allowbreak id=\allowbreak o.\allowbreak user\_\allowbreak id " \\
+backend/\allowbreak src/\allowbreak main/\allowbreak java/\allowbreak elm\_\allowbreak bk/\allowbreak points/\allowbreak repository/\allowbreak Points\allowbreak Repository.\allowbreak java & return jdbc.\allowbreak query\allowbreak For\allowbreak List(\allowbreak "SELECT user\_\allowbreak id FROM points\_\allowbreak batch WHERE remaining>0 AND expires\_\allowbreak at<=\allowbreak ? " \\
+\end{longtable}
+}
+
+\section{points\_\allowbreak operation：积分审计流水与来源查询}
+
+积分操作用带符号的 points\_delta 表达变化，但冻结奖励发放记录为 EARN，解冻使用 UNFREEZE 的零净变更，撤销则使用 REVOKE。因此审计总分不能只累加正向 EARN 再忽略冻结状态。联合唯一键保证同一用户同一类型同一 reference\_key 只落一次，kind 与 source 分工不同，source 来源筛选还需结合关联批次和业务键。
+
+
+{
+\small
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.25}
+\begin{longtable}{L{0.34\linewidth}L{0.60\linewidth}}
+\toprule
+\textbf{仓储源文件} & \textbf{与该表有关的 SQL /\allowbreak  调用语句（选择不同访问类型）} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{仓储源文件} & \textbf{与该表有关的 SQL /\allowbreak  调用语句（选择不同访问类型）} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+backend/\allowbreak src/\allowbreak main/\allowbreak java/\allowbreak elm\_\allowbreak bk/\allowbreak points/\allowbreak repository/\allowbreak Points\allowbreak Repository.\allowbreak java & var rows =\allowbreak  jdbc.\allowbreak query\allowbreak For\allowbreak List(\allowbreak "SELECT points\_\allowbreak delta FROM points\_\allowbreak operation WHERE user\_\allowbreak id=\allowbreak ? AND kind=\allowbreak ? AND reference\_\allowbreak key=\allowbreak ? FOR UPDATE",\allowbreak  \\
+backend/\allowbreak src/\allowbreak main/\allowbreak java/\allowbreak elm\_\allowbreak bk/\allowbreak points/\allowbreak repository/\allowbreak Points\allowbreak Repository.\allowbreak java & jdbc.\allowbreak update(\allowbreak "INSERT INTO points\_\allowbreak operation(\allowbreak user\_\allowbreak id,\allowbreak kind,\allowbreak reference\_\allowbreak key,\allowbreak points\_\allowbreak delta,\allowbreak description) VALUES(\allowbreak ?,\allowbreak ?,\allowbreak ?,\allowbreak ?,\allowbreak ?)",\allowbreak  \\
+backend/\allowbreak src/\allowbreak main/\allowbreak java/\allowbreak elm\_\allowbreak bk/\allowbreak points/\allowbreak repository/\allowbreak Points\allowbreak Repository.\allowbreak java & return jdbc.\allowbreak query(\allowbreak "SELECT o.\allowbreak * FROM points\_\allowbreak operation o WHERE o.\allowbreak user\_\allowbreak id=\allowbreak ? AND (\allowbreak ? IS NULL OR o.\allowbreak kind=\allowbreak ?) " \\
+\end{longtable}
+}
+
+\section{points\_\allowbreak allocation：抵扣来源追踪与原效期退款}
+
+联合主键允许一次订单扣减多个批次，每条 amount 是来自该批次的消费份额。取消订单时用同一 reference\_key 找到所有分配记录，将尚未过期批次的已扣份额恢复。分配记录是来源依据，不是第二份可用余额。外键只指向 batch\_id，用户一致性仍由仓储查询条件保证，不能因为有外键就略去 user\_id 约束。
+
+
+{
+\small
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.25}
+\begin{longtable}{L{0.34\linewidth}L{0.60\linewidth}}
+\toprule
+\textbf{仓储源文件} & \textbf{与该表有关的 SQL /\allowbreak  调用语句（选择不同访问类型）} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{仓储源文件} & \textbf{与该表有关的 SQL /\allowbreak  调用语句（选择不同访问类型）} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+backend/\allowbreak src/\allowbreak main/\allowbreak java/\allowbreak elm\_\allowbreak bk/\allowbreak points/\allowbreak repository/\allowbreak Points\allowbreak Repository.\allowbreak java & return jdbc.\allowbreak query(\allowbreak "SELECT b.\allowbreak id,\allowbreak b.\allowbreak user\_\allowbreak id,\allowbreak a.\allowbreak amount AS remaining,\allowbreak b.\allowbreak expires\_\allowbreak at,\allowbreak b.\allowbreak source FROM points\_\allowbreak allocation a " \\
+backend/\allowbreak src/\allowbreak main/\allowbreak java/\allowbreak elm\_\allowbreak bk/\allowbreak points/\allowbreak repository/\allowbreak Points\allowbreak Repository.\allowbreak java & jdbc.\allowbreak update(\allowbreak "INSERT INTO points\_\allowbreak allocation(\allowbreak user\_\allowbreak id,\allowbreak reference\_\allowbreak key,\allowbreak batch\_\allowbreak id,\allowbreak amount) VALUES(\allowbreak ?,\allowbreak ?,\allowbreak ?,\allowbreak ?)",\allowbreak  \\
+\end{longtable}
+}
+
+\section{points\_\allowbreak rule：获分规则版本与匹配次序}
+
+source 指定订单、评价或签到等来源，points\_per\_yuan 与 fixed\_points 分别承担浮动与固定发分。查询按优先级返回后，事件处理选取第一个满足启用、起止时间与最低金额的规则，不能理解成全部规则累加。规则时间按事件 createdAt 评估，发分有效期在执行时生成，因此延迟事件与实时事件的有效期语义需要在运营解释中区分。
+
+
+{
+\small
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.25}
+\begin{longtable}{L{0.34\linewidth}L{0.60\linewidth}}
+\toprule
+\textbf{仓储源文件} & \textbf{与该表有关的 SQL /\allowbreak  调用语句（选择不同访问类型）} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{仓储源文件} & \textbf{与该表有关的 SQL /\allowbreak  调用语句（选择不同访问类型）} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+backend/\allowbreak src/\allowbreak main/\allowbreak java/\allowbreak elm\_\allowbreak bk/\allowbreak points/\allowbreak repository/\allowbreak Points\allowbreak Repository.\allowbreak java & return jdbc.\allowbreak query(\allowbreak "SELECT * FROM points\_\allowbreak rule ORDER BY priority DESC,\allowbreak id",\allowbreak  this:\allowbreak :\allowbreak rule); \\
+backend/\allowbreak src/\allowbreak main/\allowbreak java/\allowbreak elm\_\allowbreak bk/\allowbreak points/\allowbreak repository/\allowbreak Points\allowbreak Repository.\allowbreak java & jdbc.\allowbreak update(\allowbreak "INSERT INTO points\_\allowbreak rule(\allowbreak name,\allowbreak source,\allowbreak points\_\allowbreak per\_\allowbreak yuan,\allowbreak fixed\_\allowbreak points,\allowbreak minimum\_\allowbreak amount,\allowbreak validity\_\allowbreak days,\allowbreak priority,\allowbreak starts\_\allowbreak at,\allowbreak ends\_\allowbreak at,\allowbreak enabled) " \\
+backend/\allowbreak src/\allowbreak main/\allowbreak java/\allowbreak elm\_\allowbreak bk/\allowbreak points/\allowbreak repository/\allowbreak Points\allowbreak Repository.\allowbreak java & if (\allowbreak jdbc.\allowbreak update(\allowbreak "UPDATE points\_\allowbreak rule SET name=\allowbreak ?,\allowbreak source=\allowbreak ?,\allowbreak points\_\allowbreak per\_\allowbreak yuan=\allowbreak ?,\allowbreak fixed\_\allowbreak points=\allowbreak ?,\allowbreak minimum\_\allowbreak amount=\allowbreak ?,\allowbreak " \\
+backend/\allowbreak src/\allowbreak main/\allowbreak java/\allowbreak elm\_\allowbreak bk/\allowbreak points/\allowbreak repository/\allowbreak Points\allowbreak Repository.\allowbreak java & if (\allowbreak jdbc.\allowbreak update(\allowbreak "DELETE FROM points\_\allowbreak rule WHERE id=\allowbreak ?",\allowbreak  id) !=\allowbreak  1) throw new elm\_\allowbreak bk.\allowbreak exception.\allowbreak APIException(\allowbreak "积分规则不存在"); \\
+\end{longtable}
+}
+
+\section{points\_\allowbreak event：本地事务发件箱与有限重试}
+
+PENDING 表示待处理，DONE 表示已处理，FAILED 表示达到失败上限。实际实现没有 RETRYING 状态：失败后在未满十次时仍保持 PENDING，把 next\_attempt\_at 推迟五秒；达到上限转 FAILED。成功发布 MQ 后推迟三十秒再允许数据库调度兜底。人工 retry 仅将 FAILED 重置为 PENDING，重复调用已完成事件不会再次发奖。
+
+
+{
+\small
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.25}
+\begin{longtable}{L{0.34\linewidth}L{0.60\linewidth}}
+\toprule
+\textbf{仓储源文件} & \textbf{与该表有关的 SQL /\allowbreak  调用语句（选择不同访问类型）} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{仓储源文件} & \textbf{与该表有关的 SQL /\allowbreak  调用语句（选择不同访问类型）} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+backend/\allowbreak src/\allowbreak main/\allowbreak java/\allowbreak elm\_\allowbreak bk/\allowbreak points/\allowbreak repository/\allowbreak Points\allowbreak Event\allowbreak Repository.\allowbreak java & if(\allowbreak jdbc.\allowbreak query\allowbreak For\allowbreak Object(\allowbreak "SELECT COUNT(\allowbreak *) FROM points\_\allowbreak event WHERE event\_\allowbreak key=\allowbreak ?",\allowbreak Integer.\allowbreak class,\allowbreak key)>0)return; \\
+backend/\allowbreak src/\allowbreak main/\allowbreak java/\allowbreak elm\_\allowbreak bk/\allowbreak points/\allowbreak repository/\allowbreak Points\allowbreak Event\allowbreak Repository.\allowbreak java & jdbc.\allowbreak update(\allowbreak "INSERT IGNORE INTO points\_\allowbreak event(\allowbreak event\_\allowbreak key,\allowbreak user\_\allowbreak id,\allowbreak source,\allowbreak amount) VALUES(\allowbreak ?,\allowbreak ?,\allowbreak ?,\allowbreak ?)",\allowbreak  key,\allowbreak  user\allowbreak Id,\allowbreak  source,\allowbreak  amount); \\
+backend/\allowbreak src/\allowbreak main/\allowbreak java/\allowbreak elm\_\allowbreak bk/\allowbreak points/\allowbreak repository/\allowbreak Points\allowbreak Event\allowbreak Repository.\allowbreak java & var rows =\allowbreak  jdbc.\allowbreak query\allowbreak For\allowbreak List(\allowbreak "SELECT id FROM points\_\allowbreak event WHERE status=\allowbreak 'PENDING' AND attempts<10 AND next\_\allowbreak attempt\_\allowbreak at<=\allowbreak CURRENT\_\allowbreak TIMESTAMP ORDER BY id LIMIT 1",\allowbreak  Long.\allowbreak class); \\
+backend/\allowbreak src/\allowbreak main/\allowbreak java/\allowbreak elm\_\allowbreak bk/\allowbreak points/\allowbreak repository/\allowbreak Points\allowbreak Event\allowbreak Repository.\allowbreak java & return jdbc.\allowbreak query\allowbreak For\allowbreak Object(\allowbreak "SELECT * FROM points\_\allowbreak event WHERE id=\allowbreak ? FOR UPDATE",\allowbreak  (\allowbreak row,\allowbreak  index) -\allowbreak > \\
+backend/\allowbreak src/\allowbreak main/\allowbreak java/\allowbreak elm\_\allowbreak bk/\allowbreak points/\allowbreak repository/\allowbreak Points\allowbreak Event\allowbreak Repository.\allowbreak java & jdbc.\allowbreak update(\allowbreak "UPDATE points\_\allowbreak event SET status=\allowbreak 'DONE',\allowbreak last\_\allowbreak error=\allowbreak NULL WHERE id=\allowbreak ?",\allowbreak  id); \\
+\end{longtable}
+}
+
+\section{points\_\allowbreak product：兑换商品与库存竞争}
+
+库存扣减采用带 stock>0 与 enabled 条件的原子 SQL 更新，事务受影响行数为零则业务失败，不能在 Java 中先读库存再无条件减一。商品目录和兑换历史分开，历史保留 product\_name 与 points\_cost 快照。因此管理员改名或改价不会改变已兑换订单内容；下架只影响新兑换，不应从历史中删除兑换凭证。
+
+
+{
+\small
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.25}
+\begin{longtable}{L{0.34\linewidth}L{0.60\linewidth}}
+\toprule
+\textbf{仓储源文件} & \textbf{与该表有关的 SQL /\allowbreak  调用语句（选择不同访问类型）} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{仓储源文件} & \textbf{与该表有关的 SQL /\allowbreak  调用语句（选择不同访问类型）} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+backend/\allowbreak src/\allowbreak main/\allowbreak java/\allowbreak elm\_\allowbreak bk/\allowbreak points/\allowbreak repository/\allowbreak Points\allowbreak Mall\allowbreak Repository.\allowbreak java & return jdbc.\allowbreak query(\allowbreak "SELECT * FROM points\_\allowbreak product WHERE enabled=\allowbreak TRUE OR ?=\allowbreak TRUE ORDER BY id",\allowbreak  \\
+backend/\allowbreak src/\allowbreak main/\allowbreak java/\allowbreak elm\_\allowbreak bk/\allowbreak points/\allowbreak repository/\allowbreak Points\allowbreak Mall\allowbreak Repository.\allowbreak java & jdbc.\allowbreak update(\allowbreak "INSERT INTO points\_\allowbreak product(\allowbreak name,\allowbreak points\_\allowbreak cost,\allowbreak stock,\allowbreak enabled) VALUES(\allowbreak ?,\allowbreak ?,\allowbreak ?,\allowbreak ?)",\allowbreak  \\
+backend/\allowbreak src/\allowbreak main/\allowbreak java/\allowbreak elm\_\allowbreak bk/\allowbreak points/\allowbreak repository/\allowbreak Points\allowbreak Mall\allowbreak Repository.\allowbreak java & \} else if (\allowbreak jdbc.\allowbreak update(\allowbreak "UPDATE points\_\allowbreak product SET name=\allowbreak ?,\allowbreak points\_\allowbreak cost=\allowbreak ?,\allowbreak stock=\allowbreak ?,\allowbreak enabled=\allowbreak ? WHERE id=\allowbreak ?",\allowbreak  \\
+backend/\allowbreak src/\allowbreak main/\allowbreak java/\allowbreak elm\_\allowbreak bk/\allowbreak points/\allowbreak repository/\allowbreak Points\allowbreak Mall\allowbreak Repository.\allowbreak java & jdbc.\allowbreak update(\allowbreak "UPDATE points\_\allowbreak product SET enabled=\allowbreak FALSE WHERE id=\allowbreak ?",\allowbreak  id); \\
+backend/\allowbreak src/\allowbreak main/\allowbreak java/\allowbreak elm\_\allowbreak bk/\allowbreak points/\allowbreak repository/\allowbreak Points\allowbreak Mall\allowbreak Repository.\allowbreak java & var rows =\allowbreak  jdbc.\allowbreak query(\allowbreak "SELECT * FROM points\_\allowbreak product WHERE id=\allowbreak ? FOR UPDATE",\allowbreak  (\allowbreak row,\allowbreak  index) -\allowbreak > \\
+\end{longtable}
+}
+
+\section{points\_\allowbreak redemption：兑换幂等凭证与地址快照}
+
+user\_id 与 request\_key 联合唯一，不同用户可以使用相同请求键。商品和地址 ID 用于定位下单对象，而 product\_name、points\_cost、address\_snapshot 是下单时的不可变事实。校验地址归属必须发生在当前用户上下文，不能信任前端传入地址而绕过拥有者检查。重试是否代表同一意图还要比较相关参数，审计应同时保留请求与返回凭证。
+
+
+{
+\small
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.25}
+\begin{longtable}{L{0.34\linewidth}L{0.60\linewidth}}
+\toprule
+\textbf{仓储源文件} & \textbf{与该表有关的 SQL /\allowbreak  调用语句（选择不同访问类型）} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{仓储源文件} & \textbf{与该表有关的 SQL /\allowbreak  调用语句（选择不同访问类型）} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+backend/\allowbreak src/\allowbreak main/\allowbreak java/\allowbreak elm\_\allowbreak bk/\allowbreak points/\allowbreak repository/\allowbreak Points\allowbreak Mall\allowbreak Repository.\allowbreak java & var rows =\allowbreak  jdbc.\allowbreak query(\allowbreak "SELECT id,\allowbreak product\_\allowbreak id,\allowbreak address\_\allowbreak id,\allowbreak product\_\allowbreak name,\allowbreak points\_\allowbreak cost,\allowbreak address\_\allowbreak snapshot,\allowbreak created\_\allowbreak at FROM points\_\allowbreak redemption " \\
+backend/\allowbreak src/\allowbreak main/\allowbreak java/\allowbreak elm\_\allowbreak bk/\allowbreak points/\allowbreak repository/\allowbreak Points\allowbreak Mall\allowbreak Repository.\allowbreak java & jdbc.\allowbreak update(\allowbreak "INSERT INTO points\_\allowbreak redemption(\allowbreak user\_\allowbreak id,\allowbreak product\_\allowbreak id,\allowbreak address\_\allowbreak id,\allowbreak product\_\allowbreak name,\allowbreak points\_\allowbreak cost,\allowbreak request\_\allowbreak key,\allowbreak address\_\allowbreak snapshot) VALUES(\allowbreak ?,\allowbreak ?,\allowbreak ?,\allowbreak ?,\allowbreak ?,\allowbreak ?,\allowbreak ?)",\allowbreak  \\
+backend/\allowbreak src/\allowbreak main/\allowbreak java/\allowbreak elm\_\allowbreak bk/\allowbreak points/\allowbreak repository/\allowbreak Points\allowbreak Mall\allowbreak Repository.\allowbreak java & return jdbc.\allowbreak query(\allowbreak "SELECT * FROM points\_\allowbreak redemption WHERE user\_\allowbreak id=\allowbreak ? ORDER BY id DESC LIMIT 100",\allowbreak  (\allowbreak row,\allowbreak  index) -\allowbreak > \\
+\end{longtable}
+}
+
+\section{loyalty\_\allowbreak profile：会员等级与生日档案}
+
+该表保存会员等级与生日，会员截止时间还通过旧资产模型读取，不能臆造本表存在 expires\_at 列。activeLevel 会考虑是否到期，到期后即使数据库仍保留高等级文本，实时权益也应按普通等级解释。生日字段为 DATE，不含时刻与时区。后台修改权益表只改变策略，不直接为所有用户重新购买会员。
+
+
+{
+\small
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.25}
+\begin{longtable}{L{0.34\linewidth}L{0.60\linewidth}}
+\toprule
+\textbf{仓储源文件} & \textbf{与该表有关的 SQL /\allowbreak  调用语句（选择不同访问类型）} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{仓储源文件} & \textbf{与该表有关的 SQL /\allowbreak  调用语句（选择不同访问类型）} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+backend/\allowbreak src/\allowbreak main/\allowbreak java/\allowbreak elm\_\allowbreak bk/\allowbreak loyalty/\allowbreak repository/\allowbreak Loyalty\allowbreak Repository.\allowbreak java & var rows=\allowbreak jdbc.\allowbreak query(\allowbreak "SELECT p.\allowbreak *,\allowbreak a.\allowbreak membership\_\allowbreak expire FROM loyalty\_\allowbreak profile p LEFT JOIN user\_\allowbreak asset a ON a.\allowbreak user\_\allowbreak id=\allowbreak p.\allowbreak user\_\allowbreak id " \\
+backend/\allowbreak src/\allowbreak main/\allowbreak java/\allowbreak elm\_\allowbreak bk/\allowbreak loyalty/\allowbreak repository/\allowbreak Loyalty\allowbreak Repository.\allowbreak java & jdbc.\allowbreak update(\allowbreak "INSERT INTO loyalty\_\allowbreak profile(\allowbreak user\_\allowbreak id,\allowbreak membership\_\allowbreak level) VALUES(\allowbreak ?,\allowbreak ?) ON DUPLICATE KEY UPDATE user\_\allowbreak id=\allowbreak VALUES(\allowbreak user\_\allowbreak id)",\allowbreak user\allowbreak Id,\allowbreak profile(\allowbreak user\allowbreak Id,\allowbreak false).level(\allowbreak ).name(\allowbreak )); \\
+backend/\allowbreak src/\allowbreak main/\allowbreak java/\allowbreak elm\_\allowbreak bk/\allowbreak loyalty/\allowbreak repository/\allowbreak Loyalty\allowbreak Repository.\allowbreak java & jdbc.\allowbreak update(\allowbreak "UPDATE loyalty\_\allowbreak profile SET membership\_\allowbreak level=\allowbreak ? WHERE user\_\allowbreak id=\allowbreak ?",\allowbreak level.\allowbreak name(\allowbreak ),\allowbreak user\allowbreak Id); \\
+backend/\allowbreak src/\allowbreak main/\allowbreak java/\allowbreak elm\_\allowbreak bk/\allowbreak loyalty/\allowbreak repository/\allowbreak Loyalty\allowbreak Repository.\allowbreak java & jdbc.\allowbreak update(\allowbreak "UPDATE loyalty\_\allowbreak profile SET birthday=\allowbreak ? WHERE user\_\allowbreak id=\allowbreak ?",\allowbreak birthday,\allowbreak user\allowbreak Id); \\
+backend/\allowbreak src/\allowbreak main/\allowbreak java/\allowbreak elm\_\allowbreak bk/\allowbreak loyalty/\allowbreak repository/\allowbreak Loyalty\allowbreak Repository.\allowbreak java & return jdbc.\allowbreak query\allowbreak For\allowbreak List(\allowbreak "SELECT user\_\allowbreak id FROM loyalty\_\allowbreak profile WHERE birthday IS NOT NULL",\allowbreak Long.\allowbreak class); \\
+\end{longtable}
+}
+
+\section{loyalty\_\allowbreak reward\_\allowbreak claim：自然周期去重凭证}
+
+用户、来源与 reference\_key 构成联合主键。等级赠分按会员等级生成一次性凭证，生日奖励按年度生成凭证，所以续费同等级不会反复赠送开通分。此表只是防重记录，真正积分仍落入批次与操作表。凭证插入与发分必须同事务提交，否则可能出现已领取但没到账或重复到账。
+
+
+{
+\small
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.25}
+\begin{longtable}{L{0.34\linewidth}L{0.60\linewidth}}
+\toprule
+\textbf{仓储源文件} & \textbf{与该表有关的 SQL /\allowbreak  调用语句（选择不同访问类型）} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{仓储源文件} & \textbf{与该表有关的 SQL /\allowbreak  调用语句（选择不同访问类型）} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+backend/\allowbreak src/\allowbreak main/\allowbreak java/\allowbreak elm\_\allowbreak bk/\allowbreak loyalty/\allowbreak repository/\allowbreak Loyalty\allowbreak Repository.\allowbreak java & return jdbc.\allowbreak update(\allowbreak "INSERT IGNORE INTO loyalty\_\allowbreak reward\_\allowbreak claim(\allowbreak user\_\allowbreak id,\allowbreak source,\allowbreak reference\_\allowbreak key) VALUES(\allowbreak ?,\allowbreak ?,\allowbreak ?)",\allowbreak user\allowbreak Id,\allowbreak source,\allowbreak reference)=\allowbreak =\allowbreak 1; \\
+\end{longtable}
+}
+
+\section{membership\_\allowbreak purchase：付费会员购买的幂等结果}
+
+用户与 request\_key 标识一次购买意图，记录请求等级、实付金额与购买后到期时间。相同请求键换等级被拒绝，避免客户端错误重用键却拿到另一次购买结果。购买扣款、平台收益、激活权益与赠分都在同一事务内；购买较低有效等级实际会被拒绝，系统不采用自动保留高级权益并允许低价续费的策略。
+
+
+{
+\small
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.25}
+\begin{longtable}{L{0.34\linewidth}L{0.60\linewidth}}
+\toprule
+\textbf{仓储源文件} & \textbf{与该表有关的 SQL /\allowbreak  调用语句（选择不同访问类型）} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{仓储源文件} & \textbf{与该表有关的 SQL /\allowbreak  调用语句（选择不同访问类型）} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+backend/\allowbreak src/\allowbreak main/\allowbreak java/\allowbreak elm\_\allowbreak bk/\allowbreak loyalty/\allowbreak repository/\allowbreak Loyalty\allowbreak Repository.\allowbreak java & var rows=\allowbreak jdbc.\allowbreak query(\allowbreak "SELECT * FROM membership\_\allowbreak purchase WHERE user\_\allowbreak id=\allowbreak ? AND request\_\allowbreak key=\allowbreak ?",\allowbreak (\allowbreak row,\allowbreak index)-\allowbreak >new Purchase(\allowbreak Membership\allowbreak Level.\allowbreak value\allowbreak Of(\allowbreak row.\allowbreak get\allowbreak String(\allowbreak "membership\_\allowbreak level")),\allowbreak row.\allowbreak get\allowbreak Big\allowbreak Decimal(\allowbreak "amount"),\allowbreak row.\allowbreak get\allowbreak Object(\allowbreak "expires\_\allowbreak at",\allowbreak Local\allowbreak Date\allowbreak Time.\allowbreak class)),\allowbreak user\allowbreak Id,\allowbreak key); \\
+backend/\allowbreak src/\allowbreak main/\allowbreak java/\allowbreak elm\_\allowbreak bk/\allowbreak loyalty/\allowbreak repository/\allowbreak Loyalty\allowbreak Repository.\allowbreak java & jdbc.\allowbreak update(\allowbreak "INSERT INTO membership\_\allowbreak purchase(\allowbreak user\_\allowbreak id,\allowbreak request\_\allowbreak key,\allowbreak membership\_\allowbreak level,\allowbreak amount,\allowbreak expires\_\allowbreak at) VALUES(\allowbreak ?,\allowbreak ?,\allowbreak ?,\allowbreak ?,\allowbreak ?)",\allowbreak user\allowbreak Id,\allowbreak key,\allowbreak level.\allowbreak name(\allowbreak ),\allowbreak amount,\allowbreak expiry); \\
+\end{longtable}
+}
+
+\section{points\_\allowbreak frozen\_\allowbreak reward：已支付待收货积分隔离}
+
+这里的 amount 是积分数量而非货币金额，expires\_at 仍然参与积分失效。支付后事件尚未消费时，页面可能暂时未显示冻结奖；收货时若事件晚到，会再次检查订单状态并直接给可用积分，不能永久卡在冻结表。取消先撤销已有冻结分，晚到的取消订单事件也会检查 payment\_status 防止补发。
+
+
+{
+\small
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.25}
+\begin{longtable}{L{0.34\linewidth}L{0.60\linewidth}}
+\toprule
+\textbf{仓储源文件} & \textbf{与该表有关的 SQL /\allowbreak  调用语句（选择不同访问类型）} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{仓储源文件} & \textbf{与该表有关的 SQL /\allowbreak  调用语句（选择不同访问类型）} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+backend/\allowbreak src/\allowbreak main/\allowbreak java/\allowbreak elm\_\allowbreak bk/\allowbreak points/\allowbreak repository/\allowbreak Points\allowbreak Repository.\allowbreak java & jdbc.\allowbreak update(\allowbreak "INSERT INTO points\_\allowbreak frozen\_\allowbreak reward(\allowbreak user\_\allowbreak id,\allowbreak amount,\allowbreak source,\allowbreak reference\_\allowbreak key,\allowbreak expires\_\allowbreak at) VALUES(\allowbreak ?,\allowbreak ?,\allowbreak ?,\allowbreak ?,\allowbreak ?)",\allowbreak user\allowbreak Id,\allowbreak amount,\allowbreak source,\allowbreak reference,\allowbreak expires); \\
+backend/\allowbreak src/\allowbreak main/\allowbreak java/\allowbreak elm\_\allowbreak bk/\allowbreak points/\allowbreak repository/\allowbreak Points\allowbreak Repository.\allowbreak java & return jdbc.\allowbreak query(\allowbreak "SELECT * FROM points\_\allowbreak frozen\_\allowbreak reward WHERE user\_\allowbreak id=\allowbreak ? ORDER BY expires\_\allowbreak at,\allowbreak id FOR UPDATE",\allowbreak (\allowbreak row,\allowbreak index)-\allowbreak > \\
+backend/\allowbreak src/\allowbreak main/\allowbreak java/\allowbreak elm\_\allowbreak bk/\allowbreak points/\allowbreak repository/\allowbreak Points\allowbreak Repository.\allowbreak java & public void delete\allowbreak Frozen(\allowbreak long id) \{jdbc.\allowbreak update(\allowbreak "DELETE FROM points\_\allowbreak frozen\_\allowbreak reward WHERE id=\allowbreak ?",\allowbreak id);\} \\
+backend/\allowbreak src/\allowbreak main/\allowbreak java/\allowbreak elm\_\allowbreak bk/\allowbreak points/\allowbreak repository/\allowbreak Points\allowbreak Repository.\allowbreak java & + "OR EXISTS (\allowbreak SELECT 1 FROM points\_\allowbreak frozen\_\allowbreak reward f WHERE f.\allowbreak user\_\allowbreak id=\allowbreak o.\allowbreak user\_\allowbreak id AND f.\allowbreak reference\_\allowbreak key=\allowbreak o.\allowbreak reference\_\allowbreak key AND f.\allowbreak source=\allowbreak ?) " \\
+backend/\allowbreak src/\allowbreak main/\allowbreak java/\allowbreak elm\_\allowbreak bk/\allowbreak points/\allowbreak repository/\allowbreak Points\allowbreak Repository.\allowbreak java & + "UNION SELECT user\_\allowbreak id FROM points\_\allowbreak frozen\_\allowbreak reward WHERE expires\_\allowbreak at<=\allowbreak ? LIMIT 100",\allowbreak  Long.\allowbreak class,\allowbreak  now,\allowbreak  now); \\
+\end{longtable}
+}
+
+\section{points\_\allowbreak expiry\_\allowbreak notice：到期提醒去重与有界扫描}
+
+联合主键记录每个用户每个批次已提醒一次。定时查询限制五百条并按过期时间排序，插入凭证成功才写通知。默认提前三天、每六十分钟扫描，正文模板支持 points 和 expiresAt 占位符。现实现只写 notification 的六号类型站内消息，没有积分到期 SMTP 邮件发送逻辑，不能把 API 告警邮件当作此模块已有能力。
+
+
+{
+\small
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.25}
+\begin{longtable}{L{0.34\linewidth}L{0.60\linewidth}}
+\toprule
+\textbf{仓储源文件} & \textbf{与该表有关的 SQL /\allowbreak  调用语句（选择不同访问类型）} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{仓储源文件} & \textbf{与该表有关的 SQL /\allowbreak  调用语句（选择不同访问类型）} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\end{longtable}
+}
+
+\section{wallet\_\allowbreak loan：逐笔借款明细与钱包汇总}
+
+payment\_key 关联触发透支的订单支付，principal 与 outstanding 分别表示原始和剩余本金。借款行记录利率与到期日快照；当前汇总计息仍由 VirtualWallet 依钱包策略和 debtSince 计算，不能宣称所有历史借款均按行级快照独立计息。status 由扣减借款逻辑更新，前端展示逾期状态还会对比当前日期和 due\_date。
+
+
+{
+\small
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.25}
+\begin{longtable}{L{0.34\linewidth}L{0.60\linewidth}}
+\toprule
+\textbf{仓储源文件} & \textbf{与该表有关的 SQL /\allowbreak  调用语句（选择不同访问类型）} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{仓储源文件} & \textbf{与该表有关的 SQL /\allowbreak  调用语句（选择不同访问类型）} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+backend/\allowbreak src/\allowbreak main/\allowbreak java/\allowbreak elm\_\allowbreak bk/\allowbreak wallet/\allowbreak repository/\allowbreak Wallet\allowbreak Repository.\allowbreak java & jdbc.\allowbreak update(\allowbreak "INSERT INTO wallet\_\allowbreak loan(\allowbreak wallet\_\allowbreak id,\allowbreak payment\_\allowbreak key,\allowbreak principal,\allowbreak outstanding,\allowbreak borrowed\_\allowbreak on,\allowbreak due\_\allowbreak date,\allowbreak daily\_\allowbreak rate) VALUES(\allowbreak ?,\allowbreak ?,\allowbreak ?,\allowbreak ?,\allowbreak ?,\allowbreak ?,\allowbreak ?)",\allowbreak wallet\allowbreak Id,\allowbreak key,\allowbreak amount,\allowbreak amount,\allowbreak Local\allowbreak Date.\allowbreak now(\allowbreak ),\allowbreak due,\allowbreak rate); \\
+backend/\allowbreak src/\allowbreak main/\allowbreak java/\allowbreak elm\_\allowbreak bk/\allowbreak wallet/\allowbreak repository/\allowbreak Wallet\allowbreak Repository.\allowbreak java & var loans=\allowbreak jdbc.\allowbreak query\allowbreak For\allowbreak List(\allowbreak "SELECT id,\allowbreak outstanding FROM wallet\_\allowbreak loan WHERE wallet\_\allowbreak id=\allowbreak ? AND outstanding>0 ORDER BY CASE WHEN payment\_\allowbreak key=\allowbreak ? THEN 0 ELSE 1 END,\allowbreak id FOR UPDATE",\allowbreak wallet\allowbreak Id,\allowbreak preferred\allowbreak Payment); \\
+backend/\allowbreak src/\allowbreak main/\allowbreak java/\allowbreak elm\_\allowbreak bk/\allowbreak wallet/\allowbreak repository/\allowbreak Wallet\allowbreak Repository.\allowbreak java & jdbc.\allowbreak update(\allowbreak "UPDATE wallet\_\allowbreak loan SET outstanding=\allowbreak ?,\allowbreak status=\allowbreak ? WHERE id=\allowbreak ?",\allowbreak remaining,\allowbreak remaining.\allowbreak signum(\allowbreak )=\allowbreak =\allowbreak 0?"REPAID":\allowbreak "PENDING",\allowbreak row.\allowbreak get(\allowbreak "id")); \\
+backend/\allowbreak src/\allowbreak main/\allowbreak java/\allowbreak elm\_\allowbreak bk/\allowbreak wallet/\allowbreak repository/\allowbreak Wallet\allowbreak Repository.\allowbreak java & return jdbc.\allowbreak query(\allowbreak "SELECT * FROM wallet\_\allowbreak loan WHERE wallet\_\allowbreak id=\allowbreak ? ORDER BY id DESC LIMIT 100",\allowbreak (\allowbreak row,\allowbreak index)-\allowbreak >new Loan(\allowbreak row.\allowbreak get\allowbreak Long(\allowbreak "id"),\allowbreak row.\allowbreak get\allowbreak String(\allowbreak "payment\_\allowbreak key"),\allowbreak row.\allowbreak get\allowbreak Big\allowbreak Decimal(\allowbreak "principal"),\allowbreak row.\allowbreak get\allowbreak Big\allowbreak Decimal(\allowbreak "outstanding"),\allowbreak row.\allowbreak get\allowbreak Date(\allowbreak "borrowed\_\allowbreak on").to\allowbreak Local\allowbreak Date(\allowbreak ),\allowbreak row.\allowbreak get\allowbreak Date(\allowbreak "due\_\allowbreak date").to\allowbreak Local\allowbreak Date(\allowbreak ),\allowbreak row.\allowbreak get\allowbreak Big\allowbreak Decimal(\allowbreak "daily\_\allowbreak rate"),\allowbreak row.\allowbreak get\allowbreak Big\allowbreak Decimal(\allowbreak "outstanding").signum(\allowbreak )=\allowbreak =\allowbreak 0?"REPAID":\allowbreak row.\allowbreak get\allowbreak Date(\allowbreak "due\_\allowbreak date").to\allowbreak Local\allowbreak Date(\allowbreak ).is\allowbreak Before(\allowbreak Local\allowbreak Date.\allowbreak now(\allowbreak ))?"OVERDUE":\allowbreak "PENDING"),\allowbreak wallet\allowbreak Id); \\
+\end{longtable}
+}
+
+\section{points\_\allowbreak lottery\_\allowbreak draw：自然月配额与中奖凭证}
+
+月度抽奖次数按 user\_id 与 month\_key 统计，request\_key 联合唯一用于重试返回原抽奖记录。行锁用户资产将并发配额判断与写记录串行化，随机源使用 SecureRandom。中奖可能是固定积分，也可能是“可用积分翻倍”，因此不能仅查看奖名推断固定 points 值，实际发放以 points\_awarded 为准。
+
+
+{
+\small
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.25}
+\begin{longtable}{L{0.34\linewidth}L{0.60\linewidth}}
+\toprule
+\textbf{仓储源文件} & \textbf{与该表有关的 SQL /\allowbreak  调用语句（选择不同访问类型）} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{仓储源文件} & \textbf{与该表有关的 SQL /\allowbreak  调用语句（选择不同访问类型）} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+backend/\allowbreak src/\allowbreak main/\allowbreak java/\allowbreak elm\_\allowbreak bk/\allowbreak loyalty/\allowbreak repository/\allowbreak Loyalty\allowbreak Repository.\allowbreak java & return jdbc.\allowbreak query\allowbreak For\allowbreak Object(\allowbreak "SELECT COUNT(\allowbreak *) FROM points\_\allowbreak lottery\_\allowbreak draw WHERE user\_\allowbreak id=\allowbreak ? AND month\_\allowbreak key=\allowbreak ?",\allowbreak Integer.\allowbreak class,\allowbreak user\allowbreak Id,\allowbreak month.\allowbreak to\allowbreak String(\allowbreak )); \\
+backend/\allowbreak src/\allowbreak main/\allowbreak java/\allowbreak elm\_\allowbreak bk/\allowbreak loyalty/\allowbreak repository/\allowbreak Loyalty\allowbreak Repository.\allowbreak java & var rows=\allowbreak jdbc.\allowbreak query(\allowbreak "SELECT * FROM points\_\allowbreak lottery\_\allowbreak draw WHERE user\_\allowbreak id=\allowbreak ? AND request\_\allowbreak key=\allowbreak ?",\allowbreak (\allowbreak row,\allowbreak index)-\allowbreak >new Draw(\allowbreak row.\allowbreak get\allowbreak Long(\allowbreak "id"),\allowbreak row.\allowbreak get\allowbreak String(\allowbreak "request\_\allowbreak key"),\allowbreak row.\allowbreak get\allowbreak String(\allowbreak "membership\_\allowbreak level"),\allowbreak row.\allowbreak get\allowbreak String(\allowbreak "prize\_\allowbreak name"),\allowbreak row.\allowbreak get\allowbreak Int(\allowbreak "points\_\allowbreak awarded"),\allowbreak row.\allowbreak get\allowbreak Object(\allowbreak "created\_\allowbreak at",\allowbreak Local\allowbreak Date\allowbreak Time.\allowbreak class)),\allowbreak user\allowbreak Id,\allowbreak key); \\
+backend/\allowbreak src/\allowbreak main/\allowbreak java/\allowbreak elm\_\allowbreak bk/\allowbreak loyalty/\allowbreak repository/\allowbreak Loyalty\allowbreak Repository.\allowbreak java & return jdbc.\allowbreak query(\allowbreak "SELECT * FROM points\_\allowbreak lottery\_\allowbreak draw WHERE user\_\allowbreak id=\allowbreak ? ORDER BY id DESC LIMIT 100",\allowbreak (\allowbreak row,\allowbreak index)-\allowbreak > \\
+backend/\allowbreak src/\allowbreak main/\allowbreak java/\allowbreak elm\_\allowbreak bk/\allowbreak loyalty/\allowbreak repository/\allowbreak Loyalty\allowbreak Repository.\allowbreak java & jdbc.\allowbreak update(\allowbreak "INSERT INTO points\_\allowbreak lottery\_\allowbreak draw(\allowbreak user\_\allowbreak id,\allowbreak month\_\allowbreak key,\allowbreak request\_\allowbreak key,\allowbreak membership\_\allowbreak level,\allowbreak prize\_\allowbreak name,\allowbreak points\_\allowbreak awarded) VALUES(\allowbreak ?,\allowbreak ?,\allowbreak ?,\allowbreak ?,\allowbreak ?,\allowbreak ?)",\allowbreak  \\
+\end{longtable}
+}
+
+\section{points\_\allowbreak promotion：组合条件活动与优先级}
+
+最低会员等级、金额上下限、起止时刻、food\_ids 与 enabled 共同组成活动适用条件。多活动按 priority 倒序匹配第一个有效结果，倍率与基础规则及会员每元积分参数相乘，固定奖励随后相加。空 food\_ids 表示全商品；非空列表采用订单任一菜品命中即可，并不是要求订单所有菜品都在活动集合内。
+
+
+{
+\small
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.25}
+\begin{longtable}{L{0.34\linewidth}L{0.60\linewidth}}
+\toprule
+\textbf{仓储源文件} & \textbf{与该表有关的 SQL /\allowbreak  调用语句（选择不同访问类型）} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{仓储源文件} & \textbf{与该表有关的 SQL /\allowbreak  调用语句（选择不同访问类型）} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+backend/\allowbreak src/\allowbreak main/\allowbreak java/\allowbreak elm\_\allowbreak bk/\allowbreak loyalty/\allowbreak repository/\allowbreak Loyalty\allowbreak Repository.\allowbreak java & return jdbc.\allowbreak query(\allowbreak "SELECT * FROM points\_\allowbreak promotion ORDER BY priority DESC,\allowbreak id",\allowbreak (\allowbreak row,\allowbreak index)-\allowbreak >\{ \\
+backend/\allowbreak src/\allowbreak main/\allowbreak java/\allowbreak elm\_\allowbreak bk/\allowbreak loyalty/\allowbreak repository/\allowbreak Loyalty\allowbreak Repository.\allowbreak java & if(\allowbreak id=\allowbreak =\allowbreak null)jdbc.\allowbreak update(\allowbreak "INSERT INTO points\_\allowbreak promotion(\allowbreak name,\allowbreak description,\allowbreak minimum\_\allowbreak level,\allowbreak minimum\_\allowbreak amount,\allowbreak maximum\_\allowbreak amount,\allowbreak food\_\allowbreak ids,\allowbreak multiplier,\allowbreak priority,\allowbreak starts\_\allowbreak at,\allowbreak ends\_\allowbreak at,\allowbreak enabled) VALUES(\allowbreak ?,\allowbreak ?,\allowbreak ?,\allowbreak ?,\allowbreak ?,\allowbreak ?,\allowbreak ?,\allowbreak ?,\allowbreak ?,\allowbreak ?,\allowbreak ?)",\allowbreak values.\allowbreak to\allowbreak Array(\allowbreak )); \\
+backend/\allowbreak src/\allowbreak main/\allowbreak java/\allowbreak elm\_\allowbreak bk/\allowbreak loyalty/\allowbreak repository/\allowbreak Loyalty\allowbreak Repository.\allowbreak java & if(\allowbreak jdbc.\allowbreak update(\allowbreak "UPDATE points\_\allowbreak promotion SET name=\allowbreak ?,\allowbreak description=\allowbreak ?,\allowbreak minimum\_\allowbreak level=\allowbreak ?,\allowbreak minimum\_\allowbreak amount=\allowbreak ?,\allowbreak maximum\_\allowbreak amount=\allowbreak ?,\allowbreak food\_\allowbreak ids=\allowbreak ?,\allowbreak multiplier=\allowbreak ?,\allowbreak priority=\allowbreak ?,\allowbreak starts\_\allowbreak at=\allowbreak ?,\allowbreak ends\_\allowbreak at=\allowbreak ?,\allowbreak enabled=\allowbreak ? WHERE id=\allowbreak ?",\allowbreak values.\allowbreak to\allowbreak Array(\allowbreak ))!=\allowbreak 1)throw new APIException(\allowbreak "促销活动不存在"); \\
+backend/\allowbreak src/\allowbreak main/\allowbreak java/\allowbreak elm\_\allowbreak bk/\allowbreak loyalty/\allowbreak repository/\allowbreak Loyalty\allowbreak Repository.\allowbreak java & public void delete\allowbreak Promotion(\allowbreak long id) \{jdbc.\allowbreak update(\allowbreak "DELETE FROM points\_\allowbreak promotion WHERE id=\allowbreak ?",\allowbreak id);\} \\
+\end{longtable}
+}

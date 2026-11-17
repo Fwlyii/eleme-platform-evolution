@@ -37,35 +37,15 @@ def page_map(document, titles):
 
 
 def paginate_toc():
-    report = ASSETS / 'report_master.html'
-    content = report.read_text()
-    pattern = r'<div class="toc-h([12])">(.*?)</div>'
-    entries = re.findall(pattern, content)
-    titles = [re.sub('<[^>]+>', '', value) for _, value in entries]
-    titles = [html.unescape(value).split('　页码：')[0] for value in titles]
     document = pymupdf.open(ROOT / 'docs' / (NAME + '.pdf'))
-    mapping = page_map(document, titles)
+    toc_entries = document.get_toc()
+    assert len(toc_entries) >= 13, f'Expected LaTeX PDF outline bookmarks, got {len(toc_entries)}'
+    mapping = {title: page for level, title, page in toc_entries if level <= 2}
+    first_page_text = document[0].get_text()
+    for required in ['天津大学', 'TIANJIN UNIVERSITY', '第十组', '范文丽', '李承文', '赵紫怡', '仲禹潼']:
+        assert required in first_page_text, f'Cover missing {required}'
     document.close()
-    base = re.sub(r'<span class="toc-number">.*?</span>', '', content)
-    base = re.sub(r'<style id="toc-pagination">.*?</style>', '', base, flags=re.S)
-    for attempt in range(4):
-        count = -1
-        def replace(match):
-            nonlocal count
-            count += 1
-            return f'<div class="toc-h{match.group(1)}">{match.group(2)}<span class="toc-number">{mapping[titles[count]]}</span></div>'
-        revised = re.sub(pattern, replace, base)
-        revised = revised.replace('</head>', '<style id="toc-pagination">.toc-h1,.toc-h2{position:relative;padding-right:28px}.toc-number{position:absolute;right:0;top:0;color:#475569;font-variant-numeric:tabular-nums}</style></head>')
-        report.write_text(revised)
-        subprocess.run([os.environ.get('REPORT_NODE', 'node'), str(ROOT / 'scripts/report/export_pdf.mjs')], check=True)
-        document = pymupdf.open(ROOT / 'docs' / (NAME + '.pdf'))
-        updated = page_map(document, titles)
-        document.close()
-        if updated == mapping:
-            (ASSETS / 'toc-pages.json').write_text(json.dumps(updated, ensure_ascii=False, indent=2))
-            return
-        mapping = updated
-    raise AssertionError('PDF table of contents did not stabilize')
+    (ASSETS / 'toc-pages.json').write_text(json.dumps(mapping, ensure_ascii=False, indent=2))
 
 
 def verify():
@@ -120,7 +100,7 @@ def verify():
     montage.save(ASSETS / 'layout-contact-sheet.jpg')
     summary = {'date': '2026-11-17', 'current': current, 'references': references, 'pdf_pages': len(report), 'unique_embedded_images_by_sha256': len(hashes), 'api_endpoints': len(inventory['endpoints']), 'test_methods': len(inventory['tests']), 'junit_cases': {'executed': 398, 'passed': 394, 'skipped': 4, 'failures': 0, 'errors': 0}, 'frontend': {'passed': 243, 'failures': 0}, 'pdf_page_audit': page_audit}
     report.close()
-    summary['checks'] = ['字符总量与纯汉字量均不低于两份参考合计', '19 张表字段字典齐全', '47 个演进端点逐项覆盖', '58 个真实测试方法与本次 XML 对照', '原生 Word 标题与 TOC 域存在', '80 张以上不同图片', 'PDF 无空白页或越界文字', 'PDF 目录页码自动收敛']
+    summary['checks'] = ['字符总量与纯汉字量均不低于两份参考合计', '19 张表字段字典齐全', '47 个演进端点逐项覆盖', '58 个真实测试方法与本次 XML 对照', '原生 Word 标题与 TOC 域存在', '80 张以上不同图片', 'PDF 无空白页或越界文字', '天津大学 LaTeX 模板与 PDF 书签目录生成完整']
     (ASSETS / 'verification.json').write_text(json.dumps(summary, ensure_ascii=False, indent=2))
     sources = {}
     for file in sorted((ROOT / 'backend/src/main/java/elm_bk').rglob('*.java')):
