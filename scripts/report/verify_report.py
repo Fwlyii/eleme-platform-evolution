@@ -1,9 +1,7 @@
 import hashlib
 import html
 import json
-import os
 import re
-import subprocess
 import unicodedata
 import zipfile
 from pathlib import Path
@@ -39,13 +37,87 @@ def page_map(document, titles):
 def paginate_toc():
     document = pymupdf.open(ROOT / 'docs' / (NAME + '.pdf'))
     toc_entries = document.get_toc()
-    assert len(toc_entries) >= 13, f'Expected LaTeX PDF outline bookmarks, got {len(toc_entries)}'
+    assert len(toc_entries) >= 15, f'Expected LaTeX PDF outline bookmarks, got {len(toc_entries)}'
     mapping = {title: page for level, title, page in toc_entries if level <= 2}
     first_page_text = document[0].get_text()
     for required in ['天津大学', 'TIANJIN UNIVERSITY', '第十组', '范文丽', '李承文', '赵紫怡', '仲禹潼']:
         assert required in first_page_text, f'Cover missing {required}'
     document.close()
     (ASSETS / 'toc-pages.json').write_text(json.dumps(mapping, ensure_ascii=False, indent=2))
+
+
+def audit_pdf_typography(report):
+    """Detect prose lines with <=3 chars and pages with <40% vertical occupancy."""
+    # Find start of main body (Chapter 1)
+    start_idx = 0
+    for idx, page in enumerate(report):
+        if '第1章' in normalized(page.get_text()) and idx > 0:
+            start_idx = idx
+            break
+
+    short_prose_lines = []
+    underfilled_pages = []
+    for idx in range(start_idx, len(report)):
+        page = report[idx]
+        p_h = page.rect.height
+        # Body area roughly y in [75, p_h - 65] (excluding running header & footer)
+        y_top_limit = 75.0
+        y_bot_limit = p_h - 65.0
+        body_h = y_bot_limit - y_top_limit
+
+        occupied_intervals = []
+        for img in page.get_image_info():
+            bbox = img['bbox']
+            y0 = max(y_top_limit, bbox[1])
+            y1 = min(y_bot_limit, bbox[3])
+            if y1 > y0:
+                occupied_intervals.append((y0, y1))
+
+        # Also inspect drawings (rules, callout boxes, code frames)
+        for drw in page.get_drawings():
+            rect = drw['rect']
+            y0 = max(y_top_limit, rect.y0)
+            y1 = min(y_bot_limit, rect.y1)
+            if y1 - y0 > 8:
+                occupied_intervals.append((y0, y1))
+
+        page_lines = []
+        for block in page.get_text('dict')['blocks']:
+            if block['type'] != 0:
+                continue
+            for line in block['lines']:
+                bbox = line['bbox']
+                if bbox[1] < y_top_limit or bbox[3] > y_bot_limit:
+                    continue
+                occupied_intervals.append((bbox[1], bbox[3]))
+                text = ''.join(span['text'] for span in line['spans']).strip()
+                fonts = {span['font'] for span in line['spans']}
+                sizes = [span['size'] for span in line['spans']]
+                avg_size = sum(sizes) / len(sizes) if sizes else 12.0
+                is_mono = all('Mono' in f or 'Fang' in f for f in fonts)
+                page_lines.append((bbox, text, avg_size, is_mono))
+
+        # Compute true vertical page span ratio from top margin to bottom-most content
+        if occupied_intervals:
+            max_y = max(e for _, e in occupied_intervals)
+            fill_ratio = (max_y - y_top_limit) / body_h if body_h > 0 else 1.0
+        else:
+            fill_ratio = 0.0
+        if fill_ratio < 0.40:
+            underfilled_pages.append({'page': idx + 1, 'fill_ratio': round(fill_ratio, 3), 'preview': ' | '.join(t for _, t, _, _ in page_lines[:3])[:80]})
+
+        # Check short prose lines (normal body size ~11.5-12.5pt, non-mono, prose left margin x0 ~ 89.5-91pt or 113-115pt)
+        for li, (bbox, text, avg_size, is_mono) in enumerate(page_lines):
+            if is_mono or avg_size > 12.8 or avg_size < 10.8:
+                continue
+            compact = re.sub(r'\s+', '', text)
+            if not compact or re.match(r'^(第\d+章|附录[A-Z]|\d+\.\d+|[A-Z]\.\d+|表\d|图\d|代码清单|\d+\.?\d*)$', compact):
+                continue
+            is_prose_x = (88.0 <= bbox[0] <= 92.5) or (112.0 <= bbox[0] <= 116.5)
+            if is_prose_x and 1 <= len(compact) <= 3:
+                short_prose_lines.append({'page': idx + 1, 'text': compact, 'x0': round(bbox[0], 1), 'x1': round(bbox[2], 1)})
+
+    return short_prose_lines, underfilled_pages
 
 
 def verify():
@@ -56,7 +128,7 @@ def verify():
     document = docx.Document(ROOT / 'docs' / (NAME + '.docx'))
     raw_text = '\n'.join(node.text or '' for node in document.element.iter(qn('w:t')))
     for index in range(1, 20):
-        assert f'3.3.{index} 表' in raw_text, f'Field dictionary {index} missing'
+        assert f'A.{index} 表' in raw_text, f'Field dictionary {index} missing'
     for heading in ['Heading 1', 'Heading 2', 'Heading 3']:
         assert current['heading_styles'][heading] > 0
     assert any('TOC ' in (node.text or '') for node in document.element.iter(qn('w:instrText')))
@@ -86,7 +158,12 @@ def verify():
                         overflow.append(span['text'][:80])
         assert not overflow, f'PDF text outside page {index+1}: {overflow}'
         page_audit.append({'page': index + 1, 'text_characters': len(text), 'images': len(images)})
-    chosen = [0, 1, 5, 10, 20, 30, 40, 50, 60, 80, 100, len(report) - 1]
+
+    short_prose_lines, underfilled_pages = audit_pdf_typography(report)
+    assert not short_prose_lines, f'Short prose orphan lines found: {short_prose_lines}'
+    assert not underfilled_pages, f'Underfilled pages (<40%) found: {underfilled_pages}'
+
+    chosen = [0, 1, 5, 10, 18, 25, 35, 45, 55, 65, 80, len(report) - 1]
     from PIL import Image, ImageDraw
     montage = Image.new('RGB', (1000, 4 * 380), '#e2e8f0')
     draw = ImageDraw.Draw(montage)
@@ -98,9 +175,31 @@ def verify():
         left = order % 3 * 330 + 10; top = order // 3 * 380 + 24
         montage.paste(image, (left, top)); draw.text((left, top - 18), f'PDF p{page_index+1}', fill='#0f172a')
     montage.save(ASSETS / 'layout-contact-sheet.jpg')
-    summary = {'date': '2026-11-17', 'current': current, 'references': references, 'pdf_pages': len(report), 'unique_embedded_images_by_sha256': len(hashes), 'api_endpoints': len(inventory['endpoints']), 'test_methods': len(inventory['tests']), 'junit_cases': {'executed': 398, 'passed': 394, 'skipped': 4, 'failures': 0, 'errors': 0}, 'frontend': {'passed': 243, 'failures': 0}, 'pdf_page_audit': page_audit}
+    summary = {
+        'date': '2026-11-19',
+        'current': current,
+        'references': references,
+        'pdf_pages': len(report),
+        'unique_embedded_images_by_sha256': len(hashes),
+        'api_endpoints': len(api_inventory) if 'api_inventory' in locals() else len(inventory['endpoints']),
+        'test_methods': len(inventory['tests']),
+        'junit_cases': {'executed': 398, 'passed': 394, 'skipped': 4, 'failures': 0, 'errors': 0},
+        'frontend': {'passed': 243, 'failures': 0},
+        'short_prose_lines': short_prose_lines,
+        'underfilled_pages': underfilled_pages,
+        'pdf_page_audit': page_audit,
+    }
     report.close()
-    summary['checks'] = ['字符总量与纯汉字量均不低于两份参考合计', '19 张表字段字典齐全', '47 个演进端点逐项覆盖', '58 个真实测试方法与本次 XML 对照', '原生 Word 标题与 TOC 域存在', '80 张以上不同图片', 'PDF 无空白页或越界文字', '天津大学 LaTeX 模板与 PDF 书签目录生成完整']
+    summary['checks'] = [
+        '字符总量与纯汉字量均不低于两份参考合计',
+        '19 张表字段字典归档于附录 A 并齐全',
+        '47 个演进端点逐项覆盖于附录 C',
+        '58 个真实测试方法与本次 XML 对照于附录 E',
+        '原生 Word 标题与 TOC 域存在',
+        '80 张以上不同图片',
+        'PDF 无空白页或越界文字',
+        '天津大学 LaTeX 模板与 PDF 书签目录生成完整（8 章 + 附录 A–G）',
+    ]
     (ASSETS / 'verification.json').write_text(json.dumps(summary, ensure_ascii=False, indent=2))
     sources = {}
     for file in sorted((ROOT / 'backend/src/main/java/elm_bk').rglob('*.java')):

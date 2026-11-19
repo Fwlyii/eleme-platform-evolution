@@ -5,12 +5,14 @@
 \newcommand{\code}[1]{{\ttfamily\small #1}}
 \newcommand{\note}[1]{\begin{quote}\wuhao #1\end{quote}}
 \newcommand{\reportcallout}[2]{%
+  \needspace{5\baselineskip}%
   \par\medskip\noindent
-  \fcolorbox{tjublue!60}{lightblue}{%
+  {\setlength{\fboxsep}{8pt}%
+  \fcolorbox{tjublue!55}{lightblue}{%
     \parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}{%
       \wuhao\textbf{\color{tjublue}#1}\par\smallskip #2%
     }%
-  }\par\medskip
+  }}\par\medskip
 }
 \renewcommand{\lstlistingname}{代码清单}
 \lstset{
@@ -24,8 +26,9 @@
   keepspaces=true,
   showstringspaces=false,
   captionpos=t,
-  aboveskip=8pt,
-  belowskip=8pt,
+  aboveskip=2pt,
+  belowskip=2pt,
+  lineskip=-0.4pt,
   xleftmargin=2pt,
   xrightmargin=2pt,
   framexleftmargin=4pt,

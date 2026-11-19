@@ -1,91 +1,119 @@
 \chapter{代码重构、设计原则与设计模式实践}
 
-\section{演进重构总体策略与前后对比}
+\section{演进重构总体策略与架构防退化治理}
 
-遵循《代码重构》与《阿里巴巴 Java 开发手册》对高内聚、低耦合、可测试、可演进工程的规范要求，我们对饿了吧 1.0 基线代码进行了依赖诊断与边界整理：将原本混杂在根目录与旧工程路径中的代码统一规整至 backend/、frontend/、docs/、scripts/ 标准结构，消除重复控制器与硬编码演示参数，并将核心演进能力按领域边界拆分为 wallet、points、loyalty、monitoring、evolution 五个高内聚包。
+遵循《代码重构》与《阿里巴巴 Java 开发手册》对高内聚、低耦合、可测试与可演进工程的规范要求，我们对饿了吧 1.0 基线代码实施了系统性依赖诊断与边界重构，核心演进能力按领域边界拆分为 \code{wallet}、\code{points}、\code{loyalty}、\code{monitoring}、\code{evolution} 五个高内聚包。
 
 
-\begin{figure}[H]
+\begin{figure}[htbp]
 \centering
-\includegraphics[width=0.95\linewidth,height=0.68\textheight,keepaspectratio]{../report-assets/diagrams/diag-refactoring-before-after.png}
+\begin{minipage}[c]{0.54\linewidth}
+\centering
+\includegraphics[width=\linewidth,height=0.25\textheight,keepaspectratio]{../report-assets/diagrams/diag-refactoring-before-after.png}
 \caption{演进重构前后依赖结构与分层解耦对比图}
+\end{minipage}\hfill
+\begin{minipage}[c]{0.42\linewidth}
+{\setlength{\fboxsep}{7pt}%
+\fcolorbox{tjublue!45}{lightblue}{%
+\parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}{\raggedright%
+\wuhao\textbf{\color{tjublue}本次重构的三项核心工程守则}\par\smallskip \begin{itemize}[leftmargin=1.4em,itemsep=2pt,topsep=2pt]
+\item \textbf{防腐兼容不破旧契约}：保留 \code{Asset\allowbreak Controller} 与 \code{Asset\allowbreak Service} 适配器委托新域服务，确保存量测试与旧接口零中断。
+\item \textbf{核心结算单一收敛}：废除散落多处的资产回滚分支，全部收口至唯一门面 \code{Order\allowbreak Settlement\allowbreak Service}。
+\item \textbf{架构规则脚本化守护}：通过 18 条自动化检查拦截跨端跳转、客户端伪传 \code{user\allowbreak Id} 与魔法数字回归。
+\end{itemize}
+}}
+}
+\end{minipage}
 \end{figure}
 
-\begin{figure}[H]
+\paragraph{从扁平脚本向领域包与统一门面演进}
+
+在基线代码整理阶段，我们首先消除了历史路径散落、重复控制器以及硬编码演示参数，继而将订单支付、人工取消、超时关闭与确认收货四条路径上的资产操作全部收口至 \code{Order\allowbreak Settlement\allowbreak Service}。与此同时，前端清理了组件内直连 \code{axios} 与魔法数字状态比较，统一收口至演进接口模块与 \code{meta.\allowbreak role} 路由守卫，使前后端分层边界在静态扫描层面即具备自我保护能力。
+
+
+\begin{figure}[htbp]
 \centering
-\includegraphics[width=0.95\linewidth,height=0.68\textheight,keepaspectratio]{../report-assets/diagrams/diag-class-domain-overview.png}
+\includegraphics[width=0.91\linewidth,height=0.40\textheight,keepaspectratio]{../report-assets/diagrams/diag-class-domain-overview.png}
 \caption{平台演进后端六大业务包与核心组件依赖全景图}
 \end{figure}
 
-本次重构坚持“防腐兼容、核心收敛、增量可控”三原则：对外部客户端仍在使用的旧资产接口（/api/v1/assets/*），保留 AssetController 与 AssetService 作为轻量适配器委托至新域服务，确保原有基线测试用例与前端页面零中断；而对于所有订单支付、取消、超时关闭、配送完成后的资金积分变更，一律废除旧服务中的散落实现，强制收敛至唯一事务门面 OrderSettlementService。
+\section{面向对象设计原则（SOLID）工程落地}
+
+与传统的“在 Service 中堆砌面向过程脚本”不同，本次重构将面向对象设计原则系统性贯彻到领域建模、异步边界与监控扩展接口中，使核心模块天然具备可单测、可替换与可扩展的工程品质：
 
 
-后端代表性测试以附录 D 的实际测试类、方法与本次 JUnit XML 对照为准；该附录记录领域资金校验、批次退款、并发抽奖、缓存竞态及监控窗口等断言。
+\paragraph{单一职责（SRP）与开闭原则（OCP）}
+
+钱包拆分为锁序编排的 \code{Wallet\allowbreak Service} 与充血领域 \code{Virtual\allowbreak Wallet}，积分拆分为账务、查询、商城与事件服务；监控层面向 \code{Metric\allowbreak Evaluator} 与 \code{Alert\allowbreak Channel} 编程，支持指标与告警通道无侵入扩展。
 
 
-\section{面向对象设计原则（SOLID）落地方案}
+\paragraph{里氏替换、接口隔离（ISP）与依赖倒置（DIP）}
 
-本次开发将面向对象设计原则系统性贯彻到后端领域建模与前端组件解耦中，下表列出六大核心原则在本项目中的具体落地点与反例规避策略：
+对内将订单结算收敛为语义清晰的 \code{settle\allowbreak Payment}、\code{complete\allowbreak Order} 与 \code{cancel\allowbreak Order} 门面方法，对前端按角色隔离视图与 DTO。\emph{依赖倒置原则}体现在业务服务与中间件解耦：积分发奖依托 \code{Points\allowbreak Event\allowbreak Service} 与 \code{Points\allowbreak Message\allowbreak Bridge}，缓存依托 \code{Points\allowbreak Cache}，使核心业务逻辑与 Redis/\allowbreak RabbitMQ 启停解耦。
 
 
-{
-\small
-\setlength{\tabcolsep}{3.5pt}
-\renewcommand{\arraystretch}{1.25}
-\begin{longtable}{L{0.16\linewidth}L{0.22\linewidth}L{0.24\linewidth}L{0.28\linewidth}}
-\toprule
-\textbf{设计原则} & \textbf{核心工程含义} & \textbf{在本项目中的落地类 /\allowbreak  模块} & \textbf{规避的反模式} \\
-\midrule
-\endfirsthead
-\toprule
-\textbf{设计原则} & \textbf{核心工程含义} & \textbf{在本项目中的落地类 /\allowbreak  模块} & \textbf{规避的反模式} \\
-\midrule
-\endhead
-\bottomrule
-\endfoot
-单一职责原则 (\allowbreak SRP) & 每个类/\allowbreak 服务只承担单一维度的变化原因 & Wallet\allowbreak Service（锁序与仓储协调）、Virtual\allowbreak Wallet（资金数学与不变量）、Points\allowbreak Mall\allowbreak Service（兑换库存与地址快照）、Points\allowbreak Event\allowbreak Service（Outbox 事件投递） & 避免出现数千行的上帝 Order\allowbreak Service\allowbreak Impl \\
-开闭原则 (\allowbreak OCP) & 对扩展开放，对修改关闭 & elm\_\allowbreak bk.\allowbreak monitoring.\allowbreak Alert\allowbreak Condition（TPS/\allowbreak LATENCY\_\allowbreak MS/\allowbreak ERROR\_\allowbreak RATE）与 Alert\allowbreak Channel（Log/\allowbreak Site/\allowbreak Email）；Points\allowbreak Rule/\allowbreak Points\allowbreak Promotion 动态规则表 & 新增告警指标或邮件/\allowbreak 企微/\allowbreak 钉钉通知时无需改动 Monitoring\allowbreak Service 调度主循环 \\
-里氏替换原则 (\allowbreak LSP) & 子类/\allowbreak 接口实现可无缝替换父类型且不破坏契约 & 所有 Alert\allowbreak Channel 实现类均通过通道级 try-\allowbreak catch 隔离故障；Redis 缓存实现与直连回源路径向 Points\allowbreak Query\allowbreak Service 暴露一致 Snapshot 契约 & 避免某一通道抛出异常导致其余告警通道失效或主流程中断 \\
-接口隔离原则 (\allowbreak ISP) & 客户端不应被迫依赖不需要的接口方法 & 拆分 Points\allowbreak Query\allowbreak Service（高并发读）与 Points\allowbreak Service（写账务）、Loyalty\allowbreak Controller（用户活动）与 Loyalty\allowbreak Admin\allowbreak Controller（后台治理） & 避免后台运维权限方法混入普通顾客控制层引起越权面扩大 \\
-依赖倒置原则 (\allowbreak DIP) & 高层业务逻辑依赖抽象接口而非底层中间件细节 & Monitoring\allowbreak Service 仅注入 List<Alert\allowbreak Condition> 与 List<Alert\allowbreak Channel>；Points\allowbreak Event\allowbreak Service 通过开关解耦 Rabbit\allowbreak Template 与定时轮询 & 消除业务核心对特定 MQ 客户端或邮件 SDK 的强绑定 \\
-迪米特法则 \& 合成复用 & 最少知识原则，优先组合而非继承 & Order\allowbreak Settlement\allowbreak Service 不直接操作钱包字段与积分批次行，仅通过 Service 门面交互；Virtual\allowbreak Wallet 组合 Wallet\allowbreak Policy 值对象与 Withdrawal/\allowbreak Debit 记录 & 杜绝跨包直接修改底层表状态造成不变量被绕过 \\
-\end{longtable}
-}
+\section{核心设计模式选型与应用剖析}
 
-\section{核心设计模式应用剖析}
-
-\begin{figure}[H]
+\begin{figure}[htbp]
 \centering
-\includegraphics[width=0.95\linewidth,height=0.68\textheight,keepaspectratio]{../report-assets/diagrams/diag-refactoring-patterns.png}
-\caption{代码重构、SOLID 原则与设计模式全景映射图}
+\begin{minipage}[c]{0.42\linewidth}
+{\setlength{\fboxsep}{7pt}%
+\fcolorbox{tjublue!45}{lightblue}{%
+\parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}{\raggedright%
+\wuhao\textbf{\color{tjublue}模式协同解决的核心工程难题}\par\smallskip \begin{itemize}[leftmargin=1.4em,itemsep=2pt,topsep=2pt]
+\item \textbf{门面模式}：\code{Order\allowbreak Settlement\allowbreak Service} 协调钱包冻款、积分抵扣与冻结奖励，保证四路径状态同步。
+\item \textbf{充血聚合 + 策略模式}：\code{Virtual\allowbreak Wallet} 承载资金规则；\code{Metric\allowbreak Evaluator} 与规则优先级链解耦多维策略。
+\item \textbf{发件箱 + 熔断代理}：\code{Points\allowbreak Message\allowbreak Bridge} 与 \code{Points\allowbreak Cache} 在中间件异常时自动回源与补偿。
+\item \textbf{观察者/\allowbreak 多通道扩展}：\code{Alert\allowbreak Channel} 隔离各告警通道异常，实现单个通道失败不牵连全局。
+\end{itemize}
+}}
+}
+\end{minipage}\hfill
+\begin{minipage}[c]{0.54\linewidth}
+\centering
+\includegraphics[width=\linewidth,height=0.25\textheight,keepaspectratio]{../report-assets/diagrams/diag-refactoring-patterns.png}
+\caption{本项目应用的七大核心设计模式与代码落点图谱}
+\end{minipage}
 \end{figure}
 
-{
-\small
-\setlength{\tabcolsep}{3.5pt}
-\renewcommand{\arraystretch}{1.25}
-\begin{longtable}{L{0.16\linewidth}L{0.22\linewidth}L{0.24\linewidth}L{0.28\linewidth}}
-\toprule
-\textbf{设计模式} & \textbf{在本项目中的具体实现类} & \textbf{解决的核心工程问题} & \textbf{关键代码协作机制} \\
-\midrule
-\endfirsthead
-\toprule
-\textbf{设计模式} & \textbf{在本项目中的具体实现类} & \textbf{解决的核心工程问题} & \textbf{关键代码协作机制} \\
-\midrule
-\endhead
-\bottomrule
-\endfoot
-DDD 充血领域模型 & Virtual\allowbreak Wallet + Wallet\allowbreak Policy + Withdrawal /\allowbreak  Debit & 保证余额、奖励、冻款、透支、8位小数利息等财务状态始终满足非负与资金守恒不变量 & 业务方法修改状态后末尾统一调用 private verify(\allowbreak )；Service 只负责加锁、落库与审计 \\
-门面模式 (\allowbreak Facade) & Order\allowbreak Settlement\allowbreak Service & 统一订单支付、取消退款、收货解冻多模块联动的复杂协调入口 & 在单一 @\allowbreak Transactional 边界内按序锁 user\_\allowbreak asset $\rightarrow$ 积分 $\rightarrow$ 钱包 $\rightarrow$ 优惠券 $\rightarrow$ 写 Outbox \\
-策略模式 (\allowbreak Strategy) & Alert\allowbreak Condition、Points\allowbreak Rule 优先级匹配、Points\allowbreak Promotion 匹配器 & 将易变的监控判断指标、积分发奖公式、会员等级权益与组合促销规则解耦为可插拔策略 & Spring 自动收集所有 Alert\allowbreak Condition Bean；规则按 priority DESC 查询后选择首条匹配 \\
-观察者 /\allowbreak  发布订阅 & Alert\allowbreak Channel 多通道广播 + Rabbit\allowbreak MQ Direct Exchange & 实现告警多通道异步分派以及订单/\allowbreak 评价事件与积分入账的异步解耦 & Monitoring\allowbreak Service 触发后遍历 List<Alert\allowbreak Channel>；Points\allowbreak Event\allowbreak Service 提交后发布 AMQP 消息 \\
-事务发件箱 + 幂等键 & Points\allowbreak Event\allowbreak Service + points\_\allowbreak event + Request\allowbreak Keys & 防止本地数据库事务提交与 MQ 消息发送双写不一致，以及网络超时重放导致的重复入账 & 同事务落库 PENDING 事件，由 request\allowbreak Key /\allowbreak  event\allowbreak Key 唯一索引保证精确一次 \\
-适配器模式 (\allowbreak Adapter) & Asset\allowbreak Service /\allowbreak  Asset\allowbreak Controller & 向原饿了吧 1.0 前端旧测试或兼容路径提供统一资产视图 & 内部转发至 Wallet\allowbreak Service 与 Points\allowbreak Query\allowbreak Service，消除双份账本分叉 \\
-模板 /\allowbreak  过滤器链 & Api\allowbreak Metrics\allowbreak Filter (\allowbreak Once\allowbreak Per\allowbreak Request\allowbreak Filter) & 对全站 /\allowbreak api/\allowbreak  请求实现零侵入耗时采集与路由模板归并 & do\allowbreak Filter\allowbreak Internal 记录纳秒耗时与 HTTP 状态码，在 finally 中投递至 Api\allowbreak Metrics \\
-\end{longtable}
-}
+如 \textbf{图 2-3} 所示，设计模式均对应具体工程风险：通过\textbf{事务后回调}绑定缓存失效时机，并通过\textbf{不可变 Record DTO} 隔离外部视图契约与领域聚合，防止越权参数污染核心状态。
 
-\begin{lstlisting}[caption={唯一结算门面与严格锁序关键实现（Order\allowbreak Settlement\allowbreak Service.\allowbreak java 节选）（原文）}]
+
+\section{重构前后工程质量与核心门面实现}
+
+\needspace{11\baselineskip}
+\begin{wrapfigure}{l}{0.46\linewidth}
+\vspace{-6pt}
+\centering
+\includegraphics[width=\linewidth,height=0.32\textheight,keepaspectratio]{../report-assets/diagrams/ev-arch-repo-check.png}
+\caption{仓库规范检查与 18 条架构防退化自动扫描实录}
+\vspace{-8pt}
+\end{wrapfigure}
+为防止后续迭代回退，持续验证脚本内置全仓架构守卫，每次改动后自动扫描伪造状态翻转、跨端混跳与客户端伪传 \code{user\allowbreak Id}，同步核验迁移与契约一致性。
+
+如 \code{Order\allowbreak Settlement\allowbreak Service.\allowbreak settle\allowbreak Payment} 所示，统一门面将优惠券、积分抵扣、双钱包冻款及发件箱入队纳入同一本地事务，任一步异常均整体回滚，消除多路径状态撕裂。
+\par\medskip
+
+\begin{table}[htbp]
+\centering
+\caption{平台演进代码重构前后质量对比}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.22}
+\begin{tabular}{L{0.14\linewidth}L{0.27\linewidth}L{0.31\linewidth}L{0.22\linewidth}}
+\toprule
+\textbf{重构维度} & \textbf{饿了吧 1.0 基线痛点} & \textbf{平台演进重构后方案} & \textbf{可验证质量收益} \\
+\midrule
+目录与规范 & 前后端命名散落、绝对路径未校验 & 规整为四大标准根目录并建检查脚本 & 跨环境可移植性通过 \\
+结算门面 & 订单内联资产逻辑、多路径重复实现 & 收敛至 \code{Order\allowbreak Settlement\allowbreak Service} 门面 & 多路径并发回滚全绿 \\
+领域与分层 & 贫血字段、缺失防薅与 8 位计息不变量 & 建立 \code{Virtual\allowbreak Wallet} 充血聚合与四分服务 & 领域逻辑脱离 DB 单测 \\
+前端与契约 & 组件直连、魔法状态、跨端切换混杂 & 统一 API 封装、\code{meta.\allowbreak role} 与防重键 & 18 项检查 + 243 单测绿 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\needspace{6\baselineskip}
+\begin{lstlisting}[caption={唯一结算门面核心协调逻辑（Order\allowbreak Settlement\allowbreak Service.\allowbreak settle\allowbreak Payment 节选）（原文）}]
 public void settlePayment(Order order, Long userId, String requestedMethod,
                               Integer requestedPoints, Long couponId) {
         String method = normalizePaymentMethod(requestedMethod);
@@ -114,25 +142,3 @@ public void settlePayment(Order order, Long userId, String requestedMethod,
         pointsEvents.enqueue(userId,"ORDER","ORDER_REWARD:"+order.getId(),payable);
     }
 \end{lstlisting}
-
-\section{架构防退化与安全边界约束}
-
-为避免后续多人协作或二次重构引入历史坏味道（如越权传参 userId、伪造前端兜底数据、魔法数字状态、硬编码路径等），仓库在 scripts/ 目录下固化了两道自动化门禁脚本：
-
-
-\begin{itemize}
-\item 1. scripts/check-architecture.sh：包含 18 条正则与语义防线，强制检查活跃前端页面不绕过统一接口服务、登录端角色经后端校验、禁止在接口失败时伪造成功数据或模拟商品、禁止生产代码残留 console.log 等。
-\item 2. scripts/check-repository.mjs：自动检查 README 与 docs/ 下所有 Markdown 相对链接有效性、docker-compose.demo.yml 挂载路径与端口回环绑定安全性、以及不允许出现开发者本机绝对路径。
-\end{itemize}
-
-\begin{figure}[H]
-\centering
-\includegraphics[width=0.95\linewidth,height=0.68\textheight,keepaspectratio]{../report-assets/diagrams/diag-frontend-role-guards.png}
-\caption{Vue 3 四端路由守卫、懒加载与统一接口契约图}
-\end{figure}
-
-\begin{figure}[H]
-\centering
-\includegraphics[width=0.95\linewidth,height=0.68\textheight,keepaspectratio]{../report-assets/diagrams/ev-arch-repo-check.png}
-\caption{仓库规范静态扫描与 18 条架构防退化校验实录}
-\end{figure}

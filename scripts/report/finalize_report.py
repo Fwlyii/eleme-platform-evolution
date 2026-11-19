@@ -15,7 +15,7 @@ from docx.oxml import OxmlElement
 from docx.oxml.ns import qn
 
 import base_report as base
-from appendices import api_appendix, closing_index, dto_appendix, evidence_appendix, mask_java, schema_appendix, test_appendix
+from appendices import api_appendix, closing_index, config_appendix, dto_appendix, evidence_appendix, mask_java, schema_appendix, schema_dict_appendix, test_appendix
 from render_latex import compile_latex_pdf
 from review_notes import review_blocks
 
@@ -243,10 +243,7 @@ def sanitize(blocks):
                 return type(value)(transform(part) for part in value)
             return value
         cleaned = transform(block)
-        if kind == 'fig_pair' and all('/diagrams/' in str(cleaned[index]) for index in [1, 3]):
-            output.extend([('fig', cleaned[1], cleaned[2], 6.2), ('fig', cleaned[3], cleaned[4], 6.2)])
-        else:
-            output.append(cleaned)
+        output.append(cleaned)
     return output
 
 
@@ -300,15 +297,29 @@ def main():
         return value
     raw = [persist(block) for block in base.build_sections()]
     blocks = sanitize(raw)
+    tables = base.parse_migration_tables()
     api_blocks, api_inventory = api_appendix(ROOT)
     test_blocks, test_inventory = test_appendix(ROOT)
-    blocks += review_blocks() + api_blocks + schema_appendix(ROOT, base.parse_migration_tables()) + dto_appendix(ROOT) + test_blocks + evidence_appendix(ASSETS)
+    blocks += (
+        review_blocks()
+        + schema_dict_appendix(tables)
+        + schema_appendix(ROOT, tables)
+        + api_blocks
+        + dto_appendix(ROOT)
+        + test_blocks
+        + config_appendix()
+        + evidence_appendix(ASSETS)
+    )
     figures = []
     for block in blocks:
         if block[0] == 'fig':
             pairs = [(block[1], block[2])]
         elif block[0] == 'fig_pair':
             pairs = [(block[1], block[2]), (block[3], block[4])]
+        elif block[0] == 'fig_trio':
+            pairs = [(block[1], block[2]), (block[3], block[4]), (block[5], block[6])]
+        elif block[0] in ('wrap_fig', 'fig_text', 'fig_table'):
+            pairs = [(block[1], block[2])]
         else:
             continue
         for path, caption in pairs:

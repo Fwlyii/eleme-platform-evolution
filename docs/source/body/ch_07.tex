@@ -1,46 +1,56 @@
 \chapter{问题排查、实践反思与总结}
 
-\section{开发与真实联调中定位并解决的关键根因问题}
+\section{联调中定位并解决的关键工程问题}
 
-在从单元测试向真实 MySQL 8、Redis 6、RabbitMQ 4 与真实浏览器全链路推进的过程中，我们定位并从根因上修复了 6 项具有典型工程代表性的隐蔽问题：
+从单元测试向真实 MySQL 8、Redis、RabbitMQ 与浏览器全链路推进的过程中，团队定位并从根因上修复了 6 项具有典型工程代表性的并发与一致性隐患：
 
 
-{
+\paragraph{并发隔离级别与缓存脏写治理（PR-\allowbreak 01 \textasciitilde{} PR-\allowbreak 03）}
+
+\textbf{PR-01 MySQL REPEATABLE READ 快照重读}：先读后锁易导致并发重复解冻，我们在 \code{Wallet\allowbreak Service.\allowbreak complete\allowbreak Order} 与 \code{refund\allowbreak Order} 获取商家行锁后强制二次 \code{find\allowbreak Locked(\allowbreak )} 重读。\textbf{PR-02 提现回收边界}在 \code{Virtual\allowbreak Wallet.\allowbreak withdraw(\allowbreak )} 严格以 \code{principal =\allowbreak  balance -\allowbreak  bonus} 作分母向上取整并末尾 \code{verify(\allowbreak )}。\textbf{PR-03 Redis 脏回填}通过在 \code{Points\allowbreak Cache} 注册 \code{after\allowbreak Commit(\allowbreak )} 递增版本并写前校验予以根治。
+
+
+\paragraph{中间件阻塞、监控内存膨胀与历史测试兼容（PR-\allowbreak 04 \textasciitilde{} PR-\allowbreak 06）}
+
+\textbf{PR-04 RabbitMQ 断连拖慢下单响应}：在 \code{Points\allowbreak Message\allowbreak Bridge} 引入 \textbf{30 秒投递熔断窗口}，发生投递异常后立即回退至已落库的 \code{points\_\allowbreak event} 发件箱由调度器接管补偿，避免阻塞前端请求。\textbf{PR-05 路由模板聚合缺失导致监控内存膨胀}：强制优先读取 Spring \code{BEST\_\allowbreak MATCHING\_\allowbreak PATTERN\_\allowbreak ATTRIBUTE} 归并路径参数，并将未匹配探测统一收敛至 \code{/\allowbreak api/\allowbreak UNMATCHED}。\textbf{PR-06 旧测试迁移缺口}：补全测试环境增量迁移清单与前端支付桩，使全量回归测试达成 0 失败。
+
+
+\begin{table}[htbp]
+\centering
+\caption{关键工程根因问题排查与修复汇总}
 \small
-\setlength{\tabcolsep}{3.5pt}
-\renewcommand{\arraystretch}{1.25}
-\begin{longtable}{L{0.22\linewidth}L{0.28\linewidth}L{0.42\linewidth}}
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.22}
+\begin{tabular}{L{0.11\linewidth}L{0.40\linewidth}L{0.43\linewidth}}
 \toprule
-\textbf{问题编号与现象} & \textbf{真实根因定位} & \textbf{根因级修复方案与回归验证} \\
+\textbf{问题编号} & \textbf{故障现象与真实根因} & \textbf{根因级修复方案与回归验证} \\
 \midrule
-\endfirsthead
-\toprule
-\textbf{问题编号与现象} & \textbf{真实根因定位} & \textbf{根因级修复方案与回归验证} \\
-\midrule
-\endhead
+PR-\allowbreak 01 & REPEATABLE READ 隔离级别先读后锁导致并发重复结算 & 获取商家行锁后强制二次 \code{find\allowbreak Locked(\allowbreak )} 重读流水，经并发集成测试回归通过 \\
+PR-\allowbreak 02 & 极端部分提现下奖励金回收分母偏差风险 & 领域方法强制以 \code{principal =\allowbreak  balance -\allowbreak  bonus} 向上取整回收并末尾 \code{verify(\allowbreak )} \\
+PR-\allowbreak 03 & 事务内部删缓存引起并发读线程将旧库值回填 Redis & \code{Points\allowbreak Cache} 改为 \code{after\allowbreak Commit(\allowbreak )} 递增版本号 + 回填前版本一致复检 \\
+PR-\allowbreak 04 & Rabbit\allowbreak MQ Broker 宕机时同步 Confirm 阻塞下单接口 & \code{Points\allowbreak Message\allowbreak Bridge} 引入 30s 熔断窗口，兜底交由本地 DB Outbox 调度补偿 \\
+PR-\allowbreak 05 & 原始带参 URI 导致监控窗口指标碎片膨胀 & 按 Spring 路由模板归并指标，未知路径收敛至 \code{/\allowbreak api/\allowbreak UNMATCHED} \\
+PR-\allowbreak 06 & 1.0 历史测试基线缺少新表与新积分步长适配 & 补齐测试迁移脚本并同步更新前端支付测试桩，后端 394 + 前端 243 全绿 \\
 \bottomrule
-\endfoot
-PR-\allowbreak 01 My\allowbreak SQL REPEATABLE READ 并发重读旧状态 & 在 REPEATABLE READ 默认隔离级别下，事务开启后先于加锁读取了钱包交易表，拿到行锁后未重新读取，导致并发重复完成订单仍读到旧 FROZEN 状态 & 在 Wallet\allowbreak Service.\allowbreak complete\allowbreak Order 与 refund\allowbreak Order 拿到商家钱包悲观锁后强制二次调用 find\allowbreak Locked(\allowbreak ) 重新读交易记录，通过 Evolution\allowbreak Journey\allowbreak Test 并发回归 \\
-PR-\allowbreak 02 提现回收奖励分母精度与边界校验 & 若直接以总余额代替可提现本金作分母或未在领域层校验 bonus <=\allowbreak  balance，存在极端部分提现后剩余本金不足以覆盖奖励或重复扣除的风险 & 在 Virtual\allowbreak Wallet.\allowbreak withdraw(\allowbreak ) 严格以 principal =\allowbreak  balance -\allowbreak  bonus 为分母向上取整回收，并统一在末尾调用 verify(\allowbreak ) 校验不变量 \\
-PR-\allowbreak 03 事务未提交时提前失效 Redis 导致旧值回填 & 若在 @\allowbreak Transactional 方法内部直接 DEL Redis 键，并发读线程会在事务提交前把旧库数据重新写入缓存 & 在 Points\allowbreak Cache 中通过 Transaction\allowbreak Synchronization\allowbreak Manager 注册 after\allowbreak Commit(\allowbreak ) 回调递增版本号并清理缓存，且读路径回填前校验版本一致 \\
-PR-\allowbreak 04 Rabbit\allowbreak MQ Broker 断连拖慢下单响应 & Broker 宕机时同步等待 Publisher Confirm 会阻塞下单主线程并引发前端超时 & 在 Points\allowbreak Message\allowbreak Bridge 引入 30 秒投递熔断窗口：发布异常立即降级返回，依赖已落库的 DB Outbox 由 Points\allowbreak Scheduler 自动兜底补偿 \\
-PR-\allowbreak 05 路由模板聚合缺失导致 /\allowbreak apistat 内存膨胀 & 直接用带路径参数的原始 URI（如 /\allowbreak business/\allowbreak 1、/\allowbreak business/\allowbreak 2）做 Map Key 会造成指标碎片化与内存增长 & 优先读取 Spring Handler\allowbreak Mapping.\allowbreak BEST\_\allowbreak MATCHING\_\allowbreak PATTERN\_\allowbreak ATTRIBUTE 归并路径模板，并将未知路径统一收敛至 /\allowbreak api/\allowbreak UNMATCHED \\
-PR-\allowbreak 06 生产构建环境端口与旧测试迁移缺口 & 原订单历史测试仅初始化 1.0 基础表，合并结算门面后触发找不到新表；前端多处旧测试桩仍按 1.0 比例断言积分 & 补充测试环境迁移清单并统一升级前端支付测试桩，使后端 394 项与前端 243 项回归全绿 \\
-\end{longtable}
-}
+\end{tabular}
+\end{table}
 
 \section{实践反思与系统能力边界}
 
-\begin{itemize}
-\item 1. 真实中间件联调不可替代：虽然 H2 + MockMvc 能以 36 秒高速反馈逻辑错误，但隔离级别锁快照、JDBC LocalDateTime 精度截断、AMQP 断连重连退避与浏览器响应式布局裁切，只有靠真实 MySQL + Redis + RabbitMQ + Playwright 才能暴露。
-\item 2. 充血模型与门面协同的性价比：让 VirtualWallet 承载所有资金算术、而 Service 专注锁序与持久化，使领域逻辑的单测编写成本大幅下降，同时有效防范了跨模块直接改表导致的不变量破坏。
-\item 3. 明确的系统边界：本系统作为课程演进实践项目，所有资金充值、提现与支付均属于课程演示模拟账务，未接入真实银行网关或微信/支付宝服务端异步验签回调（已明确在代码中拦截未接入渠道）；同时监控聚合窗口为单机内存 60 秒有序时间桶，若未来扩展为多实例集群部署，可将窗口计数迁移至 Redis 或 Prometheus + Grafana。
-\end{itemize}
+\paragraph{真实中间件与充血领域模型的工程启示}
+
+\textbf{真实中间件联调不可替代}：虽然 H2 + MockMvc 能以极高速度反馈业务逻辑错误，但 InnoDB 行锁与快照读交互、JDBC 时间字段截断、AMQP 断连重连退避以及浏览器响应式布局裁切，唯有依托真实 MySQL + Redis + RabbitMQ + Playwright 全链路才能充分暴露。另一方面，让 \code{Virtual\allowbreak Wallet} 充血聚合承载所有资金算术与不变量校验、而 \code{Wallet\allowbreak Service} 专注锁序与持久化，使领域单测编写成本显著下降，也从代码结构上有效防范了跨模块直接改写数据库表所引发的账务状态撕裂隐患。
+
+
+\paragraph{清晰坦诚的系统能力边界}
+
+作为课程演进成果，本系统充值、提现与支付均属于模拟账务，未接入真实银行或微信/\allowbreak 支付宝验签回调；API 监控基于单机 60 秒有序时间桶实现，未来集群化可外置迁移至 Redis 或 Prometheus。
+
 
 \section{总结与未来展望}
 
-本次《软件工程中级实践》围绕“饿了吧 1.0”开展的系统级平台演进，全面实现了任务书要求的四大核心任务及全部选做扩展能力：完成了前后端解耦重构与 18 条架构防退化治理；构建了基于 DDD 充血模型与双向有序锁防死锁的虚拟钱包与会员透支计息体系；落地了支持批次 FIFO 抵扣、退款原效期保留、DB Outbox + RabbitMQ 异步发奖、Redis 版本化缓存以及三级会员、抽奖与促销的积分与忠诚度系统；打造了零侵入、支持多策略与多通道扩展的 API 运行监控告警体系及独立 SimpleHttpServer 看板，并通过 394 项后端默认回归、79 项真实中间件测试、243 项前端单测、11 项浏览器端到端验收与 7 项故障注入实验的全面检验。
+本次实践围绕“饿了吧 1.0”完成了任务书要求的四大核心任务及全部选做扩展能力：落地前后端分层边界重构与 18 条架构防退化守卫、DDD 虚拟钱包与透支计息、FIFO 批次积分与忠诚度营销、Redis/\allowbreak RabbitMQ 高可用异步机制及独立监控告警看板。
 
 
-未来可在现有架构之上进一步演进：接入微服务分布式链路追踪（OpenTelemetry）、将监控指标按时间序列持久化以支持周/月维度容量规划、引入真实第三方支付回调沙箱验签，并构建基于历史消费偏好的智能促销推荐引擎。
+未来可进一步接入 OpenTelemetry 链路追踪、持久化时序监控指标与第三方支付沙箱验签。
 

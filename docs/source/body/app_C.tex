@@ -1,318 +1,1440 @@
-\chapter{请求模型、返回模型与配置校验全集}
+\chapter{后端演进 RESTful API 总览与逐端点契约（47 个端点）}
 
-本附录补充接口表中的数据对象定义，列出项目自有 Java record 的实际字段、类型与注解。@Valid 负责对象级联校验，RequestKeys.require 和领域方法另有业务校验，因此没有字段注解不等于无约束。record 数据载体不应与钱包充血领域聚合混为一谈。
-
-
-\section{Wallet\allowbreak Controller 中的数据契约}
-
-来源：backend/src/main/java/elm\_bk/wallet/controller/WalletController.java。以下字段按 Java 声明顺序列出；接口 JSON 字段名称与 record 分量名称对应，日期、金额和列表保留其真实类型。
+本附录分为两部分：首先分控制器汇总核心演进端点与兼容/\allowbreak 监控入口的功能速查表（原正文接口清单已统一迁移至此以保持正文叙事连贯）；随后逐个列出五个演进控制器暴露的 47 个真实端点，给出实际方法签名、参数注解、访问权限与调用边界。代码均从当前仓库读取，控制器只负责接入，金额与幂等限制还需结合服务层和领域模型。
 
 
-\begin{lstlisting}[caption={Wallet\allowbreak Controller.\allowbreak Money\allowbreak Request 的完整字段与校验注解}]
-record MoneyRequest(@NotNull BigDecimal amount, String requestKey)
+\section{分控制器接口功能速查总览}
+
+{
+\footnotesize
+\setlength{\tabcolsep}{2.8pt}
+\renewcommand{\arraystretch}{1.22}
+\begin{longtable}{L{0.18\linewidth}L{0.26\linewidth}L{0.12\linewidth}L{0.36\linewidth}}
+\toprule
+\textbf{接口名称} & \textbf{HTTP 方法与路径} & \textbf{权限要求} & \textbf{核心输入与业务校验说明} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{接口名称} & \textbf{HTTP 方法与路径} & \textbf{权限要求} & \textbf{核心输入与业务校验说明} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+查询个人钱包快照 & GET /\allowbreak api/\allowbreak v1/\allowbreak wallet/\allowbreak me & USER & JWT 解析 current\allowbreak User\allowbreak Id；计息并持久化，返回余额/\allowbreak 冻款/\allowbreak 奖励/\allowbreak 透支/\allowbreak 8位利息与额度 \\
+查询个人交易流水 & GET /\allowbreak api/\allowbreak v1/\allowbreak wallet/\allowbreak transactions & USER & Query:\allowbreak  limit (\allowbreak 默认 30，钳制 1\textasciitilde{}100)；按 id 倒序返回双钱包流向、手续费与透支额 \\
+查询个人透支借款 & GET /\allowbreak api/\allowbreak v1/\allowbreak wallet/\allowbreak loans & USER & 返回名下 wallet\_\allowbreak loan 借款明细（原借款额、未还本金、借款日、免息截止日、状态） \\
+模拟充值并获返利 & POST /\allowbreak api/\allowbreak v1/\allowbreak wallet/\allowbreak recharge & USER & Body:\allowbreak  \{ amount > 0,\allowbreak  request\allowbreak Key \}；演示模式开放；幂等返利写入 bonus \\
+顾客账户余额提现 & POST /\allowbreak api/\allowbreak v1/\allowbreak wallet/\allowbreak withdraw & USER & Body:\allowbreak  \{ amount > 0,\allowbreak  request\allowbreak Key \}；校验 <=\allowbreak  balance-\allowbreak bonus，按比例回收奖励并扣费 \\
+会员透支本息还款 & POST /\allowbreak api/\allowbreak v1/\allowbreak wallet/\allowbreak repay & USER & Body:\allowbreak  \{ amount > 0,\allowbreak  request\allowbreak Key \}；仅可用本金可还，先息后本核销，异步触发 REPAY 积分 \\
+查询商家店铺钱包 & GET /\allowbreak api/\allowbreak v1/\allowbreak wallet/\allowbreak business/\allowbreak \{business\allowbreak Id\} & BUSINESS & 校验 current\allowbreak User\allowbreak Id =\allowbreak =\allowbreak  business.\allowbreak user\allowbreak Id 后返回店铺余额与待收货冻结货款 \\
+查询商家钱包流水 & GET /\allowbreak api/\allowbreak v1/\allowbreak wallet/\allowbreak business/\allowbreak \{business\allowbreak Id\}/\allowbreak transactions & BUSINESS & 校验归属后返回最近 50 条订单冻结、收货解冻、退款与商家提现流水 \\
+商家经营款提现 & POST /\allowbreak api/\allowbreak v1/\allowbreak wallet/\allowbreak business/\allowbreak \{business\allowbreak Id\}/\allowbreak withdraw & BUSINESS & 校验店铺归属与可提现余额（冻结货款不可提现），扣手续费提现 \\
+查询积分账户快照 & GET /\allowbreak api/\allowbreak v1/\allowbreak points/\allowbreak me & USER & 优先命中 Redis Cache-\allowbreak Aside；返回 available/\allowbreak expiring\allowbreak Soon/\allowbreak frozen/\allowbreak total 与批次列表 \\
+查询积分变更流水 & GET /\allowbreak api/\allowbreak v1/\allowbreak points/\allowbreak transactions & USER & Query:\allowbreak  kind (\allowbreak EARN/\allowbreak SPEND/\allowbreak REFUND/\allowbreak EXPIRE/\allowbreak UNFREEZE/\allowbreak REVOKE),\allowbreak  source,\allowbreak  limit \\
+查询生效积分规则 & GET /\allowbreak api/\allowbreak v1/\allowbreak points/\allowbreak rules & USER & 仅返回 enabled=\allowbreak true 的活跃赚分规则列表 \\
+每日签到异步领分 & POST /\allowbreak api/\allowbreak v1/\allowbreak points/\allowbreak check-\allowbreak in & USER & 后端生成 CHECKIN:\allowbreak uid:\allowbreak date 幂等键，经 Outbox + Rabbit\allowbreak MQ 异步入账 \\
+浏览积分商城商品 & GET /\allowbreak api/\allowbreak v1/\allowbreak points/\allowbreak products & USER & 返回所有已上架（enabled=\allowbreak true）的可兑换商品、实时库存与所需分值 \\
+积分兑换实物礼品 & POST /\allowbreak api/\allowbreak v1/\allowbreak points/\allowbreak redemptions & USER & Body:\allowbreak  \{ product\allowbreak Id,\allowbreak  address\allowbreak Id,\allowbreak  request\allowbreak Key \}；校验地址归属、FIFO 扣分、原子减库存 \\
+查询历史兑换记录 & GET /\allowbreak api/\allowbreak v1/\allowbreak points/\allowbreak redemptions & USER & 返回历史兑换礼品名称、消耗分值与下单瞬间不可变收货地址快照 \\
+查询会员与权益状态 & GET /\allowbreak api/\allowbreak v1/\allowbreak loyalty/\allowbreak membership & USER & 返回有效等级、到期时间、透支额度、积分倍率、生日及本月剩余抽奖次数 \\
+付费开通 /\allowbreak  续费会员 & POST /\allowbreak api/\allowbreak v1/\allowbreak loyalty/\allowbreak membership & USER & Body:\allowbreak  \{ level,\allowbreak  request\allowbreak Key \}；转入 PLATFORM 钱包；拒绝降级购买，首次达级发赠分 \\
+绑定个人生日 & PUT /\allowbreak api/\allowbreak v1/\allowbreak loyalty/\allowbreak birthday & USER & Body:\allowbreak  \{ birthday \}；个人生日首次绑定（设定后不可更改） \\
+领取年度生日奖励 & POST /\allowbreak api/\allowbreak v1/\allowbreak loyalty/\allowbreak birthday-\allowbreak reward & USER & 校验会员有效且当前为生日当天，按当前有效等级每年仅发一次 \\
+参与月度概率抽奖 & POST /\allowbreak api/\allowbreak v1/\allowbreak loyalty/\allowbreak lottery/\allowbreak draw & USER & Body:\allowbreak  \{ request\allowbreak Key \}；行锁串行校验月度配额与幂等键，按万分比奖池发分 \\
+查询个人抽奖记录 & GET /\allowbreak api/\allowbreak v1/\allowbreak loyalty/\allowbreak lottery/\allowbreak records & USER & 按时间倒序返回抽中奖品名称、实际入账 points\allowbreak Awarded 与月度归属 \\
+查询有效促销活动 & GET /\allowbreak api/\allowbreak v1/\allowbreak loyalty/\allowbreak promotions & USER & 过滤 enabled=\allowbreak true 且在起止窗内的多条件组合促销，按 priority 排序 \\
+查询促销关联商品 & GET /\allowbreak api/\allowbreak v1/\allowbreak loyalty/\allowbreak promotions/\allowbreak \{id\}/\allowbreak foods & USER & 返回指定组合促销关联的商家菜品列表，供“立即购买”下单联动 \\
+运营策略与规则治理 & GET/\allowbreak PUT /\allowbreak api/\allowbreak v1/\allowbreak admin/\allowbreak evolution/\allowbreak * & ADMIN & 管理钱包/\allowbreak 积分策略、积分规则 CRUD、商城商品 CRUD、Outbox 重试与监控规则 \\
+忠诚度与促销管理 & GET/\allowbreak PUT/\allowbreak POST/\allowbreak DELETE /\allowbreak api/\allowbreak v1/\allowbreak admin/\allowbreak loyalty/\allowbreak * & ADMIN & 管理三级会员权益/\allowbreak 奖池、到期站内信预警、API 邮件开关与组合促销 CRUD \\
+兼容旧资产与结算联动 & /\allowbreak api/\allowbreak v1/\allowbreak assets/\allowbreak * \& /\allowbreak api/\allowbreak orders/\allowbreak * \& /\allowbreak api/\allowbreak reviews & USER/\allowbreak 系统 & 保留旧资产聚合兼容，统一下单结算委托 Order\allowbreak Settlement\allowbreak Service，评价入队发奖 \\
+独立监控只读端口 & GET http:\allowbreak /\allowbreak /\allowbreak 127.0.0.1:\allowbreak 8888/\allowbreak apistat \& /\allowbreak apistat/\allowbreak data & 回环隔离 & JDK Simple\allowbreak Http\allowbreak Server 仅接受 GET，返回实时 JSON 快照与纯静态可视化看板 \\
+\end{longtable}
+}
+
+\section{Wallet\allowbreak Controller}
+
+\subsection{GET /\allowbreak api/\allowbreak v1/\allowbreak wallet/\allowbreak me}
+
+\needspace{6\baselineskip}
+\begin{center}
+\small
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.14}
+\begin{tabular}{L{0.20\linewidth}L{0.74\linewidth}}
+\toprule
+\textbf{契约维度} & \textbf{源码确定的内容} \\
+\midrule
+方法与权限 & Wallet\allowbreak Controller.\allowbreak me；USER \\
+源文件 & backend/\allowbreak src/\allowbreak main/\allowbreak java/\allowbreak elm\_\allowbreak bk/\allowbreak wallet/\allowbreak controller/\allowbreak Wallet\allowbreak Controller.\allowbreak java \\
+参数来源 & Path\allowbreak Variable /\allowbreak  Request\allowbreak Param /\allowbreak  Request\allowbreak Body 的名称、默认值和校验见下方原始签名。当前顾客由 JWT 确定。 \\
+持久化与返回 & Http\allowbreak Result.\allowbreak success 包裹方法返回的数据；没有 data 的成功响应使用 success(\allowbreak )。异步事件接收成功不等于立即发奖。 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+用户身份取自 CurrentUserService，不接受客户端指定 userId。钱包快照读取会结算截至当日利息并保存；积分快照读取则会清理失效批次，缓存命中时跳过回源。验收时除了比较页面余额，还应区分响应中的政策与账户状态，不能将无借款示例当成已经验证逾期利息。
+
+
+\needspace{6\baselineskip}
+\begin{lstlisting}[caption={Wallet\allowbreak Controller.\allowbreak java 接口定义摘录（当前实现）}]
+@GetMapping("/me")
+    @PreAuthorize("hasAuthority('USER')")
+    public HttpResult<WalletService.Snapshot> me() {
+        return HttpResult.success(wallets.snapshot("USER", current.requireUserId()));
+    }
 \end{lstlisting}
 
-\section{Virtual\allowbreak Wallet 中的数据契约}
+\subsection{GET /\allowbreak api/\allowbreak v1/\allowbreak wallet/\allowbreak transactions}
 
-来源：backend/src/main/java/elm\_bk/wallet/domain/VirtualWallet.java。以下字段按 Java 声明顺序列出；接口 JSON 字段名称与 record 分量名称对应，日期、金额和列表保留其真实类型。
+\needspace{6\baselineskip}
+\begin{center}
+\small
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.14}
+\begin{tabular}{L{0.20\linewidth}L{0.74\linewidth}}
+\toprule
+\textbf{契约维度} & \textbf{源码确定的内容} \\
+\midrule
+方法与权限 & Wallet\allowbreak Controller.\allowbreak transactions；USER \\
+源文件 & backend/\allowbreak src/\allowbreak main/\allowbreak java/\allowbreak elm\_\allowbreak bk/\allowbreak wallet/\allowbreak controller/\allowbreak Wallet\allowbreak Controller.\allowbreak java \\
+参数来源 & Path\allowbreak Variable /\allowbreak  Request\allowbreak Param /\allowbreak  Request\allowbreak Body 的名称、默认值和校验见下方原始签名。当前顾客由 JWT 确定。 \\
+持久化与返回 & Http\allowbreak Result.\allowbreak success 包裹方法返回的数据；没有 data 的成功响应使用 success(\allowbreak )。异步事件接收成功不等于立即发奖。 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+limit 默认三十条且服务层钳制在一至一百。流水按内部 ID 倒序读取，单条中包含双钱包方向、主金额、手续费、奖励与透支来源。充值和提现可能存在空的一侧钱包，这表示外部模拟渠道而非丢失字段；付款 FROZEN 后续变为完成状态，不重复计作两笔支出。
 
 
-\begin{lstlisting}[caption={Virtual\allowbreak Wallet.\allowbreak Debit 的完整字段与校验注解}]
-record Debit(BigDecimal borrowed, BigDecimal bonus)
+\needspace{6\baselineskip}
+\begin{lstlisting}[caption={Wallet\allowbreak Controller.\allowbreak java 接口定义摘录（当前实现）}]
+@GetMapping("/transactions")
+    @PreAuthorize("hasAuthority('USER')")
+    public HttpResult<List<WalletRepository.Transaction>> transactions(@RequestParam(defaultValue="30") int limit) {
+        return HttpResult.success(wallets.history("USER", current.requireUserId(), limit));
+    }
 \end{lstlisting}
 
-\begin{lstlisting}[caption={Virtual\allowbreak Wallet.\allowbreak Withdrawal 的完整字段与校验注解}]
-record Withdrawal(BigDecimal received, BigDecimal fee, BigDecimal reclaimedBonus)
+\subsection{GET /\allowbreak api/\allowbreak v1/\allowbreak wallet/\allowbreak loans}
+
+\needspace{6\baselineskip}
+\begin{center}
+\small
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.14}
+\begin{tabular}{L{0.20\linewidth}L{0.74\linewidth}}
+\toprule
+\textbf{契约维度} & \textbf{源码确定的内容} \\
+\midrule
+方法与权限 & Wallet\allowbreak Controller.\allowbreak loans；USER \\
+源文件 & backend/\allowbreak src/\allowbreak main/\allowbreak java/\allowbreak elm\_\allowbreak bk/\allowbreak wallet/\allowbreak controller/\allowbreak Wallet\allowbreak Controller.\allowbreak java \\
+参数来源 & Path\allowbreak Variable /\allowbreak  Request\allowbreak Param /\allowbreak  Request\allowbreak Body 的名称、默认值和校验见下方原始签名。当前顾客由 JWT 确定。 \\
+持久化与返回 & Http\allowbreak Result.\allowbreak success 包裹方法返回的数据；没有 data 的成功响应使用 success(\allowbreak )。异步事件接收成功不等于立即发奖。 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+返回当前顾客钱包的逐笔借款记录。principal 与 outstanding 需要同时展示，借款归还后保留历史。前端逾期筛选以 dueDate 与当前日期推导，不能只看数据库 status 文本。若历史账户从未透支，空数组是正常业务状态，报告不得以空列表截图证明透支还款全程已经执行。
+
+
+\needspace{6\baselineskip}
+\begin{lstlisting}[caption={Wallet\allowbreak Controller.\allowbreak java 接口定义摘录（当前实现）}]
+@GetMapping("/loans")
+    @PreAuthorize("hasAuthority('USER')")
+    public HttpResult<?> loans(){return HttpResult.success(wallets.loans(current.requireUserId()));}
 \end{lstlisting}
 
-\section{Wallet\allowbreak Policy 中的数据契约}
+\subsection{POST /\allowbreak api/\allowbreak v1/\allowbreak wallet/\allowbreak recharge}
 
-来源：backend/src/main/java/elm\_bk/wallet/domain/WalletPolicy.java。以下字段按 Java 声明顺序列出；接口 JSON 字段名称与 record 分量名称对应，日期、金额和列表保留其真实类型。
+\needspace{6\baselineskip}
+\begin{center}
+\small
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.14}
+\begin{tabular}{L{0.20\linewidth}L{0.74\linewidth}}
+\toprule
+\textbf{契约维度} & \textbf{源码确定的内容} \\
+\midrule
+方法与权限 & Wallet\allowbreak Controller.\allowbreak recharge；USER \\
+源文件 & backend/\allowbreak src/\allowbreak main/\allowbreak java/\allowbreak elm\_\allowbreak bk/\allowbreak wallet/\allowbreak controller/\allowbreak Wallet\allowbreak Controller.\allowbreak java \\
+参数来源 & Path\allowbreak Variable /\allowbreak  Request\allowbreak Param /\allowbreak  Request\allowbreak Body 的名称、默认值和校验见下方原始签名。当前顾客由 JWT 确定。 \\
+持久化与返回 & Http\allowbreak Result.\allowbreak success 包裹方法返回的数据；没有 data 的成功响应使用 success(\allowbreak )。异步事件接收成功不等于立即发奖。 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+请求体必须给出 amount 和业务请求键。amount 要正数、两位分精度且不超领域限制；演示开关关闭时明确拒绝模拟充值。相同键同金额重试返回当前快照，相同键换金额被拒绝。返利按门槛和比例计算后记录 bonus，系统不连接外部银行，界面“模拟充值”应保持这一业务边界。
 
 
-\begin{lstlisting}[caption={Wallet\allowbreak Policy.\allowbreak Wallet\allowbreak Policy 的完整字段与校验注解}]
-record WalletPolicy(
-        @NotNull @DecimalMin("0.01") @DecimalMax("1000000") BigDecimal rechargeThreshold,
-        @NotNull @DecimalMin("0") @DecimalMax("1") BigDecimal rewardRate,
-        @NotNull @DecimalMin("0") @DecimalMax("0.5") BigDecimal withdrawalFeeRate,
-        @NotNull @DecimalMin("0") @DecimalMax("100000") BigDecimal memberCreditLimit,
-        @Min(0) @Max(365) int graceDays,
-        @NotNull @DecimalMin("0") @DecimalMax("0.01") BigDecimal dailyInterestRate)
+\needspace{6\baselineskip}
+\begin{lstlisting}[caption={Wallet\allowbreak Controller.\allowbreak java 接口定义摘录（当前实现）}]
+@PostMapping("/recharge")
+    @PreAuthorize("hasAuthority('USER')")
+    public HttpResult<WalletService.Snapshot> recharge(@Valid @RequestBody MoneyRequest request) {
+        return HttpResult.success(wallets.recharge(current.requireUserId(), request.amount(), request.requestKey()));
+    }
 \end{lstlisting}
 
-\section{Wallet\allowbreak Repository 中的数据契约}
+\subsection{POST /\allowbreak api/\allowbreak v1/\allowbreak wallet/\allowbreak withdraw}
 
-来源：backend/src/main/java/elm\_bk/wallet/repository/WalletRepository.java。以下字段按 Java 声明顺序列出；接口 JSON 字段名称与 record 分量名称对应，日期、金额和列表保留其真实类型。
+\needspace{6\baselineskip}
+\begin{center}
+\small
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.14}
+\begin{tabular}{L{0.20\linewidth}L{0.74\linewidth}}
+\toprule
+\textbf{契约维度} & \textbf{源码确定的内容} \\
+\midrule
+方法与权限 & Wallet\allowbreak Controller.\allowbreak withdraw；USER \\
+源文件 & backend/\allowbreak src/\allowbreak main/\allowbreak java/\allowbreak elm\_\allowbreak bk/\allowbreak wallet/\allowbreak controller/\allowbreak Wallet\allowbreak Controller.\allowbreak java \\
+参数来源 & Path\allowbreak Variable /\allowbreak  Request\allowbreak Param /\allowbreak  Request\allowbreak Body 的名称、默认值和校验见下方原始签名。当前顾客由 JWT 确定。 \\
+持久化与返回 & Http\allowbreak Result.\allowbreak success 包裹方法返回的数据；没有 data 的成功响应使用 success(\allowbreak )。异步事件接收成功不等于立即发奖。 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+提现只作用于非奖励可用本金，冻结资金不加入提现能力。到账额等于请求额减手续费，奖励回收另外从钱包余额和 bonus 同时减少。对账时应把主本金支出与奖励回收分别核算，避免只看到账金额判断余额变化。请求键按用户、操作类型和角色分区，同一操作超时需沿用原键。
 
 
-\begin{lstlisting}[caption={Wallet\allowbreak Repository.\allowbreak Loan 的完整字段与校验注解}]
-record Loan(long id,String paymentKey,BigDecimal principal,BigDecimal outstanding,LocalDate borrowedOn,LocalDate dueDate,BigDecimal dailyRate,String status)
+\needspace{6\baselineskip}
+\begin{lstlisting}[caption={Wallet\allowbreak Controller.\allowbreak java 接口定义摘录（当前实现）}]
+@PostMapping("/withdraw")
+    @PreAuthorize("hasAuthority('USER')")
+    public HttpResult<WalletService.Snapshot> withdraw(@Valid @RequestBody MoneyRequest request) {
+        return HttpResult.success(wallets.withdraw("USER", current.requireUserId(), request.amount(), request.requestKey()));
+    }
 \end{lstlisting}
 
-\begin{lstlisting}[caption={Wallet\allowbreak Repository.\allowbreak Transaction 的完整字段与校验注解}]
-record Transaction(long id, String businessKey, String type, Long fromWalletId, Long toWalletId,
-                              BigDecimal amount, BigDecimal fee, BigDecimal bonus, BigDecimal borrowed,
-                              Long orderId, String status, LocalDateTime createdAt)
+\subsection{POST /\allowbreak api/\allowbreak v1/\allowbreak wallet/\allowbreak repay}
+
+\needspace{6\baselineskip}
+\begin{center}
+\small
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.14}
+\begin{tabular}{L{0.20\linewidth}L{0.74\linewidth}}
+\toprule
+\textbf{契约维度} & \textbf{源码确定的内容} \\
+\midrule
+方法与权限 & Wallet\allowbreak Controller.\allowbreak repay；USER \\
+源文件 & backend/\allowbreak src/\allowbreak main/\allowbreak java/\allowbreak elm\_\allowbreak bk/\allowbreak wallet/\allowbreak controller/\allowbreak Wallet\allowbreak Controller.\allowbreak java \\
+参数来源 & Path\allowbreak Variable /\allowbreak  Request\allowbreak Param /\allowbreak  Request\allowbreak Body 的名称、默认值和校验见下方原始签名。当前顾客由 JWT 确定。 \\
+持久化与返回 & Http\allowbreak Result.\allowbreak success 包裹方法返回的数据；没有 data 的成功响应使用 success(\allowbreak )。异步事件接收成功不等于立即发奖。 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+先锁用户资产，再按钱包修改流程行锁和查询历史幂等记录。资金仅可来自 balance-bonus；还款额不能超过待还本金与对外结算利息之和。先息后本会让借款 outstanding 的减少小于本次还款总额。成功后投递 REPAY 行为积分事件，积分入账可能稍晚于钱包响应。
+
+
+\needspace{6\baselineskip}
+\begin{lstlisting}[caption={Wallet\allowbreak Controller.\allowbreak java 接口定义摘录（当前实现）}]
+@PostMapping("/repay")
+    @PreAuthorize("hasAuthority('USER')")
+    public HttpResult<WalletService.Snapshot> repay(@Valid @RequestBody MoneyRequest request) {
+        return HttpResult.success(wallets.repay(current.requireUserId(), request.amount(), request.requestKey()));
+    }
 \end{lstlisting}
 
-\section{Wallet\allowbreak Service 中的数据契约}
+\subsection{GET /\allowbreak api/\allowbreak v1/\allowbreak wallet/\allowbreak business/\allowbreak \{business\allowbreak Id\}}
 
-来源：backend/src/main/java/elm\_bk/wallet/service/WalletService.java。以下字段按 Java 声明顺序列出；接口 JSON 字段名称与 record 分量名称对应，日期、金额和列表保留其真实类型。
+\needspace{6\baselineskip}
+\begin{center}
+\small
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.14}
+\begin{tabular}{L{0.20\linewidth}L{0.74\linewidth}}
+\toprule
+\textbf{契约维度} & \textbf{源码确定的内容} \\
+\midrule
+方法与权限 & Wallet\allowbreak Controller.\allowbreak business；BUSINESS \\
+源文件 & backend/\allowbreak src/\allowbreak main/\allowbreak java/\allowbreak elm\_\allowbreak bk/\allowbreak wallet/\allowbreak controller/\allowbreak Wallet\allowbreak Controller.\allowbreak java \\
+参数来源 & Path\allowbreak Variable /\allowbreak  Request\allowbreak Param /\allowbreak  Request\allowbreak Body 的名称、默认值和校验见下方原始签名。当前顾客由 JWT 确定。 \\
+持久化与返回 & Http\allowbreak Result.\allowbreak success 包裹方法返回的数据；没有 data 的成功响应使用 success(\allowbreak )。异步事件接收成功不等于立即发奖。 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+路径 businessId 并不构成授权，控制器通过 BusinessMapper 查询店铺并检查其 userId 等于当前登录用户。BUSINESS 权限只证明身份类别，店铺所有权还必须独立验证。返回的是店铺资产，不应把用户钱包 ID 直接当成店铺 ID 使用。
 
 
-\begin{lstlisting}[caption={Wallet\allowbreak Service.\allowbreak Snapshot 的完整字段与校验注解}]
-record Snapshot(VirtualWallet wallet, BigDecimal creditLimit, BigDecimal availableCredit, WalletPolicy policy)
+\needspace{6\baselineskip}
+\begin{lstlisting}[caption={Wallet\allowbreak Controller.\allowbreak java 接口定义摘录（当前实现）}]
+@GetMapping("/business/{businessId}")
+    @PreAuthorize("hasAuthority('BUSINESS')")
+    public HttpResult<WalletService.Snapshot> business(@PathVariable long businessId) {
+        requireOwner(businessId);
+        return HttpResult.success(wallets.snapshot("BUSINESS", businessId));
+    }
 \end{lstlisting}
 
-\section{Points\allowbreak Controller 中的数据契约}
+\subsection{GET /\allowbreak api/\allowbreak v1/\allowbreak wallet/\allowbreak business/\allowbreak \{business\allowbreak Id\}/\allowbreak transactions}
 
-来源：backend/src/main/java/elm\_bk/points/controller/PointsController.java。以下字段按 Java 声明顺序列出；接口 JSON 字段名称与 record 分量名称对应，日期、金额和列表保留其真实类型。
+\needspace{6\baselineskip}
+\begin{center}
+\small
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.14}
+\begin{tabular}{L{0.20\linewidth}L{0.74\linewidth}}
+\toprule
+\textbf{契约维度} & \textbf{源码确定的内容} \\
+\midrule
+方法与权限 & Wallet\allowbreak Controller.\allowbreak business\allowbreak History；BUSINESS \\
+源文件 & backend/\allowbreak src/\allowbreak main/\allowbreak java/\allowbreak elm\_\allowbreak bk/\allowbreak wallet/\allowbreak controller/\allowbreak Wallet\allowbreak Controller.\allowbreak java \\
+参数来源 & Path\allowbreak Variable /\allowbreak  Request\allowbreak Param /\allowbreak  Request\allowbreak Body 的名称、默认值和校验见下方原始签名。当前顾客由 JWT 确定。 \\
+持久化与返回 & Http\allowbreak Result.\allowbreak success 包裹方法返回的数据；没有 data 的成功响应使用 success(\allowbreak )。异步事件接收成功不等于立即发奖。 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+沿用店铺归属检查并返回最近五十条流水。订单取消会同时更新付款记录状态并产生退款记录，历史列表可能出现同一订单的付款与退款两条事实。审阅时结合 orderId 和 businessKey 归组，而不是用相同 amount 判断重复入账。
 
 
-\begin{lstlisting}[caption={Points\allowbreak Controller.\allowbreak Redemption\allowbreak Request 的完整字段与校验注解}]
-record RedemptionRequest(@Positive long productId, @Positive long addressId, String requestKey)
+\needspace{6\baselineskip}
+\begin{lstlisting}[caption={Wallet\allowbreak Controller.\allowbreak java 接口定义摘录（当前实现）}]
+@GetMapping("/business/{businessId}/transactions")
+    @PreAuthorize("hasAuthority('BUSINESS')")
+    public HttpResult<List<WalletRepository.Transaction>> businessHistory(@PathVariable long businessId) {
+        requireOwner(businessId);
+        return HttpResult.success(wallets.history("BUSINESS", businessId, 50));
+    }
 \end{lstlisting}
 
-\section{Points\allowbreak Policy 中的数据契约}
+\subsection{POST /\allowbreak api/\allowbreak v1/\allowbreak wallet/\allowbreak business/\allowbreak \{business\allowbreak Id\}/\allowbreak withdraw}
 
-来源：backend/src/main/java/elm\_bk/points/domain/PointsPolicy.java。以下字段按 Java 声明顺序列出；接口 JSON 字段名称与 record 分量名称对应，日期、金额和列表保留其真实类型。
+\needspace{6\baselineskip}
+\begin{center}
+\small
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.14}
+\begin{tabular}{L{0.20\linewidth}L{0.74\linewidth}}
+\toprule
+\textbf{契约维度} & \textbf{源码确定的内容} \\
+\midrule
+方法与权限 & Wallet\allowbreak Controller.\allowbreak business\allowbreak Withdraw；BUSINESS \\
+源文件 & backend/\allowbreak src/\allowbreak main/\allowbreak java/\allowbreak elm\_\allowbreak bk/\allowbreak wallet/\allowbreak controller/\allowbreak Wallet\allowbreak Controller.\allowbreak java \\
+参数来源 & Path\allowbreak Variable /\allowbreak  Request\allowbreak Param /\allowbreak  Request\allowbreak Body 的名称、默认值和校验见下方原始签名。当前顾客由 JWT 确定。 \\
+持久化与返回 & Http\allowbreak Result.\allowbreak success 包裹方法返回的数据；没有 data 的成功响应使用 success(\allowbreak )。异步事件接收成功不等于立即发奖。 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+请求体复用 MoneyRequest，但钱包拥有者改为 BUSINESS 和路径店铺号。冻结货款不可直接提现。商家订单完结后 balance 增加，才能通过此端点提取；应先通过订单确认收货验证解冻，再核对手续费，不能绕过业务流程直接修改 frozen。
 
 
-\begin{lstlisting}[caption={Points\allowbreak Policy.\allowbreak Points\allowbreak Policy 的完整字段与校验注解}]
-record PointsPolicy(@Min(1) @Max(100000) int pointsPerYuan,
-                           @NotNull @DecimalMin("0") @DecimalMax("1") BigDecimal maxDiscountRate)
+\needspace{6\baselineskip}
+\begin{lstlisting}[caption={Wallet\allowbreak Controller.\allowbreak java 接口定义摘录（当前实现）}]
+@PostMapping("/business/{businessId}/withdraw")
+    @PreAuthorize("hasAuthority('BUSINESS')")
+    public HttpResult<WalletService.Snapshot> businessWithdraw(@PathVariable long businessId, @Valid @RequestBody MoneyRequest request) {
+        requireOwner(businessId);
+        return HttpResult.success(wallets.withdraw("BUSINESS", businessId, request.amount(), request.requestKey()));
+    }
 \end{lstlisting}
 
-\section{Points\allowbreak Rule 中的数据契约}
+\section{Points\allowbreak Controller}
 
-来源：backend/src/main/java/elm\_bk/points/domain/PointsRule.java。以下字段按 Java 声明顺序列出；接口 JSON 字段名称与 record 分量名称对应，日期、金额和列表保留其真实类型。
+\subsection{GET /\allowbreak api/\allowbreak v1/\allowbreak points/\allowbreak me}
+
+\needspace{6\baselineskip}
+\begin{center}
+\small
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.14}
+\begin{tabular}{L{0.20\linewidth}L{0.74\linewidth}}
+\toprule
+\textbf{契约维度} & \textbf{源码确定的内容} \\
+\midrule
+方法与权限 & Points\allowbreak Controller.\allowbreak me；USER \\
+源文件 & backend/\allowbreak src/\allowbreak main/\allowbreak java/\allowbreak elm\_\allowbreak bk/\allowbreak points/\allowbreak controller/\allowbreak Points\allowbreak Controller.\allowbreak java \\
+参数来源 & Path\allowbreak Variable /\allowbreak  Request\allowbreak Param /\allowbreak  Request\allowbreak Body 的名称、默认值和校验见下方原始签名。当前顾客由 JWT 确定。 \\
+持久化与返回 & Http\allowbreak Result.\allowbreak success 包裹方法返回的数据；没有 data 的成功响应使用 success(\allowbreak )。异步事件接收成功不等于立即发奖。 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+用户身份取自 CurrentUserService，不接受客户端指定 userId。钱包快照读取会结算截至当日利息并保存；积分快照读取则会清理失效批次，缓存命中时跳过回源。验收时除了比较页面余额，还应区分响应中的政策与账户状态，不能将无借款示例当成已经验证逾期利息。
 
 
-\begin{lstlisting}[caption={Points\allowbreak Rule.\allowbreak Points\allowbreak Rule 的完整字段与校验注解}]
-record PointsRule(Long id,
-                         @NotBlank @Size(max=100) String name,
-                         @NotNull @Pattern(regexp="ORDER|REVIEW|ACTIVITY") String source,
-                         @NotNull @DecimalMin("0") @DecimalMax("1000") BigDecimal pointsPerYuan,
-                         @Min(0) @Max(1000000) int fixedPoints,
-                         @NotNull @DecimalMin("0") @DecimalMax("1000000") BigDecimal minimumAmount,
-                         @Min(1) @Max(3650) int validityDays,
-                         @Min(0) @Max(100000) int priority,
-                         LocalDateTime startsAt, LocalDateTime endsAt, boolean enabled)
+\needspace{6\baselineskip}
+\begin{lstlisting}[caption={Points\allowbreak Controller.\allowbreak java 接口定义摘录（当前实现）}]
+@GetMapping("/me")
+    public HttpResult<PointsService.Snapshot> me() {
+        return HttpResult.success(queries.snapshot(current.requireUserId()));
+    }
 \end{lstlisting}
 
-\section{Points\allowbreak Event\allowbreak Repository 中的数据契约}
+\subsection{GET /\allowbreak api/\allowbreak v1/\allowbreak points/\allowbreak transactions}
 
-来源：backend/src/main/java/elm\_bk/points/repository/PointsEventRepository.java。以下字段按 Java 声明顺序列出；接口 JSON 字段名称与 record 分量名称对应，日期、金额和列表保留其真实类型。
+\needspace{6\baselineskip}
+\begin{center}
+\small
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.14}
+\begin{tabular}{L{0.20\linewidth}L{0.74\linewidth}}
+\toprule
+\textbf{契约维度} & \textbf{源码确定的内容} \\
+\midrule
+方法与权限 & Points\allowbreak Controller.\allowbreak history；USER \\
+源文件 & backend/\allowbreak src/\allowbreak main/\allowbreak java/\allowbreak elm\_\allowbreak bk/\allowbreak points/\allowbreak controller/\allowbreak Points\allowbreak Controller.\allowbreak java \\
+参数来源 & Path\allowbreak Variable /\allowbreak  Request\allowbreak Param /\allowbreak  Request\allowbreak Body 的名称、默认值和校验见下方原始签名。当前顾客由 JWT 确定。 \\
+持久化与返回 & Http\allowbreak Result.\allowbreak success 包裹方法返回的数据；没有 data 的成功响应使用 success(\allowbreak )。异步事件接收成功不等于立即发奖。 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+kind 与 source 可缺省或为空串，limit 默认三十并限制最高一百。积分流水 kind 实际使用 SPEND 表示消费，UNFREEZE 表示解冻，REVOKE 表示撤销；请求 DEDUCT 并不能得到同义自动转换。来源筛选与展示标签应尊重服务端真实枚举。
 
 
-\begin{lstlisting}[caption={Points\allowbreak Event\allowbreak Repository.\allowbreak Event 的完整字段与校验注解}]
-record Event(long id,long userId,String source,String eventKey,BigDecimal amount,String status,java.time.LocalDateTime createdAt)
+\needspace{6\baselineskip}
+\begin{lstlisting}[caption={Points\allowbreak Controller.\allowbreak java 接口定义摘录（当前实现）}]
+@GetMapping("/transactions")
+    public HttpResult<?> history(@RequestParam(required=false) String kind, @RequestParam(required=false) String source,
+                                  @RequestParam(defaultValue="30") int limit) {
+        return HttpResult.success(points.history(current.requireUserId(), kind, source, limit));
+    }
 \end{lstlisting}
 
-\begin{lstlisting}[caption={Points\allowbreak Event\allowbreak Repository.\allowbreak Event\allowbreak Status 的完整字段与校验注解}]
-record EventStatus(long id, String eventKey, String status, int attempts, String lastError)
+\subsection{GET /\allowbreak api/\allowbreak v1/\allowbreak points/\allowbreak rules}
+
+\needspace{6\baselineskip}
+\begin{center}
+\small
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.14}
+\begin{tabular}{L{0.20\linewidth}L{0.74\linewidth}}
+\toprule
+\textbf{契约维度} & \textbf{源码确定的内容} \\
+\midrule
+方法与权限 & Points\allowbreak Controller.\allowbreak rules；USER \\
+源文件 & backend/\allowbreak src/\allowbreak main/\allowbreak java/\allowbreak elm\_\allowbreak bk/\allowbreak points/\allowbreak controller/\allowbreak Points\allowbreak Controller.\allowbreak java \\
+参数来源 & Path\allowbreak Variable /\allowbreak  Request\allowbreak Param /\allowbreak  Request\allowbreak Body 的名称、默认值和校验见下方原始签名。当前顾客由 JWT 确定。 \\
+持久化与返回 & Http\allowbreak Result.\allowbreak success 包裹方法返回的数据；没有 data 的成功响应使用 success(\allowbreak )。异步事件接收成功不等于立即发奖。 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+用户端仅过滤 enabled 为真，不保证返回项在当前时刻已经开始或尚未结束；真正发奖时 PointsEventService 还按事件发生时间与最低金额筛选。后台版本则返回全部配置供维护。前端展示“规则列表”与“本事件命中的规则”是两个不同语义。
+
+
+\needspace{6\baselineskip}
+\begin{lstlisting}[caption={Points\allowbreak Controller.\allowbreak java 接口定义摘录（当前实现）}]
+@GetMapping("/rules")
+    public HttpResult<?> rules() {
+        return HttpResult.success(rules.rules().stream().filter(elm_bk.points.domain.PointsRule::enabled).toList());
+    }
 \end{lstlisting}
 
-\section{Points\allowbreak Mall\allowbreak Repository 中的数据契约}
+\subsection{POST /\allowbreak api/\allowbreak v1/\allowbreak points/\allowbreak check-\allowbreak in}
 
-来源：backend/src/main/java/elm\_bk/points/repository/PointsMallRepository.java。以下字段按 Java 声明顺序列出；接口 JSON 字段名称与 record 分量名称对应，日期、金额和列表保留其真实类型。
+\needspace{6\baselineskip}
+\begin{center}
+\small
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.14}
+\begin{tabular}{L{0.20\linewidth}L{0.74\linewidth}}
+\toprule
+\textbf{契约维度} & \textbf{源码确定的内容} \\
+\midrule
+方法与权限 & Points\allowbreak Controller.\allowbreak check\allowbreak In；USER \\
+源文件 & backend/\allowbreak src/\allowbreak main/\allowbreak java/\allowbreak elm\_\allowbreak bk/\allowbreak points/\allowbreak controller/\allowbreak Points\allowbreak Controller.\allowbreak java \\
+参数来源 & Path\allowbreak Variable /\allowbreak  Request\allowbreak Param /\allowbreak  Request\allowbreak Body 的名称、默认值和校验见下方原始签名。当前顾客由 JWT 确定。 \\
+持久化与返回 & Http\allowbreak Result.\allowbreak success 包裹方法返回的数据；没有 data 的成功响应使用 success(\allowbreak )。异步事件接收成功不等于立即发奖。 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+服务端以 CHECKIN:用户号:自然日 生成事件键，不要求客户端自造签到键。事务中入队后返回成功表示签到意图已接收，不代表积分已同步写入批次。重复点击同一自然日由事件唯一键防重。日期依赖应用运行时区，跨午夜验收须记录服务器时区。
 
 
-\begin{lstlisting}[caption={Points\allowbreak Mall\allowbreak Repository.\allowbreak Product 的完整字段与校验注解}]
-record Product(Long id, @NotBlank @Size(max=100) String name, @Min(1) @Max(1000000) int pointsCost,
-                          @Min(0) @Max(1000000) int stock, boolean enabled)
+\needspace{6\baselineskip}
+\begin{lstlisting}[caption={Points\allowbreak Controller.\allowbreak java 接口定义摘录（当前实现）}]
+@PostMapping("/check-in")
+    public HttpResult<?> checkIn() {
+        long userId = current.requireUserId();
+        events.enqueue(userId, "ACTIVITY", "CHECKIN:" + userId + ":" + LocalDate.now(), BigDecimal.ZERO);
+        return HttpResult.success();
+    }
 \end{lstlisting}
 
-\begin{lstlisting}[caption={Points\allowbreak Mall\allowbreak Repository.\allowbreak Redemption 的完整字段与校验注解}]
-record Redemption(long id, long productId, long addressId, String productName, int pointsCost,
-                             String addressSnapshot, java.time.LocalDateTime createdAt)
+\subsection{GET /\allowbreak api/\allowbreak v1/\allowbreak points/\allowbreak products}
+
+\needspace{6\baselineskip}
+\begin{center}
+\small
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.14}
+\begin{tabular}{L{0.20\linewidth}L{0.74\linewidth}}
+\toprule
+\textbf{契约维度} & \textbf{源码确定的内容} \\
+\midrule
+方法与权限 & Points\allowbreak Controller.\allowbreak products；USER \\
+源文件 & backend/\allowbreak src/\allowbreak main/\allowbreak java/\allowbreak elm\_\allowbreak bk/\allowbreak points/\allowbreak controller/\allowbreak Points\allowbreak Controller.\allowbreak java \\
+参数来源 & Path\allowbreak Variable /\allowbreak  Request\allowbreak Param /\allowbreak  Request\allowbreak Body 的名称、默认值和校验见下方原始签名。当前顾客由 JWT 确定。 \\
+持久化与返回 & Http\allowbreak Result.\allowbreak success 包裹方法返回的数据；没有 data 的成功响应使用 success(\allowbreak )。异步事件接收成功不等于立即发奖。 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+顾客版只读已启用商品，后台版包含下架商品。返回实时 stock 不等于为用户预占库存，提交兑换仍需重新原子校验。管理员编辑 pointsCost 后已完成兑换不会变价，因为凭证保存了成本和商品名称快照。
+
+
+\needspace{6\baselineskip}
+\begin{lstlisting}[caption={Points\allowbreak Controller.\allowbreak java 接口定义摘录（当前实现）}]
+@GetMapping("/products")
+    public HttpResult<?> products() {
+        return HttpResult.success(mall.products(false));
+    }
 \end{lstlisting}
 
-\section{Points\allowbreak Repository 中的数据契约}
+\subsection{POST /\allowbreak api/\allowbreak v1/\allowbreak points/\allowbreak redemptions}
 
-来源：backend/src/main/java/elm\_bk/points/repository/PointsRepository.java。以下字段按 Java 声明顺序列出；接口 JSON 字段名称与 record 分量名称对应，日期、金额和列表保留其真实类型。
+\needspace{6\baselineskip}
+\begin{center}
+\small
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.14}
+\begin{tabular}{L{0.20\linewidth}L{0.74\linewidth}}
+\toprule
+\textbf{契约维度} & \textbf{源码确定的内容} \\
+\midrule
+方法与权限 & Points\allowbreak Controller.\allowbreak redeem；USER \\
+源文件 & backend/\allowbreak src/\allowbreak main/\allowbreak java/\allowbreak elm\_\allowbreak bk/\allowbreak points/\allowbreak controller/\allowbreak Points\allowbreak Controller.\allowbreak java \\
+参数来源 & Path\allowbreak Variable /\allowbreak  Request\allowbreak Param /\allowbreak  Request\allowbreak Body 的名称、默认值和校验见下方原始签名。当前顾客由 JWT 确定。 \\
+持久化与返回 & Http\allowbreak Result.\allowbreak success 包裹方法返回的数据；没有 data 的成功响应使用 success(\allowbreak )。异步事件接收成功不等于立即发奖。 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+productId 与 addressId 必须为正数，请求键在服务层校验格式。兑换对当前用户资产、商品库存、可用积分、地址归属进行同事务校验。失败任何一步都应回滚之前已做的库存或积分修改。相同键重试读原兑换记录，前端在无明确结果时不应立即生成新键。
 
 
-\begin{lstlisting}[caption={Points\allowbreak Repository.\allowbreak Frozen\allowbreak Batch 的完整字段与校验注解}]
-record FrozenBatch(long id,int amount,String source,String referenceKey,LocalDateTime expiresAt)
+\needspace{6\baselineskip}
+\begin{lstlisting}[caption={Points\allowbreak Controller.\allowbreak java 接口定义摘录（当前实现）}]
+@PostMapping("/redemptions")
+    public HttpResult<?> redeem(@Valid @RequestBody RedemptionRequest request) {
+        return HttpResult.success(redemptions.redeem(current.requireUserId(), request.productId(), request.addressId(), request.requestKey()));
+    }
 \end{lstlisting}
 
-\begin{lstlisting}[caption={Points\allowbreak Repository.\allowbreak Batch 的完整字段与校验注解}]
-record Batch(long id, long userId, int remaining, LocalDateTime expiresAt, String source)
+\subsection{GET /\allowbreak api/\allowbreak v1/\allowbreak points/\allowbreak redemptions}
+
+\needspace{6\baselineskip}
+\begin{center}
+\small
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.14}
+\begin{tabular}{L{0.20\linewidth}L{0.74\linewidth}}
+\toprule
+\textbf{契约维度} & \textbf{源码确定的内容} \\
+\midrule
+方法与权限 & Points\allowbreak Controller.\allowbreak redemptions；USER \\
+源文件 & backend/\allowbreak src/\allowbreak main/\allowbreak java/\allowbreak elm\_\allowbreak bk/\allowbreak points/\allowbreak controller/\allowbreak Points\allowbreak Controller.\allowbreak java \\
+参数来源 & Path\allowbreak Variable /\allowbreak  Request\allowbreak Param /\allowbreak  Request\allowbreak Body 的名称、默认值和校验见下方原始签名。当前顾客由 JWT 确定。 \\
+持久化与返回 & Http\allowbreak Result.\allowbreak success 包裹方法返回的数据；没有 data 的成功响应使用 success(\allowbreak )。异步事件接收成功不等于立即发奖。 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+查询当前顾客历史兑换记录，重点返回下单瞬间商品、积分价和收货地址快照。即使用户后来编辑或删除原地址，历史凭证仍可解释当时的配送目的地。该查询不是物流管理接口，也没有在当前系统中提供发货承运商状态。
+
+
+\needspace{6\baselineskip}
+\begin{lstlisting}[caption={Points\allowbreak Controller.\allowbreak java 接口定义摘录（当前实现）}]
+@GetMapping("/redemptions")
+    public HttpResult<?> redemptions() {
+        return HttpResult.success(mall.history(current.requireUserId()));
+    }
 \end{lstlisting}
 
-\begin{lstlisting}[caption={Points\allowbreak Repository.\allowbreak Operation 的完整字段与校验注解}]
-record Operation(long id, String kind, int pointsDelta, String description, LocalDateTime createdAt)
+\section{Loyalty\allowbreak Controller}
+
+\subsection{GET /\allowbreak api/\allowbreak v1/\allowbreak loyalty/\allowbreak membership}
+
+\needspace{6\baselineskip}
+\begin{center}
+\small
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.14}
+\begin{tabular}{L{0.20\linewidth}L{0.74\linewidth}}
+\toprule
+\textbf{契约维度} & \textbf{源码确定的内容} \\
+\midrule
+方法与权限 & Loyalty\allowbreak Controller.\allowbreak membership；USER \\
+源文件 & backend/\allowbreak src/\allowbreak main/\allowbreak java/\allowbreak elm\_\allowbreak bk/\allowbreak loyalty/\allowbreak controller/\allowbreak Loyalty\allowbreak Controller.\allowbreak java \\
+参数来源 & Path\allowbreak Variable /\allowbreak  Request\allowbreak Param /\allowbreak  Request\allowbreak Body 的名称、默认值和校验见下方原始签名。当前顾客由 JWT 确定。 \\
+持久化与返回 & Http\allowbreak Result.\allowbreak success 包裹方法返回的数据；没有 data 的成功响应使用 success(\allowbreak )。异步事件接收成功不等于立即发奖。 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+结果包含 level、tier、expiresAt、birthday、remainingDraws、policy。tier 内保存当前每元积分、额度、价格与行为奖励。level 会根据会员是否到期实时降为 NORMAL，因此持久档案中较高等级不必然代表当前可用权益。
+
+
+\needspace{6\baselineskip}
+\begin{lstlisting}[caption={Loyalty\allowbreak Controller.\allowbreak java 接口定义摘录（当前实现）}]
+@GetMapping("/membership")
+    public HttpResult<?> membership(){return HttpResult.success(memberships.status(current.requireUserId()));}
 \end{lstlisting}
 
-\section{Points\allowbreak Service 中的数据契约}
+\subsection{POST /\allowbreak api/\allowbreak v1/\allowbreak loyalty/\allowbreak membership}
 
-来源：backend/src/main/java/elm\_bk/points/service/PointsService.java。以下字段按 Java 声明顺序列出；接口 JSON 字段名称与 record 分量名称对应，日期、金额和列表保留其真实类型。
+\needspace{6\baselineskip}
+\begin{center}
+\small
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.14}
+\begin{tabular}{L{0.20\linewidth}L{0.74\linewidth}}
+\toprule
+\textbf{契约维度} & \textbf{源码确定的内容} \\
+\midrule
+方法与权限 & Loyalty\allowbreak Controller.\allowbreak purchase；USER \\
+源文件 & backend/\allowbreak src/\allowbreak main/\allowbreak java/\allowbreak elm\_\allowbreak bk/\allowbreak loyalty/\allowbreak controller/\allowbreak Loyalty\allowbreak Controller.\allowbreak java \\
+参数来源 & Path\allowbreak Variable /\allowbreak  Request\allowbreak Param /\allowbreak  Request\allowbreak Body 的名称、默认值和校验见下方原始签名。当前顾客由 JWT 确定。 \\
+持久化与返回 & Http\allowbreak Result.\allowbreak success 包裹方法返回的数据；没有 data 的成功响应使用 success(\allowbreak )。异步事件接收成功不等于立即发奖。 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+必须给出有效 MembershipLevel 与非空请求键。相同键更换等级被拒绝，当前有效高级会员购买低等级也被拒绝。购买价格转入平台钱包后激活三十天会员，未到期续费以原到期日累加；开通奖励同等级终身一次，通过数据库去重凭证严格保障。
 
 
-\begin{lstlisting}[caption={Points\allowbreak Service.\allowbreak Snapshot 的完整字段与校验注解}]
-record Snapshot(long available,long expiringSoon,List<PointsRepository.Batch> batches,PointsPolicy policy,
-                           long frozen,long total,List<PointsRepository.FrozenBatch> frozenBatches)
+\needspace{6\baselineskip}
+\begin{lstlisting}[caption={Loyalty\allowbreak Controller.\allowbreak java 接口定义摘录（当前实现）}]
+@PostMapping("/membership")
+    public HttpResult<?> purchase(@Valid @RequestBody PurchaseRequest request){return HttpResult.success(purchases.purchase(current.requireUserId(),request.level(),request.requestKey()));}
 \end{lstlisting}
 
-\section{Loyalty\allowbreak Admin\allowbreak Controller 中的数据契约}
+\subsection{PUT /\allowbreak api/\allowbreak v1/\allowbreak loyalty/\allowbreak birthday}
 
-来源：backend/src/main/java/elm\_bk/loyalty/controller/LoyaltyAdminController.java。以下字段按 Java 声明顺序列出；接口 JSON 字段名称与 record 分量名称对应，日期、金额和列表保留其真实类型。
+\needspace{6\baselineskip}
+\begin{center}
+\small
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.14}
+\begin{tabular}{L{0.20\linewidth}L{0.74\linewidth}}
+\toprule
+\textbf{契约维度} & \textbf{源码确定的内容} \\
+\midrule
+方法与权限 & Loyalty\allowbreak Controller.\allowbreak birthday；USER \\
+源文件 & backend/\allowbreak src/\allowbreak main/\allowbreak java/\allowbreak elm\_\allowbreak bk/\allowbreak loyalty/\allowbreak controller/\allowbreak Loyalty\allowbreak Controller.\allowbreak java \\
+参数来源 & Path\allowbreak Variable /\allowbreak  Request\allowbreak Param /\allowbreak  Request\allowbreak Body 的名称、默认值和校验见下方原始签名。当前顾客由 JWT 确定。 \\
+持久化与返回 & Http\allowbreak Result.\allowbreak success 包裹方法返回的数据；没有 data 的成功响应使用 success(\allowbreak )。异步事件接收成功不等于立即发奖。 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+日期由 @PastOrPresent 拒绝未来生日，服务还限制最早不得超过一百二十年前，已设置生日不可更换。保存后会调用 claimBirthday；若恰好是生日当天且年度未领取便同时发奖，否则只保存档案。生日证据应记录年度去重键与批次到账，而不只展示日期输入框。
 
 
-\begin{lstlisting}[caption={Loyalty\allowbreak Admin\allowbreak Controller.\allowbreak Settings 的完整字段与校验注解}]
-record Settings(LoyaltyPolicy loyalty,ExpiryWarningPolicy warning,EmailAlertPolicy email)
+\needspace{6\baselineskip}
+\begin{lstlisting}[caption={Loyalty\allowbreak Controller.\allowbreak java 接口定义摘录（当前实现）}]
+@PutMapping("/birthday")
+    public HttpResult<?> birthday(@Valid @RequestBody BirthdayRequest request){return HttpResult.success(memberships.birthday(current.requireUserId(),request.birthday()));}
 \end{lstlisting}
 
-\section{Loyalty\allowbreak Controller 中的数据契约}
+\subsection{POST /\allowbreak api/\allowbreak v1/\allowbreak loyalty/\allowbreak birthday-\allowbreak reward}
 
-来源：backend/src/main/java/elm\_bk/loyalty/controller/LoyaltyController.java。以下字段按 Java 声明顺序列出；接口 JSON 字段名称与 record 分量名称对应，日期、金额和列表保留其真实类型。
+\needspace{6\baselineskip}
+\begin{center}
+\small
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.14}
+\begin{tabular}{L{0.20\linewidth}L{0.74\linewidth}}
+\toprule
+\textbf{契约维度} & \textbf{源码确定的内容} \\
+\midrule
+方法与权限 & Loyalty\allowbreak Controller.\allowbreak birthday\allowbreak Reward；USER \\
+源文件 & backend/\allowbreak src/\allowbreak main/\allowbreak java/\allowbreak elm\_\allowbreak bk/\allowbreak loyalty/\allowbreak controller/\allowbreak Loyalty\allowbreak Controller.\allowbreak java \\
+参数来源 & Path\allowbreak Variable /\allowbreak  Request\allowbreak Param /\allowbreak  Request\allowbreak Body 的名称、默认值和校验见下方原始签名。当前顾客由 JWT 确定。 \\
+持久化与返回 & Http\allowbreak Result.\allowbreak success 包裹方法返回的数据；没有 data 的成功响应使用 success(\allowbreak )。异步事件接收成功不等于立即发奖。 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+在生日当天与年度凭证条件满足时才可领奖，普通等级也有默认生日积分配置；不能概括成仅会员生日月份任意一天可领。去重凭证与发分处于同一事务，重复请求不应增加余额。该接口没有人工指定赠分数量的请求参数。
 
 
-\begin{lstlisting}[caption={Loyalty\allowbreak Controller.\allowbreak Purchase\allowbreak Request 的完整字段与校验注解}]
-record PurchaseRequest(@NotNull MembershipLevel level,@NotBlank String requestKey)
+\needspace{6\baselineskip}
+\begin{lstlisting}[caption={Loyalty\allowbreak Controller.\allowbreak java 接口定义摘录（当前实现）}]
+@PostMapping("/birthday-reward")
+    public HttpResult<?> birthdayReward(){memberships.claimBirthday(current.requireUserId());return HttpResult.success();}
 \end{lstlisting}
 
-\begin{lstlisting}[caption={Loyalty\allowbreak Controller.\allowbreak Draw\allowbreak Request 的完整字段与校验注解}]
-record DrawRequest(@NotBlank String requestKey)
+\subsection{POST /\allowbreak api/\allowbreak v1/\allowbreak loyalty/\allowbreak lottery/\allowbreak draw}
+
+\needspace{6\baselineskip}
+\begin{center}
+\small
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.14}
+\begin{tabular}{L{0.20\linewidth}L{0.74\linewidth}}
+\toprule
+\textbf{契约维度} & \textbf{源码确定的内容} \\
+\midrule
+方法与权限 & Loyalty\allowbreak Controller.\allowbreak draw；USER \\
+源文件 & backend/\allowbreak src/\allowbreak main/\allowbreak java/\allowbreak elm\_\allowbreak bk/\allowbreak loyalty/\allowbreak controller/\allowbreak Loyalty\allowbreak Controller.\allowbreak java \\
+参数来源 & Path\allowbreak Variable /\allowbreak  Request\allowbreak Param /\allowbreak  Request\allowbreak Body 的名称、默认值和校验见下方原始签名。当前顾客由 JWT 确定。 \\
+持久化与返回 & Http\allowbreak Result.\allowbreak success 包裹方法返回的数据；没有 data 的成功响应使用 success(\allowbreak )。异步事件接收成功不等于立即发奖。 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+客户端只传请求键，不传奖品、概率或剩余次数。锁用户资产后先查旧记录，再查当月剩余次数，最后按该等级奖池采样。中奖积分和抽奖记录同事务提交；“谢谢参与”也应占用次数并保留记录，否则月度额度会被绕过。
+
+
+\needspace{6\baselineskip}
+\begin{lstlisting}[caption={Loyalty\allowbreak Controller.\allowbreak java 接口定义摘录（当前实现）}]
+@PostMapping("/lottery/draw")
+    public HttpResult<?> draw(@Valid @RequestBody DrawRequest request){return HttpResult.success(memberships.draw(current.requireUserId(),request.requestKey()));}
 \end{lstlisting}
 
-\begin{lstlisting}[caption={Loyalty\allowbreak Controller.\allowbreak Birthday\allowbreak Request 的完整字段与校验注解}]
-record BirthdayRequest(@NotNull @PastOrPresent LocalDate birthday)
+\subsection{GET /\allowbreak api/\allowbreak v1/\allowbreak loyalty/\allowbreak lottery/\allowbreak records}
+
+\needspace{6\baselineskip}
+\begin{center}
+\small
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.14}
+\begin{tabular}{L{0.20\linewidth}L{0.74\linewidth}}
+\toprule
+\textbf{契约维度} & \textbf{源码确定的内容} \\
+\midrule
+方法与权限 & Loyalty\allowbreak Controller.\allowbreak records；USER \\
+源文件 & backend/\allowbreak src/\allowbreak main/\allowbreak java/\allowbreak elm\_\allowbreak bk/\allowbreak loyalty/\allowbreak controller/\allowbreak Loyalty\allowbreak Controller.\allowbreak java \\
+参数来源 & Path\allowbreak Variable /\allowbreak  Request\allowbreak Param /\allowbreak  Request\allowbreak Body 的名称、默认值和校验见下方原始签名。当前顾客由 JWT 确定。 \\
+持久化与返回 & Http\allowbreak Result.\allowbreak success 包裹方法返回的数据；没有 data 的成功响应使用 success(\allowbreak )。异步事件接收成功不等于立即发奖。 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+返回当前用户过往抽奖记录，monthKey 用于自然月归属，不等于单次会员购买周期。等级字段是抽奖时快照，之后升级不改变旧记录。用于复核配额时应按用户和月份计数，并与策略 monthlyDraws 对照。
+
+
+\needspace{6\baselineskip}
+\begin{lstlisting}[caption={Loyalty\allowbreak Controller.\allowbreak java 接口定义摘录（当前实现）}]
+@GetMapping("/lottery/records")
+    public HttpResult<?> records(){return HttpResult.success(loyalty.draws(current.requireUserId()));}
 \end{lstlisting}
 
-\section{Expiry\allowbreak Warning\allowbreak Policy 中的数据契约}
+\subsection{GET /\allowbreak api/\allowbreak v1/\allowbreak loyalty/\allowbreak promotions}
 
-来源：backend/src/main/java/elm\_bk/loyalty/domain/ExpiryWarningPolicy.java。以下字段按 Java 声明顺序列出；接口 JSON 字段名称与 record 分量名称对应，日期、金额和列表保留其真实类型。
+\needspace{6\baselineskip}
+\begin{center}
+\small
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.14}
+\begin{tabular}{L{0.20\linewidth}L{0.74\linewidth}}
+\toprule
+\textbf{契约维度} & \textbf{源码确定的内容} \\
+\midrule
+方法与权限 & Loyalty\allowbreak Controller.\allowbreak promotions；USER \\
+源文件 & backend/\allowbreak src/\allowbreak main/\allowbreak java/\allowbreak elm\_\allowbreak bk/\allowbreak loyalty/\allowbreak controller/\allowbreak Loyalty\allowbreak Controller.\allowbreak java \\
+参数来源 & Path\allowbreak Variable /\allowbreak  Request\allowbreak Param /\allowbreak  Request\allowbreak Body 的名称、默认值和校验见下方原始签名。当前顾客由 JWT 确定。 \\
+持久化与返回 & Http\allowbreak Result.\allowbreak success 包裹方法返回的数据；没有 data 的成功响应使用 success(\allowbreak )。异步事件接收成功不等于立即发奖。 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+顾客端返回当前时间有效且启用的活动，列表不等于当前用户对每项活动均已满足等级与金额门槛。管理员端返回完整活动配置。实际订单获分阶段会重新检查会员、金额与菜品命中条件，前端宣传展示不能替代服务端校验。
 
 
-\begin{lstlisting}[caption={Expiry\allowbreak Warning\allowbreak Policy.\allowbreak Expiry\allowbreak Warning\allowbreak Policy 的完整字段与校验注解}]
-record ExpiryWarningPolicy(boolean enabled,@Min(1) @Max(365) int daysAhead,
-                                  @Min(1) @Max(1440) int intervalMinutes,
-                                  @NotBlank @Size(max=300) String template)
+\needspace{6\baselineskip}
+\begin{lstlisting}[caption={Loyalty\allowbreak Controller.\allowbreak java 接口定义摘录（当前实现）}]
+@GetMapping("/promotions")
+    public HttpResult<?> promotions(){return HttpResult.success(marketing.activePromotions());}
 \end{lstlisting}
 
-\section{Loyalty\allowbreak Policy 中的数据契约}
+\subsection{GET /\allowbreak api/\allowbreak v1/\allowbreak loyalty/\allowbreak promotions/\allowbreak \{id\}/\allowbreak foods}
 
-来源：backend/src/main/java/elm\_bk/loyalty/domain/LoyaltyPolicy.java。以下字段按 Java 声明顺序列出；接口 JSON 字段名称与 record 分量名称对应，日期、金额和列表保留其真实类型。
+\needspace{6\baselineskip}
+\begin{center}
+\small
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.14}
+\begin{tabular}{L{0.20\linewidth}L{0.74\linewidth}}
+\toprule
+\textbf{契约维度} & \textbf{源码确定的内容} \\
+\midrule
+方法与权限 & Loyalty\allowbreak Controller.\allowbreak foods；USER \\
+源文件 & backend/\allowbreak src/\allowbreak main/\allowbreak java/\allowbreak elm\_\allowbreak bk/\allowbreak loyalty/\allowbreak controller/\allowbreak Loyalty\allowbreak Controller.\allowbreak java \\
+参数来源 & Path\allowbreak Variable /\allowbreak  Request\allowbreak Param /\allowbreak  Request\allowbreak Body 的名称、默认值和校验见下方原始签名。当前顾客由 JWT 确定。 \\
+持久化与返回 & Http\allowbreak Result.\allowbreak success 包裹方法返回的数据；没有 data 的成功响应使用 success(\allowbreak )。异步事件接收成功不等于立即发奖。 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+先 requireActive 校验活动有效性，再解析菜品集合。不接受客户端上传替代 foodIds，防止从已结束或任意活动中取自定义权益。立即购买仍进入原订单定价与库存校验，活动接口不会直接产生免校验的已支付订单。
 
 
-\begin{lstlisting}[caption={Loyalty\allowbreak Policy.\allowbreak Loyalty\allowbreak Policy 的完整字段与校验注解}]
-record LoyaltyPolicy(@NotNull @Size(min=4,max=4) List<@NotNull @Valid Tier> tiers,
-                            @Min(1) @Max(3650) int rewardValidityDays,
-                            @Min(1) @Max(3650) int lotteryValidityDays,
-                            @NotNull @Size(min=1,max=100) List<@NotNull @Valid Prize> prizes)
+\needspace{6\baselineskip}
+\begin{lstlisting}[caption={Loyalty\allowbreak Controller.\allowbreak java 接口定义摘录（当前实现）}]
+@GetMapping("/promotions/{id}/foods")
+    public HttpResult<?> foods(@PathVariable long id){return HttpResult.success(loyalty.promotionFoods(marketing.requireActive(id).foodIds()));}
 \end{lstlisting}
 
-\begin{lstlisting}[caption={Loyalty\allowbreak Policy.\allowbreak Tier 的完整字段与校验注解}]
-record Tier(@NotNull MembershipLevel level,@NotBlank @Size(max=30) String name,
-                       @NotNull @DecimalMin("0") @DecimalMax("100000") BigDecimal price,
-                       @NotNull @DecimalMin("0") @DecimalMax("1000000") BigDecimal creditLimit,
-                       @NotNull @DecimalMin("0") @DecimalMax("1000") BigDecimal pointsPerYuan,
-                       @Min(0) @Max(1000000) int signupPoints,@Min(0) @Max(100) int monthlyDraws,
-                       @Min(0) @Max(1000000) int behaviorPoints,@Min(0) @Max(1000000) int birthdayPoints)
+\section{Evolution\allowbreak Admin\allowbreak Controller}
+
+\subsection{GET /\allowbreak api/\allowbreak v1/\allowbreak admin/\allowbreak evolution/\allowbreak policies}
+
+\needspace{6\baselineskip}
+\begin{center}
+\small
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.14}
+\begin{tabular}{L{0.20\linewidth}L{0.74\linewidth}}
+\toprule
+\textbf{契约维度} & \textbf{源码确定的内容} \\
+\midrule
+方法与权限 & Evolution\allowbreak Admin\allowbreak Controller.\allowbreak policies；ADMIN \\
+源文件 & backend/\allowbreak src/\allowbreak main/\allowbreak java/\allowbreak elm\_\allowbreak bk/\allowbreak evolution/\allowbreak Evolution\allowbreak Admin\allowbreak Controller.\allowbreak java \\
+参数来源 & Path\allowbreak Variable /\allowbreak  Request\allowbreak Param /\allowbreak  Request\allowbreak Body 的名称、默认值和校验见下方原始签名。当前顾客由 JWT 确定。 \\
+持久化与返回 & Http\allowbreak Result.\allowbreak success 包裹方法返回的数据；没有 data 的成功响应使用 success(\allowbreak )。异步事件接收成功不等于立即发奖。 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+一次读取钱包和积分两种基础策略，响应记录 Policies 只有 wallet 与 points 两个根字段。会员、预警、邮件设置通过 optional/\allowbreak settings 查询。配置页应在完整加载后再编辑保存，避免未加载时用空默认值覆盖线上策略。
+
+
+\needspace{6\baselineskip}
+\begin{lstlisting}[caption={Evolution\allowbreak Admin\allowbreak Controller.\allowbreak java 接口定义摘录（当前实现）}]
+@GetMapping("/policies")
+    public HttpResult<?> policies() { return HttpResult.success(new Policies(wallets.policy(), points.policy())); }
 \end{lstlisting}
 
-\begin{lstlisting}[caption={Loyalty\allowbreak Policy.\allowbreak Prize 的完整字段与校验注解}]
-record Prize(@NotNull MembershipLevel level,@NotBlank @Size(max=100) String name,
-                        @Min(0) @Max(1000000) int points,
-                        @NotNull @DecimalMin("1") @DecimalMax("10") BigDecimal multiplier,
-                        @Min(1) @Max(10000) int probabilityBps)
+\subsection{PUT /\allowbreak api/\allowbreak v1/\allowbreak admin/\allowbreak evolution/\allowbreak wallet-\allowbreak policy}
+
+\needspace{6\baselineskip}
+\begin{center}
+\small
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.14}
+\begin{tabular}{L{0.20\linewidth}L{0.74\linewidth}}
+\toprule
+\textbf{契约维度} & \textbf{源码确定的内容} \\
+\midrule
+方法与权限 & Evolution\allowbreak Admin\allowbreak Controller.\allowbreak wallet\allowbreak Policy；ADMIN \\
+源文件 & backend/\allowbreak src/\allowbreak main/\allowbreak java/\allowbreak elm\_\allowbreak bk/\allowbreak evolution/\allowbreak Evolution\allowbreak Admin\allowbreak Controller.\allowbreak java \\
+参数来源 & Path\allowbreak Variable /\allowbreak  Request\allowbreak Param /\allowbreak  Request\allowbreak Body 的名称、默认值和校验见下方原始签名。当前顾客由 JWT 确定。 \\
+持久化与返回 & Http\allowbreak Result.\allowbreak success 包裹方法返回的数据；没有 data 的成功响应使用 success(\allowbreak )。异步事件接收成功不等于立即发奖。 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+字段范围来自 WalletPolicy 的 Bean Validation：充值门槛最高一百万元、返利比例不超过一、提现费率不超过二分之一、免息期最多三百六十五天。保存整份 JSON 不会回溯改写既有流水。计息当前按读取到的钱包策略执行，历史利率快照的独立逐笔计息属于后续设计。
+
+
+\needspace{6\baselineskip}
+\begin{lstlisting}[caption={Evolution\allowbreak Admin\allowbreak Controller.\allowbreak java 接口定义摘录（当前实现）}]
+@PutMapping("/wallet-policy")
+    public HttpResult<?> walletPolicy(@Valid @RequestBody WalletPolicy policy) {
+        policies.save("wallet", policy);
+        return HttpResult.success(policy);
+    }
 \end{lstlisting}
 
-\section{Promotion 中的数据契约}
+\subsection{PUT /\allowbreak api/\allowbreak v1/\allowbreak admin/\allowbreak evolution/\allowbreak points-\allowbreak policy}
 
-来源：backend/src/main/java/elm\_bk/loyalty/domain/Promotion.java。以下字段按 Java 声明顺序列出；接口 JSON 字段名称与 record 分量名称对应，日期、金额和列表保留其真实类型。
+\needspace{6\baselineskip}
+\begin{center}
+\small
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.14}
+\begin{tabular}{L{0.20\linewidth}L{0.74\linewidth}}
+\toprule
+\textbf{契约维度} & \textbf{源码确定的内容} \\
+\midrule
+方法与权限 & Evolution\allowbreak Admin\allowbreak Controller.\allowbreak points\allowbreak Policy；ADMIN \\
+源文件 & backend/\allowbreak src/\allowbreak main/\allowbreak java/\allowbreak elm\_\allowbreak bk/\allowbreak evolution/\allowbreak Evolution\allowbreak Admin\allowbreak Controller.\allowbreak java \\
+参数来源 & Path\allowbreak Variable /\allowbreak  Request\allowbreak Param /\allowbreak  Request\allowbreak Body 的名称、默认值和校验见下方原始签名。当前顾客由 JWT 确定。 \\
+持久化与返回 & Http\allowbreak Result.\allowbreak success 包裹方法返回的数据；没有 data 的成功响应使用 success(\allowbreak )。异步事件接收成功不等于立即发奖。 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+真实模型只有 pointsPerYuan 和 maxDiscountRate 两个字段，不存在独立 minimumOrderAmount 或 step 配置。兑换比例同时决定订单允许的整步长，管理员修改后递增全局缓存版本，使用户下一次读取不再命中旧比例。
 
 
-\begin{lstlisting}[caption={Promotion.\allowbreak Promotion 的完整字段与校验注解}]
-record Promotion(Long id,@NotBlank @Size(max=100) String name,@NotNull @Size(max=500) String description,
-                        @NotNull MembershipLevel minimumLevel,
-                        @NotNull @DecimalMin("0") @DecimalMax("1000000") BigDecimal minimumAmount,
-                        @DecimalMin("0") @DecimalMax("1000000") BigDecimal maximumAmount,
-                        @NotNull @Size(max=100) List<@NotNull @Positive Long> foodIds,
-                        @NotNull @DecimalMin("1") @DecimalMax("100") BigDecimal multiplier,
-                        @Min(0) @Max(100000) int priority,LocalDateTime startsAt,LocalDateTime endsAt,boolean enabled)
+\needspace{6\baselineskip}
+\begin{lstlisting}[caption={Evolution\allowbreak Admin\allowbreak Controller.\allowbreak java 接口定义摘录（当前实现）}]
+@PutMapping("/points-policy")
+    public HttpResult<?> pointsPolicy(@Valid @RequestBody PointsPolicy policy) {
+        policies.save("points", policy);
+        pointsCache.evictPolicy();
+        return HttpResult.success(policy);
+    }
 \end{lstlisting}
 
-\section{Loyalty\allowbreak Repository 中的数据契约}
+\subsection{GET /\allowbreak api/\allowbreak v1/\allowbreak admin/\allowbreak evolution/\allowbreak points-\allowbreak rules}
 
-来源：backend/src/main/java/elm\_bk/loyalty/repository/LoyaltyRepository.java。以下字段按 Java 声明顺序列出；接口 JSON 字段名称与 record 分量名称对应，日期、金额和列表保留其真实类型。
+\needspace{6\baselineskip}
+\begin{center}
+\small
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.14}
+\begin{tabular}{L{0.20\linewidth}L{0.74\linewidth}}
+\toprule
+\textbf{契约维度} & \textbf{源码确定的内容} \\
+\midrule
+方法与权限 & Evolution\allowbreak Admin\allowbreak Controller.\allowbreak rules；ADMIN \\
+源文件 & backend/\allowbreak src/\allowbreak main/\allowbreak java/\allowbreak elm\_\allowbreak bk/\allowbreak evolution/\allowbreak Evolution\allowbreak Admin\allowbreak Controller.\allowbreak java \\
+参数来源 & Path\allowbreak Variable /\allowbreak  Request\allowbreak Param /\allowbreak  Request\allowbreak Body 的名称、默认值和校验见下方原始签名。当前顾客由 JWT 确定。 \\
+持久化与返回 & Http\allowbreak Result.\allowbreak success 包裹方法返回的数据；没有 data 的成功响应使用 success(\allowbreak )。异步事件接收成功不等于立即发奖。 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+用户端仅过滤 enabled 为真，不保证返回项在当前时刻已经开始或尚未结束；真正发奖时 PointsEventService 还按事件发生时间与最低金额筛选。后台版本则返回全部配置供维护。前端展示“规则列表”与“本事件命中的规则”是两个不同语义。
 
 
-\begin{lstlisting}[caption={Loyalty\allowbreak Repository.\allowbreak Promotion\allowbreak Food 的完整字段与校验注解}]
-record PromotionFood(long id,long businessId,String foodName,BigDecimal foodPrice,String foodImg)
+\needspace{6\baselineskip}
+\begin{lstlisting}[caption={Evolution\allowbreak Admin\allowbreak Controller.\allowbreak java 接口定义摘录（当前实现）}]
+@GetMapping("/points-rules")
+    public HttpResult<?> rules() { return HttpResult.success(rules.rules()); }
 \end{lstlisting}
 
-\begin{lstlisting}[caption={Loyalty\allowbreak Repository.\allowbreak Profile 的完整字段与校验注解}]
-record Profile(long userId,MembershipLevel level,LocalDate birthday,LocalDateTime expiresAt)
+\subsection{POST /\allowbreak api/\allowbreak v1/\allowbreak admin/\allowbreak evolution/\allowbreak points-\allowbreak rules}
+
+\needspace{6\baselineskip}
+\begin{center}
+\small
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.14}
+\begin{tabular}{L{0.20\linewidth}L{0.74\linewidth}}
+\toprule
+\textbf{契约维度} & \textbf{源码确定的内容} \\
+\midrule
+方法与权限 & Evolution\allowbreak Admin\allowbreak Controller.\allowbreak add\allowbreak Rule；ADMIN \\
+源文件 & backend/\allowbreak src/\allowbreak main/\allowbreak java/\allowbreak elm\_\allowbreak bk/\allowbreak evolution/\allowbreak Evolution\allowbreak Admin\allowbreak Controller.\allowbreak java \\
+参数来源 & Path\allowbreak Variable /\allowbreak  Request\allowbreak Param /\allowbreak  Request\allowbreak Body 的名称、默认值和校验见下方原始签名。当前顾客由 JWT 确定。 \\
+持久化与返回 & Http\allowbreak Result.\allowbreak success 包裹方法返回的数据；没有 data 的成功响应使用 success(\allowbreak )。异步事件接收成功不等于立即发奖。 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+参数体为 PointsRule；在 Bean Validation 数值范围外还检查结束时间必须晚于开始时间。新增使用仓储 saveRule(null,rule)，请求中 id 不应由客户端决定实际主键。优先级、有效期与固定积分可以分别设置，事件消费最终只采用首条匹配规则。
+
+
+\needspace{6\baselineskip}
+\begin{lstlisting}[caption={Evolution\allowbreak Admin\allowbreak Controller.\allowbreak java 接口定义摘录（当前实现）}]
+@PostMapping("/points-rules")
+    public HttpResult<?> addRule(@Valid @RequestBody PointsRule rule) {
+        validateDates(rule); rules.saveRule(null, rule); return HttpResult.success();
+    }
 \end{lstlisting}
 
-\begin{lstlisting}[caption={Loyalty\allowbreak Repository.\allowbreak Purchase 的完整字段与校验注解}]
-record Purchase(MembershipLevel level,BigDecimal amount,LocalDateTime expiresAt)
+\subsection{PUT /\allowbreak api/\allowbreak v1/\allowbreak admin/\allowbreak evolution/\allowbreak points-\allowbreak rules/\allowbreak \{id\}}
+
+\needspace{6\baselineskip}
+\begin{center}
+\small
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.14}
+\begin{tabular}{L{0.20\linewidth}L{0.74\linewidth}}
+\toprule
+\textbf{契约维度} & \textbf{源码确定的内容} \\
+\midrule
+方法与权限 & Evolution\allowbreak Admin\allowbreak Controller.\allowbreak edit\allowbreak Rule；ADMIN \\
+源文件 & backend/\allowbreak src/\allowbreak main/\allowbreak java/\allowbreak elm\_\allowbreak bk/\allowbreak evolution/\allowbreak Evolution\allowbreak Admin\allowbreak Controller.\allowbreak java \\
+参数来源 & Path\allowbreak Variable /\allowbreak  Request\allowbreak Param /\allowbreak  Request\allowbreak Body 的名称、默认值和校验见下方原始签名。当前顾客由 JWT 确定。 \\
+持久化与返回 & Http\allowbreak Result.\allowbreak success 包裹方法返回的数据；没有 data 的成功响应使用 success(\allowbreak )。异步事件接收成功不等于立即发奖。 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+路径 id 确定要更新的规则，请求体继续执行全部字段校验与起止时间校验。修改规则不等于重算已完成事件：DONE 不会自动恢复 PENDING。若要解释规则变更对历史订单的影响，应将事件创建时刻与处理时刻分开记录。
+
+
+\needspace{6\baselineskip}
+\begin{lstlisting}[caption={Evolution\allowbreak Admin\allowbreak Controller.\allowbreak java 接口定义摘录（当前实现）}]
+@PutMapping("/points-rules/{id}")
+    public HttpResult<?> editRule(@PathVariable long id, @Valid @RequestBody PointsRule rule) {
+        validateDates(rule); rules.saveRule(id, rule); return HttpResult.success();
+    }
 \end{lstlisting}
 
-\begin{lstlisting}[caption={Loyalty\allowbreak Repository.\allowbreak Draw 的完整字段与校验注解}]
-record Draw(long id,String requestKey,String level,String prizeName,int pointsAwarded,LocalDateTime createdAt)
+\subsection{DELETE /\allowbreak api/\allowbreak v1/\allowbreak admin/\allowbreak evolution/\allowbreak points-\allowbreak rules/\allowbreak \{id\}}
+
+\needspace{6\baselineskip}
+\begin{center}
+\small
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.14}
+\begin{tabular}{L{0.20\linewidth}L{0.74\linewidth}}
+\toprule
+\textbf{契约维度} & \textbf{源码确定的内容} \\
+\midrule
+方法与权限 & Evolution\allowbreak Admin\allowbreak Controller.\allowbreak delete\allowbreak Rule；ADMIN \\
+源文件 & backend/\allowbreak src/\allowbreak main/\allowbreak java/\allowbreak elm\_\allowbreak bk/\allowbreak evolution/\allowbreak Evolution\allowbreak Admin\allowbreak Controller.\allowbreak java \\
+参数来源 & Path\allowbreak Variable /\allowbreak  Request\allowbreak Param /\allowbreak  Request\allowbreak Body 的名称、默认值和校验见下方原始签名。当前顾客由 JWT 确定。 \\
+持久化与返回 & Http\allowbreak Result.\allowbreak success 包裹方法返回的数据；没有 data 的成功响应使用 success(\allowbreak )。异步事件接收成功不等于立即发奖。 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+仅管理员可删除指定规则。删除后新的待处理事件若找不到匹配规则，仍按处理逻辑结束，不会虚构默认赠分。生产变更宜先停用观察再删除，并保留配置快照，以便解释为什么某类事件没有奖励。
+
+
+\needspace{6\baselineskip}
+\begin{lstlisting}[caption={Evolution\allowbreak Admin\allowbreak Controller.\allowbreak java 接口定义摘录（当前实现）}]
+@DeleteMapping("/points-rules/{id}")
+    public HttpResult<?> deleteRule(@PathVariable long id) { rules.deleteRule(id); return HttpResult.success(); }
 \end{lstlisting}
 
-\section{Membership\allowbreak Service 中的数据契约}
+\subsection{GET /\allowbreak api/\allowbreak v1/\allowbreak admin/\allowbreak evolution/\allowbreak products}
 
-来源：backend/src/main/java/elm\_bk/loyalty/service/MembershipService.java。以下字段按 Java 声明顺序列出；接口 JSON 字段名称与 record 分量名称对应，日期、金额和列表保留其真实类型。
+\needspace{6\baselineskip}
+\begin{center}
+\small
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.14}
+\begin{tabular}{L{0.20\linewidth}L{0.74\linewidth}}
+\toprule
+\textbf{契约维度} & \textbf{源码确定的内容} \\
+\midrule
+方法与权限 & Evolution\allowbreak Admin\allowbreak Controller.\allowbreak products；ADMIN \\
+源文件 & backend/\allowbreak src/\allowbreak main/\allowbreak java/\allowbreak elm\_\allowbreak bk/\allowbreak evolution/\allowbreak Evolution\allowbreak Admin\allowbreak Controller.\allowbreak java \\
+参数来源 & Path\allowbreak Variable /\allowbreak  Request\allowbreak Param /\allowbreak  Request\allowbreak Body 的名称、默认值和校验见下方原始签名。当前顾客由 JWT 确定。 \\
+持久化与返回 & Http\allowbreak Result.\allowbreak success 包裹方法返回的数据；没有 data 的成功响应使用 success(\allowbreak )。异步事件接收成功不等于立即发奖。 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+顾客版只读已启用商品，后台版包含下架商品。返回实时 stock 不等于为用户预占库存，提交兑换仍需重新原子校验。管理员编辑 pointsCost 后已完成兑换不会变价，因为凭证保存了成本和商品名称快照。
 
 
-\begin{lstlisting}[caption={Membership\allowbreak Service.\allowbreak Status 的完整字段与校验注解}]
-record Status(MembershipLevel level,LoyaltyPolicy.Tier tier,LocalDateTime expiresAt,LocalDate birthday,int remainingDraws,LoyaltyPolicy policy)
+\needspace{6\baselineskip}
+\begin{lstlisting}[caption={Evolution\allowbreak Admin\allowbreak Controller.\allowbreak java 接口定义摘录（当前实现）}]
+@GetMapping("/products")
+    public HttpResult<?> products() { return HttpResult.success(mall.products(true)); }
 \end{lstlisting}
 
-\section{Api\allowbreak Metrics 中的数据契约}
+\subsection{POST /\allowbreak api/\allowbreak v1/\allowbreak admin/\allowbreak evolution/\allowbreak products}
 
-来源：backend/src/main/java/elm\_bk/monitoring/ApiMetrics.java。以下字段按 Java 声明顺序列出；接口 JSON 字段名称与 record 分量名称对应，日期、金额和列表保留其真实类型。
+\needspace{6\baselineskip}
+\begin{center}
+\small
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.14}
+\begin{tabular}{L{0.20\linewidth}L{0.74\linewidth}}
+\toprule
+\textbf{契约维度} & \textbf{源码确定的内容} \\
+\midrule
+方法与权限 & Evolution\allowbreak Admin\allowbreak Controller.\allowbreak add\allowbreak Product；ADMIN \\
+源文件 & backend/\allowbreak src/\allowbreak main/\allowbreak java/\allowbreak elm\_\allowbreak bk/\allowbreak evolution/\allowbreak Evolution\allowbreak Admin\allowbreak Controller.\allowbreak java \\
+参数来源 & Path\allowbreak Variable /\allowbreak  Request\allowbreak Param /\allowbreak  Request\allowbreak Body 的名称、默认值和校验见下方原始签名。当前顾客由 JWT 确定。 \\
+持久化与返回 & Http\allowbreak Result.\allowbreak success 包裹方法返回的数据；没有 data 的成功响应使用 success(\allowbreak )。异步事件接收成功不等于立即发奖。 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+商品写接口接收 Product record，库存和积分价约束由该模型定义。新增只是建立兑换目录，不能直接给用户发放实物凭证。上架后需要顾客调用兑换接口才能扣库存和积分。
 
 
-\begin{lstlisting}[caption={Api\allowbreak Metrics.\allowbreak Snapshot 的完整字段与校验注解}]
-record Snapshot(String endpoint, long totalRequests, long totalErrors, long tps, long peakTps,
-                           double averageTps, double errorRate, double averageLatencyMs, List<Long> history)
+\needspace{6\baselineskip}
+\begin{lstlisting}[caption={Evolution\allowbreak Admin\allowbreak Controller.\allowbreak java 接口定义摘录（当前实现）}]
+@PostMapping("/products")
+    public HttpResult<?> addProduct(@Valid @RequestBody PointsMallRepository.Product product) {
+        mall.save(null, product); return HttpResult.success();
+    }
 \end{lstlisting}
 
-\section{Email\allowbreak Alert\allowbreak Policy 中的数据契约}
+\subsection{PUT /\allowbreak api/\allowbreak v1/\allowbreak admin/\allowbreak evolution/\allowbreak products/\allowbreak \{id\}}
 
-来源：backend/src/main/java/elm\_bk/monitoring/EmailAlertPolicy.java。以下字段按 Java 声明顺序列出；接口 JSON 字段名称与 record 分量名称对应，日期、金额和列表保留其真实类型。
+\needspace{6\baselineskip}
+\begin{center}
+\small
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.14}
+\begin{tabular}{L{0.20\linewidth}L{0.74\linewidth}}
+\toprule
+\textbf{契约维度} & \textbf{源码确定的内容} \\
+\midrule
+方法与权限 & Evolution\allowbreak Admin\allowbreak Controller.\allowbreak edit\allowbreak Product；ADMIN \\
+源文件 & backend/\allowbreak src/\allowbreak main/\allowbreak java/\allowbreak elm\_\allowbreak bk/\allowbreak evolution/\allowbreak Evolution\allowbreak Admin\allowbreak Controller.\allowbreak java \\
+参数来源 & Path\allowbreak Variable /\allowbreak  Request\allowbreak Param /\allowbreak  Request\allowbreak Body 的名称、默认值和校验见下方原始签名。当前顾客由 JWT 确定。 \\
+持久化与返回 & Http\allowbreak Result.\allowbreak success 包裹方法返回的数据；没有 data 的成功响应使用 success(\allowbreak )。异步事件接收成功不等于立即发奖。 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+更新指定商品名称、积分成本、库存和上下架状态。后台调库存不能改写 points\_redemption 历史成本；测试应同时核对新兑换使用新价格与旧兑换保持快照。管理员修改期间的并发兑换仍依赖数据库事务与条件库存更新。
 
 
-\begin{lstlisting}[caption={Email\allowbreak Alert\allowbreak Policy.\allowbreak Email\allowbreak Alert\allowbreak Policy 的完整字段与校验注解}]
-record EmailAlertPolicy(boolean enabled,@NotEmpty @Size(max=10) List<@NotBlank @Email String> recipients,
-                               @NotBlank @Email String from)
+\needspace{6\baselineskip}
+\begin{lstlisting}[caption={Evolution\allowbreak Admin\allowbreak Controller.\allowbreak java 接口定义摘录（当前实现）}]
+@PutMapping("/products/{id}")
+    public HttpResult<?> editProduct(@PathVariable long id, @Valid @RequestBody PointsMallRepository.Product product) {
+        mall.save(id, product); return HttpResult.success();
+    }
 \end{lstlisting}
 
-\section{Monitoring\allowbreak Service 中的数据契约}
+\subsection{DELETE /\allowbreak api/\allowbreak v1/\allowbreak admin/\allowbreak evolution/\allowbreak products/\allowbreak \{id\}}
 
-来源：backend/src/main/java/elm\_bk/monitoring/MonitoringService.java。以下字段按 Java 声明顺序列出；接口 JSON 字段名称与 record 分量名称对应，日期、金额和列表保留其真实类型。
+\needspace{6\baselineskip}
+\begin{center}
+\small
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.14}
+\begin{tabular}{L{0.20\linewidth}L{0.74\linewidth}}
+\toprule
+\textbf{契约维度} & \textbf{源码确定的内容} \\
+\midrule
+方法与权限 & Evolution\allowbreak Admin\allowbreak Controller.\allowbreak delete\allowbreak Product；ADMIN \\
+源文件 & backend/\allowbreak src/\allowbreak main/\allowbreak java/\allowbreak elm\_\allowbreak bk/\allowbreak evolution/\allowbreak Evolution\allowbreak Admin\allowbreak Controller.\allowbreak java \\
+参数来源 & Path\allowbreak Variable /\allowbreak  Request\allowbreak Param /\allowbreak  Request\allowbreak Body 的名称、默认值和校验见下方原始签名。当前顾客由 JWT 确定。 \\
+持久化与返回 & Http\allowbreak Result.\allowbreak success 包裹方法返回的数据；没有 data 的成功响应使用 success(\allowbreak )。异步事件接收成功不等于立即发奖。 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+删除或下架行为以 PointsMallRepository.delete 实现为准，管理操作影响后续可兑换目录。报告不把此接口解释为撤销已完成兑换。已消耗积分与历史地址凭证应通过原兑换记录追踪。
 
 
-\begin{lstlisting}[caption={Monitoring\allowbreak Service.\allowbreak Rule 的完整字段与校验注解}]
-record Rule(@NotBlank @Size(max=200) String endpoint, @NotBlank String metric,
-                       @DecimalMin("0") @DecimalMax("1000000") double threshold,
-                       @Min(1) @Max(86400) int cooldownSeconds, boolean enabled)
+\needspace{6\baselineskip}
+\begin{lstlisting}[caption={Evolution\allowbreak Admin\allowbreak Controller.\allowbreak java 接口定义摘录（当前实现）}]
+@DeleteMapping("/products/{id}")
+    public HttpResult<?> deleteProduct(@PathVariable long id) { mall.delete(id); return HttpResult.success(); }
 \end{lstlisting}
 
-\begin{lstlisting}[caption={Monitoring\allowbreak Service.\allowbreak Alert 的完整字段与校验注解}]
-record Alert(Instant time, String endpoint, String metric, double actual, double threshold)
+\subsection{GET /\allowbreak api/\allowbreak v1/\allowbreak admin/\allowbreak evolution/\allowbreak events}
+
+\needspace{6\baselineskip}
+\begin{center}
+\small
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.14}
+\begin{tabular}{L{0.20\linewidth}L{0.74\linewidth}}
+\toprule
+\textbf{契约维度} & \textbf{源码确定的内容} \\
+\midrule
+方法与权限 & Evolution\allowbreak Admin\allowbreak Controller.\allowbreak events；ADMIN \\
+源文件 & backend/\allowbreak src/\allowbreak main/\allowbreak java/\allowbreak elm\_\allowbreak bk/\allowbreak evolution/\allowbreak Evolution\allowbreak Admin\allowbreak Controller.\allowbreak java \\
+参数来源 & Path\allowbreak Variable /\allowbreak  Request\allowbreak Param /\allowbreak  Request\allowbreak Body 的名称、默认值和校验见下方原始签名。当前顾客由 JWT 确定。 \\
+持久化与返回 & Http\allowbreak Result.\allowbreak success 包裹方法返回的数据；没有 data 的成功响应使用 success(\allowbreak )。异步事件接收成功不等于立即发奖。 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+仅返回最近一百条事件状态摘要，包括 id、eventKey、status、attempts、lastError。该响应没有包含任意堆栈全文或全部业务参数。用于处理积压应关注 PENDING 的 next\_attempt\_at 查询条件以及 FAILED 是否已达到十次重试上限。
+
+
+\needspace{6\baselineskip}
+\begin{lstlisting}[caption={Evolution\allowbreak Admin\allowbreak Controller.\allowbreak java 接口定义摘录（当前实现）}]
+@GetMapping("/events")
+    public HttpResult<?> events() { return HttpResult.success(events.statuses()); }
 \end{lstlisting}
 
-\begin{lstlisting}[caption={Monitoring\allowbreak Service.\allowbreak Dashboard 的完整字段与校验注解}]
-record Dashboard(Instant time, List<ApiMetrics.Snapshot> endpoints, List<Alert> alerts, List<Rule> rules)
+\subsection{POST /\allowbreak api/\allowbreak v1/\allowbreak admin/\allowbreak evolution/\allowbreak events/\allowbreak \{id\}/\allowbreak retry}
+
+\needspace{6\baselineskip}
+\begin{center}
+\small
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.14}
+\begin{tabular}{L{0.20\linewidth}L{0.74\linewidth}}
+\toprule
+\textbf{契约维度} & \textbf{源码确定的内容} \\
+\midrule
+方法与权限 & Evolution\allowbreak Admin\allowbreak Controller.\allowbreak retry；ADMIN \\
+源文件 & backend/\allowbreak src/\allowbreak main/\allowbreak java/\allowbreak elm\_\allowbreak bk/\allowbreak evolution/\allowbreak Evolution\allowbreak Admin\allowbreak Controller.\allowbreak java \\
+参数来源 & Path\allowbreak Variable /\allowbreak  Request\allowbreak Param /\allowbreak  Request\allowbreak Body 的名称、默认值和校验见下方原始签名。当前顾客由 JWT 确定。 \\
+持久化与返回 & Http\allowbreak Result.\allowbreak success 包裹方法返回的数据；没有 data 的成功响应使用 success(\allowbreak )。异步事件接收成功不等于立即发奖。 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+只重置 FAILED 事件，清空错误与 attempts 并将下一次时间设为当前时间；PENDING 或 DONE 的同路径请求不会重新发分。操作前应先修复实际业务原因，避免把错误事件反复归零掩盖问题。
+
+
+\needspace{6\baselineskip}
+\begin{lstlisting}[caption={Evolution\allowbreak Admin\allowbreak Controller.\allowbreak java 接口定义摘录（当前实现）}]
+@PostMapping("/events/{id}/retry")
+    public HttpResult<?> retry(@PathVariable long id) { events.retry(id); return HttpResult.success(); }
 \end{lstlisting}
 
-\section{Evolution\allowbreak Admin\allowbreak Controller 中的数据契约}
+\subsection{GET /\allowbreak api/\allowbreak v1/\allowbreak admin/\allowbreak evolution/\allowbreak monitoring}
 
-来源：backend/src/main/java/elm\_bk/evolution/EvolutionAdminController.java。以下字段按 Java 声明顺序列出；接口 JSON 字段名称与 record 分量名称对应，日期、金额和列表保留其真实类型。
+\needspace{6\baselineskip}
+\begin{center}
+\small
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.14}
+\begin{tabular}{L{0.20\linewidth}L{0.74\linewidth}}
+\toprule
+\textbf{契约维度} & \textbf{源码确定的内容} \\
+\midrule
+方法与权限 & Evolution\allowbreak Admin\allowbreak Controller.\allowbreak monitoring；ADMIN \\
+源文件 & backend/\allowbreak src/\allowbreak main/\allowbreak java/\allowbreak elm\_\allowbreak bk/\allowbreak evolution/\allowbreak Evolution\allowbreak Admin\allowbreak Controller.\allowbreak java \\
+参数来源 & Path\allowbreak Variable /\allowbreak  Request\allowbreak Param /\allowbreak  Request\allowbreak Body 的名称、默认值和校验见下方原始签名。当前顾客由 JWT 确定。 \\
+持久化与返回 & Http\allowbreak Result.\allowbreak success 包裹方法返回的数据；没有 data 的成功响应使用 success(\allowbreak )。异步事件接收成功不等于立即发奖。 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+返回 Dashboard 中 time、endpoints、alerts、rules。tps 是上一完整秒的请求数，averageTps 是六十秒平均，两者不应混用。历史告警最多保留两百条且在应用内存中，服务重启后不保证该列表保留。
 
 
-\begin{lstlisting}[caption={Evolution\allowbreak Admin\allowbreak Controller.\allowbreak Policies 的完整字段与校验注解}]
-record Policies(WalletPolicy wallet, PointsPolicy points)
+\needspace{6\baselineskip}
+\begin{lstlisting}[caption={Evolution\allowbreak Admin\allowbreak Controller.\allowbreak java 接口定义摘录（当前实现）}]
+@GetMapping("/monitoring")
+    public HttpResult<?> monitoring() { return HttpResult.success(monitoring.dashboard()); }
 \end{lstlisting}
 
-\begin{lstlisting}[caption={Evolution\allowbreak Admin\allowbreak Controller.\allowbreak Rule\allowbreak Request 的完整字段与校验注解}]
-record RuleRequest(@jakarta.validation.constraints.NotNull @Size(max=100) List<@Valid Rule> rules)
+\subsection{PUT /\allowbreak api/\allowbreak v1/\allowbreak admin/\allowbreak evolution/\allowbreak monitoring-\allowbreak rules}
+
+\needspace{6\baselineskip}
+\begin{center}
+\small
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.14}
+\begin{tabular}{L{0.20\linewidth}L{0.74\linewidth}}
+\toprule
+\textbf{契约维度} & \textbf{源码确定的内容} \\
+\midrule
+方法与权限 & Evolution\allowbreak Admin\allowbreak Controller.\allowbreak monitor\allowbreak Rules；ADMIN \\
+源文件 & backend/\allowbreak src/\allowbreak main/\allowbreak java/\allowbreak elm\_\allowbreak bk/\allowbreak evolution/\allowbreak Evolution\allowbreak Admin\allowbreak Controller.\allowbreak java \\
+参数来源 & Path\allowbreak Variable /\allowbreak  Request\allowbreak Param /\allowbreak  Request\allowbreak Body 的名称、默认值和校验见下方原始签名。当前顾客由 JWT 确定。 \\
+持久化与返回 & Http\allowbreak Result.\allowbreak success 包裹方法返回的数据；没有 data 的成功响应使用 success(\allowbreak )。异步事件接收成功不等于立即发奖。 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+规则数量上限一百，metric 必须对应已注册 AlertCondition；错误率阈值不超过一，同一路径与指标组合不能重复。配置先持久化再替换内存列表并清空冷却记录，保存后新阈值可立即参与下一轮评估。
+
+
+\needspace{6\baselineskip}
+\begin{lstlisting}[caption={Evolution\allowbreak Admin\allowbreak Controller.\allowbreak java 接口定义摘录（当前实现）}]
+@PutMapping("/monitoring-rules")
+    public HttpResult<?> monitorRules(@Valid @RequestBody RuleRequest request) {
+        monitoring.configure(request.rules()); return HttpResult.success();
+    }
+\end{lstlisting}
+
+\section{Loyalty\allowbreak Admin\allowbreak Controller}
+
+\subsection{GET /\allowbreak api/\allowbreak v1/\allowbreak admin/\allowbreak evolution/\allowbreak optional/\allowbreak settings}
+
+\needspace{6\baselineskip}
+\begin{center}
+\small
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.14}
+\begin{tabular}{L{0.20\linewidth}L{0.74\linewidth}}
+\toprule
+\textbf{契约维度} & \textbf{源码确定的内容} \\
+\midrule
+方法与权限 & Loyalty\allowbreak Admin\allowbreak Controller.\allowbreak settings；ADMIN \\
+源文件 & backend/\allowbreak src/\allowbreak main/\allowbreak java/\allowbreak elm\_\allowbreak bk/\allowbreak loyalty/\allowbreak controller/\allowbreak Loyalty\allowbreak Admin\allowbreak Controller.\allowbreak java \\
+参数来源 & Path\allowbreak Variable /\allowbreak  Request\allowbreak Param /\allowbreak  Request\allowbreak Body 的名称、默认值和校验见下方原始签名。当前顾客由 JWT 确定。 \\
+持久化与返回 & Http\allowbreak Result.\allowbreak success 包裹方法返回的数据；没有 data 的成功响应使用 success(\allowbreak )。异步事件接收成功不等于立即发奖。 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+一次读取 LoyaltyPolicy、ExpiryWarningPolicy 与 EmailAlertPolicy。邮件策略属于 API 告警，不是积分到期邮件。界面把这些设置放在同一个运营台不表示实现自动共享通知通道，调用方必须按照各端点实际含义保存。
+
+
+\needspace{6\baselineskip}
+\begin{lstlisting}[caption={Loyalty\allowbreak Admin\allowbreak Controller.\allowbreak java 接口定义摘录（当前实现）}]
+@GetMapping("/settings")
+    public HttpResult<?> settings(){return HttpResult.success(new Settings(memberships.policy(),warnings.policy(),email.policy()));}
+\end{lstlisting}
+
+\subsection{PUT /\allowbreak api/\allowbreak v1/\allowbreak admin/\allowbreak evolution/\allowbreak optional/\allowbreak loyalty-\allowbreak policy}
+
+\needspace{6\baselineskip}
+\begin{center}
+\small
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.14}
+\begin{tabular}{L{0.20\linewidth}L{0.74\linewidth}}
+\toprule
+\textbf{契约维度} & \textbf{源码确定的内容} \\
+\midrule
+方法与权限 & Loyalty\allowbreak Admin\allowbreak Controller.\allowbreak loyalty；ADMIN \\
+源文件 & backend/\allowbreak src/\allowbreak main/\allowbreak java/\allowbreak elm\_\allowbreak bk/\allowbreak loyalty/\allowbreak controller/\allowbreak Loyalty\allowbreak Admin\allowbreak Controller.\allowbreak java \\
+参数来源 & Path\allowbreak Variable /\allowbreak  Request\allowbreak Param /\allowbreak  Request\allowbreak Body 的名称、默认值和校验见下方原始签名。当前顾客由 JWT 确定。 \\
+持久化与返回 & Http\allowbreak Result.\allowbreak success 包裹方法返回的数据；没有 data 的成功响应使用 success(\allowbreak )。异步事件接收成功不等于立即发奖。 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+策略要求恰好四个等级并验证等级不可重复，每个可抽奖等级的奖池概率总和须为一万。修改权益只影响后续状态查询和规则计算，不会自动补发过去没有获得的等级奖励。保持价格、积分参数和月次数之间的业务一致性需要管理员在配置保存前人工复核。
+
+
+\needspace{6\baselineskip}
+\begin{lstlisting}[caption={Loyalty\allowbreak Admin\allowbreak Controller.\allowbreak java 接口定义摘录（当前实现）}]
+@PutMapping("/loyalty-policy")
+    public HttpResult<?> loyalty(@Valid @RequestBody LoyaltyPolicy policy){memberships.configure(policy);return HttpResult.success();}
+\end{lstlisting}
+
+\subsection{PUT /\allowbreak api/\allowbreak v1/\allowbreak admin/\allowbreak evolution/\allowbreak optional/\allowbreak warning-\allowbreak policy}
+
+\needspace{6\baselineskip}
+\begin{center}
+\small
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.14}
+\begin{tabular}{L{0.20\linewidth}L{0.74\linewidth}}
+\toprule
+\textbf{契约维度} & \textbf{源码确定的内容} \\
+\midrule
+方法与权限 & Loyalty\allowbreak Admin\allowbreak Controller.\allowbreak warning；ADMIN \\
+源文件 & backend/\allowbreak src/\allowbreak main/\allowbreak java/\allowbreak elm\_\allowbreak bk/\allowbreak loyalty/\allowbreak controller/\allowbreak Loyalty\allowbreak Admin\allowbreak Controller.\allowbreak java \\
+参数来源 & Path\allowbreak Variable /\allowbreak  Request\allowbreak Param /\allowbreak  Request\allowbreak Body 的名称、默认值和校验见下方原始签名。当前顾客由 JWT 确定。 \\
+持久化与返回 & Http\allowbreak Result.\allowbreak success 包裹方法返回的数据；没有 data 的成功响应使用 success(\allowbreak )。异步事件接收成功不等于立即发奖。 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+真实预警模型为 enabled、daysAhead、intervalMinutes、template。扫描只写站内通知六号类型，模板替换 points 和 expiresAt。保存本策略不会直接立即扫描所有用户，也不接受 SMTP 配置字段。
+
+
+\needspace{6\baselineskip}
+\begin{lstlisting}[caption={Loyalty\allowbreak Admin\allowbreak Controller.\allowbreak java 接口定义摘录（当前实现）}]
+@PutMapping("/warning-policy")
+    public HttpResult<?> warning(@Valid @RequestBody ExpiryWarningPolicy policy){policies.save("expiry-warning",policy);return HttpResult.success();}
+\end{lstlisting}
+
+\subsection{PUT /\allowbreak api/\allowbreak v1/\allowbreak admin/\allowbreak evolution/\allowbreak optional/\allowbreak email-\allowbreak policy}
+
+\needspace{6\baselineskip}
+\begin{center}
+\small
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.14}
+\begin{tabular}{L{0.20\linewidth}L{0.74\linewidth}}
+\toprule
+\textbf{契约维度} & \textbf{源码确定的内容} \\
+\midrule
+方法与权限 & Loyalty\allowbreak Admin\allowbreak Controller.\allowbreak email；ADMIN \\
+源文件 & backend/\allowbreak src/\allowbreak main/\allowbreak java/\allowbreak elm\_\allowbreak bk/\allowbreak loyalty/\allowbreak controller/\allowbreak Loyalty\allowbreak Admin\allowbreak Controller.\allowbreak java \\
+参数来源 & Path\allowbreak Variable /\allowbreak  Request\allowbreak Param /\allowbreak  Request\allowbreak Body 的名称、默认值和校验见下方原始签名。当前顾客由 JWT 确定。 \\
+持久化与返回 & Http\allowbreak Result.\allowbreak success 包裹方法返回的数据；没有 data 的成功响应使用 success(\allowbreak )。异步事件接收成功不等于立即发奖。 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+保存邮件告警策略中的 enabled、from 与 recipients 配置字段。应用启动环境 API\_ALERT\_EMAIL\_ENABLED 仍是上层总开关，两层开关都满足才发送 API 邮件。配置收件人不等于本次报告制作期间已授权向外部地址实际发送邮件。
+
+
+\needspace{6\baselineskip}
+\begin{lstlisting}[caption={Loyalty\allowbreak Admin\allowbreak Controller.\allowbreak java 接口定义摘录（当前实现）}]
+@PutMapping("/email-policy")
+    public HttpResult<?> email(@Valid @RequestBody EmailAlertPolicy policy){policies.save("monitoring-email",policy);return HttpResult.success();}
+\end{lstlisting}
+
+\subsection{GET /\allowbreak api/\allowbreak v1/\allowbreak admin/\allowbreak evolution/\allowbreak optional/\allowbreak promotions}
+
+\needspace{6\baselineskip}
+\begin{center}
+\small
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.14}
+\begin{tabular}{L{0.20\linewidth}L{0.74\linewidth}}
+\toprule
+\textbf{契约维度} & \textbf{源码确定的内容} \\
+\midrule
+方法与权限 & Loyalty\allowbreak Admin\allowbreak Controller.\allowbreak promotions；ADMIN \\
+源文件 & backend/\allowbreak src/\allowbreak main/\allowbreak java/\allowbreak elm\_\allowbreak bk/\allowbreak loyalty/\allowbreak controller/\allowbreak Loyalty\allowbreak Admin\allowbreak Controller.\allowbreak java \\
+参数来源 & Path\allowbreak Variable /\allowbreak  Request\allowbreak Param /\allowbreak  Request\allowbreak Body 的名称、默认值和校验见下方原始签名。当前顾客由 JWT 确定。 \\
+持久化与返回 & Http\allowbreak Result.\allowbreak success 包裹方法返回的数据；没有 data 的成功响应使用 success(\allowbreak )。异步事件接收成功不等于立即发奖。 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+顾客端返回当前时间有效且启用的活动，列表不等于当前用户对每项活动均已满足等级与金额门槛。管理员端返回完整活动配置。实际订单获分阶段会重新检查会员、金额与菜品命中条件，前端宣传展示不能替代服务端校验。
+
+
+\needspace{6\baselineskip}
+\begin{lstlisting}[caption={Loyalty\allowbreak Admin\allowbreak Controller.\allowbreak java 接口定义摘录（当前实现）}]
+@GetMapping("/promotions")
+    public HttpResult<?> promotions(){return HttpResult.success(loyalty.promotions());}
+\end{lstlisting}
+
+\subsection{POST /\allowbreak api/\allowbreak v1/\allowbreak admin/\allowbreak evolution/\allowbreak optional/\allowbreak promotions}
+
+\needspace{6\baselineskip}
+\begin{center}
+\small
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.14}
+\begin{tabular}{L{0.20\linewidth}L{0.74\linewidth}}
+\toprule
+\textbf{契约维度} & \textbf{源码确定的内容} \\
+\midrule
+方法与权限 & Loyalty\allowbreak Admin\allowbreak Controller.\allowbreak add；ADMIN \\
+源文件 & backend/\allowbreak src/\allowbreak main/\allowbreak java/\allowbreak elm\_\allowbreak bk/\allowbreak loyalty/\allowbreak controller/\allowbreak Loyalty\allowbreak Admin\allowbreak Controller.\allowbreak java \\
+参数来源 & Path\allowbreak Variable /\allowbreak  Request\allowbreak Param /\allowbreak  Request\allowbreak Body 的名称、默认值和校验见下方原始签名。当前顾客由 JWT 确定。 \\
+持久化与返回 & Http\allowbreak Result.\allowbreak success 包裹方法返回的数据；没有 data 的成功响应使用 success(\allowbreak )。异步事件接收成功不等于立即发奖。 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+新增组合促销需验证最大金额不小于最低金额、结束时刻晚于开始时刻、指定菜品不重复。minimumLevel 是枚举，foodIds 是列表。空列表允许全场适用，保存后首页可见仍取决于 enabled 和活动时间窗。
+
+
+\needspace{6\baselineskip}
+\begin{lstlisting}[caption={Loyalty\allowbreak Admin\allowbreak Controller.\allowbreak java 接口定义摘录（当前实现）}]
+@PostMapping("/promotions")
+    public HttpResult<?> add(@Valid @RequestBody Promotion promotion){marketing.save(null,promotion);return HttpResult.success();}
+\end{lstlisting}
+
+\subsection{PUT /\allowbreak api/\allowbreak v1/\allowbreak admin/\allowbreak evolution/\allowbreak optional/\allowbreak promotions/\allowbreak \{id\}}
+
+\needspace{6\baselineskip}
+\begin{center}
+\small
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.14}
+\begin{tabular}{L{0.20\linewidth}L{0.74\linewidth}}
+\toprule
+\textbf{契约维度} & \textbf{源码确定的内容} \\
+\midrule
+方法与权限 & Loyalty\allowbreak Admin\allowbreak Controller.\allowbreak edit；ADMIN \\
+源文件 & backend/\allowbreak src/\allowbreak main/\allowbreak java/\allowbreak elm\_\allowbreak bk/\allowbreak loyalty/\allowbreak controller/\allowbreak Loyalty\allowbreak Admin\allowbreak Controller.\allowbreak java \\
+参数来源 & Path\allowbreak Variable /\allowbreak  Request\allowbreak Param /\allowbreak  Request\allowbreak Body 的名称、默认值和校验见下方原始签名。当前顾客由 JWT 确定。 \\
+持久化与返回 & Http\allowbreak Result.\allowbreak success 包裹方法返回的数据；没有 data 的成功响应使用 success(\allowbreak )。异步事件接收成功不等于立即发奖。 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+路径 id 定位要替换的促销定义，请求体接受完整 Promotion 模型。修改优先级可能改变同一订单命中的首条活动。已经入账的奖励批次与抽奖结果不会因促销编辑而重新计算。
+
+
+\needspace{6\baselineskip}
+\begin{lstlisting}[caption={Loyalty\allowbreak Admin\allowbreak Controller.\allowbreak java 接口定义摘录（当前实现）}]
+@PutMapping("/promotions/{id}")
+    public HttpResult<?> edit(@PathVariable long id,@Valid @RequestBody Promotion promotion){marketing.save(id,promotion);return HttpResult.success();}
+\end{lstlisting}
+
+\subsection{DELETE /\allowbreak api/\allowbreak v1/\allowbreak admin/\allowbreak evolution/\allowbreak optional/\allowbreak promotions/\allowbreak \{id\}}
+
+\needspace{6\baselineskip}
+\begin{center}
+\small
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.14}
+\begin{tabular}{L{0.20\linewidth}L{0.74\linewidth}}
+\toprule
+\textbf{契约维度} & \textbf{源码确定的内容} \\
+\midrule
+方法与权限 & Loyalty\allowbreak Admin\allowbreak Controller.\allowbreak delete；ADMIN \\
+源文件 & backend/\allowbreak src/\allowbreak main/\allowbreak java/\allowbreak elm\_\allowbreak bk/\allowbreak loyalty/\allowbreak controller/\allowbreak Loyalty\allowbreak Admin\allowbreak Controller.\allowbreak java \\
+参数来源 & Path\allowbreak Variable /\allowbreak  Request\allowbreak Param /\allowbreak  Request\allowbreak Body 的名称、默认值和校验见下方原始签名。当前顾客由 JWT 确定。 \\
+持久化与返回 & Http\allowbreak Result.\allowbreak success 包裹方法返回的数据；没有 data 的成功响应使用 success(\allowbreak )。异步事件接收成功不等于立即发奖。 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+管理员删除指定促销后，顾客活动列表和后续订单匹配不再采用该定义。已入账积分保持原账务事实。运营删除前应记录活动名称、时间与条件，便于核对历史奖励来源。
+
+
+\needspace{6\baselineskip}
+\begin{lstlisting}[caption={Loyalty\allowbreak Admin\allowbreak Controller.\allowbreak java 接口定义摘录（当前实现）}]
+@DeleteMapping("/promotions/{id}")
+    public HttpResult<?> delete(@PathVariable long id){loyalty.deletePromotion(id);return HttpResult.success();}
 \end{lstlisting}

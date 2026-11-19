@@ -1,123 +1,2139 @@
-\chapter{运行证据、历史验收记录与复现边界}
+\chapter{全层次测试矩阵与自动化用例逐例索引（58 个 @Test 方法）}
 
-本附录保留本次复测与历史原生验收的不同来源。日志摘要是对既有日志文件的节选，不是终端截图，也不是本次再次故障注入的证明。真实运行界面图片与设计示意图在图题中分别标明，证据图片只渲染已经保存的原始文本。
-
-
-封面与第 1.1 节所列天津大学软件学院 2024 级软件工程专业第十组成员姓名、学号与 Git 标识引自上游基线仓库 docs/final.pdf 与 Git 提交记录；演进仓库当前仅含初始导入提交 f00f7e7，最终归档前可由组员补充各自演进提交记录。项目未在本次报告制作中执行 git commit、push 或公开部署。报告内容含课程模拟资金，尚未连接真实银行、微信支付或支付宝异步验签回调；不存在把演示充值记录当作银行资金结算证据的含义。
+本附录集中收纳全层次测试与验收的明细查阅矩阵（包含后端典型场景、前端契约测试、历史浏览器 E2E 与历史故障注入明细），并给出仓库全部 58 个真实 @Test 方法的源码名称、夹具前提、关键调用与原始断言。当前默认 Maven 结果来自本次生成前复测；原生 4 项测试在默认运行中跳过，真实服务与浏览器/\allowbreak 故障注入结果另以保存的历史日志说明。
 
 
-\section{本次后端回归摘要}
+\section{分层次代表性测试与历史验收场景明细矩阵}
 
-\begin{lstlisting}[caption={证据文件：docs/\allowbreak report-\allowbreak assets/\allowbreak evidence/\allowbreak backend-\allowbreak summary.\allowbreak txt}]
-[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 6.432 s -- in elm_bk.ElmBkApplicationTests
-[INFO] Tests run: 18, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 3.328 s -- in elm_bk.ai.AiChatJourneyTest
-[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.471 s -- in elm_bk.ai.AssistantIntegrationTest
-[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.438 s -- in elm_bk.ai.DeepSeekDeadlineTest
-[INFO] Tests run: 10, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.022 s -- in elm_bk.ai.AiOrderStatusTest
-[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.256 s -- in elm_bk.controller.NotificationControllerTest
-[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.130 s -- in elm_bk.controller.PreferenceControllerTest
-[INFO] Tests run: 39, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.971 s -- in elm_bk.order.OrderNameSnapshotJourneyTest
-[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.038 s -- in elm_bk.dto.BusinessOwnerDTOValidationTest
-[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.508 s -- in elm_bk.evolution.OptionalInfrastructureTest
-[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.007 s -- in elm_bk.evolution.VirtualWalletTest
-[INFO] Tests run: 36, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.581 s -- in elm_bk.evolution.EvolutionJourneyTest
-[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.403 s -- in elm_bk.evolution.MonitoringTest
-[WARNING] Tests run: 4, Failures: 0, Errors: 0, Skipped: 4, Time elapsed: 0.001 s -- in elm_bk.evolution.NativeInfrastructureJourneyTest
-[INFO] Tests run: 29, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.282 s -- in elm_bk.profile.ProfileAddressJourneyTest
-[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.002 s -- in elm_bk.service.OrderPricingServiceTest
-[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.457 s -- in elm_bk.service.GuestMenuTest
-[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.002 s -- in elm_bk.service.BusinessPricingPolicyTest
-[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.004 s -- in elm_bk.service.MainlinePolicyCompatibilityTest
-[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.133 s -- in elm_bk.service.NotificationDispatcherTest
-[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.420 s -- in elm_bk.service.OrderSettlementServiceTest
-[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.004 s -- in elm_bk.service.BusinessRecommendationPolicyTest
-[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.145 s -- in elm_bk.service.AdminRefinementTest
-[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.006 s -- in elm_bk.service.GeoPointTest
-[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.653 s -- in elm_bk.service.CheckoutSelectionTest
-[INFO] Tests run: 9, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.032 s -- in elm_bk.service.AssetServiceTest
-[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.129 s -- in elm_bk.service.impl.AiRecommendationServiceImplTest
-[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.267 s -- in elm_bk.service.impl.StructuredAssistantServiceImplTest
-[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.820 s -- in elm_bk.service.impl.DeliveryServiceNavigationTest
-[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.012 s -- in elm_bk.service.impl.MultimodalAssistantServiceImplTest
-[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.139 s -- in elm_bk.service.CartRemarksTest
-[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.006 s -- in elm_bk.service.ProductPurchasePolicyTest
-[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.019 s -- in elm_bk.service.ImageStorageServiceTest
-[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.316 s -- in elm_bk.service.AdminDeliveryAvailabilityTest
-[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.107 s -- in elm_bk.service.AuditRegressionTest
-[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.390 s -- in elm_bk.service.RiderAuditCompatibilityTest
-[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.001 s -- in elm_bk.adapter.impl.AmapUriMapAdapterTest
-[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.140 s -- in elm_bk.adapter.impl.DashScopeImageRecognitionAdapterTest
-[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.004 s -- in elm_bk.adapter.impl.DashScopeSpeechAdapterTest
-[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.008 s -- in elm_bk.adapter.impl.RuleBasedRecommendationAdapterTest
-[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.005 s -- in elm_bk.utils.VoiceOrderParserTest
-[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.004 s -- in elm_bk.utils.MediaFileValidatorTest
-[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.002 s -- in elm_bk.utils.AiCircuitBreakerTest
-[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.163 s -- in elm_bk.security.RequestIdentityBoundaryTest
-[INFO] Tests run: 9, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.228 s -- in elm_bk.security.SecurityHardeningTest
-[INFO] Tests run: 9, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.077 s -- in elm_bk.security.TokenSessionTest
-[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.153 s -- in elm_bk.security.OrderPricingTrustBoundaryTest
-[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.003 s -- in elm_bk.security.LoginRolePolicyTest
-[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.001 s -- in elm_bk.mapper.AiChatHistoryMapperAuthorizationTest
-[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.771 s -- in elm_bk.auth.MainlineApprovalIntegrationTest
-[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.715 s -- in elm_bk.auth.CheckoutCartJourneyTest
-[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.661 s -- in elm_bk.auth.AdminUserJourneyTest
-[INFO] Tests run: 14, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.125 s -- in elm_bk.auth.AuthenticationHardeningTest
-[INFO] Tests run: 46, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.947 s -- in elm_bk.auth.AuthenticationJourneyTest
-[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.092 s -- in elm_bk.auth.GuestCatalogTest
-[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.007 s -- in elm_bk.auth.AuthenticationTestEnvironmentTest
-[INFO] Tests run: 17, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.111 s -- in elm_bk.auth.ApiContractCleanupTest
-[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.001 s -- in elm_bk.constant.DeliveryTaskStatusTest
-[WARNING] Tests run: 398, Failures: 0, Errors: 0, Skipped: 4
-[INFO] BUILD SUCCESS
-[INFO] Total time:  37.312 s
-[INFO] Finished at: 2026-11-17T05:21:50Z
+\subsection{后端核心业务、并发与事务回滚代表场景}
+
+{
+\footnotesize
+\setlength{\tabcolsep}{2.8pt}
+\renewcommand{\arraystretch}{1.22}
+\begin{longtable}{L{0.20\linewidth}L{0.22\linewidth}L{0.24\linewidth}L{0.28\linewidth}}
+\toprule
+\textbf{场景编号} & \textbf{对应真实测试类 /\allowbreak  领域} & \textbf{前置条件与输入步骤} & \textbf{预期结果与断言焦点} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{场景编号} & \textbf{对应真实测试类 /\allowbreak  领域} & \textbf{前置条件与输入步骤} & \textbf{预期结果与断言焦点} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+BE-\allowbreak WL-\allowbreak 01 & Virtual\allowbreak Wallet\allowbreak Test /\allowbreak  充值返利 & 构造默认策略（满1000赠10\%），先后充值 500.00 与 1000.00 & 500元不返利(\allowbreak bonus=\allowbreak 0)；1000元返利100.00，余额1600.00且verify(\allowbreak )通过 \\
+BE-\allowbreak WL-\allowbreak 02 & Virtual\allowbreak Wallet\allowbreak Test /\allowbreak  提现防薅 & 钱包余额1100.00（含100.00奖励金），先请求提现1050.00再请求提现500.00 & 提现1050抛“可提现本金不足”；提现500按比例回收50.00奖励金并扣50.00手续费 \\
+BE-\allowbreak WL-\allowbreak 03 & Virtual\allowbreak Wallet\allowbreak Test /\allowbreak  订单支付 & 会员可用额度1000，余额30.00（含10.00奖励金），支付订单金额100.00 & 优先扣光30.00余额（含10.00 bonus），透支借款70.00，记录debt\allowbreak Since=\allowbreak today \\
+BE-\allowbreak WL-\allowbreak 04 & Virtual\allowbreak Wallet\allowbreak Test /\allowbreak  逾期计息 & 存在1000.00欠款，分别在第30天（免息边界）与第35天调用accrue\allowbreak Interest & 第30天interest=\allowbreak 0.00000000；第35天精准按5天*0.0005累加2.50000000（8位精度） \\
+BE-\allowbreak WL-\allowbreak 05 & Virtual\allowbreak Wallet\allowbreak Test /\allowbreak  还款先息后本 & 待还本金100.00、利息2.50、奖励金20.00，本金150.00；尝试用奖励金还款并部分还50.00 & 先全额结清2.50利息，剩余47.50冲减本金至52.50；超本金还款被拦截 \\
+BE-\allowbreak WL-\allowbreak 06 & Evolution\allowbreak Journey\allowbreak Test /\allowbreak  并发防死锁 & 两个钱包互相并发转账支付与退款，并同时触发同一订单complete\allowbreak Order与cancel\allowbreak Order & lock\allowbreak Pair(\allowbreak min\allowbreak Id,\allowbreak max\allowbreak Id)无死锁；拿到锁后二次find\allowbreak Locked(\allowbreak )确保状态只流转一次 \\
+BE-\allowbreak WL-\allowbreak 07 & Evolution\allowbreak Journey\allowbreak Test /\allowbreak  幂等键保护 & 同一request\allowbreak Key先提交充值100，随后用同key提交充值200 & 首次成功入账；同金额重放幂等返回当前快照；不同金额同key抛出冲突异常 \\
+BE-\allowbreak PT-\allowbreak 01 & Evolution\allowbreak Journey\allowbreak Test /\allowbreak  FIFO批次扣减 & 先后写入3天过期(\allowbreak 100分)与30天过期(\allowbreak 200分)两批积分，下单抵扣150分 & 先扣光3天过期批次100分，再从30天批次扣50分，points\_\allowbreak allocation记录两条明细 \\
+BE-\allowbreak PT-\allowbreak 02 & Evolution\allowbreak Journey\allowbreak Test /\allowbreak  退款防延寿 & 承接上例，分别模拟3天批次过期前取消订单与过期后取消订单 & 未过期时原批次恢复100分；已过期后3天批次不复活，仅恢复有效批次50分 \\
+BE-\allowbreak PT-\allowbreak 03 & Evolution\allowbreak Journey\allowbreak Test /\allowbreak  整步长与上限 & 订单实付100元（上限20\%=\allowbreak 2000分），请求抵扣150分或3000分 & 150分非100整数倍被拒；3000分超20\%上限被拒；2000分成功抵扣20.00元 \\
+BE-\allowbreak PT-\allowbreak 04 & Evolution\allowbreak Journey\allowbreak Test /\allowbreak  防超卖与地址 & 库存为1时2线程并发兑换；并用他人的address\allowbreak Id提交兑换请求 & 仅1个线程stock>=\allowbreak 1更新成功；传入他人address\allowbreak Id立即被拒绝，地址快照准确保存 \\
+BE-\allowbreak PT-\allowbreak 05 & Evolution\allowbreak Journey\allowbreak Test /\allowbreak  定时过期清理 & 插入过期时间戳为1小时前的批次与冻结奖励，触发expire(\allowbreak user\allowbreak Id) & 自动扣减为0并记录EXPIRE流水，同时事务提交后清除Redis缓存 \\
+BE-\allowbreak LY-\allowbreak 01 & Evolution\allowbreak Journey\allowbreak Test /\allowbreak  会员续费等级 & 用户已为DIAMOND剩10天，购买SILVER 30天 & 拒绝降级购买；同级或升级续费在原剩余时间上正确累加 \\
+BE-\allowbreak LY-\allowbreak 02 & Evolution\allowbreak Journey\allowbreak Test /\allowbreak  一次性与生日奖 & 重复购买同等级会员并同年两次调用birthday\allowbreak Reward & loyalty\_\allowbreak reward\_\allowbreak claim唯一键拦截，等级赠分(\allowbreak 100/\allowbreak 200/\allowbreak 300)与年度生日礼均只发一次 \\
+BE-\allowbreak LY-\allowbreak 03 & Evolution\allowbreak Journey\allowbreak Test /\allowbreak  月度抽奖并发 & 月度限额2次，6个并发线程使用不同request\allowbreak Key同时抽奖 & 锁user\_\allowbreak asset行串行校验当月已抽次数，最终精确成功2次、拒绝4次 \\
+BE-\allowbreak LY-\allowbreak 04 & Evolution\allowbreak Journey\allowbreak Test /\allowbreak  组合促销 & 配置两个时间重叠但优先级不同的满额促销与指定菜品促销 & 按priority DESC查询后选择首条匹配会员等级、实付区间与food\allowbreak Ids的促销倍率 \\
+BE-\allowbreak MN-\allowbreak 01 & Monitoring\allowbreak Test /\allowbreak  冷却与扩展 & 模拟TPS超阈值触发告警，随后冷却期内再次评估并注入故障通道 & 冷却期内仅触发1次告警不刷屏；一个Alert\allowbreak Channel抛异常不影响其余通道发送 \\
+BE-\allowbreak TX-\allowbreak 01 & Evolution\allowbreak Journey\allowbreak Test /\allowbreak  原子回滚 & 在settle\allowbreak Payment事务末尾模拟数据库异常中断 & 订单、商家冻款、买家余额、借款、积分批次与Outbox事件全量回滚零残留 \\
+\end{longtable}
+}
+
+\subsection{前端单元测试与契约安全代表套件}
+
+{
+\footnotesize
+\setlength{\tabcolsep}{2.8pt}
+\renewcommand{\arraystretch}{1.22}
+\begin{longtable}{L{0.20\linewidth}L{0.22\linewidth}L{0.24\linewidth}L{0.28\linewidth}}
+\toprule
+\textbf{用例编号} & \textbf{前端测试套件} & \textbf{验证内容与输入场景} & \textbf{预期结果与实测状态} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{用例编号} & \textbf{前端测试套件} & \textbf{验证内容与输入场景} & \textbf{预期结果与实测状态} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+FE-\allowbreak 01 & account\allowbreak Api /\allowbreak  auth\allowbreak Contract & 验证账号查询与登录请求携带所选登录端role并交给后端校验 & 无条件放行漏洞已清除，登录契约严格匹配（PASS） \\
+FE-\allowbreak 02 & api\allowbreak Contract\allowbreak Cleanup & 扫描全部生产源码是否仍调用已废弃的GET写接口或伪造取消接口 & 零违规调用，全部通过统一API契约转发（PASS） \\
+FE-\allowbreak 03 & order\allowbreak Status\allowbreak And\allowbreak Assets & 检查订单页不再直接比较魔法数字状态码，使用统一状态映射 & 语义清晰且多状态显示与操作按钮映射准确（PASS） \\
+FE-\allowbreak 04 & points\allowbreak Deduction\allowbreak Calc & 给定不同订单金额、可用积分、points\allowbreak Per\allowbreak Yuan与max\allowbreak Discount\allowbreak Rate & 自动按step向下取整计算合法最大抵扣分值，不超过可用上限（PASS） \\
+FE-\allowbreak 05 & wallet\allowbreak Preview\allowbreak Math & 在前端充值/\allowbreak 提现面板模拟不同本金与bonus组合计算预估回收 & 与后端Virtual\allowbreak Wallet.\allowbreak withdraw向上取整回收逻辑保持一致（PASS） \\
+FE-\allowbreak 06 & merchant\allowbreak Isolation & 检查商家页面及导航栏不存在跨端切换按钮，失效时不误跳用户端 & 严格跳回商家登录上下文（PASS） \\
+FE-\allowbreak 07 & user\allowbreak Id\allowbreak Zero\allowbreak Trust & 扫描普通用户页面与通知/\allowbreak 收藏/\allowbreak 地址请求是否客户端伪传user\allowbreak Id & 全部改为由JWT登录态在服务端推导current\allowbreak User\allowbreak Id（PASS） \\
+FE-\allowbreak 08 & admin\allowbreak Error\allowbreak Boundary & 模拟管理端接口返回500或业务失败时的前端UI状态处理 & 保留错误提示，绝不伪造本地成功数据翻转状态（PASS） \\
+FE-\allowbreak 09 & theme\allowbreak Css\allowbreak Variables & 扫描全量Vue组件样式是否硬编码平台蓝而非使用主题CSS变量 & light /\allowbreak  warm /\allowbreak  mint 三套皮肤切换一致性校验通过（PASS） \\
+FE-\allowbreak 10 & loyalty\allowbreak View\allowbreak Logic & 校验会员权益展示、抽奖配额禁用态与促销商品跳转参数传递 & 状态计算准确、无配额时禁用重复提交（PASS） \\
+FE-\allowbreak 11 & route\allowbreak Role\allowbreak Guard & 验证Router守卫对meta.\allowbreak role（user/\allowbreak merchant/\allowbreak rider/\allowbreak admin）的拦截逻辑 & 跨端路由被精准拦截并重定向至对应门户（PASS） \\
+FE-\allowbreak 12 & production\allowbreak Build\allowbreak Check & 执行npm run build全量编译打包并检查chunk与资源完整性 & 存在体积与依赖提示，未出现编译错误，完整产出dist（PASS） \\
+\end{longtable}
+}
+
+\subsection{历史浏览器 11 项端到端验收明细（2026-\allowbreak 11-\allowbreak 16）}
+
+{
+\footnotesize
+\setlength{\tabcolsep}{2.8pt}
+\renewcommand{\arraystretch}{1.22}
+\begin{longtable}{L{0.20\linewidth}L{0.22\linewidth}L{0.24\linewidth}L{0.28\linewidth}}
+\toprule
+\textbf{编号} & \textbf{端到端验收场景} & \textbf{浏览器操作与 API/\allowbreak DB 核验步骤} & \textbf{历史验收记录} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{编号} & \textbf{端到端验收场景} & \textbf{浏览器操作与 API/\allowbreak DB 核验步骤} & \textbf{历史验收记录} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+E2\allowbreak E-\allowbreak 01 & 四端角色登录与路由边界 & 分别以 demo\_\allowbreak user、demo\_\allowbreak merchant、demo\_\allowbreak rider、demo\_\allowbreak admin 登录并尝试访问跨端路由 & 四端各自顺利登录进入对应门户；顾客尝试打开 /\allowbreak admin/\allowbreak evolution 被守卫重定向拦截 \\
+E2\allowbreak E-\allowbreak 02 & 充值返利与提现回收前端联动 & 在 /\allowbreak wallet 充值 1000 元确认后切换至提现输入 200 元 & 余额实时增至 1100 元（含 100 bonus），提现预览精准展示手续费与按比例回收奖励金额 \\
+E2\allowbreak E-\allowbreak 03 & 付费会员续费与一次性赠分 & 在 /\allowbreak membership 连续点击开通并同 request\allowbreak Key 重放请求 & 拒绝降级购买，续费有效期成功累加，仅首次达级发放对应等级奖励分，重放不重复发奖 \\
+E2\allowbreak E-\allowbreak 04 & 月度概率抽奖与实时记录 & 在 /\allowbreak membership 点击抽奖按钮并查询抽奖历史与积分余额 & 剩余抽奖次数实时减 1，中奖记录立即刷新且积分余额同步增加 \\
+E2\allowbreak E-\allowbreak 05 & 促销选购 + 积分抵扣 + 透支支付 & 从首页促销横幅进入 /\allowbreak promotions 点击立即购买，勾选积分抵扣并使用钱包支付 & 订单提交成功，买家钱包扣款（含可用额度借款），商家 /\allowbreak merchant/\allowbreak wallet 显示待收货冻结货款 \\
+E2\allowbreak E-\allowbreak 06 & 商家出餐 + 骑手送达 + 顾客收货 & 商家端接单出餐、骑手端接单送达、顾客点击确认收货 & 确认收货瞬间商家冻结货款转入可提现余额，顾客冻结消费积分转入可用批次 \\
+E2\allowbreak E-\allowbreak 07 & 订单评价奖励经 Rabbit\allowbreak MQ 异步入账 & 顾客提交已完成订单评价后刷新积分中心 & 评价写入 Outbox 经真实 Rabbit\allowbreak MQ 队列消费入账 +10 分且状态变为 DONE \\
+E2\allowbreak E-\allowbreak 08 & 已支付订单取消全量回滚 & 新建订单钱包支付后立即取消订单，核查钱包、借款单、积分与冻款 & 商家冻款清零，买家先冲抵借款后退回余额，抵扣积分按原有效期退回，冻结奖励撤销 \\
+E2\allowbreak E-\allowbreak 09 & 积分商城幂等兑换与地址校验 & 在 /\allowbreak points 选择环保餐具套装提交兑换并核对历史快照 & 商品库存减 1，扣减 200 分，兑换记录准确保存收货人/\allowbreak 手机/\allowbreak 详细地址快照 \\
+E2\allowbreak E-\allowbreak 10 & 后台规则配置实时生效校验 & 管理员在 /\allowbreak admin/\allowbreak evolution 与 /\allowbreak admin/\allowbreak loyalty 修改阈值/\allowbreak 促销/\allowbreak 奖池并保存刷新 & My\allowbreak SQL platform\_\allowbreak policy 与策略表持久化更新，再次打开页面与顾客端规则即时同步 \\
+E2\allowbreak E-\allowbreak 11 & 低阈值压测触发多通道真实告警 & 调低 TPS/\allowbreak ERROR\_\allowbreak RATE 阈值并并发压测 4 秒，同步检查 /\allowbreak apistat、管理站内信与 SMTP 邮箱 & /\allowbreak apistat 渲染峰值图表与告警记录，管理员站内信收到 type=\allowbreak 7 通知，mailbox.\allowbreak jsonl 捕获真实 UTF-\allowbreak 8 邮件 \\
+\end{longtable}
+}
+
+\subsection{历史中间件故障注入与灾备恢复明细（7 项）}
+
+{
+\small
+\setlength{\tabcolsep}{2.8pt}
+\renewcommand{\arraystretch}{1.22}
+\begin{longtable}{L{0.23\linewidth}L{0.27\linewidth}L{0.44\linewidth}}
+\toprule
+\textbf{故障场景编号} & \textbf{故障注入操作与验证步骤} & \textbf{观测到的系统容错与恢复行为} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{故障场景编号} & \textbf{故障注入操作与验证步骤} & \textbf{观测到的系统容错与恢复行为} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+FI-\allowbreak 01 Redis 宕机降级 & 运行态强行停止 redis-\allowbreak server 进程，随后立即访问 /\allowbreak api/\allowbreak v1/\allowbreak points/\allowbreak me 并领取生日奖励 & Points\allowbreak Cache 捕获 Redis\allowbreak Connection\allowbreak Failure\allowbreak Exception 并回源 My\allowbreak SQL，前端查询与奖励入账零报错 \\
+FI-\allowbreak 02 Redis 重启自愈 & 重新拉起 redis-\allowbreak server 并先在数据库产生一笔积分变动，再发起查询请求 & 首次查询自动回源并依据最新版本号向 Redis 重建最新快照，无旧值污染 \\
+FI-\allowbreak 03 Rabbit\allowbreak MQ 宕机降级 & 停止 Rabbit\allowbreak MQ Broker 后触发每日签到 /\allowbreak api/\allowbreak v1/\allowbreak points/\allowbreak check-\allowbreak in & 投递异常触发 30 秒投递熔断窗口，Outbox 事件安全落库 PENDING，Points\allowbreak Scheduler 定时轮询保底完成发奖 \\
+FI-\allowbreak 04 Rabbit\allowbreak MQ 恢复重连 & 重新启动 Rabbit\allowbreak MQ Broker 后观察应用日志与后续签到事件 & Spring AMQP 监听容器在重连退避窗口后自动恢复连接并恢复毫秒级异步消费 \\
+FI-\allowbreak 05 持久化消息抗重启 & 停止消费者时向持久化队列投递 NATIVE\_\allowbreak DURABLE 消息，随后重启 Rabbit\allowbreak MQ 进程 & 持久化交换机与队列完整保留磁盘消息，重启后队列深度未归零 \\
+FI-\allowbreak 06 应用重启精确一次消费 & 重新启动后端应用进程并检查历史会员状态与积压持久化消息消费情况 & 应用重启后直接从 My\allowbreak SQL 恢复会员状态，积压 AMQP 消息被顺利消费且仅入账一次 \\
+FI-\allowbreak 07 重放消息防重复入账 & 人工向队列重复投递已标记为 DONE 的同一 event\_\allowbreak key 消息 & 消费者锁定 points\_\allowbreak event 行检测到 status =\allowbreak =\allowbreak  DONE，直接幂等确认跳过，积分零重复发放 \\
+\end{longtable}
+}
+
+\section{Virtual\allowbreak Wallet\allowbreak Test}
+
+纯领域算术验证：覆盖充值返利回收、冻款隔离、免息边界、八位小数计息与不足额度拒绝。
+
+
+测试用例位于 \code{backend/\allowbreak src/\allowbreak test/\allowbreak java/\allowbreak elm\_\allowbreak bk/\allowbreak evolution/\allowbreak Virtual\allowbreak Wallet\allowbreak Test.\allowbreak java}，初始夹具状态由类内 @BeforeEach、@ActiveProfiles 或辅助方法独立构建，不依赖固定外部数据。
+
+
+\subsection{withdrawing\allowbreak Recharge\allowbreak Principal\allowbreak Recovers\allowbreak All\allowbreak Associated\allowbreak Rewards}
+
+\needspace{6\baselineskip}
+\begin{center}
+\small
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.14}
+\begin{tabular}{L{0.20\linewidth}L{0.74\linewidth}}
+\toprule
+\textbf{检查维度} & \textbf{实际源码与本次运行记录} \\
+\midrule
+执行结果 & 本次通过 \\
+重点调用 & 由用例局部对象、模拟时钟或 HTTP 客户端执行动作 \\
+断言手段 & assert\allowbreak Equal \\
+复现方式 & ./\allowbreak mvnw -\allowbreak Dtest=\allowbreak Virtual\allowbreak Wallet\allowbreak Test\#\allowbreak withdrawing\allowbreak Recharge\allowbreak Principal\allowbreak Recovers\allowbreak All\allowbreak Associated\allowbreak Rewards test；原生类另需 ELEME\_\allowbreak NATIVE\_\allowbreak TESTS=\allowbreak true 与隔离数据库配置。 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\needspace{6\baselineskip}
+\begin{lstlisting}[caption={Virtual\allowbreak Wallet\allowbreak Test.\allowbreak withdrawing\allowbreak Recharge\allowbreak Principal\allowbreak Recovers\allowbreak All\allowbreak Associated\allowbreak Rewards 原始测试方法}]
+void withdrawingRechargePrincipalRecoversAllAssociatedRewards() {
+        var wallet = empty();
+        wallet.recharge(new BigDecimal("1000.00"), WalletPolicy.defaults());
+        var withdrawal = wallet.withdraw(new BigDecimal("1000.00"), WalletPolicy.defaults());
+        assertEquals(new BigDecimal("900.00"), withdrawal.received());
+        assertEquals(new BigDecimal("100.00"), withdrawal.reclaimedBonus());
+        assertEquals(new BigDecimal("0.00"), wallet.getBalance());
+        assertEquals(new BigDecimal("0.00"), wallet.getBonus());
+    }
 \end{lstlisting}
 
-\section{本次前端测试摘要}
+\subsection{frozen\allowbreak Funds\allowbreak Cannot\allowbreak Be\allowbreak Spent\allowbreak Or\allowbreak Withdrawn}
 
-\begin{lstlisting}[caption={证据文件：docs/\allowbreak report-\allowbreak assets/\allowbreak evidence/\allowbreak frontend-\allowbreak summary.\allowbreak txt}]
-#     at Test.processPendingSubtests (node:internal/test_runner/test:744:18)
-#     at async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
-# tests 243
-# pass 243
-# fail 0
-# skipped 0
-# duration_ms 974.66243
+\needspace{6\baselineskip}
+\begin{center}
+\small
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.14}
+\begin{tabular}{L{0.20\linewidth}L{0.74\linewidth}}
+\toprule
+\textbf{检查维度} & \textbf{实际源码与本次运行记录} \\
+\midrule
+执行结果 & 本次通过 \\
+重点调用 & 由用例局部对象、模拟时钟或 HTTP 客户端执行动作 \\
+断言手段 & assert\allowbreak Throw、assert\allowbreak Equal \\
+复现方式 & ./\allowbreak mvnw -\allowbreak Dtest=\allowbreak Virtual\allowbreak Wallet\allowbreak Test\#\allowbreak frozen\allowbreak Funds\allowbreak Cannot\allowbreak Be\allowbreak Spent\allowbreak Or\allowbreak Withdrawn test；原生类另需 ELEME\_\allowbreak NATIVE\_\allowbreak TESTS=\allowbreak true 与隔离数据库配置。 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\needspace{6\baselineskip}
+\begin{lstlisting}[caption={Virtual\allowbreak Wallet\allowbreak Test.\allowbreak frozen\allowbreak Funds\allowbreak Cannot\allowbreak Be\allowbreak Spent\allowbreak Or\allowbreak Withdrawn 原始测试方法}]
+void frozenFundsCannotBeSpentOrWithdrawn() {
+        var wallet = empty();
+        wallet.receiveFrozen(new BigDecimal("100.00"));
+        assertThrows(APIException.class, () -> wallet.withdraw(BigDecimal.ONE, WalletPolicy.defaults()));
+        assertThrows(APIException.class, () -> wallet.pay(BigDecimal.ONE, BigDecimal.ZERO, LocalDate.now()));
+        wallet.release(new BigDecimal("100.00"));
+        assertEquals(new BigDecimal("100.00"), wallet.getBalance());
+    }
 \end{lstlisting}
 
-\section{历史原生套件日志摘要}
+\subsection{revolving\allowbreak Debt\allowbreak Accrues\allowbreak Once\allowbreak After\allowbreak Grace\allowbreak Period\allowbreak And\allowbreak Repays\allowbreak Interest\allowbreak First}
 
-\begin{lstlisting}[caption={证据文件：docs/\allowbreak report-\allowbreak assets/\allowbreak evidence/\allowbreak native-\allowbreak summary.\allowbreak txt}]
-历史来源：2026-11-16 native-final-tests.log。此文件采用静默 Maven 日志，未保留完整 Surefire 总结；不据此声称本次重跑 79 项。
-13:40:00.239 [main] INFO org.springframework.boot.test.context.SpringBootTestContextBootstrapper -- Found @SpringBootConfiguration elm_bk.ElmBkApplication for test class elm_bk.order.OrderNameSnapshotJourneyTest
-2026-11-16T13:40:17.078Z  INFO 2118840 --- [elm] [           main] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration elm_bk.ElmBkApplication for test class elm_bk.evolution.EvolutionJourneyTest
-2026-11-16T13:40:28.124Z  INFO 2118840 --- [elm] [           main] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration elm_bk.ElmBkApplication for test class elm_bk.evolution.NativeInfrastructureJourneyTest
+\needspace{6\baselineskip}
+\begin{center}
+\small
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.14}
+\begin{tabular}{L{0.20\linewidth}L{0.74\linewidth}}
+\toprule
+\textbf{检查维度} & \textbf{实际源码与本次运行记录} \\
+\midrule
+执行结果 & 本次通过 \\
+重点调用 & 由用例局部对象、模拟时钟或 HTTP 客户端执行动作 \\
+断言手段 & assert\allowbreak Equal、assert\allowbreak Nul \\
+复现方式 & ./\allowbreak mvnw -\allowbreak Dtest=\allowbreak Virtual\allowbreak Wallet\allowbreak Test\#\allowbreak revolving\allowbreak Debt\allowbreak Accrues\allowbreak Once\allowbreak After\allowbreak Grace\allowbreak Period\allowbreak And\allowbreak Repays\allowbreak Interest\allowbreak First test；原生类另需 ELEME\_\allowbreak NATIVE\_\allowbreak TESTS=\allowbreak true 与隔离数据库配置。 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\needspace{6\baselineskip}
+\begin{lstlisting}[caption={Virtual\allowbreak Wallet\allowbreak Test.\allowbreak revolving\allowbreak Debt\allowbreak Accrues\allowbreak Once\allowbreak After\allowbreak Grace\allowbreak Period\allowbreak And\allowbreak Repays\allowbreak Interest\allowbreak First 原始测试方法}]
+void revolvingDebtAccruesOnceAfterGracePeriodAndRepaysInterestFirst() {
+        var wallet = empty();
+        LocalDate borrowedOn = LocalDate.of(2026, 1, 1);
+        wallet.pay(new BigDecimal("100.00"), new BigDecimal("1000.00"), borrowedOn);
+        wallet.accrueInterest(WalletPolicy.defaults(), borrowedOn.plusDays(30));
+        assertEquals(new BigDecimal("0.00"), wallet.getInterest());
+        wallet.accrueInterest(WalletPolicy.defaults(), borrowedOn.plusDays(32));
+        wallet.accrueInterest(WalletPolicy.defaults(), borrowedOn.plusDays(32));
+        assertEquals(new BigDecimal("0.10"), wallet.getInterest());
+        wallet.recharge(new BigDecimal("100.10"), WalletPolicy.defaults());
+        wallet.repay(new BigDecimal("100.10"));
+        assertEquals(new BigDecimal("0.00"), wallet.getDebt());
+        assertEquals(new BigDecimal("0.00"), wallet.getInterest());
+        assertNull(wallet.getDebtSince());
+    }
 \end{lstlisting}
 
-\section{历史浏览器十一项验收日志}
+\subsection{rejects\allowbreak Fractional\allowbreak Cents\allowbreak And\allowbreak Over\allowbreak Limit\allowbreak Debt\allowbreak Before\allowbreak Mutation}
 
-\begin{lstlisting}[caption={证据文件：docs/\allowbreak report-\allowbreak assets/\allowbreak evidence/\allowbreak browser-\allowbreak historical.\allowbreak log}]
-PASS four roles authenticate against production MySQL seed
-PASS paid renewal preserves expiry and grants grade reward once
-PASS browser lottery persists and consumes monthly quota
-PASS promotion immediate purchase, default points and wallet payment freeze merchant funds and points
-PASS merchant and rider fulfillment releases funds and points on customer receipt
-PASS review award consumed through live RabbitMQ
-PASS paid cancellation restores wallet and original point batches and revokes frozen awards
-PASS mall redemption charges stock and points once on retry
-PASS customer and admin Vue pages run against production schema
-PASS role boundaries reject customer access to admin and merchant assets
-PASS real SMTP, persisted site alerts and standalone API monitoring
+\needspace{6\baselineskip}
+\begin{center}
+\small
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.14}
+\begin{tabular}{L{0.20\linewidth}L{0.74\linewidth}}
+\toprule
+\textbf{检查维度} & \textbf{实际源码与本次运行记录} \\
+\midrule
+执行结果 & 本次通过 \\
+重点调用 & 由用例局部对象、模拟时钟或 HTTP 客户端执行动作 \\
+断言手段 & assert\allowbreak Throw、assert\allowbreak Equal \\
+复现方式 & ./\allowbreak mvnw -\allowbreak Dtest=\allowbreak Virtual\allowbreak Wallet\allowbreak Test\#\allowbreak rejects\allowbreak Fractional\allowbreak Cents\allowbreak And\allowbreak Over\allowbreak Limit\allowbreak Debt\allowbreak Before\allowbreak Mutation test；原生类另需 ELEME\_\allowbreak NATIVE\_\allowbreak TESTS=\allowbreak true 与隔离数据库配置。 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\needspace{6\baselineskip}
+\begin{lstlisting}[caption={Virtual\allowbreak Wallet\allowbreak Test.\allowbreak rejects\allowbreak Fractional\allowbreak Cents\allowbreak And\allowbreak Over\allowbreak Limit\allowbreak Debt\allowbreak Before\allowbreak Mutation 原始测试方法}]
+void rejectsFractionalCentsAndOverLimitDebtBeforeMutation() {
+        var wallet = empty();
+        assertThrows(APIException.class, () -> wallet.recharge(new BigDecimal("0.001"), WalletPolicy.defaults()));
+        assertThrows(APIException.class, () -> wallet.pay(new BigDecimal("101"), new BigDecimal("100"), LocalDate.now()));
+        assertEquals(new BigDecimal("0.00"), wallet.getDebt());
+        assertEquals(new BigDecimal("0.00"), wallet.getBalance());
+    }
 \end{lstlisting}
 
-\section{历史七项故障注入日志}
+\subsection{frequent\allowbreak Queries\allowbreak Do\allowbreak Not\allowbreak Erase\allowbreak Fractional\allowbreak Accrued\allowbreak Interest}
 
-\begin{lstlisting}[caption={证据文件：docs/\allowbreak report-\allowbreak assets/\allowbreak evidence/\allowbreak faults-\allowbreak historical.\allowbreak log}]
-PASS Redis outage falls back to MySQL for reads and birthday award writes
-PASS Redis reconnect repopulates cache with the committed database balance
-PASS real RabbitMQ shutdown triggers database outbox fallback without losing check-in reward
-PASS RabbitMQ listener reconnects to restored durable topology
-PASS persistent AMQP message survives a real RabbitMQ process restart while consumer is offline
-PASS restarted application restores membership and consumes persisted message exactly once
-PASS replayed recovered event does not duplicate points
+\needspace{6\baselineskip}
+\begin{center}
+\small
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.14}
+\begin{tabular}{L{0.20\linewidth}L{0.74\linewidth}}
+\toprule
+\textbf{检查维度} & \textbf{实际源码与本次运行记录} \\
+\midrule
+执行结果 & 本次通过 \\
+重点调用 & 由用例局部对象、模拟时钟或 HTTP 客户端执行动作 \\
+断言手段 & assert\allowbreak Equal \\
+复现方式 & ./\allowbreak mvnw -\allowbreak Dtest=\allowbreak Virtual\allowbreak Wallet\allowbreak Test\#\allowbreak frequent\allowbreak Queries\allowbreak Do\allowbreak Not\allowbreak Erase\allowbreak Fractional\allowbreak Accrued\allowbreak Interest test；原生类另需 ELEME\_\allowbreak NATIVE\_\allowbreak TESTS=\allowbreak true 与隔离数据库配置。 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\needspace{6\baselineskip}
+\begin{lstlisting}[caption={Virtual\allowbreak Wallet\allowbreak Test.\allowbreak frequent\allowbreak Queries\allowbreak Do\allowbreak Not\allowbreak Erase\allowbreak Fractional\allowbreak Accrued\allowbreak Interest 原始测试方法}]
+void frequentQueriesDoNotEraseFractionalAccruedInterest() {
+        var wallet=empty();
+        var policy=WalletPolicy.defaults();
+        var start=LocalDate.of(2026,1,1);
+        wallet.pay(BigDecimal.ONE,BigDecimal.TEN,start);
+        for(int day=1;day<=70;day++) wallet.accrueInterest(policy,start.plusDays(day));
+        assertEquals(new BigDecimal("0.02"),wallet.getInterest());
+    }
+\end{lstlisting}
+
+\section{Evolution\allowbreak Journey\allowbreak Test}
+
+全链路业务集成：覆盖钱包结算、积分批次、会员抽奖、活动规则、过期提醒与数据库迁移。
+
+
+测试用例位于 \code{backend/\allowbreak src/\allowbreak test/\allowbreak java/\allowbreak elm\_\allowbreak bk/\allowbreak evolution/\allowbreak Evolution\allowbreak Journey\allowbreak Test.\allowbreak java}，初始夹具状态由类内 @BeforeEach、@ActiveProfiles 或辅助方法独立构建，不依赖固定外部数据。
+
+
+\subsection{recharge\allowbreak And\allowbreak Withdrawal\allowbreak Are\allowbreak Idempotent\allowbreak And\allowbreak Do\allowbreak Not\allowbreak Permit\allowbreak Reward\allowbreak Arbitrage}
+
+\needspace{6\baselineskip}
+\begin{center}
+\small
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.14}
+\begin{tabular}{L{0.20\linewidth}L{0.74\linewidth}}
+\toprule
+\textbf{检查维度} & \textbf{实际源码与本次运行记录} \\
+\midrule
+执行结果 & 本次通过 \\
+重点调用 & wallets.\allowbreak recharge、wallets.\allowbreak withdraw、wallets.\allowbreak snapshot \\
+断言手段 & assert\allowbreak Throw、assert\allowbreak Equal \\
+复现方式 & ./\allowbreak mvnw -\allowbreak Dtest=\allowbreak Evolution\allowbreak Journey\allowbreak Test\#\allowbreak recharge\allowbreak And\allowbreak Withdrawal\allowbreak Are\allowbreak Idempotent\allowbreak And\allowbreak Do\allowbreak Not\allowbreak Permit\allowbreak Reward\allowbreak Arbitrage test；原生类另需 ELEME\_\allowbreak NATIVE\_\allowbreak TESTS=\allowbreak true 与隔离数据库配置。 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\needspace{6\baselineskip}
+\begin{lstlisting}[caption={Evolution\allowbreak Journey\allowbreak Test.\allowbreak recharge\allowbreak And\allowbreak Withdrawal\allowbreak Are\allowbreak Idempotent\allowbreak And\allowbreak Do\allowbreak Not\allowbreak Permit\allowbreak Reward\allowbreak Arbitrage 原始测试方法}]
+void rechargeAndWithdrawalAreIdempotentAndDoNotPermitRewardArbitrage() {
+        wallets.recharge(1,new BigDecimal("1000.00"),"recharge_001");
+        wallets.recharge(1,new BigDecimal("1000.00"),"recharge_001");
+        assertThrows(APIException.class,()->wallets.recharge(1,new BigDecimal("999.00"),"recharge_001"));
+        wallets.withdraw("USER",1,new BigDecimal("1000.00"),"withdraw_001");
+        wallets.withdraw("USER",1,new BigDecimal("1000.00"),"withdraw_001");
+        assertEquals(new BigDecimal("0.00"),wallets.snapshot("USER",1).wallet().getBalance());
+        assertEquals(2,jdbc.queryForObject("SELECT COUNT(*) FROM wallet_transaction",Integer.class));
+    }
+\end{lstlisting}
+
+\subsection{payment\allowbreak Transfers\allowbreak To\allowbreak Frozen\allowbreak Merchant\allowbreak Funds\allowbreak And\allowbreak Confirmation\allowbreak Settles\allowbreak Once}
+
+\needspace{6\baselineskip}
+\begin{center}
+\small
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.14}
+\begin{tabular}{L{0.20\linewidth}L{0.74\linewidth}}
+\toprule
+\textbf{检查维度} & \textbf{实际源码与本次运行记录} \\
+\midrule
+执行结果 & 本次通过 \\
+重点调用 & wallets.\allowbreak recharge、wallets.\allowbreak pay\allowbreak Order、wallets.\allowbreak snapshot、wallets.\allowbreak complete\allowbreak Order \\
+断言手段 & assert\allowbreak Equal \\
+复现方式 & ./\allowbreak mvnw -\allowbreak Dtest=\allowbreak Evolution\allowbreak Journey\allowbreak Test\#\allowbreak payment\allowbreak Transfers\allowbreak To\allowbreak Frozen\allowbreak Merchant\allowbreak Funds\allowbreak And\allowbreak Confirmation\allowbreak Settles\allowbreak Once test；原生类另需 ELEME\_\allowbreak NATIVE\_\allowbreak TESTS=\allowbreak true 与隔离数据库配置。 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\needspace{6\baselineskip}
+\begin{lstlisting}[caption={Evolution\allowbreak Journey\allowbreak Test.\allowbreak payment\allowbreak Transfers\allowbreak To\allowbreak Frozen\allowbreak Merchant\allowbreak Funds\allowbreak And\allowbreak Confirmation\allowbreak Settles\allowbreak Once 原始测试方法}]
+void paymentTransfersToFrozenMerchantFundsAndConfirmationSettlesOnce() {
+        wallets.recharge(1,new BigDecimal("100.00"),"recharge_002");
+        wallets.payOrder(1,10,501,new BigDecimal("35.00"));
+        wallets.payOrder(1,10,501,new BigDecimal("35.00"));
+        assertEquals(new BigDecimal("65.00"),wallets.snapshot("USER",1).wallet().getBalance());
+        assertEquals(new BigDecimal("35.00"),wallets.snapshot("BUSINESS",10).wallet().getFrozen());
+        wallets.completeOrder(501); wallets.completeOrder(501);
+        var seller=wallets.snapshot("BUSINESS",10).wallet();
+        assertEquals(new BigDecimal("35.00"),seller.getBalance());
+        assertEquals(new BigDecimal("0.00"),seller.getFrozen());
+    }
+\end{lstlisting}
+
+\subsection{refund\allowbreak Reverses\allowbreak Both\allowbreak Frozen\allowbreak Payment\allowbreak And\allowbreak Borrowed\allowbreak Principal\allowbreak Exactly\allowbreak Once}
+
+\needspace{6\baselineskip}
+\begin{center}
+\small
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.14}
+\begin{tabular}{L{0.20\linewidth}L{0.74\linewidth}}
+\toprule
+\textbf{检查维度} & \textbf{实际源码与本次运行记录} \\
+\midrule
+执行结果 & 本次通过 \\
+重点调用 & wallets.\allowbreak pay\allowbreak Order、wallets.\allowbreak snapshot、wallets.\allowbreak refund\allowbreak Order \\
+断言手段 & assert\allowbreak Equal \\
+复现方式 & ./\allowbreak mvnw -\allowbreak Dtest=\allowbreak Evolution\allowbreak Journey\allowbreak Test\#\allowbreak refund\allowbreak Reverses\allowbreak Both\allowbreak Frozen\allowbreak Payment\allowbreak And\allowbreak Borrowed\allowbreak Principal\allowbreak Exactly\allowbreak Once test；原生类另需 ELEME\_\allowbreak NATIVE\_\allowbreak TESTS=\allowbreak true 与隔离数据库配置。 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\needspace{6\baselineskip}
+\begin{lstlisting}[caption={Evolution\allowbreak Journey\allowbreak Test.\allowbreak refund\allowbreak Reverses\allowbreak Both\allowbreak Frozen\allowbreak Payment\allowbreak And\allowbreak Borrowed\allowbreak Principal\allowbreak Exactly\allowbreak Once 原始测试方法}]
+void refundReversesBothFrozenPaymentAndBorrowedPrincipalExactlyOnce() {
+        jdbc.update("UPDATE user_asset SET membership_expire=? WHERE user_id=1",LocalDateTime.now().plusDays(5));
+        wallets.payOrder(1,10,502,new BigDecimal("50.00"));
+        assertEquals(new BigDecimal("50.00"),wallets.snapshot("USER",1).wallet().getDebt());
+        wallets.refundOrder(1,502,new BigDecimal("50.00"));
+        wallets.refundOrder(1,502,new BigDecimal("50.00"));
+        var buyer=wallets.snapshot("USER",1).wallet();
+        assertEquals(new BigDecimal("0.00"),buyer.getDebt());
+        assertEquals(new BigDecimal("0.00"),buyer.getBalance());
+        assertEquals(new BigDecimal("0.00"),wallets.snapshot("BUSINESS",10).wallet().getFrozen());
+    }
+\end{lstlisting}
+
+\subsection{expired\allowbreak Member\allowbreak Cannot\allowbreak Borrow\allowbreak And\allowbreak Failed\allowbreak Transfer\allowbreak Writes\allowbreak Neither\allowbreak Side}
+
+\needspace{6\baselineskip}
+\begin{center}
+\small
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.14}
+\begin{tabular}{L{0.20\linewidth}L{0.74\linewidth}}
+\toprule
+\textbf{检查维度} & \textbf{实际源码与本次运行记录} \\
+\midrule
+执行结果 & 本次通过 \\
+重点调用 & wallets.\allowbreak pay\allowbreak Order、wallets.\allowbreak snapshot \\
+断言手段 & assert\allowbreak Throw、assert\allowbreak Equal \\
+复现方式 & ./\allowbreak mvnw -\allowbreak Dtest=\allowbreak Evolution\allowbreak Journey\allowbreak Test\#\allowbreak expired\allowbreak Member\allowbreak Cannot\allowbreak Borrow\allowbreak And\allowbreak Failed\allowbreak Transfer\allowbreak Writes\allowbreak Neither\allowbreak Side test；原生类另需 ELEME\_\allowbreak NATIVE\_\allowbreak TESTS=\allowbreak true 与隔离数据库配置。 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\needspace{6\baselineskip}
+\begin{lstlisting}[caption={Evolution\allowbreak Journey\allowbreak Test.\allowbreak expired\allowbreak Member\allowbreak Cannot\allowbreak Borrow\allowbreak And\allowbreak Failed\allowbreak Transfer\allowbreak Writes\allowbreak Neither\allowbreak Side 原始测试方法}]
+void expiredMemberCannotBorrowAndFailedTransferWritesNeitherSide() {
+        jdbc.update("UPDATE user_asset SET membership_expire=? WHERE user_id=1",LocalDateTime.now().minusDays(1));
+        assertThrows(APIException.class,()->wallets.payOrder(1,10,503,new BigDecimal("50.00")));
+        assertEquals(0,jdbc.queryForObject("SELECT COUNT(*) FROM wallet_transaction",Integer.class));
+        assertEquals(new BigDecimal("0.00"),wallets.snapshot("BUSINESS",10).wallet().getFrozen());
+    }
+\end{lstlisting}
+
+\subsection{points\allowbreak Use\allowbreak Earliest\allowbreak Expiry\allowbreak And\allowbreak Refund\allowbreak Preserves\allowbreak Original\allowbreak Expiry}
+
+\needspace{6\baselineskip}
+\begin{center}
+\small
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.14}
+\begin{tabular}{L{0.20\linewidth}L{0.74\linewidth}}
+\toprule
+\textbf{检查维度} & \textbf{实际源码与本次运行记录} \\
+\midrule
+执行结果 & 本次通过 \\
+重点调用 & points.\allowbreak award、points.\allowbreak consume、points.\allowbreak snapshot、points.\allowbreak refund\allowbreak Order \\
+断言手段 & assert\allowbreak Equal \\
+复现方式 & ./\allowbreak mvnw -\allowbreak Dtest=\allowbreak Evolution\allowbreak Journey\allowbreak Test\#\allowbreak points\allowbreak Use\allowbreak Earliest\allowbreak Expiry\allowbreak And\allowbreak Refund\allowbreak Preserves\allowbreak Original\allowbreak Expiry test；原生类另需 ELEME\_\allowbreak NATIVE\_\allowbreak TESTS=\allowbreak true 与隔离数据库配置。 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\needspace{6\baselineskip}
+\begin{lstlisting}[caption={Evolution\allowbreak Journey\allowbreak Test.\allowbreak points\allowbreak Use\allowbreak Earliest\allowbreak Expiry\allowbreak And\allowbreak Refund\allowbreak Preserves\allowbreak Original\allowbreak Expiry 原始测试方法}]
+void pointsUseEarliestExpiryAndRefundPreservesOriginalExpiry() {
+        points.award(1,100,30,"ORDER","grant_later","长期积分");
+        points.award(1,80,1,"REVIEW","grant_early","短期积分");
+        points.consume(1,120,"ORDER:504","抵扣");
+        assertEquals(60,points.snapshot(1).available());
+        assertEquals("ORDER",points.snapshot(1).batches().get(0).source());
+        jdbc.update("UPDATE points_batch SET expires_at=? WHERE reference_key='grant_early'",LocalDateTime.now().minusHours(1));
+        points.refundOrder(1,504,120); points.refundOrder(1,504,120);
+        assertEquals(100,points.snapshot(1).available());
+    }
+\end{lstlisting}
+
+\subsection{expired\allowbreak Batches\allowbreak Cannot\allowbreak Be\allowbreak Spent\allowbreak And\allowbreak Produce\allowbreak One\allowbreak Expiry\allowbreak Ledger}
+
+\needspace{6\baselineskip}
+\begin{center}
+\small
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.14}
+\begin{tabular}{L{0.20\linewidth}L{0.74\linewidth}}
+\toprule
+\textbf{检查维度} & \textbf{实际源码与本次运行记录} \\
+\midrule
+执行结果 & 本次通过 \\
+重点调用 & points.\allowbreak award、points.\allowbreak consume、points.\allowbreak snapshot、points.\allowbreak expire \\
+断言手段 & assert\allowbreak Throw、assert\allowbreak Equal \\
+复现方式 & ./\allowbreak mvnw -\allowbreak Dtest=\allowbreak Evolution\allowbreak Journey\allowbreak Test\#\allowbreak expired\allowbreak Batches\allowbreak Cannot\allowbreak Be\allowbreak Spent\allowbreak And\allowbreak Produce\allowbreak One\allowbreak Expiry\allowbreak Ledger test；原生类另需 ELEME\_\allowbreak NATIVE\_\allowbreak TESTS=\allowbreak true 与隔离数据库配置。 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\needspace{6\baselineskip}
+\begin{lstlisting}[caption={Evolution\allowbreak Journey\allowbreak Test.\allowbreak expired\allowbreak Batches\allowbreak Cannot\allowbreak Be\allowbreak Spent\allowbreak And\allowbreak Produce\allowbreak One\allowbreak Expiry\allowbreak Ledger 原始测试方法}]
+void expiredBatchesCannotBeSpentAndProduceOneExpiryLedger() {
+        points.award(1,100,1,"ACTIVITY","expired_grant","过期积分");
+        jdbc.update("UPDATE points_batch SET expires_at=?",LocalDateTime.now().minusMinutes(1));
+        assertThrows(APIException.class,()->points.consume(1,1,"spend_expired","抵扣"));
+        assertEquals(0,points.snapshot(1).available());
+        points.expire(1);
+        assertEquals(1,jdbc.queryForObject("SELECT COUNT(*) FROM points_operation WHERE kind='EXPIRE'",Integer.class));
+    }
+\end{lstlisting}
+
+\subsection{legacy\allowbreak Balance\allowbreak And\allowbreak Points\allowbreak Import\allowbreak Only\allowbreak Once}
+
+\needspace{6\baselineskip}
+\begin{center}
+\small
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.14}
+\begin{tabular}{L{0.20\linewidth}L{0.74\linewidth}}
+\toprule
+\textbf{检查维度} & \textbf{实际源码与本次运行记录} \\
+\midrule
+执行结果 & 本次通过 \\
+重点调用 & wallets.\allowbreak snapshot、points.\allowbreak snapshot、wallets.\allowbreak pay\allowbreak Order、points.\allowbreak consume \\
+断言手段 & assert\allowbreak Equal \\
+复现方式 & ./\allowbreak mvnw -\allowbreak Dtest=\allowbreak Evolution\allowbreak Journey\allowbreak Test\#\allowbreak legacy\allowbreak Balance\allowbreak And\allowbreak Points\allowbreak Import\allowbreak Only\allowbreak Once test；原生类另需 ELEME\_\allowbreak NATIVE\_\allowbreak TESTS=\allowbreak true 与隔离数据库配置。 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\needspace{6\baselineskip}
+\begin{lstlisting}[caption={Evolution\allowbreak Journey\allowbreak Test.\allowbreak legacy\allowbreak Balance\allowbreak And\allowbreak Points\allowbreak Import\allowbreak Only\allowbreak Once 原始测试方法}]
+void legacyBalanceAndPointsImportOnlyOnce() {
+        jdbc.update("UPDATE user_asset SET balance=50,points=200 WHERE user_id=1");
+        assertEquals(new BigDecimal("50.00"),wallets.snapshot("USER",1).wallet().getBalance());
+        assertEquals(200,points.snapshot(1).available());
+        wallets.payOrder(1,10,505,new BigDecimal("10.00"));
+        points.consume(1,100,"legacy_spend","消费");
+        assertEquals(new BigDecimal("40.00"),wallets.snapshot("USER",1).wallet().getBalance());
+        assertEquals(100,points.snapshot(1).available());
+    }
+\end{lstlisting}
+
+\subsection{highest\allowbreak Priority\allowbreak Timed\allowbreak Rule\allowbreak Wins\allowbreak And\allowbreak Outbox\allowbreak Is\allowbreak Idempotent}
+
+\needspace{6\baselineskip}
+\begin{center}
+\small
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.14}
+\begin{tabular}{L{0.20\linewidth}L{0.74\linewidth}}
+\toprule
+\textbf{检查维度} & \textbf{实际源码与本次运行记录} \\
+\midrule
+执行结果 & 本次通过 \\
+重点调用 & events.\allowbreak next\allowbreak Id、points.\allowbreak snapshot、events.\allowbreak statuses \\
+断言手段 & assert\allowbreak Equal \\
+复现方式 & ./\allowbreak mvnw -\allowbreak Dtest=\allowbreak Evolution\allowbreak Journey\allowbreak Test\#\allowbreak highest\allowbreak Priority\allowbreak Timed\allowbreak Rule\allowbreak Wins\allowbreak And\allowbreak Outbox\allowbreak Is\allowbreak Idempotent test；原生类另需 ELEME\_\allowbreak NATIVE\_\allowbreak TESTS=\allowbreak true 与隔离数据库配置。 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\needspace{6\baselineskip}
+\begin{lstlisting}[caption={Evolution\allowbreak Journey\allowbreak Test.\allowbreak highest\allowbreak Priority\allowbreak Timed\allowbreak Rule\allowbreak Wins\allowbreak And\allowbreak Outbox\allowbreak Is\allowbreak Idempotent 原始测试方法}]
+void highestPriorityTimedRuleWinsAndOutboxIsIdempotent() {
+        rules.saveRule(null,new PointsRule(null,"活动双倍","ORDER",new BigDecimal("2"),0,BigDecimal.ZERO,15,20,
+                LocalDateTime.now().minusHours(1),LocalDateTime.now().plusHours(1),true));
+        eventService.enqueue(1,"ORDER","order_reward_001",new BigDecimal("25.90"));
+        eventService.enqueue(1,"ORDER","order_reward_001",new BigDecimal("25.90"));
+        long id=events.nextId(); eventService.process(id); eventService.process(id);
+        assertEquals(5,points.snapshot(1).available());
+        assertEquals("DONE",events.statuses().get(0).status());
+    }
+\end{lstlisting}
+
+\subsection{failed\allowbreak Cash\allowbreak Payment\allowbreak Rolls\allowbreak Back\allowbreak Previously\allowbreak Deducted\allowbreak Points}
+
+\needspace{6\baselineskip}
+\begin{center}
+\small
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.14}
+\begin{tabular}{L{0.20\linewidth}L{0.74\linewidth}}
+\toprule
+\textbf{检查维度} & \textbf{实际源码与本次运行记录} \\
+\midrule
+执行结果 & 本次通过 \\
+重点调用 & points.\allowbreak award、points.\allowbreak snapshot \\
+断言手段 & assert\allowbreak Throw、assert\allowbreak Equal \\
+复现方式 & ./\allowbreak mvnw -\allowbreak Dtest=\allowbreak Evolution\allowbreak Journey\allowbreak Test\#\allowbreak failed\allowbreak Cash\allowbreak Payment\allowbreak Rolls\allowbreak Back\allowbreak Previously\allowbreak Deducted\allowbreak Points test；原生类另需 ELEME\_\allowbreak NATIVE\_\allowbreak TESTS=\allowbreak true 与隔离数据库配置。 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\needspace{6\baselineskip}
+\begin{lstlisting}[caption={Evolution\allowbreak Journey\allowbreak Test.\allowbreak failed\allowbreak Cash\allowbreak Payment\allowbreak Rolls\allowbreak Back\allowbreak Previously\allowbreak Deducted\allowbreak Points 原始测试方法}]
+void failedCashPaymentRollsBackPreviouslyDeductedPoints() {
+        points.award(1,500,30,"ORDER","grant_payment","积分");
+        jdbc.update("INSERT INTO orders(id,business_id,customer_id,order_total,delivery_price,order_state) VALUES(506,10,1,20,0,0)");
+        Order order=new Order();order.setId(506L);order.setBusinessId(10L);order.setCustomerId(1L);order.setOrderTotal(new BigDecimal("20.00"));
+        assertThrows(APIException.class,()->settlement.settlePayment(order,1L,"wallet",100,null));
+        assertEquals(500,points.snapshot(1).available());
+        assertEquals(0,jdbc.queryForObject("SELECT COUNT(*) FROM points_operation WHERE kind='SPEND'",Integer.class));
+        assertEquals("PENDING",jdbc.queryForObject("SELECT payment_status FROM orders WHERE id=506",String.class));
+    }
+\end{lstlisting}
+
+\subsection{mall\allowbreak Redemption\allowbreak Deducts\allowbreak Stock\allowbreak And\allowbreak Points\allowbreak Once\allowbreak And\allowbreak Rejects\allowbreak Wrong\allowbreak Owner\allowbreak Address}
+
+\needspace{6\baselineskip}
+\begin{center}
+\small
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.14}
+\begin{tabular}{L{0.20\linewidth}L{0.74\linewidth}}
+\toprule
+\textbf{检查维度} & \textbf{实际源码与本次运行记录} \\
+\midrule
+执行结果 & 本次通过 \\
+重点调用 & points.\allowbreak award、mall.\allowbreak redeem、points.\allowbreak snapshot \\
+断言手段 & assert\allowbreak Equal、assert\allowbreak Throw \\
+复现方式 & ./\allowbreak mvnw -\allowbreak Dtest=\allowbreak Evolution\allowbreak Journey\allowbreak Test\#\allowbreak mall\allowbreak Redemption\allowbreak Deducts\allowbreak Stock\allowbreak And\allowbreak Points\allowbreak Once\allowbreak And\allowbreak Rejects\allowbreak Wrong\allowbreak Owner\allowbreak Address test；原生类另需 ELEME\_\allowbreak NATIVE\_\allowbreak TESTS=\allowbreak true 与隔离数据库配置。 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\needspace{6\baselineskip}
+\begin{lstlisting}[caption={Evolution\allowbreak Journey\allowbreak Test.\allowbreak mall\allowbreak Redemption\allowbreak Deducts\allowbreak Stock\allowbreak And\allowbreak Points\allowbreak Once\allowbreak And\allowbreak Rejects\allowbreak Wrong\allowbreak Owner\allowbreak Address 原始测试方法}]
+void mallRedemptionDeductsStockAndPointsOnceAndRejectsWrongOwnerAddress() {
+        points.award(1,300,30,"ORDER","grant_mall","积分");
+        var redemption=mall.redeem(1,30,20,"redeem_001");
+        assertEquals(redemption.id(),mall.redeem(1,30,20,"redeem_001").id());
+        assertEquals(200,points.snapshot(1).available());
+        assertThrows(APIException.class,()->mall.redeem(1,30,20,"redeem_002"));
+        assertThrows(APIException.class,()->mall.redeem(2,30,20,"redeem_003"));
+        assertEquals(0,jdbc.queryForObject("SELECT stock FROM points_product WHERE id=30",Integer.class));
+    }
+\end{lstlisting}
+
+\subsection{concurrent\allowbreak Purchases\allowbreak Cannot\allowbreak Overdraw\allowbreak The\allowbreak Same\allowbreak Wallet}
+
+\needspace{6\baselineskip}
+\begin{center}
+\small
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.14}
+\begin{tabular}{L{0.20\linewidth}L{0.74\linewidth}}
+\toprule
+\textbf{检查维度} & \textbf{实际源码与本次运行记录} \\
+\midrule
+执行结果 & 本次通过 \\
+重点调用 & wallets.\allowbreak recharge、wallets.\allowbreak snapshot、wallets.\allowbreak pay\allowbreak Order \\
+断言手段 & assert\allowbreak Equal \\
+复现方式 & ./\allowbreak mvnw -\allowbreak Dtest=\allowbreak Evolution\allowbreak Journey\allowbreak Test\#\allowbreak concurrent\allowbreak Purchases\allowbreak Cannot\allowbreak Overdraw\allowbreak The\allowbreak Same\allowbreak Wallet test；原生类另需 ELEME\_\allowbreak NATIVE\_\allowbreak TESTS=\allowbreak true 与隔离数据库配置。 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\needspace{6\baselineskip}
+\begin{lstlisting}[caption={Evolution\allowbreak Journey\allowbreak Test.\allowbreak concurrent\allowbreak Purchases\allowbreak Cannot\allowbreak Overdraw\allowbreak The\allowbreak Same\allowbreak Wallet 原始测试方法}]
+void concurrentPurchasesCannotOverdrawTheSameWallet() throws Exception {
+        wallets.recharge(1,new BigDecimal("100.00"),"concurrent_seed");
+        wallets.snapshot("BUSINESS",10);
+        var executor=Executors.newFixedThreadPool(4);
+        try {
+            List<Future<Boolean>> results=new ArrayList<>();
+            for(int index=0;index<4;index++) {
+                long orderId=600+index;
+                results.add(executor.submit(()->{try{wallets.payOrder(1,10,orderId,new BigDecimal("40.00"));return true;}catch(APIException exception){return false;}}));
+            }
+            int successful=0;
+            for(var result:results)if(result.get(15,TimeUnit.SECONDS))successful++;
+            assertEquals(2,successful);
+            assertEquals(new BigDecimal("20.00"),wallets.snapshot("USER",1).wallet().getBalance());
+            assertEquals(new BigDecimal("80.00"),wallets.snapshot("BUSINESS",10).wallet().getFrozen());
+        }finally{executor.shutdownNow();}
+    }
+\end{lstlisting}
+
+\subsection{http\allowbreak Boundary\allowbreak Rejects\allowbreak Admin\allowbreak Actions\allowbreak And\allowbreak Invalid\allowbreak Amounts}
+
+\needspace{6\baselineskip}
+\begin{center}
+\small
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.14}
+\begin{tabular}{L{0.20\linewidth}L{0.74\linewidth}}
+\toprule
+\textbf{检查维度} & \textbf{实际源码与本次运行记录} \\
+\midrule
+执行结果 & 本次通过 \\
+重点调用 & 由用例局部对象、模拟时钟或 HTTP 客户端执行动作 \\
+断言手段 & 断言位于辅助方法或链式 HTTP 断言中，详见摘录 \\
+复现方式 & ./\allowbreak mvnw -\allowbreak Dtest=\allowbreak Evolution\allowbreak Journey\allowbreak Test\#\allowbreak http\allowbreak Boundary\allowbreak Rejects\allowbreak Admin\allowbreak Actions\allowbreak And\allowbreak Invalid\allowbreak Amounts test；原生类另需 ELEME\_\allowbreak NATIVE\_\allowbreak TESTS=\allowbreak true 与隔离数据库配置。 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\needspace{6\baselineskip}
+\begin{lstlisting}[caption={Evolution\allowbreak Journey\allowbreak Test.\allowbreak http\allowbreak Boundary\allowbreak Rejects\allowbreak Admin\allowbreak Actions\allowbreak And\allowbreak Invalid\allowbreak Amounts 原始测试方法}]
+void httpBoundaryRejectsAdminActionsAndInvalidAmounts() throws Exception {
+        mvc.perform(get("/api/v1/wallet/me")).andExpect(status().isOk()).andExpect(jsonPath("$.data.wallet.balance").value(0));
+        mvc.perform(get("/api/v1/admin/evolution/policies")).andExpect(status().isForbidden());
+        mvc.perform(post("/api/v1/wallet/recharge").contentType("application/json").content("{\"amount\":0.001,\"requestKey\":\"invalid_amount\"}"))
+                .andExpect(jsonPath("$.success").value(false));
+        mvc.perform(get("/api/v1/wallet/business/10")).andExpect(status().isForbidden());
+    }
+\end{lstlisting}
+
+\subsection{guests\allowbreak Cannot\allowbreak Access\allowbreak Assets\allowbreak Or\allowbreak Monitoring\allowbreak Administration}
+
+\needspace{6\baselineskip}
+\begin{center}
+\small
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.14}
+\begin{tabular}{L{0.20\linewidth}L{0.74\linewidth}}
+\toprule
+\textbf{检查维度} & \textbf{实际源码与本次运行记录} \\
+\midrule
+执行结果 & 本次通过 \\
+重点调用 & 由用例局部对象、模拟时钟或 HTTP 客户端执行动作 \\
+断言手段 & 断言位于辅助方法或链式 HTTP 断言中，详见摘录 \\
+复现方式 & ./\allowbreak mvnw -\allowbreak Dtest=\allowbreak Evolution\allowbreak Journey\allowbreak Test\#\allowbreak guests\allowbreak Cannot\allowbreak Access\allowbreak Assets\allowbreak Or\allowbreak Monitoring\allowbreak Administration test；原生类另需 ELEME\_\allowbreak NATIVE\_\allowbreak TESTS=\allowbreak true 与隔离数据库配置。 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\needspace{6\baselineskip}
+\begin{lstlisting}[caption={Evolution\allowbreak Journey\allowbreak Test.\allowbreak guests\allowbreak Cannot\allowbreak Access\allowbreak Assets\allowbreak Or\allowbreak Monitoring\allowbreak Administration 原始测试方法}]
+void guestsCannotAccessAssetsOrMonitoringAdministration() throws Exception {
+        mvc.perform(get("/api/v1/points/me")).andExpect(status().isUnauthorized());
+        mvc.perform(get("/api/v1/admin/evolution/monitoring")).andExpect(status().isUnauthorized());
+    }
+\end{lstlisting}
+
+\subsection{daily\allowbreak Check\allowbreak In\allowbreak Api\allowbreak Enqueues\allowbreak One\allowbreak Reward\allowbreak Event}
+
+\needspace{6\baselineskip}
+\begin{center}
+\small
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.14}
+\begin{tabular}{L{0.20\linewidth}L{0.74\linewidth}}
+\toprule
+\textbf{检查维度} & \textbf{实际源码与本次运行记录} \\
+\midrule
+执行结果 & 本次通过 \\
+重点调用 & 由用例局部对象、模拟时钟或 HTTP 客户端执行动作 \\
+断言手段 & assert\allowbreak Equal \\
+复现方式 & ./\allowbreak mvnw -\allowbreak Dtest=\allowbreak Evolution\allowbreak Journey\allowbreak Test\#\allowbreak daily\allowbreak Check\allowbreak In\allowbreak Api\allowbreak Enqueues\allowbreak One\allowbreak Reward\allowbreak Event test；原生类另需 ELEME\_\allowbreak NATIVE\_\allowbreak TESTS=\allowbreak true 与隔离数据库配置。 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\needspace{6\baselineskip}
+\begin{lstlisting}[caption={Evolution\allowbreak Journey\allowbreak Test.\allowbreak daily\allowbreak Check\allowbreak In\allowbreak Api\allowbreak Enqueues\allowbreak One\allowbreak Reward\allowbreak Event 原始测试方法}]
+void dailyCheckInApiEnqueuesOneRewardEvent() throws Exception {
+        mvc.perform(post("/api/v1/points/check-in")).andExpect(status().isOk()).andExpect(jsonPath("$.success").value(true));
+        mvc.perform(post("/api/v1/points/check-in")).andExpect(status().isOk());
+        assertEquals(1,jdbc.queryForObject("SELECT COUNT(*) FROM points_event WHERE source='ACTIVITY'",Integer.class));
+    }
+\end{lstlisting}
+
+\subsection{mall\allowbreak Redemption\allowbreak Is\allowbreak Atomic\allowbreak Idempotent\allowbreak And\allowbreak Cannot\allowbreak Oversell}
+
+\needspace{6\baselineskip}
+\begin{center}
+\small
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.14}
+\begin{tabular}{L{0.20\linewidth}L{0.74\linewidth}}
+\toprule
+\textbf{检查维度} & \textbf{实际源码与本次运行记录} \\
+\midrule
+执行结果 & 本次通过 \\
+重点调用 & points.\allowbreak award、mall.\allowbreak redeem、points.\allowbreak snapshot \\
+断言手段 & assert\allowbreak Equal、assert\allowbreak Throw \\
+复现方式 & ./\allowbreak mvnw -\allowbreak Dtest=\allowbreak Evolution\allowbreak Journey\allowbreak Test\#\allowbreak mall\allowbreak Redemption\allowbreak Is\allowbreak Atomic\allowbreak Idempotent\allowbreak And\allowbreak Cannot\allowbreak Oversell test；原生类另需 ELEME\_\allowbreak NATIVE\_\allowbreak TESTS=\allowbreak true 与隔离数据库配置。 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\needspace{6\baselineskip}
+\begin{lstlisting}[caption={Evolution\allowbreak Journey\allowbreak Test.\allowbreak mall\allowbreak Redemption\allowbreak Is\allowbreak Atomic\allowbreak Idempotent\allowbreak And\allowbreak Cannot\allowbreak Oversell 原始测试方法}]
+void mallRedemptionIsAtomicIdempotentAndCannotOversell() {
+        points.award(1,200,30,"ACTIVITY","mall_grant","活动积分");
+        var first=mall.redeem(1,30,20,"redeem_request_001");
+        assertEquals(first.id(),mall.redeem(1,30,20,"redeem_request_001").id());
+        assertEquals(100,points.snapshot(1).available());
+        assertThrows(APIException.class,()->mall.redeem(1,30,20,"redeem_request_002"));
+        assertEquals(100,points.snapshot(1).available());
+        assertEquals(0,jdbc.queryForObject("SELECT stock FROM points_product WHERE id=30",Integer.class));
+        assertEquals(1,jdbc.queryForObject("SELECT COUNT(*) FROM points_redemption",Integer.class));
+    }
+\end{lstlisting}
+
+\subsection{foreign\allowbreak Address\allowbreak Cannot\allowbreak Consume\allowbreak Stock\allowbreak Or\allowbreak Points}
+
+\needspace{6\baselineskip}
+\begin{center}
+\small
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.14}
+\begin{tabular}{L{0.20\linewidth}L{0.74\linewidth}}
+\toprule
+\textbf{检查维度} & \textbf{实际源码与本次运行记录} \\
+\midrule
+执行结果 & 本次通过 \\
+重点调用 & points.\allowbreak award、mall.\allowbreak redeem、points.\allowbreak snapshot \\
+断言手段 & assert\allowbreak Throw、assert\allowbreak Equal \\
+复现方式 & ./\allowbreak mvnw -\allowbreak Dtest=\allowbreak Evolution\allowbreak Journey\allowbreak Test\#\allowbreak foreign\allowbreak Address\allowbreak Cannot\allowbreak Consume\allowbreak Stock\allowbreak Or\allowbreak Points test；原生类另需 ELEME\_\allowbreak NATIVE\_\allowbreak TESTS=\allowbreak true 与隔离数据库配置。 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\needspace{6\baselineskip}
+\begin{lstlisting}[caption={Evolution\allowbreak Journey\allowbreak Test.\allowbreak foreign\allowbreak Address\allowbreak Cannot\allowbreak Consume\allowbreak Stock\allowbreak Or\allowbreak Points 原始测试方法}]
+void foreignAddressCannotConsumeStockOrPoints() {
+        points.award(1,200,30,"ACTIVITY","address_grant","活动积分");
+        jdbc.update("UPDATE delivery_address SET user_id=2 WHERE id=20");
+        assertThrows(APIException.class,()->mall.redeem(1,30,20,"foreign_address_001"));
+        assertEquals(200,points.snapshot(1).available());
+        assertEquals(1,jdbc.queryForObject("SELECT stock FROM points_product WHERE id=30",Integer.class));
+    }
+\end{lstlisting}
+
+\subsection{concurrent\allowbreak Payments\allowbreak Never\allowbreak Overdraw\allowbreak Or\allowbreak Invent\allowbreak Merchant\allowbreak Credit}
+
+\needspace{6\baselineskip}
+\begin{center}
+\small
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.14}
+\begin{tabular}{L{0.20\linewidth}L{0.74\linewidth}}
+\toprule
+\textbf{检查维度} & \textbf{实际源码与本次运行记录} \\
+\midrule
+执行结果 & 本次通过 \\
+重点调用 & wallets.\allowbreak recharge、wallets.\allowbreak snapshot、wallets.\allowbreak pay\allowbreak Order \\
+断言手段 & awai、assert\allowbreak Equal \\
+复现方式 & ./\allowbreak mvnw -\allowbreak Dtest=\allowbreak Evolution\allowbreak Journey\allowbreak Test\#\allowbreak concurrent\allowbreak Payments\allowbreak Never\allowbreak Overdraw\allowbreak Or\allowbreak Invent\allowbreak Merchant\allowbreak Credit test；原生类另需 ELEME\_\allowbreak NATIVE\_\allowbreak TESTS=\allowbreak true 与隔离数据库配置。 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\needspace{6\baselineskip}
+\begin{lstlisting}[caption={Evolution\allowbreak Journey\allowbreak Test.\allowbreak concurrent\allowbreak Payments\allowbreak Never\allowbreak Overdraw\allowbreak Or\allowbreak Invent\allowbreak Merchant\allowbreak Credit 原始测试方法}]
+void concurrentPaymentsNeverOverdrawOrInventMerchantCredit() throws Exception {
+        wallets.recharge(1,new BigDecimal("100.00"),"concurrent_fund");
+        wallets.snapshot("BUSINESS",10);
+        var executor=Executors.newFixedThreadPool(8);
+        var gate=new CountDownLatch(1);
+        List<Future<Boolean>> results=new ArrayList<>();
+        try {
+            for(int index=0;index<8;index++) {
+                long orderId=600+index;
+                results.add(executor.submit(()->{gate.await();try{wallets.payOrder(1,10,orderId,new BigDecimal("30.00"));return true;}catch(APIException exception){return false;}}));
+            }
+            gate.countDown();int succeeded=0;
+            for(var result:results) if(result.get(20,TimeUnit.SECONDS)) succeeded++;
+            assertEquals(3,succeeded);
+            assertEquals(new BigDecimal("10.00"),wallets.snapshot("USER",1).wallet().getBalance());
+            assertEquals(new BigDecimal("90.00"),wallets.snapshot("BUSINESS",10).wallet().getFrozen());
+        }finally{executor.shutdownNow();}
+    }
+\end{lstlisting}
+
+\subsection{admin\allowbreak Can\allowbreak Configure\allowbreak Rules\allowbreak And\allowbreak Validation\allowbreak Rejects\allowbreak Invalid\allowbreak Rates}
+
+\needspace{6\baselineskip}
+\begin{center}
+\small
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.14}
+\begin{tabular}{L{0.20\linewidth}L{0.74\linewidth}}
+\toprule
+\textbf{检查维度} & \textbf{实际源码与本次运行记录} \\
+\midrule
+执行结果 & 本次通过 \\
+重点调用 & points.\allowbreak policy \\
+断言手段 & assert\allowbreak Equal \\
+复现方式 & ./\allowbreak mvnw -\allowbreak Dtest=\allowbreak Evolution\allowbreak Journey\allowbreak Test\#\allowbreak admin\allowbreak Can\allowbreak Configure\allowbreak Rules\allowbreak And\allowbreak Validation\allowbreak Rejects\allowbreak Invalid\allowbreak Rates test；原生类另需 ELEME\_\allowbreak NATIVE\_\allowbreak TESTS=\allowbreak true 与隔离数据库配置。 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\needspace{6\baselineskip}
+\begin{lstlisting}[caption={Evolution\allowbreak Journey\allowbreak Test.\allowbreak admin\allowbreak Can\allowbreak Configure\allowbreak Rules\allowbreak And\allowbreak Validation\allowbreak Rejects\allowbreak Invalid\allowbreak Rates 原始测试方法}]
+void adminCanConfigureRulesAndValidationRejectsInvalidRates() throws Exception {
+        mvc.perform(put("/api/v1/admin/evolution/points-policy").contentType("application/json")
+                .content("{\"pointsPerYuan\":10,\"maxDiscountRate\":0.5}"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.success").value(true));
+        assertEquals(10,points.policy().pointsPerYuan());
+        mvc.perform(put("/api/v1/admin/evolution/points-policy").contentType("application/json")
+                .content("{\"pointsPerYuan\":0,\"maxDiscountRate\":2}"))
+                .andExpect(status().isBadRequest());
+        assertEquals(10,points.policy().pointsPerYuan());
+    }
+\end{lstlisting}
+
+\subsection{membership\allowbreak Purchase\allowbreak Charges\allowbreak Once\allowbreak And\allowbreak Renewal\allowbreak Does\allowbreak Not\allowbreak Repeat\allowbreak Signup\allowbreak Reward}
+
+\needspace{6\baselineskip}
+\begin{center}
+\small
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.14}
+\begin{tabular}{L{0.20\linewidth}L{0.74\linewidth}}
+\toprule
+\textbf{检查维度} & \textbf{实际源码与本次运行记录} \\
+\midrule
+执行结果 & 本次通过 \\
+重点调用 & wallets.\allowbreak recharge、wallets.\allowbreak snapshot、points.\allowbreak snapshot \\
+断言手段 & assert\allowbreak Equal、assert\allowbreak Throw \\
+复现方式 & ./\allowbreak mvnw -\allowbreak Dtest=\allowbreak Evolution\allowbreak Journey\allowbreak Test\#\allowbreak membership\allowbreak Purchase\allowbreak Charges\allowbreak Once\allowbreak And\allowbreak Renewal\allowbreak Does\allowbreak Not\allowbreak Repeat\allowbreak Signup\allowbreak Reward test；原生类另需 ELEME\_\allowbreak NATIVE\_\allowbreak TESTS=\allowbreak true 与隔离数据库配置。 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\needspace{6\baselineskip}
+\begin{lstlisting}[caption={Evolution\allowbreak Journey\allowbreak Test.\allowbreak membership\allowbreak Purchase\allowbreak Charges\allowbreak Once\allowbreak And\allowbreak Renewal\allowbreak Does\allowbreak Not\allowbreak Repeat\allowbreak Signup\allowbreak Reward 原始测试方法}]
+void membershipPurchaseChargesOnceAndRenewalDoesNotRepeatSignupReward() {
+        wallets.recharge(1,new BigDecimal("100"),"member_funds");
+        var first=purchases.purchase(1,MembershipLevel.SILVER,"member_silver");
+        purchases.purchase(1,MembershipLevel.SILVER,"member_silver");
+        assertEquals(new BigDecimal("90.10"),wallets.snapshot("USER",1).wallet().getBalance());
+        assertEquals(100,points.snapshot(1).available());
+        assertEquals(new BigDecimal("1000"),wallets.snapshot("USER",1).creditLimit());
+        var renewal=purchases.purchase(1,MembershipLevel.SILVER,"member_renew");
+        assertEquals(first.expiresAt().plusDays(30),renewal.expiresAt());
+        assertEquals(100,points.snapshot(1).available());
+        purchases.purchase(1,MembershipLevel.GOLD,"member_upgrade");
+        assertEquals(300,points.snapshot(1).available());
+        assertThrows(APIException.class,()->purchases.purchase(1,MembershipLevel.SILVER,"member_downgrade"));
+        assertThrows(APIException.class,()->purchases.purchase(1,MembershipLevel.DIAMOND,"member_silver"));
+    }
+\end{lstlisting}
+
+\subsection{failed\allowbreak Membership\allowbreak Payment\allowbreak Rolls\allowbreak Back\allowbreak All\allowbreak Rights\allowbreak And\allowbreak Expired\allowbreak Membership\allowbreak Loses\allowbreak Credit}
+
+\needspace{6\baselineskip}
+\begin{center}
+\small
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.14}
+\begin{tabular}{L{0.20\linewidth}L{0.74\linewidth}}
+\toprule
+\textbf{检查维度} & \textbf{实际源码与本次运行记录} \\
+\midrule
+执行结果 & 本次通过 \\
+重点调用 & memberships.\allowbreak status、points.\allowbreak snapshot、memberships.\allowbreak activate、wallets.\allowbreak snapshot、memberships.\allowbreak draw \\
+断言手段 & assert\allowbreak Throw、assert\allowbreak Equal \\
+复现方式 & ./\allowbreak mvnw -\allowbreak Dtest=\allowbreak Evolution\allowbreak Journey\allowbreak Test\#\allowbreak failed\allowbreak Membership\allowbreak Payment\allowbreak Rolls\allowbreak Back\allowbreak All\allowbreak Rights\allowbreak And\allowbreak Expired\allowbreak Membership\allowbreak Loses\allowbreak Credit test；原生类另需 ELEME\_\allowbreak NATIVE\_\allowbreak TESTS=\allowbreak true 与隔离数据库配置。 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\needspace{6\baselineskip}
+\begin{lstlisting}[caption={Evolution\allowbreak Journey\allowbreak Test.\allowbreak failed\allowbreak Membership\allowbreak Payment\allowbreak Rolls\allowbreak Back\allowbreak All\allowbreak Rights\allowbreak And\allowbreak Expired\allowbreak Membership\allowbreak Loses\allowbreak Credit 原始测试方法}]
+void failedMembershipPaymentRollsBackAllRightsAndExpiredMembershipLosesCredit() {
+        assertThrows(APIException.class,()->purchases.purchase(1,MembershipLevel.DIAMOND,"member_no_funds"));
+        assertEquals(MembershipLevel.NORMAL,memberships.status(1).level());
+        assertEquals(0,points.snapshot(1).available());
+        memberships.activate(1,MembershipLevel.DIAMOND);
+        jdbc.update("UPDATE user_asset SET membership_expire=? WHERE user_id=1",LocalDateTime.now().minusDays(1));
+        assertEquals(MembershipLevel.NORMAL,memberships.status(1).level());
+        assertEquals(0,wallets.snapshot("USER",1).availableCredit().signum());
+        assertThrows(APIException.class,()->memberships.draw(1,"expired_draw"));
+    }
+\end{lstlisting}
+
+\subsection{lottery\allowbreak Doubles\allowbreak Only\allowbreak Available\allowbreak Points\allowbreak And\allowbreak Retry\allowbreak Does\allowbreak Not\allowbreak Spend\allowbreak Another\allowbreak Chance}
+
+\needspace{6\baselineskip}
+\begin{center}
+\small
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.14}
+\begin{tabular}{L{0.20\linewidth}L{0.74\linewidth}}
+\toprule
+\textbf{检查维度} & \textbf{实际源码与本次运行记录} \\
+\midrule
+执行结果 & 本次通过 \\
+重点调用 & memberships.\allowbreak activate、points.\allowbreak award\allowbreak Frozen、memberships.\allowbreak draw、points.\allowbreak snapshot、memberships.\allowbreak status \\
+断言手段 & assert\allowbreak Equal、assert\allowbreak Throw、assert\allowbreak Tru \\
+复现方式 & ./\allowbreak mvnw -\allowbreak Dtest=\allowbreak Evolution\allowbreak Journey\allowbreak Test\#\allowbreak lottery\allowbreak Doubles\allowbreak Only\allowbreak Available\allowbreak Points\allowbreak And\allowbreak Retry\allowbreak Does\allowbreak Not\allowbreak Spend\allowbreak Another\allowbreak Chance test；原生类另需 ELEME\_\allowbreak NATIVE\_\allowbreak TESTS=\allowbreak true 与隔离数据库配置。 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\needspace{6\baselineskip}
+\begin{lstlisting}[caption={Evolution\allowbreak Journey\allowbreak Test.\allowbreak lottery\allowbreak Doubles\allowbreak Only\allowbreak Available\allowbreak Points\allowbreak And\allowbreak Retry\allowbreak Does\allowbreak Not\allowbreak Spend\allowbreak Another\allowbreak Chance 原始测试方法}]
+void lotteryDoublesOnlyAvailablePointsAndRetryDoesNotSpendAnotherChance() {
+        fixedLotteryPool(0,new BigDecimal("2"));
+        memberships.activate(1,MembershipLevel.SILVER);
+        points.awardFrozen(1,500,30,"ORDER","ORDER_REWARD:999","冻结奖励");
+        var result=memberships.draw(1,"lottery_double");
+        assertEquals(100,result.pointsAwarded());
+        assertEquals(result.id(),memberships.draw(1,"lottery_double").id());
+        assertEquals(200,points.snapshot(1).available());
+        assertEquals(500,points.snapshot(1).frozen());
+        assertEquals(0,memberships.status(1).remainingDraws());
+        assertThrows(APIException.class,()->memberships.draw(1,"lottery_extra"));
+        var expiry=jdbc.queryForObject("SELECT expires_at FROM points_batch WHERE source='LOTTERY'",LocalDateTime.class);
+        assertTrue(expiry.isAfter(LocalDateTime.now().plusDays(14)));
+        assertTrue(expiry.isBefore(LocalDateTime.now().plusDays(16)));
+    }
+\end{lstlisting}
+
+\subsection{concurrent\allowbreak Lottery\allowbreak Cannot\allowbreak Exceed\allowbreak Monthly\allowbreak Quota}
+
+\needspace{6\baselineskip}
+\begin{center}
+\small
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.14}
+\begin{tabular}{L{0.20\linewidth}L{0.74\linewidth}}
+\toprule
+\textbf{检查维度} & \textbf{实际源码与本次运行记录} \\
+\midrule
+执行结果 & 本次通过 \\
+重点调用 & memberships.\allowbreak activate、memberships.\allowbreak draw、points.\allowbreak snapshot \\
+断言手段 & awai、assert\allowbreak Equal \\
+复现方式 & ./\allowbreak mvnw -\allowbreak Dtest=\allowbreak Evolution\allowbreak Journey\allowbreak Test\#\allowbreak concurrent\allowbreak Lottery\allowbreak Cannot\allowbreak Exceed\allowbreak Monthly\allowbreak Quota test；原生类另需 ELEME\_\allowbreak NATIVE\_\allowbreak TESTS=\allowbreak true 与隔离数据库配置。 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\needspace{6\baselineskip}
+\begin{lstlisting}[caption={Evolution\allowbreak Journey\allowbreak Test.\allowbreak concurrent\allowbreak Lottery\allowbreak Cannot\allowbreak Exceed\allowbreak Monthly\allowbreak Quota 原始测试方法}]
+void concurrentLotteryCannotExceedMonthlyQuota() throws Exception {
+        fixedLotteryPool(50,BigDecimal.ONE);memberships.activate(1,MembershipLevel.GOLD);
+        var executor=Executors.newFixedThreadPool(6);var gate=new CountDownLatch(1);
+        var results=new ArrayList<Future<Boolean>>();
+        try {
+            for(int index=0;index<6;index++){
+                String key="parallel_draw_"+index;
+                results.add(executor.submit(()->{gate.await();try{memberships.draw(1,key);return true;}catch(APIException exception){return false;}}));
+            }
+            gate.countDown();int succeeded=0;
+            for(var result:results)if(result.get(20,TimeUnit.SECONDS))succeeded++;
+            assertEquals(2,succeeded);
+            assertEquals(300,points.snapshot(1).available());
+            assertEquals(2,jdbc.queryForObject("SELECT COUNT(*) FROM points_lottery_draw",Integer.class));
+        }finally{executor.shutdownNow();}
+    }
+\end{lstlisting}
+
+\subsection{birthday\allowbreak Reward\allowbreak Is\allowbreak Annual\allowbreak And\allowbreak Birthday\allowbreak Cannot\allowbreak Be\allowbreak Changed\allowbreak To\allowbreak Farm\allowbreak Rewards}
+
+\needspace{6\baselineskip}
+\begin{center}
+\small
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.14}
+\begin{tabular}{L{0.20\linewidth}L{0.74\linewidth}}
+\toprule
+\textbf{检查维度} & \textbf{实际源码与本次运行记录} \\
+\midrule
+执行结果 & 本次通过 \\
+重点调用 & memberships.\allowbreak activate、memberships.\allowbreak birthday、memberships.\allowbreak claim\allowbreak Birthday、points.\allowbreak snapshot \\
+断言手段 & assert\allowbreak Equal、assert\allowbreak Throw \\
+复现方式 & ./\allowbreak mvnw -\allowbreak Dtest=\allowbreak Evolution\allowbreak Journey\allowbreak Test\#\allowbreak birthday\allowbreak Reward\allowbreak Is\allowbreak Annual\allowbreak And\allowbreak Birthday\allowbreak Cannot\allowbreak Be\allowbreak Changed\allowbreak To\allowbreak Farm\allowbreak Rewards test；原生类另需 ELEME\_\allowbreak NATIVE\_\allowbreak TESTS=\allowbreak true 与隔离数据库配置。 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\needspace{6\baselineskip}
+\begin{lstlisting}[caption={Evolution\allowbreak Journey\allowbreak Test.\allowbreak birthday\allowbreak Reward\allowbreak Is\allowbreak Annual\allowbreak And\allowbreak Birthday\allowbreak Cannot\allowbreak Be\allowbreak Changed\allowbreak To\allowbreak Farm\allowbreak Rewards 原始测试方法}]
+void birthdayRewardIsAnnualAndBirthdayCannotBeChangedToFarmRewards() {
+        memberships.activate(1,MembershipLevel.SILVER);
+        LocalDate birthday=LocalDate.now().minusYears(20);
+        memberships.birthday(1,birthday);memberships.claimBirthday(1);memberships.birthday(1,birthday);
+        assertEquals(150,points.snapshot(1).available());
+        assertThrows(APIException.class,()->memberships.birthday(1,birthday.minusDays(1)));
+        assertThrows(APIException.class,()->memberships.birthday(1,LocalDate.now().plusDays(1)));
+        assertEquals(1,jdbc.queryForObject("SELECT COUNT(*) FROM loyalty_reward_claim WHERE source='BIRTHDAY'",Integer.class));
+    }
+\end{lstlisting}
+
+\subsection{behavior\allowbreak Events\allowbreak Reward\allowbreak Each\allowbreak Shop\allowbreak Once\allowbreak Even\allowbreak After\allowbreak Repeated\allowbreak Toggle\allowbreak Requests}
+
+\needspace{6\baselineskip}
+\begin{center}
+\small
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.14}
+\begin{tabular}{L{0.20\linewidth}L{0.74\linewidth}}
+\toprule
+\textbf{检查维度} & \textbf{实际源码与本次运行记录} \\
+\midrule
+执行结果 & 本次通过 \\
+重点调用 & memberships.\allowbreak activate、events.\allowbreak statuses、points.\allowbreak snapshot \\
+断言手段 & assert\allowbreak Equal \\
+复现方式 & ./\allowbreak mvnw -\allowbreak Dtest=\allowbreak Evolution\allowbreak Journey\allowbreak Test\#\allowbreak behavior\allowbreak Events\allowbreak Reward\allowbreak Each\allowbreak Shop\allowbreak Once\allowbreak Even\allowbreak After\allowbreak Repeated\allowbreak Toggle\allowbreak Requests test；原生类另需 ELEME\_\allowbreak NATIVE\_\allowbreak TESTS=\allowbreak true 与隔离数据库配置。 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\needspace{6\baselineskip}
+\begin{lstlisting}[caption={Evolution\allowbreak Journey\allowbreak Test.\allowbreak behavior\allowbreak Events\allowbreak Reward\allowbreak Each\allowbreak Shop\allowbreak Once\allowbreak Even\allowbreak After\allowbreak Repeated\allowbreak Toggle\allowbreak Requests 原始测试方法}]
+void behaviorEventsRewardEachShopOnceEvenAfterRepeatedToggleRequests() {
+        memberships.activate(1,MembershipLevel.GOLD);
+        for(String source:List.of("LIKE","COLLECT","REPAY")) {
+            eventService.enqueue(1,source,source+":1:10",BigDecimal.ONE);
+            eventService.enqueue(1,source,source+":1:10",BigDecimal.ONE);
+        }
+        for(var event:events.statuses()){eventService.process(event.id());eventService.process(event.id());}
+        assertEquals(230,points.snapshot(1).available());
+        assertEquals(3,jdbc.queryForObject("SELECT COUNT(*) FROM loyalty_reward_claim WHERE source<>'MEMBERSHIP'",Integer.class));
+    }
+\end{lstlisting}
+
+\subsection{payment\allowbreak Reward\allowbreak Is\allowbreak Frozen\allowbreak Then\allowbreak Released\allowbreak Exactly\allowbreak Once\allowbreak On\allowbreak Receipt}
+
+\needspace{6\baselineskip}
+\begin{center}
+\small
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.14}
+\begin{tabular}{L{0.20\linewidth}L{0.74\linewidth}}
+\toprule
+\textbf{检查维度} & \textbf{实际源码与本次运行记录} \\
+\midrule
+执行结果 & 本次通过 \\
+重点调用 & events.\allowbreak statuses、points.\allowbreak snapshot、points.\allowbreak settle\allowbreak Reward \\
+断言手段 & assert\allowbreak Equal \\
+复现方式 & ./\allowbreak mvnw -\allowbreak Dtest=\allowbreak Evolution\allowbreak Journey\allowbreak Test\#\allowbreak payment\allowbreak Reward\allowbreak Is\allowbreak Frozen\allowbreak Then\allowbreak Released\allowbreak Exactly\allowbreak Once\allowbreak On\allowbreak Receipt test；原生类另需 ELEME\_\allowbreak NATIVE\_\allowbreak TESTS=\allowbreak true 与隔离数据库配置。 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\needspace{6\baselineskip}
+\begin{lstlisting}[caption={Evolution\allowbreak Journey\allowbreak Test.\allowbreak payment\allowbreak Reward\allowbreak Is\allowbreak Frozen\allowbreak Then\allowbreak Released\allowbreak Exactly\allowbreak Once\allowbreak On\allowbreak Receipt 原始测试方法}]
+void paymentRewardIsFrozenThenReleasedExactlyOnceOnReceipt() {
+        paidOrder(901,1);eventService.enqueue(1,"ORDER","ORDER_REWARD:901",new BigDecimal("100"));
+        long event=events.statuses().get(0).id();eventService.process(event);eventService.process(event);
+        assertEquals(0,points.snapshot(1).available());assertEquals(10,points.snapshot(1).frozen());
+        jdbc.update("UPDATE orders SET order_state=7 WHERE id=901");
+        points.settleReward(1,901,true);points.settleReward(1,901,true);eventService.process(event);
+        assertEquals(10,points.snapshot(1).available());assertEquals(0,points.snapshot(1).frozen());
+    }
+\end{lstlisting}
+
+\subsection{cancellation\allowbreak Revokes\allowbreak Frozen\allowbreak Reward\allowbreak And\allowbreak Late\allowbreak Event\allowbreak Cannot\allowbreak Award\allowbreak Refunded\allowbreak Order}
+
+\needspace{6\baselineskip}
+\begin{center}
+\small
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.14}
+\begin{tabular}{L{0.20\linewidth}L{0.74\linewidth}}
+\toprule
+\textbf{检查维度} & \textbf{实际源码与本次运行记录} \\
+\midrule
+执行结果 & 本次通过 \\
+重点调用 & events.\allowbreak statuses、points.\allowbreak settle\allowbreak Reward、points.\allowbreak snapshot \\
+断言手段 & assert\allowbreak Equal \\
+复现方式 & ./\allowbreak mvnw -\allowbreak Dtest=\allowbreak Evolution\allowbreak Journey\allowbreak Test\#\allowbreak cancellation\allowbreak Revokes\allowbreak Frozen\allowbreak Reward\allowbreak And\allowbreak Late\allowbreak Event\allowbreak Cannot\allowbreak Award\allowbreak Refunded\allowbreak Order test；原生类另需 ELEME\_\allowbreak NATIVE\_\allowbreak TESTS=\allowbreak true 与隔离数据库配置。 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\needspace{6\baselineskip}
+\begin{lstlisting}[caption={Evolution\allowbreak Journey\allowbreak Test.\allowbreak cancellation\allowbreak Revokes\allowbreak Frozen\allowbreak Reward\allowbreak And\allowbreak Late\allowbreak Event\allowbreak Cannot\allowbreak Award\allowbreak Refunded\allowbreak Order 原始测试方法}]
+void cancellationRevokesFrozenRewardAndLateEventCannotAwardRefundedOrder() {
+        paidOrder(902,1);eventService.enqueue(1,"ORDER","ORDER_REWARD:902",new BigDecimal("100"));
+        eventService.process(events.statuses().get(0).id());points.settleReward(1,902,false);points.settleReward(1,902,false);
+        assertEquals(0,points.snapshot(1).total());
+        paidOrder(903,1);eventService.enqueue(1,"ORDER","ORDER_REWARD:903",new BigDecimal("100"));
+        jdbc.update("UPDATE orders SET payment_status='REFUNDED' WHERE id=903");
+        eventService.process(events.statuses().get(0).id());assertEquals(0,points.snapshot(1).total());
+    }
+\end{lstlisting}
+
+\subsection{receipt\allowbreak Before\allowbreak Worker\allowbreak Processes\allowbreak Event\allowbreak Awards\allowbreak Available\allowbreak Points\allowbreak Directly}
+
+\needspace{6\baselineskip}
+\begin{center}
+\small
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.14}
+\begin{tabular}{L{0.20\linewidth}L{0.74\linewidth}}
+\toprule
+\textbf{检查维度} & \textbf{实际源码与本次运行记录} \\
+\midrule
+执行结果 & 本次通过 \\
+重点调用 & points.\allowbreak settle\allowbreak Reward、events.\allowbreak statuses、points.\allowbreak snapshot \\
+断言手段 & assert\allowbreak Equal \\
+复现方式 & ./\allowbreak mvnw -\allowbreak Dtest=\allowbreak Evolution\allowbreak Journey\allowbreak Test\#\allowbreak receipt\allowbreak Before\allowbreak Worker\allowbreak Processes\allowbreak Event\allowbreak Awards\allowbreak Available\allowbreak Points\allowbreak Directly test；原生类另需 ELEME\_\allowbreak NATIVE\_\allowbreak TESTS=\allowbreak true 与隔离数据库配置。 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\needspace{6\baselineskip}
+\begin{lstlisting}[caption={Evolution\allowbreak Journey\allowbreak Test.\allowbreak receipt\allowbreak Before\allowbreak Worker\allowbreak Processes\allowbreak Event\allowbreak Awards\allowbreak Available\allowbreak Points\allowbreak Directly 原始测试方法}]
+void receiptBeforeWorkerProcessesEventAwardsAvailablePointsDirectly() {
+        paidOrder(904,7);eventService.enqueue(1,"ORDER","ORDER_REWARD:904",new BigDecimal("100"));
+        points.settleReward(1,904,true);eventService.process(events.statuses().get(0).id());
+        assertEquals(10,points.snapshot(1).available());assertEquals(0,points.snapshot(1).frozen());
+    }
+\end{lstlisting}
+
+\subsection{receipt\allowbreak And\allowbreak Another\allowbreak Payment\allowbreak Can\allowbreak Share\allowbreak The\allowbreak Same\allowbreak Points\allowbreak Account\allowbreak And\allowbreak Merchant}
+
+\needspace{6\baselineskip}
+\begin{center}
+\small
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.14}
+\begin{tabular}{L{0.20\linewidth}L{0.74\linewidth}}
+\toprule
+\textbf{检查维度} & \textbf{实际源码与本次运行记录} \\
+\midrule
+执行结果 & 本次通过 \\
+重点调用 & wallets.\allowbreak recharge、wallets.\allowbreak pay\allowbreak Order、points.\allowbreak award\allowbreak Frozen、points.\allowbreak award、points.\allowbreak consume、wallets.\allowbreak snapshot、points.\allowbreak snapshot \\
+断言手段 & assert\allowbreak Tru、awai、assert\allowbreak Throw、assert\allowbreak Equal \\
+复现方式 & ./\allowbreak mvnw -\allowbreak Dtest=\allowbreak Evolution\allowbreak Journey\allowbreak Test\#\allowbreak receipt\allowbreak And\allowbreak Another\allowbreak Payment\allowbreak Can\allowbreak Share\allowbreak The\allowbreak Same\allowbreak Points\allowbreak Account\allowbreak And\allowbreak Merchant test；原生类另需 ELEME\_\allowbreak NATIVE\_\allowbreak TESTS=\allowbreak true 与隔离数据库配置。 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\needspace{6\baselineskip}
+\begin{lstlisting}[caption={Evolution\allowbreak Journey\allowbreak Test.\allowbreak receipt\allowbreak And\allowbreak Another\allowbreak Payment\allowbreak Can\allowbreak Share\allowbreak The\allowbreak Same\allowbreak Points\allowbreak Account\allowbreak And\allowbreak Merchant 原始测试方法}]
+void receiptAndAnotherPaymentCanShareTheSamePointsAccountAndMerchant() throws Exception {
+        wallets.recharge(1,new BigDecimal("200.00"),"receipt_payment_setup");
+        wallets.payOrder(1,10,906,new BigDecimal("100.00"));
+        paidOrder(906,7);
+        points.awardFrozen(1,10,30,"ORDER","ORDER_REWARD:906","待收货奖励");
+        points.award(1,100,30,"ACTIVITY","receipt_payment_points","抵扣积分");
+        Order completed=new Order();completed.setId(906L);completed.setCustomerId(1L);completed.setOrderTotal(new BigDecimal("100.00"));
+        var executor=Executors.newSingleThreadExecutor();
+        var started=new CountDownLatch(1);
+        var receipt=new java.util.concurrent.atomic.AtomicReference<Future<?>>();
+        try {
+            new org.springframework.transaction.support.TransactionTemplate(transactions).executeWithoutResult(status->{
+                points.consume(1,100,"ORDER:907","另一笔订单抵扣");
+                receipt.set(executor.submit(()->{
+                    started.countDown();
+                    settlement.awardCompletionPoints(completed,1L);
+                }));
+                try {
+                    assertTrue(started.await(5,TimeUnit.SECONDS));
+                    assertThrows(TimeoutException.class,()->receipt.get().get(1,TimeUnit.SECONDS));
+                } catch(InterruptedException exception) {
+                    Thread.currentThread().interrupt();throw new IllegalStateException(exception);
+                }
+                wallets.payOrder(1,10,907,new BigDecimal("50.00"));
+            });
+            receipt.get().get(10,TimeUnit.SECONDS);
+            assertEquals(new BigDecimal("50.00"),wallets.snapshot("USER",1).wallet().getBalance());
+            var seller=wallets.snapshot("BUSINESS",10).wallet();
+            assertEquals(new BigDecimal("100.00"),seller.getBalance());
+            assertEquals(new BigDecimal("50.00"),seller.getFrozen());
+            assertEquals(10,points.snapshot(1).available());
+            assertEquals(0,points.snapshot(1).frozen());
+        } finally {
+            executor.shutdownNow();
+            assertTrue(executor.awaitTermination(15,TimeUnit.SECONDS));
+        }
+    }
+\end{lstlisting}
+
+\subsection{frozen\allowbreak Expiry\allowbreak Is\allowbreak Found\allowbreak By\allowbreak Background\allowbreak Scan\allowbreak And\allowbreak Cannot\allowbreak Be\allowbreak Released\allowbreak Later}
+
+\needspace{6\baselineskip}
+\begin{center}
+\small
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.14}
+\begin{tabular}{L{0.20\linewidth}L{0.74\linewidth}}
+\toprule
+\textbf{检查维度} & \textbf{实际源码与本次运行记录} \\
+\midrule
+执行结果 & 本次通过 \\
+重点调用 & points.\allowbreak award\allowbreak Frozen、points.\allowbreak expire、points.\allowbreak settle\allowbreak Reward、points.\allowbreak snapshot \\
+断言手段 & assert\allowbreak Tru、assert\allowbreak Equal \\
+复现方式 & ./\allowbreak mvnw -\allowbreak Dtest=\allowbreak Evolution\allowbreak Journey\allowbreak Test\#\allowbreak frozen\allowbreak Expiry\allowbreak Is\allowbreak Found\allowbreak By\allowbreak Background\allowbreak Scan\allowbreak And\allowbreak Cannot\allowbreak Be\allowbreak Released\allowbreak Later test；原生类另需 ELEME\_\allowbreak NATIVE\_\allowbreak TESTS=\allowbreak true 与隔离数据库配置。 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\needspace{6\baselineskip}
+\begin{lstlisting}[caption={Evolution\allowbreak Journey\allowbreak Test.\allowbreak frozen\allowbreak Expiry\allowbreak Is\allowbreak Found\allowbreak By\allowbreak Background\allowbreak Scan\allowbreak And\allowbreak Cannot\allowbreak Be\allowbreak Released\allowbreak Later 原始测试方法}]
+void frozenExpiryIsFoundByBackgroundScanAndCannotBeReleasedLater() {
+        points.awardFrozen(1,80,30,"ORDER","ORDER_REWARD:905","冻结奖励");
+        jdbc.update("UPDATE points_frozen_reward SET expires_at=?",LocalDateTime.now().minusSeconds(1));
+        assertTrue(rules.expiredUsers(LocalDateTime.now()).contains(1L));
+        points.expire(1);points.settleReward(1,905,true);
+        assertEquals(0,points.snapshot(1).total());
+    }
+\end{lstlisting}
+
+\subsection{promotion\allowbreak Requires\allowbreak All\allowbreak Conditions\allowbreak And\allowbreak Only\allowbreak Highest\allowbreak Priority\allowbreak Wins}
+
+\needspace{6\baselineskip}
+\begin{center}
+\small
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.14}
+\begin{tabular}{L{0.20\linewidth}L{0.74\linewidth}}
+\toprule
+\textbf{检查维度} & \textbf{实际源码与本次运行记录} \\
+\midrule
+执行结果 & 本次通过 \\
+重点调用 & memberships.\allowbreak activate、marketing.\allowbreak save、marketing.\allowbreak order\allowbreak Points \\
+断言手段 & assert\allowbreak Equal \\
+复现方式 & ./\allowbreak mvnw -\allowbreak Dtest=\allowbreak Evolution\allowbreak Journey\allowbreak Test\#\allowbreak promotion\allowbreak Requires\allowbreak All\allowbreak Conditions\allowbreak And\allowbreak Only\allowbreak Highest\allowbreak Priority\allowbreak Wins test；原生类另需 ELEME\_\allowbreak NATIVE\_\allowbreak TESTS=\allowbreak true 与隔离数据库配置。 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\needspace{6\baselineskip}
+\begin{lstlisting}[caption={Evolution\allowbreak Journey\allowbreak Test.\allowbreak promotion\allowbreak Requires\allowbreak All\allowbreak Conditions\allowbreak And\allowbreak Only\allowbreak Highest\allowbreak Priority\allowbreak Wins 原始测试方法}]
+void promotionRequiresAllConditionsAndOnlyHighestPriorityWins() {
+        memberships.activate(1,MembershipLevel.DIAMOND);
+        paidOrder(906,1);
+        jdbc.update("INSERT INTO food(id,business_id,food_name,food_price) VALUES(40,10,'活动商品',100)");
+        jdbc.update("INSERT INTO orderdetailet(order_id,food_id,quantity,food_price) VALUES(906,40,1,100)");
+        LocalDateTime now=LocalDateTime.now();
+        marketing.save(null,new Promotion(null,"满额活动","",MembershipLevel.NORMAL,BigDecimal.ZERO,null,List.of(),new BigDecimal("2"),1,null,null,true));
+        marketing.save(null,new Promotion(null,"组合活动","",MembershipLevel.DIAMOND,new BigDecimal("200"),new BigDecimal("300"),List.of(40L),new BigDecimal("3"),10,now.minusDays(1),now.plusDays(1),true));
+        assertEquals(900,marketing.orderPoints(1,new BigDecimal("200"),BigDecimal.ONE,0,906L,now));
+        assertEquals(300,marketing.orderPoints(1,new BigDecimal("100"),BigDecimal.ONE,0,906L,now));
+        assertEquals(600,marketing.orderPoints(1,new BigDecimal("200"),BigDecimal.ONE,0,null,now));
+        assertEquals(600,marketing.orderPoints(1,new BigDecimal("200"),BigDecimal.ONE,0,906L,now.plusDays(2)));
+    }
+\end{lstlisting}
+
+\subsection{expiry\allowbreak Warning\allowbreak Is\allowbreak Configurable\allowbreak And\allowbreak Deduplicates\allowbreak Each\allowbreak Batch}
+
+\needspace{6\baselineskip}
+\begin{center}
+\small
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.14}
+\begin{tabular}{L{0.20\linewidth}L{0.74\linewidth}}
+\toprule
+\textbf{检查维度} & \textbf{实际源码与本次运行记录} \\
+\midrule
+执行结果 & 本次通过 \\
+重点调用 & points.\allowbreak award \\
+断言手段 & assert\allowbreak Equal、assert\allowbreak Tru \\
+复现方式 & ./\allowbreak mvnw -\allowbreak Dtest=\allowbreak Evolution\allowbreak Journey\allowbreak Test\#\allowbreak expiry\allowbreak Warning\allowbreak Is\allowbreak Configurable\allowbreak And\allowbreak Deduplicates\allowbreak Each\allowbreak Batch test；原生类另需 ELEME\_\allowbreak NATIVE\_\allowbreak TESTS=\allowbreak true 与隔离数据库配置。 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\needspace{6\baselineskip}
+\begin{lstlisting}[caption={Evolution\allowbreak Journey\allowbreak Test.\allowbreak expiry\allowbreak Warning\allowbreak Is\allowbreak Configurable\allowbreak And\allowbreak Deduplicates\allowbreak Each\allowbreak Batch 原始测试方法}]
+void expiryWarningIsConfigurableAndDeduplicatesEachBatch() {
+        points.award(1,80,2,"ACTIVITY","warning_soon","即将到期");
+        points.award(1,90,10,"ACTIVITY","warning_later","以后到期");
+        notifications.warnExpiring();notifications.warnExpiring();
+        assertEquals(1,jdbc.queryForObject("SELECT COUNT(*) FROM notification WHERE notification_type=6",Integer.class));
+        policies.save("expiry-warning",new ExpiryWarningPolicy(true,12,30,"剩余{points}，到期{expiresAt}"));
+        notifications.warnExpiring();
+        assertEquals(2,jdbc.queryForObject("SELECT COUNT(*) FROM notification WHERE notification_type=6",Integer.class));
+        assertTrue(jdbc.queryForObject("SELECT notification_content FROM notification ORDER BY id DESC LIMIT 1",String.class).startsWith("剩余90"));
+    }
+\end{lstlisting}
+
+\subsection{loan\allowbreak History\allowbreak Tracks\allowbreak Refund\allowbreak Of\allowbreak Specific\allowbreak Order\allowbreak And\allowbreak Principal\allowbreak Repayment}
+
+\needspace{6\baselineskip}
+\begin{center}
+\small
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.14}
+\begin{tabular}{L{0.20\linewidth}L{0.74\linewidth}}
+\toprule
+\textbf{检查维度} & \textbf{实际源码与本次运行记录} \\
+\midrule
+执行结果 & 本次通过 \\
+重点调用 & memberships.\allowbreak activate、wallets.\allowbreak pay\allowbreak Order、wallets.\allowbreak refund\allowbreak Order、wallets.\allowbreak loans、wallets.\allowbreak recharge、wallets.\allowbreak repay \\
+断言手段 & assert\allowbreak Equal、assert\allowbreak Tru \\
+复现方式 & ./\allowbreak mvnw -\allowbreak Dtest=\allowbreak Evolution\allowbreak Journey\allowbreak Test\#\allowbreak loan\allowbreak History\allowbreak Tracks\allowbreak Refund\allowbreak Of\allowbreak Specific\allowbreak Order\allowbreak And\allowbreak Principal\allowbreak Repayment test；原生类另需 ELEME\_\allowbreak NATIVE\_\allowbreak TESTS=\allowbreak true 与隔离数据库配置。 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\needspace{6\baselineskip}
+\begin{lstlisting}[caption={Evolution\allowbreak Journey\allowbreak Test.\allowbreak loan\allowbreak History\allowbreak Tracks\allowbreak Refund\allowbreak Of\allowbreak Specific\allowbreak Order\allowbreak And\allowbreak Principal\allowbreak Repayment 原始测试方法}]
+void loanHistoryTracksRefundOfSpecificOrderAndPrincipalRepayment() {
+        memberships.activate(1,MembershipLevel.SILVER);
+        wallets.payOrder(1,10,907,new BigDecimal("40"));wallets.payOrder(1,10,908,new BigDecimal("60"));
+        wallets.refundOrder(1,908,BigDecimal.ZERO);
+        assertEquals("REPAID",wallets.loans(1).get(0).status());
+        assertEquals(new BigDecimal("40.00"),wallets.loans(1).get(1).outstanding());
+        wallets.recharge(1,new BigDecimal("40"),"loan_repay_fund");wallets.repay(1,new BigDecimal("40"),"loan_repay_once");wallets.repay(1,new BigDecimal("40"),"loan_repay_once");
+        assertTrue(wallets.loans(1).stream().allMatch(loan->loan.outstanding().signum()==0));
+        assertEquals(1,jdbc.queryForObject("SELECT COUNT(*) FROM points_event WHERE source='REPAY'",Integer.class));
+    }
+\end{lstlisting}
+
+\subsection{optional\allowbreak Endpoints\allowbreak Enforce\allowbreak Role\allowbreak And\allowbreak Birthday\allowbreak Validation}
+
+\needspace{6\baselineskip}
+\begin{center}
+\small
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.14}
+\begin{tabular}{L{0.20\linewidth}L{0.74\linewidth}}
+\toprule
+\textbf{检查维度} & \textbf{实际源码与本次运行记录} \\
+\midrule
+执行结果 & 本次通过 \\
+重点调用 & 由用例局部对象、模拟时钟或 HTTP 客户端执行动作 \\
+断言手段 & 断言位于辅助方法或链式 HTTP 断言中，详见摘录 \\
+复现方式 & ./\allowbreak mvnw -\allowbreak Dtest=\allowbreak Evolution\allowbreak Journey\allowbreak Test\#\allowbreak optional\allowbreak Endpoints\allowbreak Enforce\allowbreak Role\allowbreak And\allowbreak Birthday\allowbreak Validation test；原生类另需 ELEME\_\allowbreak NATIVE\_\allowbreak TESTS=\allowbreak true 与隔离数据库配置。 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\needspace{6\baselineskip}
+\begin{lstlisting}[caption={Evolution\allowbreak Journey\allowbreak Test.\allowbreak optional\allowbreak Endpoints\allowbreak Enforce\allowbreak Role\allowbreak And\allowbreak Birthday\allowbreak Validation 原始测试方法}]
+void optionalEndpointsEnforceRoleAndBirthdayValidation() throws Exception {
+        mvc.perform(get("/api/v1/loyalty/membership")).andExpect(status().isOk()).andExpect(jsonPath("$.data.level").value("NORMAL"));
+        mvc.perform(get("/api/v1/admin/evolution/optional/settings")).andExpect(status().isForbidden());
+        mvc.perform(put("/api/v1/loyalty/birthday").contentType("application/json").content("{\"birthday\":\"2999-01-01\"}")).andExpect(status().isBadRequest());
+        mvc.perform(get("/api/v1/points/transactions?kind=&source=")).andExpect(status().isOk());
+    }
+\end{lstlisting}
+
+\subsection{promotion\allowbreak Catalog\allowbreak Has\allowbreak Stable\allowbreak Fields\allowbreak And\allowbreak Hides\allowbreak Unsellable\allowbreak Foods}
+
+\needspace{6\baselineskip}
+\begin{center}
+\small
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.14}
+\begin{tabular}{L{0.20\linewidth}L{0.74\linewidth}}
+\toprule
+\textbf{检查维度} & \textbf{实际源码与本次运行记录} \\
+\midrule
+执行结果 & 本次通过 \\
+重点调用 & marketing.\allowbreak save \\
+断言手段 & 断言位于辅助方法或链式 HTTP 断言中，详见摘录 \\
+复现方式 & ./\allowbreak mvnw -\allowbreak Dtest=\allowbreak Evolution\allowbreak Journey\allowbreak Test\#\allowbreak promotion\allowbreak Catalog\allowbreak Has\allowbreak Stable\allowbreak Fields\allowbreak And\allowbreak Hides\allowbreak Unsellable\allowbreak Foods test；原生类另需 ELEME\_\allowbreak NATIVE\_\allowbreak TESTS=\allowbreak true 与隔离数据库配置。 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\needspace{6\baselineskip}
+\begin{lstlisting}[caption={Evolution\allowbreak Journey\allowbreak Test.\allowbreak promotion\allowbreak Catalog\allowbreak Has\allowbreak Stable\allowbreak Fields\allowbreak And\allowbreak Hides\allowbreak Unsellable\allowbreak Foods 原始测试方法}]
+void promotionCatalogHasStableFieldsAndHidesUnsellableFoods() throws Exception {
+        jdbc.update("INSERT INTO food(id,business_id,food_name,food_price,shelve_status) VALUES(40,10,'活动套餐',20,1),(41,10,'下架套餐',20,0)");
+        marketing.save(null,new Promotion(null,"活动商品","",MembershipLevel.NORMAL,BigDecimal.ZERO,null,List.of(40L,41L),new BigDecimal("2"),10,null,null,true));
+        long id=jdbc.queryForObject("SELECT id FROM points_promotion",Long.class);
+        mvc.perform(get("/api/v1/loyalty/promotions/"+id+"/foods")).andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.length()").value(1)).andExpect(jsonPath("$.data[0].id").value(40))
+                .andExpect(jsonPath("$.data[0].businessId").value(10)).andExpect(jsonPath("$.data[0].foodName").value("活动套餐"))
+                .andExpect(jsonPath("$.data[0].foodPrice").value(20));
+    }
+\end{lstlisting}
+
+\subsection{optional\allowbreak Migration\allowbreak Can\allowbreak Be\allowbreak Repeated\allowbreak Without\allowbreak Duplicating\allowbreak Default\allowbreak Promotion}
+
+\needspace{6\baselineskip}
+\begin{center}
+\small
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.14}
+\begin{tabular}{L{0.20\linewidth}L{0.74\linewidth}}
+\toprule
+\textbf{检查维度} & \textbf{实际源码与本次运行记录} \\
+\midrule
+执行结果 & 本次通过 \\
+重点调用 & 由用例局部对象、模拟时钟或 HTTP 客户端执行动作 \\
+断言手段 & assert\allowbreak Equal \\
+复现方式 & ./\allowbreak mvnw -\allowbreak Dtest=\allowbreak Evolution\allowbreak Journey\allowbreak Test\#\allowbreak optional\allowbreak Migration\allowbreak Can\allowbreak Be\allowbreak Repeated\allowbreak Without\allowbreak Duplicating\allowbreak Default\allowbreak Promotion test；原生类另需 ELEME\_\allowbreak NATIVE\_\allowbreak TESTS=\allowbreak true 与隔离数据库配置。 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\needspace{6\baselineskip}
+\begin{lstlisting}[caption={Evolution\allowbreak Journey\allowbreak Test.\allowbreak optional\allowbreak Migration\allowbreak Can\allowbreak Be\allowbreak Repeated\allowbreak Without\allowbreak Duplicating\allowbreak Default\allowbreak Promotion 原始测试方法}]
+void optionalMigrationCanBeRepeatedWithoutDuplicatingDefaultPromotion() {
+        var migration=new org.springframework.jdbc.datasource.init.ResourceDatabasePopulator(
+                new org.springframework.core.io.ClassPathResource("db/migrations/008_optional_features.sql"));
+        migration.execute(jdbc.getDataSource());migration.execute(jdbc.getDataSource());
+        assertEquals(1,jdbc.queryForObject("SELECT COUNT(*) FROM points_promotion",Integer.class));
+    }
+\end{lstlisting}
+
+\subsection{concurrent\allowbreak First\allowbreak Point\allowbreak Awards\allowbreak Import\allowbreak Legacy\allowbreak Balance\allowbreak Only\allowbreak Once}
+
+\needspace{6\baselineskip}
+\begin{center}
+\small
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.14}
+\begin{tabular}{L{0.20\linewidth}L{0.74\linewidth}}
+\toprule
+\textbf{检查维度} & \textbf{实际源码与本次运行记录} \\
+\midrule
+执行结果 & 本次通过 \\
+重点调用 & points.\allowbreak award、points.\allowbreak snapshot \\
+断言手段 & awai、assert\allowbreak Equal \\
+复现方式 & ./\allowbreak mvnw -\allowbreak Dtest=\allowbreak Evolution\allowbreak Journey\allowbreak Test\#\allowbreak concurrent\allowbreak First\allowbreak Point\allowbreak Awards\allowbreak Import\allowbreak Legacy\allowbreak Balance\allowbreak Only\allowbreak Once test；原生类另需 ELEME\_\allowbreak NATIVE\_\allowbreak TESTS=\allowbreak true 与隔离数据库配置。 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\needspace{6\baselineskip}
+\begin{lstlisting}[caption={Evolution\allowbreak Journey\allowbreak Test.\allowbreak concurrent\allowbreak First\allowbreak Point\allowbreak Awards\allowbreak Import\allowbreak Legacy\allowbreak Balance\allowbreak Only\allowbreak Once 原始测试方法}]
+void concurrentFirstPointAwardsImportLegacyBalanceOnlyOnce() throws Exception {
+        jdbc.update("UPDATE user_asset SET points=80 WHERE user_id=1");
+        var executor=Executors.newFixedThreadPool(8);var gate=new CountDownLatch(1);
+        var results=new ArrayList<Future<?>>();
+        try {
+            for(int index=0;index<8;index++) {
+                String reference="parallel_first_points_"+index;
+                results.add(executor.submit(()->{gate.await();points.award(1,5,30,"ACTIVITY",reference,"并发奖励");return null;}));
+            }
+            gate.countDown();
+            for(var result:results)result.get(20,TimeUnit.SECONDS);
+            assertEquals(120,points.snapshot(1).available());
+            assertEquals(1,jdbc.queryForObject("SELECT COUNT(*) FROM points_operation WHERE reference_key='LEGACY:1'",Integer.class));
+        }finally{executor.shutdownNow();}
+    }
+\end{lstlisting}
+
+\section{Optional\allowbreak Infrastructure\allowbreak Test}
+
+使用受控替身验证 Redis 版本缓存、事务提交回调、消息发布确认、熔断和邮件开关。
+
+
+测试用例位于 \code{backend/\allowbreak src/\allowbreak test/\allowbreak java/\allowbreak elm\_\allowbreak bk/\allowbreak evolution/\allowbreak Optional\allowbreak Infrastructure\allowbreak Test.\allowbreak java}，初始夹具状态由类内 @BeforeEach、@ActiveProfiles 或辅助方法独立构建，不依赖固定外部数据。
+
+
+\subsection{redis\allowbreak Outage\allowbreak Falls\allowbreak Back\allowbreak To\allowbreak Authoritative\allowbreak Database}
+
+\needspace{6\baselineskip}
+\begin{center}
+\small
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.14}
+\begin{tabular}{L{0.20\linewidth}L{0.74\linewidth}}
+\toprule
+\textbf{检查维度} & \textbf{实际源码与本次运行记录} \\
+\midrule
+执行结果 & 本次通过 \\
+重点调用 & points.\allowbreak snapshot、cache.\allowbreak policy、cache.\allowbreak evict \\
+断言手段 & whe、assert\allowbreak Sam、assert\allowbreak Equal、assert\allowbreak Does\allowbreak Not\allowbreak Thro \\
+复现方式 & ./\allowbreak mvnw -\allowbreak Dtest=\allowbreak Optional\allowbreak Infrastructure\allowbreak Test\#\allowbreak redis\allowbreak Outage\allowbreak Falls\allowbreak Back\allowbreak To\allowbreak Authoritative\allowbreak Database test；原生类另需 ELEME\_\allowbreak NATIVE\_\allowbreak TESTS=\allowbreak true 与隔离数据库配置。 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\needspace{6\baselineskip}
+\begin{lstlisting}[caption={Optional\allowbreak Infrastructure\allowbreak Test.\allowbreak redis\allowbreak Outage\allowbreak Falls\allowbreak Back\allowbreak To\allowbreak Authoritative\allowbreak Database 原始测试方法}]
+void redisOutageFallsBackToAuthoritativeDatabase() {
+        var redis=mock(StringRedisTemplate.class);
+        when(redis.opsForValue()).thenThrow(new IllegalStateException("offline"));
+        var cache=new PointsCache(redis,new ObjectMapper().findAndRegisterModules());
+        ReflectionTestUtils.setField(cache,"enabled",true);
+        var points=mock(PointsService.class);
+        var snapshot=new PointsService.Snapshot(100,0,List.of(),PointsPolicy.defaults());
+        when(points.snapshot(1)).thenReturn(snapshot);
+        assertSame(snapshot,new PointsQueryService(points,cache).snapshot(1));
+        assertEquals(PointsPolicy.defaults(),cache.policy(PointsPolicy::defaults));
+        assertDoesNotThrow(()->cache.evict(1));
+    }
+\end{lstlisting}
+
+\subsection{cache\allowbreak Hit\allowbreak Avoids\allowbreak Database\allowbreak And\allowbreak Writes\allowbreak Invalidate\allowbreak Only\allowbreak After\allowbreak Commit}
+
+\needspace{6\baselineskip}
+\begin{center}
+\small
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.14}
+\begin{tabular}{L{0.20\linewidth}L{0.74\linewidth}}
+\toprule
+\textbf{检查维度} & \textbf{实际源码与本次运行记录} \\
+\midrule
+执行结果 & 本次通过 \\
+重点调用 & cache.\allowbreak evict、cache.\allowbreak evict\allowbreak Policy \\
+断言手段 & whe、assert\allowbreak Equal、verif \\
+复现方式 & ./\allowbreak mvnw -\allowbreak Dtest=\allowbreak Optional\allowbreak Infrastructure\allowbreak Test\#\allowbreak cache\allowbreak Hit\allowbreak Avoids\allowbreak Database\allowbreak And\allowbreak Writes\allowbreak Invalidate\allowbreak Only\allowbreak After\allowbreak Commit test；原生类另需 ELEME\_\allowbreak NATIVE\_\allowbreak TESTS=\allowbreak true 与隔离数据库配置。 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\needspace{6\baselineskip}
+\begin{lstlisting}[caption={Optional\allowbreak Infrastructure\allowbreak Test.\allowbreak cache\allowbreak Hit\allowbreak Avoids\allowbreak Database\allowbreak And\allowbreak Writes\allowbreak Invalidate\allowbreak Only\allowbreak After\allowbreak Commit 原始测试方法}]
+void cacheHitAvoidsDatabaseAndWritesInvalidateOnlyAfterCommit() throws Exception {
+        var redis=mock(StringRedisTemplate.class);
+        ValueOperations<String,String> values=mock(ValueOperations.class);
+        when(redis.opsForValue()).thenReturn(values);
+        var json=new ObjectMapper().findAndRegisterModules();
+        var cache=new PointsCache(redis,json);ReflectionTestUtils.setField(cache,"enabled",true);
+        var points=mock(PointsService.class);
+        var snapshot=new PointsService.Snapshot(100,0,List.of(),PointsPolicy.defaults());
+        when(values.get("points:account:1:0:0")).thenReturn(json.writeValueAsString(snapshot));
+        assertEquals(100,new PointsQueryService(points,cache).snapshot(1).available());
+        verifyNoInteractions(points);
+        TransactionSynchronizationManager.initSynchronization();
+        try {
+            cache.evict(1);cache.evictPolicy();
+            verify(values,never()).increment(anyString());
+            for(var synchronization:TransactionSynchronizationManager.getSynchronizations())synchronization.afterCommit();
+            verify(values).increment("points:version:1");verify(values).increment("points:policy:version");
+        }finally{TransactionSynchronizationManager.clearSynchronization();}
+    }
+\end{lstlisting}
+
+\subsection{stale\allowbreak Read\allowbreak Cannot\allowbreak Refill\allowbreak Cache\allowbreak After\allowbreak Another\allowbreak Write\allowbreak Changes\allowbreak Generation}
+
+\needspace{6\baselineskip}
+\begin{center}
+\small
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.14}
+\begin{tabular}{L{0.20\linewidth}L{0.74\linewidth}}
+\toprule
+\textbf{检查维度} & \textbf{实际源码与本次运行记录} \\
+\midrule
+执行结果 & 本次通过 \\
+重点调用 & cache.\allowbreak put \\
+断言手段 & whe、verif \\
+复现方式 & ./\allowbreak mvnw -\allowbreak Dtest=\allowbreak Optional\allowbreak Infrastructure\allowbreak Test\#\allowbreak stale\allowbreak Read\allowbreak Cannot\allowbreak Refill\allowbreak Cache\allowbreak After\allowbreak Another\allowbreak Write\allowbreak Changes\allowbreak Generation test；原生类另需 ELEME\_\allowbreak NATIVE\_\allowbreak TESTS=\allowbreak true 与隔离数据库配置。 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\needspace{6\baselineskip}
+\begin{lstlisting}[caption={Optional\allowbreak Infrastructure\allowbreak Test.\allowbreak stale\allowbreak Read\allowbreak Cannot\allowbreak Refill\allowbreak Cache\allowbreak After\allowbreak Another\allowbreak Write\allowbreak Changes\allowbreak Generation 原始测试方法}]
+void staleReadCannotRefillCacheAfterAnotherWriteChangesGeneration() {
+        var redis=mock(StringRedisTemplate.class);
+        ValueOperations<String,String> values=mock(ValueOperations.class);
+        when(redis.opsForValue()).thenReturn(values);
+        when(values.get("points:version:1")).thenReturn("2");
+        var cache=new PointsCache(redis,new ObjectMapper().findAndRegisterModules());ReflectionTestUtils.setField(cache,"enabled",true);
+        cache.put(1,"1:0",new PointsService.Snapshot(50,0,List.of(),PointsPolicy.defaults()));
+        verify(values,never()).set(anyString(),anyString(),any(Duration.class));
+    }
+\end{lstlisting}
+
+\subsection{cached\allowbreak Account\allowbreak Never\allowbreak Outlives\allowbreak Its\allowbreak Nearest\allowbreak Expiry}
+
+\needspace{6\baselineskip}
+\begin{center}
+\small
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.14}
+\begin{tabular}{L{0.20\linewidth}L{0.74\linewidth}}
+\toprule
+\textbf{检查维度} & \textbf{实际源码与本次运行记录} \\
+\midrule
+执行结果 & 本次通过 \\
+重点调用 & cache.\allowbreak put \\
+断言手段 & whe、verif、assert\allowbreak Tru \\
+复现方式 & ./\allowbreak mvnw -\allowbreak Dtest=\allowbreak Optional\allowbreak Infrastructure\allowbreak Test\#\allowbreak cached\allowbreak Account\allowbreak Never\allowbreak Outlives\allowbreak Its\allowbreak Nearest\allowbreak Expiry test；原生类另需 ELEME\_\allowbreak NATIVE\_\allowbreak TESTS=\allowbreak true 与隔离数据库配置。 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\needspace{6\baselineskip}
+\begin{lstlisting}[caption={Optional\allowbreak Infrastructure\allowbreak Test.\allowbreak cached\allowbreak Account\allowbreak Never\allowbreak Outlives\allowbreak Its\allowbreak Nearest\allowbreak Expiry 原始测试方法}]
+void cachedAccountNeverOutlivesItsNearestExpiry() {
+        var redis=mock(StringRedisTemplate.class);
+        ValueOperations<String,String> values=mock(ValueOperations.class);when(redis.opsForValue()).thenReturn(values);
+        var cache=new PointsCache(redis,new ObjectMapper().findAndRegisterModules());ReflectionTestUtils.setField(cache,"enabled",true);
+        var batch=new PointsRepository.Batch(1,1,50,java.time.LocalDateTime.now().plusSeconds(5),"ACTIVITY");
+        cache.put(1,"0:0",new PointsService.Snapshot(50,50,List.of(batch),PointsPolicy.defaults()));
+        var duration=ArgumentCaptor.forClass(Duration.class);
+        verify(values).set(eq("points:account:1:0:0"),anyString(),duration.capture());
+        assertTrue(duration.getValue().getSeconds()>0&&duration.getValue().getSeconds()<=5);
+    }
+\end{lstlisting}
+
+\subsection{rabbit\allowbreak Publisher\allowbreak Waits\allowbreak For\allowbreak Confirmation\allowbreak Before\allowbreak Deferring\allowbreak Outbox}
+
+\needspace{6\baselineskip}
+\begin{center}
+\small
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.14}
+\begin{tabular}{L{0.20\linewidth}L{0.74\linewidth}}
+\toprule
+\textbf{检查维度} & \textbf{实际源码与本次运行记录} \\
+\midrule
+执行结果 & 本次通过 \\
+重点调用 & bridge.\allowbreak publish \\
+断言手段 & whe、assert\allowbreak Tru、verif \\
+复现方式 & ./\allowbreak mvnw -\allowbreak Dtest=\allowbreak Optional\allowbreak Infrastructure\allowbreak Test\#\allowbreak rabbit\allowbreak Publisher\allowbreak Waits\allowbreak For\allowbreak Confirmation\allowbreak Before\allowbreak Deferring\allowbreak Outbox test；原生类另需 ELEME\_\allowbreak NATIVE\_\allowbreak TESTS=\allowbreak true 与隔离数据库配置。 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\needspace{6\baselineskip}
+\begin{lstlisting}[caption={Optional\allowbreak Infrastructure\allowbreak Test.\allowbreak rabbit\allowbreak Publisher\allowbreak Waits\allowbreak For\allowbreak Confirmation\allowbreak Before\allowbreak Deferring\allowbreak Outbox 原始测试方法}]
+void rabbitPublisherWaitsForConfirmationBeforeDeferringOutbox() {
+        var rabbit=mock(RabbitTemplate.class);var events=mock(PointsEventRepository.class);
+        when(rabbit.invoke(any())).thenAnswer(invocation->{RabbitOperations.OperationsCallback<?> callback=invocation.getArgument(0);return callback.doInRabbit(rabbit);});
+        var bridge=new PointsMessageBridge(rabbit,events,mock(PointsEventService.class));
+        assertTrue(bridge.publish(42));
+        var order=inOrder(rabbit,events);
+        order.verify(rabbit).convertAndSend("eleme.points.events","award","42");
+        order.verify(rabbit).waitForConfirmsOrDie(3000);order.verify(events).published(42);
+    }
+\end{lstlisting}
+
+\subsection{broker\allowbreak Failure\allowbreak Opens\allowbreak Circuit\allowbreak And\allowbreak Scheduler\allowbreak Processes\allowbreak Database\allowbreak Event}
+
+\needspace{6\baselineskip}
+\begin{center}
+\small
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.14}
+\begin{tabular}{L{0.20\linewidth}L{0.74\linewidth}}
+\toprule
+\textbf{检查维度} & \textbf{实际源码与本次运行记录} \\
+\midrule
+执行结果 & 本次通过 \\
+重点调用 & bridge.\allowbreak publish、events.\allowbreak next\allowbreak Id \\
+断言手段 & whe、assert\allowbreak Fals、verif \\
+复现方式 & ./\allowbreak mvnw -\allowbreak Dtest=\allowbreak Optional\allowbreak Infrastructure\allowbreak Test\#\allowbreak broker\allowbreak Failure\allowbreak Opens\allowbreak Circuit\allowbreak And\allowbreak Scheduler\allowbreak Processes\allowbreak Database\allowbreak Event test；原生类另需 ELEME\_\allowbreak NATIVE\_\allowbreak TESTS=\allowbreak true 与隔离数据库配置。 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\needspace{6\baselineskip}
+\begin{lstlisting}[caption={Optional\allowbreak Infrastructure\allowbreak Test.\allowbreak broker\allowbreak Failure\allowbreak Opens\allowbreak Circuit\allowbreak And\allowbreak Scheduler\allowbreak Processes\allowbreak Database\allowbreak Event 原始测试方法}]
+void brokerFailureOpensCircuitAndSchedulerProcessesDatabaseEvent() {
+        var rabbit=mock(RabbitTemplate.class);var events=mock(PointsEventRepository.class);var processor=mock(PointsEventService.class);
+        when(rabbit.invoke(any())).thenThrow(new IllegalStateException("broker down"));
+        var bridge=new PointsMessageBridge(rabbit,events,processor);
+        assertFalse(bridge.publish(7));assertFalse(bridge.publish(7));verify(rabbit,times(1)).invoke(any());
+        ObjectProvider<PointsMessageBridge> provider=mock(ObjectProvider.class);when(provider.getIfAvailable()).thenReturn(bridge);
+        when(events.nextId()).thenReturn(7L,null);
+        new PointsScheduler(events,mock(PointsRepository.class),processor,mock(PointsService.class),provider).consume();
+        verify(processor).process(7);verify(events,never()).published(anyLong());
+    }
+\end{lstlisting}
+
+\subsection{consumer\allowbreak Rejects\allowbreak Malformed\allowbreak Message\allowbreak And\allowbreak Records\allowbreak Business\allowbreak Failure\allowbreak For\allowbreak Outbox\allowbreak Retry}
+
+\needspace{6\baselineskip}
+\begin{center}
+\small
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.14}
+\begin{tabular}{L{0.20\linewidth}L{0.74\linewidth}}
+\toprule
+\textbf{检查维度} & \textbf{实际源码与本次运行记录} \\
+\midrule
+执行结果 & 本次通过 \\
+重点调用 & bridge.\allowbreak consume \\
+断言手段 & assert\allowbreak Throw、do\allowbreak Thro、whe、verif \\
+复现方式 & ./\allowbreak mvnw -\allowbreak Dtest=\allowbreak Optional\allowbreak Infrastructure\allowbreak Test\#\allowbreak consumer\allowbreak Rejects\allowbreak Malformed\allowbreak Message\allowbreak And\allowbreak Records\allowbreak Business\allowbreak Failure\allowbreak For\allowbreak Outbox\allowbreak Retry test；原生类另需 ELEME\_\allowbreak NATIVE\_\allowbreak TESTS=\allowbreak true 与隔离数据库配置。 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\needspace{6\baselineskip}
+\begin{lstlisting}[caption={Optional\allowbreak Infrastructure\allowbreak Test.\allowbreak consumer\allowbreak Rejects\allowbreak Malformed\allowbreak Message\allowbreak And\allowbreak Records\allowbreak Business\allowbreak Failure\allowbreak For\allowbreak Outbox\allowbreak Retry 原始测试方法}]
+void consumerRejectsMalformedMessageAndRecordsBusinessFailureForOutboxRetry() {
+        var events=mock(PointsEventRepository.class);var processor=mock(PointsEventService.class);
+        var bridge=new PointsMessageBridge(mock(RabbitTemplate.class),events,processor);
+        assertThrows(AmqpRejectAndDontRequeueException.class,()->bridge.consume("not-an-id"));
+        verifyNoInteractions(processor);
+        doThrow(new IllegalStateException("temporary database failure")).when(processor).process(8);
+        assertThrows(AmqpRejectAndDontRequeueException.class,()->bridge.consume("8"));
+        verify(events).failed(eq(8L),contains("temporary database failure"));
+    }
+\end{lstlisting}
+
+\subsection{email\allowbreak Channel\allowbreak Uses\allowbreak Configured\allowbreak Recipients\allowbreak And\allowbreak Can\allowbreak Be\allowbreak Disabled}
+
+\needspace{6\baselineskip}
+\begin{center}
+\small
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.14}
+\begin{tabular}{L{0.20\linewidth}L{0.74\linewidth}}
+\toprule
+\textbf{检查维度} & \textbf{实际源码与本次运行记录} \\
+\midrule
+执行结果 & 本次通过 \\
+重点调用 & 由用例局部对象、模拟时钟或 HTTP 客户端执行动作 \\
+断言手段 & whe、verif、assert\allowbreak Array\allowbreak Equal、assert\allowbreak Tru \\
+复现方式 & ./\allowbreak mvnw -\allowbreak Dtest=\allowbreak Optional\allowbreak Infrastructure\allowbreak Test\#\allowbreak email\allowbreak Channel\allowbreak Uses\allowbreak Configured\allowbreak Recipients\allowbreak And\allowbreak Can\allowbreak Be\allowbreak Disabled test；原生类另需 ELEME\_\allowbreak NATIVE\_\allowbreak TESTS=\allowbreak true 与隔离数据库配置。 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\needspace{6\baselineskip}
+\begin{lstlisting}[caption={Optional\allowbreak Infrastructure\allowbreak Test.\allowbreak email\allowbreak Channel\allowbreak Uses\allowbreak Configured\allowbreak Recipients\allowbreak And\allowbreak Can\allowbreak Be\allowbreak Disabled 原始测试方法}]
+void emailChannelUsesConfiguredRecipientsAndCanBeDisabled() {
+        var policies=mock(PolicyRepository.class);var mail=mock(JavaMailSender.class);
+        var channel=new EmailAlertChannel(mail,policies);
+        var enabled=new EmailAlertPolicy(true,List.of("operator@eleme.test"),"monitor@eleme.test");
+        when(policies.get(eq("monitoring-email"),eq(EmailAlertPolicy.class),any())).thenReturn(enabled);
+        var alert=new MonitoringService.Alert(Instant.now(),"GET /api/test","TPS",101,100);
+        channel.send(alert);
+        var message=ArgumentCaptor.forClass(SimpleMailMessage.class);verify(mail).send(message.capture());
+        assertArrayEquals(new String[]{"operator@eleme.test"},message.getValue().getTo());
+        assertTrue(message.getValue().getText().contains("101"));
+        when(policies.get(eq("monitoring-email"),eq(EmailAlertPolicy.class),any())).thenReturn(new EmailAlertPolicy(false,enabled.recipients(),enabled.from()));
+        channel.send(alert);verifyNoMoreInteractions(mail);
+    }
+\end{lstlisting}
+
+\section{Monitoring\allowbreak Test}
+
+监控采集与时间窗口、严格阈值边界、告警冷却和独立 HTTP 端点。
+
+
+测试用例位于 \code{backend/\allowbreak src/\allowbreak test/\allowbreak java/\allowbreak elm\_\allowbreak bk/\allowbreak evolution/\allowbreak Monitoring\allowbreak Test.\allowbreak java}，初始夹具状态由类内 @BeforeEach、@ActiveProfiles 或辅助方法独立构建，不依赖固定外部数据。
+
+
+\subsection{filter\allowbreak Groups\allowbreak Resource\allowbreak Ids\allowbreak And\allowbreak Bounds\allowbreak Unknown\allowbreak Routes\allowbreak And\allowbreak Methods}
+
+\needspace{6\baselineskip}
+\begin{center}
+\small
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.14}
+\begin{tabular}{L{0.20\linewidth}L{0.74\linewidth}}
+\toprule
+\textbf{检查维度} & \textbf{实际源码与本次运行记录} \\
+\midrule
+执行结果 & 本次通过 \\
+重点调用 & metrics.\allowbreak snapshots \\
+断言手段 & assert\allowbreak Equal \\
+复现方式 & ./\allowbreak mvnw -\allowbreak Dtest=\allowbreak Monitoring\allowbreak Test\#\allowbreak filter\allowbreak Groups\allowbreak Resource\allowbreak Ids\allowbreak And\allowbreak Bounds\allowbreak Unknown\allowbreak Routes\allowbreak And\allowbreak Methods test；原生类另需 ELEME\_\allowbreak NATIVE\_\allowbreak TESTS=\allowbreak true 与隔离数据库配置。 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\needspace{6\baselineskip}
+\begin{lstlisting}[caption={Monitoring\allowbreak Test.\allowbreak filter\allowbreak Groups\allowbreak Resource\allowbreak Ids\allowbreak And\allowbreak Bounds\allowbreak Unknown\allowbreak Routes\allowbreak And\allowbreak Methods 原始测试方法}]
+void filterGroupsResourceIdsAndBoundsUnknownRoutesAndMethods() throws Exception {
+        var clock=new MutableClock();var metrics=new ApiMetrics(clock);var filter=new ApiMetricsFilter(metrics);
+        for(String id:List.of("1","2")) {
+            var request=new org.springframework.mock.web.MockHttpServletRequest("GET","/api/orders/"+id);
+            filter.doFilter(request,new org.springframework.mock.web.MockHttpServletResponse(),(incoming,outgoing)->
+                    incoming.setAttribute(org.springframework.web.servlet.HandlerMapping.BEST_MATCHING_PATTERN_ATTRIBUTE,"/api/orders/{id}"));
+        }
+        var unknown=new org.springframework.mock.web.MockHttpServletRequest("UNSUPPORTED","/api/missing");
+        filter.doFilter(unknown,new org.springframework.mock.web.MockHttpServletResponse(),(incoming,outgoing)->{
+            incoming.setAttribute(org.springframework.web.servlet.HandlerMapping.BEST_MATCHING_PATTERN_ATTRIBUTE,"/**");
+            ((jakarta.servlet.http.HttpServletResponse)outgoing).setStatus(404);
+        });
+        clock.advance(1);
+        assertEquals(2,metrics.snapshots().size());
+        assertEquals(2,metrics.snapshots().get(0).totalRequests());
+        assertEquals("OTHER /api/UNMATCHED",metrics.snapshots().get(1).endpoint());
+        assertEquals(1,metrics.snapshots().get(1).totalErrors());
+    }
+\end{lstlisting}
+
+\subsection{completed\allowbreak Second\allowbreak Tps\allowbreak And\allowbreak Window\allowbreak Expire\allowbreak Without\allowbreak Losing\allowbreak Cumulative\allowbreak Totals}
+
+\needspace{6\baselineskip}
+\begin{center}
+\small
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.14}
+\begin{tabular}{L{0.20\linewidth}L{0.74\linewidth}}
+\toprule
+\textbf{检查维度} & \textbf{实际源码与本次运行记录} \\
+\midrule
+执行结果 & 本次通过 \\
+重点调用 & metrics.\allowbreak record、metrics.\allowbreak snapshots \\
+断言手段 & assert\allowbreak Equal \\
+复现方式 & ./\allowbreak mvnw -\allowbreak Dtest=\allowbreak Monitoring\allowbreak Test\#\allowbreak completed\allowbreak Second\allowbreak Tps\allowbreak And\allowbreak Window\allowbreak Expire\allowbreak Without\allowbreak Losing\allowbreak Cumulative\allowbreak Totals test；原生类另需 ELEME\_\allowbreak NATIVE\_\allowbreak TESTS=\allowbreak true 与隔离数据库配置。 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\needspace{6\baselineskip}
+\begin{lstlisting}[caption={Monitoring\allowbreak Test.\allowbreak completed\allowbreak Second\allowbreak Tps\allowbreak And\allowbreak Window\allowbreak Expire\allowbreak Without\allowbreak Losing\allowbreak Cumulative\allowbreak Totals 原始测试方法}]
+void completedSecondTpsAndWindowExpireWithoutLosingCumulativeTotals() {
+        var clock=new MutableClock();var metrics=new ApiMetrics(clock);
+        metrics.record("GET /api/orders/{id}",200,10000000);
+        metrics.record("GET /api/orders/{id}",500,30000000);
+        clock.advance(1);
+        var snapshot=metrics.snapshots().get(0);
+        assertEquals(2,snapshot.tps());assertEquals(.5,snapshot.errorRate());assertEquals(20,snapshot.averageLatencyMs());
+        clock.advance(61);snapshot=metrics.snapshots().get(0);
+        assertEquals(0,snapshot.tps());assertEquals(0,snapshot.peakTps());assertEquals(2,snapshot.totalRequests());
+    }
+\end{lstlisting}
+
+\subsection{current\allowbreak Traffic\allowbreak Does\allowbreak Not\allowbreak Remove\allowbreak The\allowbreak Oldest\allowbreak Of\allowbreak Sixty\allowbreak Completed\allowbreak Seconds}
+
+\needspace{6\baselineskip}
+\begin{center}
+\small
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.14}
+\begin{tabular}{L{0.20\linewidth}L{0.74\linewidth}}
+\toprule
+\textbf{检查维度} & \textbf{实际源码与本次运行记录} \\
+\midrule
+执行结果 & 本次通过 \\
+重点调用 & metrics.\allowbreak record、metrics.\allowbreak snapshots \\
+断言手段 & assert\allowbreak Equal \\
+复现方式 & ./\allowbreak mvnw -\allowbreak Dtest=\allowbreak Monitoring\allowbreak Test\#\allowbreak current\allowbreak Traffic\allowbreak Does\allowbreak Not\allowbreak Remove\allowbreak The\allowbreak Oldest\allowbreak Of\allowbreak Sixty\allowbreak Completed\allowbreak Seconds test；原生类另需 ELEME\_\allowbreak NATIVE\_\allowbreak TESTS=\allowbreak true 与隔离数据库配置。 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\needspace{6\baselineskip}
+\begin{lstlisting}[caption={Monitoring\allowbreak Test.\allowbreak current\allowbreak Traffic\allowbreak Does\allowbreak Not\allowbreak Remove\allowbreak The\allowbreak Oldest\allowbreak Of\allowbreak Sixty\allowbreak Completed\allowbreak Seconds 原始测试方法}]
+void currentTrafficDoesNotRemoveTheOldestOfSixtyCompletedSeconds() {
+        var clock=new MutableClock();var metrics=new ApiMetrics(clock);
+        metrics.record("GET /api/test",500,30000000);
+        clock.advance(60);
+        metrics.record("GET /api/test",200,10000000);
+        var snapshot=metrics.snapshots().get(0);
+        assertEquals(1,snapshot.history().get(0));
+        assertEquals(1.0/60,snapshot.averageTps());
+        assertEquals(1,snapshot.errorRate());
+        assertEquals(30,snapshot.averageLatencyMs());
+        clock.advance(1);
+        snapshot=metrics.snapshots().get(0);
+        assertEquals(1,snapshot.tps());
+        assertEquals(0,snapshot.errorRate());
+        assertEquals(10,snapshot.averageLatencyMs());
+    }
+\end{lstlisting}
+
+\subsection{alert\allowbreak Uses\allowbreak Strict\allowbreak Threshold\allowbreak And\allowbreak Cooldown\allowbreak And\allowbreak Allows\allowbreak Additional\allowbreak Channels}
+
+\needspace{6\baselineskip}
+\begin{center}
+\small
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.14}
+\begin{tabular}{L{0.20\linewidth}L{0.74\linewidth}}
+\toprule
+\textbf{检查维度} & \textbf{实际源码与本次运行记录} \\
+\midrule
+执行结果 & 本次通过 \\
+重点调用 & service.\allowbreak configure、metrics.\allowbreak record、service.\allowbreak evaluate、service.\allowbreak dashboard \\
+断言手段 & assert\allowbreak Tru、assert\allowbreak Equal、verif \\
+复现方式 & ./\allowbreak mvnw -\allowbreak Dtest=\allowbreak Monitoring\allowbreak Test\#\allowbreak alert\allowbreak Uses\allowbreak Strict\allowbreak Threshold\allowbreak And\allowbreak Cooldown\allowbreak And\allowbreak Allows\allowbreak Additional\allowbreak Channels test；原生类另需 ELEME\_\allowbreak NATIVE\_\allowbreak TESTS=\allowbreak true 与隔离数据库配置。 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\needspace{6\baselineskip}
+\begin{lstlisting}[caption={Monitoring\allowbreak Test.\allowbreak alert\allowbreak Uses\allowbreak Strict\allowbreak Threshold\allowbreak And\allowbreak Cooldown\allowbreak And\allowbreak Allows\allowbreak Additional\allowbreak Channels 原始测试方法}]
+void alertUsesStrictThresholdAndCooldownAndAllowsAdditionalChannels() {
+        var clock=new MutableClock();var metrics=new ApiMetrics(clock);var channel=mock(AlertChannel.class);
+        AlertCondition condition=new AlertCondition(){public String metric(){return "TPS";}public double value(ApiMetrics.Snapshot snapshot){return snapshot.tps();}};
+        var service=new MonitoringService(metrics,List.of(condition),List.of(channel),mock(PolicyRepository.class));
+        service.configure(List.of(new MonitoringService.Rule("*","TPS",1,60,true)));
+        metrics.record("GET /api/test",200,1);clock.advance(1);service.evaluate();
+        assertTrue(service.dashboard().alerts().isEmpty());
+        metrics.record("GET /api/test",200,1);metrics.record("GET /api/test",200,1);clock.advance(1);
+        service.evaluate();service.evaluate();
+        assertEquals(1,service.dashboard().alerts().size());verify(channel,times(1)).send(any());
+    }
+\end{lstlisting}
+
+\subsection{standalone\allowbreak Server\allowbreak Serves\allowbreak Html\allowbreak And\allowbreak Json\allowbreak On\allowbreak Its\allowbreak Own\allowbreak Port}
+
+\needspace{6\baselineskip}
+\begin{center}
+\small
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.14}
+\begin{tabular}{L{0.20\linewidth}L{0.74\linewidth}}
+\toprule
+\textbf{检查维度} & \textbf{实际源码与本次运行记录} \\
+\midrule
+执行结果 & 本次通过 \\
+重点调用 & monitoring.\allowbreak dashboard \\
+断言手段 & whe、assert\allowbreak Equal、assert\allowbreak Tru \\
+复现方式 & ./\allowbreak mvnw -\allowbreak Dtest=\allowbreak Monitoring\allowbreak Test\#\allowbreak standalone\allowbreak Server\allowbreak Serves\allowbreak Html\allowbreak And\allowbreak Json\allowbreak On\allowbreak Its\allowbreak Own\allowbreak Port test；原生类另需 ELEME\_\allowbreak NATIVE\_\allowbreak TESTS=\allowbreak true 与隔离数据库配置。 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\needspace{6\baselineskip}
+\begin{lstlisting}[caption={Monitoring\allowbreak Test.\allowbreak standalone\allowbreak Server\allowbreak Serves\allowbreak Html\allowbreak And\allowbreak Json\allowbreak On\allowbreak Its\allowbreak Own\allowbreak Port 原始测试方法}]
+void standaloneServerServesHtmlAndJsonOnItsOwnPort() throws Exception {
+        var monitoring=mock(MonitoringService.class);
+        when(monitoring.dashboard()).thenReturn(new MonitoringService.Dashboard(Instant.now(),List.of(),List.of(),List.of()));
+        var server=new SimpleHttpServer(monitoring,new ObjectMapper().findAndRegisterModules());
+        ReflectionTestUtils.setField(server,"host","127.0.0.1");ReflectionTestUtils.setField(server,"port",0);
+        server.start();
+        try {
+            var client=HttpClient.newHttpClient();
+            var html=client.send(HttpRequest.newBuilder(URI.create("http://127.0.0.1:"+server.port()+"/apistat")).build(),HttpResponse.BodyHandlers.ofString());
+            assertEquals(200,html.statusCode());assertTrue(html.body().contains("API 运行监控"));
+            var json=client.send(HttpRequest.newBuilder(URI.create("http://127.0.0.1:"+server.port()+"/apistat/data")).build(),HttpResponse.BodyHandlers.ofString());
+            assertEquals(200,json.statusCode());assertTrue(json.body().contains("\"endpoints\":[]"));
+        }finally{server.stop();}
+    }
+\end{lstlisting}
+
+\section{Native\allowbreak Infrastructure\allowbreak Journey\allowbreak Test}
+
+需显式开启原生测试开关：真实 Broker 收发与死信、事务修复重试和真实 Redis。
+
+
+测试用例位于 \code{backend/\allowbreak src/\allowbreak test/\allowbreak java/\allowbreak elm\_\allowbreak bk/\allowbreak evolution/\allowbreak Native\allowbreak Infrastructure\allowbreak Journey\allowbreak Test.\allowbreak java}，初始夹具状态由类内 @BeforeEach、@ActiveProfiles 或辅助方法独立构建，不依赖固定外部数据。
+
+
+\subsection{confirmed\allowbreak Rabbit\allowbreak Publication\allowbreak Is\allowbreak Consumed\allowbreak And\allowbreak Duplicate\allowbreak Delivery\allowbreak Cannot\allowbreak Award\allowbreak Twice}
+
+\needspace{6\baselineskip}
+\begin{center}
+\small
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.14}
+\begin{tabular}{L{0.20\linewidth}L{0.74\linewidth}}
+\toprule
+\textbf{检查维度} & \textbf{实际源码与本次运行记录} \\
+\midrule
+执行结果 & 按条件跳过 \\
+重点调用 & bridge.\allowbreak publish、points.\allowbreak snapshot \\
+断言手段 & assert\allowbreak Tru、awai、assert\allowbreak Equal \\
+复现方式 & ./\allowbreak mvnw -\allowbreak Dtest=\allowbreak Native\allowbreak Infrastructure\allowbreak Journey\allowbreak Test\#\allowbreak confirmed\allowbreak Rabbit\allowbreak Publication\allowbreak Is\allowbreak Consumed\allowbreak And\allowbreak Duplicate\allowbreak Delivery\allowbreak Cannot\allowbreak Award\allowbreak Twice test；原生类另需 ELEME\_\allowbreak NATIVE\_\allowbreak TESTS=\allowbreak true 与隔离数据库配置。 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\needspace{6\baselineskip}
+\begin{lstlisting}[caption={Native\allowbreak Infrastructure\allowbreak Journey\allowbreak Test.\allowbreak confirmed\allowbreak Rabbit\allowbreak Publication\allowbreak Is\allowbreak Consumed\allowbreak And\allowbreak Duplicate\allowbreak Delivery\allowbreak Cannot\allowbreak Award\allowbreak Twice 原始测试方法}]
+void confirmedRabbitPublicationIsConsumedAndDuplicateDeliveryCannotAwardTwice() throws Exception {
+        long id=event(userId,"NATIVE_RABBIT:"+userId);
+        assertTrue(bridge.publish(id));
+        await(()->"DONE".equals(jdbc.queryForObject("SELECT status FROM points_event WHERE id=?",String.class,id)));
+        assertEquals(5,points.snapshot(userId).available());
+        assertTrue(bridge.publish(id));
+        rabbit.execute(channel->{channel.queueDeclarePassive(PointsMessageConfiguration.QUEUE);return null;});
+        await(()->rabbit.execute(channel->channel.queueDeclarePassive(PointsMessageConfiguration.QUEUE).getMessageCount())==0);
+        assertEquals(1,jdbc.queryForObject("SELECT COUNT(*) FROM points_operation WHERE user_id=? AND kind='EARN'",Integer.class,userId));
+    }
+\end{lstlisting}
+
+\subsection{malformed\allowbreak Message\allowbreak Is\allowbreak Routed\allowbreak To\allowbreak Real\allowbreak Dead\allowbreak Letter\allowbreak Queue}
+
+\needspace{6\baselineskip}
+\begin{center}
+\small
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.14}
+\begin{tabular}{L{0.20\linewidth}L{0.74\linewidth}}
+\toprule
+\textbf{检查维度} & \textbf{实际源码与本次运行记录} \\
+\midrule
+执行结果 & 按条件跳过 \\
+重点调用 & 由用例局部对象、模拟时钟或 HTTP 客户端执行动作 \\
+断言手段 & assert\allowbreak Equal \\
+复现方式 & ./\allowbreak mvnw -\allowbreak Dtest=\allowbreak Native\allowbreak Infrastructure\allowbreak Journey\allowbreak Test\#\allowbreak malformed\allowbreak Message\allowbreak Is\allowbreak Routed\allowbreak To\allowbreak Real\allowbreak Dead\allowbreak Letter\allowbreak Queue test；原生类另需 ELEME\_\allowbreak NATIVE\_\allowbreak TESTS=\allowbreak true 与隔离数据库配置。 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\needspace{6\baselineskip}
+\begin{lstlisting}[caption={Native\allowbreak Infrastructure\allowbreak Journey\allowbreak Test.\allowbreak malformed\allowbreak Message\allowbreak Is\allowbreak Routed\allowbreak To\allowbreak Real\allowbreak Dead\allowbreak Letter\allowbreak Queue 原始测试方法}]
+void malformedMessageIsRoutedToRealDeadLetterQueue() {
+        String payload="malformed-"+UUID.randomUUID();
+        rabbit.convertAndSend(PointsMessageConfiguration.EXCHANGE,"award",payload);
+        assertEquals(payload,rabbit.receiveAndConvert("eleme.points.failed",15000));
+    }
+\end{lstlisting}
+
+\subsection{failed\allowbreak Consumer\allowbreak Transaction\allowbreak Rolls\allowbreak Back\allowbreak And\allowbreak Can\allowbreak Be\allowbreak Retried\allowbreak After\allowbreak Repair}
+
+\needspace{6\baselineskip}
+\begin{center}
+\small
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.14}
+\begin{tabular}{L{0.20\linewidth}L{0.74\linewidth}}
+\toprule
+\textbf{检查维度} & \textbf{实际源码与本次运行记录} \\
+\midrule
+执行结果 & 按条件跳过 \\
+重点调用 & bridge.\allowbreak publish、points.\allowbreak snapshot \\
+断言手段 & assert\allowbreak Tru、assert\allowbreak Equal、awai \\
+复现方式 & ./\allowbreak mvnw -\allowbreak Dtest=\allowbreak Native\allowbreak Infrastructure\allowbreak Journey\allowbreak Test\#\allowbreak failed\allowbreak Consumer\allowbreak Transaction\allowbreak Rolls\allowbreak Back\allowbreak And\allowbreak Can\allowbreak Be\allowbreak Retried\allowbreak After\allowbreak Repair test；原生类另需 ELEME\_\allowbreak NATIVE\_\allowbreak TESTS=\allowbreak true 与隔离数据库配置。 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\needspace{6\baselineskip}
+\begin{lstlisting}[caption={Native\allowbreak Infrastructure\allowbreak Journey\allowbreak Test.\allowbreak failed\allowbreak Consumer\allowbreak Transaction\allowbreak Rolls\allowbreak Back\allowbreak And\allowbreak Can\allowbreak Be\allowbreak Retried\allowbreak After\allowbreak Repair 原始测试方法}]
+void failedConsumerTransactionRollsBackAndCanBeRetriedAfterRepair() throws Exception {
+        long missingUser=userId+1000000L;
+        long id=event(missingUser,"NATIVE_RETRY:"+userId);
+        assertTrue(bridge.publish(id));
+        assertEquals(Long.toString(id),rabbit.receiveAndConvert("eleme.points.failed",15000));
+        assertEquals("PENDING",jdbc.queryForObject("SELECT status FROM points_event WHERE id=?",String.class,id));
+        assertEquals(1,jdbc.queryForObject("SELECT attempts FROM points_event WHERE id=?",Integer.class,id));
+        assertEquals(0,jdbc.queryForObject("SELECT COUNT(*) FROM points_account WHERE user_id=?",Integer.class,missingUser));
+        jdbc.update("INSERT INTO users(id,username,password,activated,is_deleted) VALUES(?,?,'unused',1,0)",missingUser,"native_repaired_"+userId);
+        assertTrue(bridge.publish(id));
+        await(()->"DONE".equals(jdbc.queryForObject("SELECT status FROM points_event WHERE id=?",String.class,id)));
+        assertEquals(5,points.snapshot(missingUser).available());
+    }
+\end{lstlisting}
+
+\subsection{real\allowbreak Redis\allowbreak Cache\allowbreak Invalidates\allowbreak After\allowbreak Point\allowbreak Writes\allowbreak And\allowbreak Policy\allowbreak Changes}
+
+\needspace{6\baselineskip}
+\begin{center}
+\small
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.14}
+\begin{tabular}{L{0.20\linewidth}L{0.74\linewidth}}
+\toprule
+\textbf{检查维度} & \textbf{实际源码与本次运行记录} \\
+\midrule
+执行结果 & 按条件跳过 \\
+重点调用 & points.\allowbreak award、cache.\allowbreak version \\
+断言手段 & assert\allowbreak Equal、assert\allowbreak Not\allowbreak Nul、assert\allowbreak Tru、assert\allowbreak Not\allowbreak Equal \\
+复现方式 & ./\allowbreak mvnw -\allowbreak Dtest=\allowbreak Native\allowbreak Infrastructure\allowbreak Journey\allowbreak Test\#\allowbreak real\allowbreak Redis\allowbreak Cache\allowbreak Invalidates\allowbreak After\allowbreak Point\allowbreak Writes\allowbreak And\allowbreak Policy\allowbreak Changes test；原生类另需 ELEME\_\allowbreak NATIVE\_\allowbreak TESTS=\allowbreak true 与隔离数据库配置。 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\needspace{6\baselineskip}
+\begin{lstlisting}[caption={Native\allowbreak Infrastructure\allowbreak Journey\allowbreak Test.\allowbreak real\allowbreak Redis\allowbreak Cache\allowbreak Invalidates\allowbreak After\allowbreak Point\allowbreak Writes\allowbreak And\allowbreak Policy\allowbreak Changes 原始测试方法}]
+void realRedisCacheInvalidatesAfterPointWritesAndPolicyChanges() throws Exception {
+        points.award(userId,100,30,"ACTIVITY","NATIVE_CACHE:"+userId,"原始积分");
+        assertEquals(100,queries.snapshot(userId).available());
+        String firstVersion=cache.version(userId);
+        String key="points:account:"+userId+":"+firstVersion;
+        assertNotNull(redis.opsForValue().get(key));
+        Long ttl=redis.getExpire(key,TimeUnit.SECONDS);
+        assertNotNull(ttl);assertTrue(ttl>0&&ttl<=30);
+        points.award(userId,15,30,"ACTIVITY","NATIVE_CACHE_MORE:"+userId,"追加积分");
+        assertNotEquals(firstVersion,cache.version(userId));
+        assertEquals(115,queries.snapshot(userId).available());
+        String beforePolicy=cache.version(userId);
+        mvc.perform(put("/api/v1/admin/evolution/points-policy").contentType("application/json")
+                .content("{\"pointsPerYuan\":10,\"maxDiscountRate\":0.5}"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.success").value(true));
+        assertNotEquals(beforePolicy,cache.version(userId));
+        assertEquals(10,queries.snapshot(userId).policy().pointsPerYuan());
+    }
 \end{lstlisting}

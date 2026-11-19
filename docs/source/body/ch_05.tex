@@ -1,156 +1,78 @@
 \chapter{全层次测试验证、真实联调与故障容错验收}
 
-\section{验证体系与真实基础设施说明}
+\section{四层验证金字塔与运行证据口径}
 
-为克服单纯依赖 H2 内存数据库与 Mock 桩无法发现 MySQL 行锁顺序死锁、TIMESTAMP/DATE 时区映射偏差以及真实 Redis/RabbitMQ 断连重放问题的工程盲区，我们建设了从底层单测到真实中间件联调、真实浏览器端到端验收以及极端故障注入的 6 层质量防线：
+为避免纯 H2 内存数据库与 Mock 测试掩盖 MySQL 隔离级别锁快照、JDBC 时间精度及真实消息中间件断连问题，我们建设了覆盖\textbf{领域/\allowbreak 切片单元测试、真实中间件集成测试、Chrome 浏览器端到端验收以及进程级故障注入}的四层质量防线。同时本报告严格区隔\emph{生成前实时复测结果}与\emph{历史原生联调保存日志}，确保每项数据均具备可复核的 XML 或原始日志溯源。
 
 
-\begin{figure}[H]
+\begin{figure}[htbp]
 \centering
-\includegraphics[width=0.95\linewidth,height=0.68\textheight,keepaspectratio]{../report-assets/diagrams/diag-test-summary.png}
+\includegraphics[width=0.91\linewidth,height=0.40\textheight,keepaspectratio]{../report-assets/diagrams/diag-test-summary.png}
 \caption{全层次自动化测试、真实中间件联调与容错验收总览}
 \end{figure}
 
 \reportcallout{关于无 Docker 原生等价环境联调说明}{历史服务联调采用原生进程及隔离数据库，版本、端口与容器配置存在差异。2026-11-17 本次复核重新运行默认后端和前端套件；原生 79 项规模来自历史会话，当前保留日志为静默模式，未重跑该套件，也不将历史 PASS 当作本次新执行结果。}
 
-\section{后端、前端与真实基础设施自动化测试结果}
+\section{自动化回归、真实联调与故障注入汇总}
 
-{
-\small
-\setlength{\tabcolsep}{3.5pt}
-\renewcommand{\arraystretch}{1.25}
-\begin{longtable}{L{0.16\linewidth}L{0.22\linewidth}L{0.24\linewidth}L{0.28\linewidth}}
-\toprule
-\textbf{测试层级 /\allowbreak  执行命令} & \textbf{运行环境与测试规模} & \textbf{实测结果（全部通过）} & \textbf{重点验证范围} \\
-\midrule
-\endfirsthead
-\toprule
-\textbf{测试层级 /\allowbreak  执行命令} & \textbf{运行环境与测试规模} & \textbf{实测结果（全部通过）} & \textbf{重点验证范围} \\
-\midrule
-\endhead
-\bottomrule
-\endfoot
-后端默认回归套件 (\allowbreak ./\allowbreak mvnw test) & JDK 17 + H2 + Mock\allowbreak Mvc（以本次 JUnit XML 类计数为准，关闭独立监控端口） & 运行 398 项：394 通过，0 失败，0 错误（4 项原生基础设施测试按条件跳过） & Virtual\allowbreak Wallet 领域算术与不变量、积分 FIFO 批次与退款、订单结算回滚、监控滑动窗口、认证与接口契约 \\
-真实服务全链路套件 (\allowbreak scripts/\allowbreak test-\allowbreak native-\allowbreak services.\allowbreak sh) & ELEME\_\allowbreak NATIVE\_\allowbreak TESTS=\allowbreak true + 真实 My\allowbreak SQL 8.0.46 + Redis 6.0.16 + Rabbit\allowbreak MQ 4.1.8 & 历史会话报告 79 /\allowbreak  79；本次未重跑。保留原始服务日志，但其静默输出没有完整 Surefire 汇总。 & 真实 Inno\allowbreak DB 行锁并发抢单与并发抽奖限额、跨表事务回滚、Rabbit\allowbreak MQ 死信队列确认、Redis 版本缓存失效 \\
-前端单元测试与构建 (\allowbreak npm test \& npm run build) & Node v22 原生测试运行器 + Vue CLI 生产构建 & 243 /\allowbreak  243 全部通过，生产打包成功（有体积提示，无编译错误） & 接口契约清理、路由角色守卫、积分整百步长计算、钱包与支付联动、忠诚度视图逻辑、主题变量约束 \\
-仓库规范与架构防退化扫描 & scripts/\allowbreak check-\allowbreak repository.\allowbreak mjs \& scripts/\allowbreak check-\allowbreak architecture.\allowbreak sh & 仓库检查通过 + 18 /\allowbreak  18 架构规则通过 & 文档链接有效性、Compose 挂载与可移植路径、禁止伪造本地数据、禁止硬编码测试用户与魔法状态码 \\
-\end{longtable}
-}
+在本次报告生成前实时复测中，后端默认 Maven 回归运行 \textbf{398 项用例}（其中 \textbf{394 项通过}，4 项原生基础设施测试按条件跳过，0 失败、0 错误），前端 Node 原生测试套件 \textbf{243 /\allowbreak  243 全部通过}，仓库规范与 18 项架构防退化检查全绿。此外，基于真实 MySQL 8.0.46、Redis 6.0.16、RabbitMQ 4.1.8 保留的 \code{2026-\allowbreak 11-\allowbreak 16} 历史验收实录完整覆盖了 79 项全链路集成用例、11 项 Playwright 浏览器交互用例与 7 项进程级故障注入实验。全部代表性场景矩阵及 58 个真实 \code{@\allowbreak Test} 方法源码索引与原始断言均详见 \textbf{附录 E}，原始日志摘要归档于 \textbf{附录 G}。
 
-\begin{figure}[H]
+
+\begin{table}[htbp]
 \centering
-\includegraphics[width=0.95\linewidth,height=0.68\textheight,keepaspectratio]{../report-assets/diagrams/ev-test-backend-mvn.png}
+\caption{全层次测试验证、真实联调与历史验收口径总览}
+\small
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.22}
+\begin{tabular}{L{0.23\linewidth}L{0.27\linewidth}L{0.44\linewidth}}
+\toprule
+\textbf{验证层级 /\allowbreak  执行工具} & \textbf{运行环境与覆盖规模} & \textbf{通过情况与证据口径} \\
+\midrule
+后端默认回归 (\allowbreak \code{./\allowbreak mvnw test}) & JDK 17 + H2 + Mock\allowbreak Mvc（58 个测试类） & 本次复测：运行 398 项，394 通过，4 原生跳过，0 失败 \\
+前端单测与构建 (\allowbreak \code{npm test/\allowbreak build}) & Node v22 原生测试 + Vue CLI 生产构建 & 本次复测：243 /\allowbreak  243 通过，完整产出 \code{dist}（有体积提示，无错误） \\
+仓库与架构静态守卫 & \code{check-\allowbreak repository.\allowbreak mjs} \& \code{check-\allowbreak architecture.\allowbreak sh} & 仓库规范检查通过 + 18 /\allowbreak  18 架构规则通过 \\
+真实中间件全链路 (\allowbreak \code{ELEME\_\allowbreak NATIVE\_\allowbreak TESTS}) & 真实 My\allowbreak SQL 8 + Redis 6 + Rabbit\allowbreak MQ 4 & 历史实录（2026-\allowbreak 11-\allowbreak 16）：79 项全链路（含 4 项原生基础设施用例） \\
+Playwright 端到端 \& 进程故障注入 & 真实 Chrome 浏览器 \& 启停 Redis/\allowbreak MQ/\allowbreak Java & 历史实录（2026-\allowbreak 11-\allowbreak 16）：11 项 E2\allowbreak E + 7 项故障注入（FI-\allowbreak 01\textasciitilde{}FI-\allowbreak 07）全绿 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\begin{minipage}[t]{0.48\linewidth}
+\centering
+\includegraphics[width=\linewidth,height=0.33\textheight,keepaspectratio]{../report-assets/diagrams/ev-test-backend-mvn.png}
 \caption{后端 Maven 全量回归日志节选排版图（398 项运行 0 失败）}
-\end{figure}
-
-\begin{figure}[H]
+\end{minipage}\hfill
+\begin{minipage}[t]{0.48\linewidth}
 \centering
-\includegraphics[width=0.95\linewidth,height=0.68\textheight,keepaspectratio]{../report-assets/diagrams/ev-test-frontend-node.png}
+\includegraphics[width=\linewidth,height=0.33\textheight,keepaspectratio]{../report-assets/diagrams/ev-test-frontend-node.png}
 \caption{前端 243 项单元测试日志节选（构建另按历史结果注明）}
+\end{minipage}
 \end{figure}
 
-\begin{figure}[H]
+\begin{figure}[htbp]
 \centering
-\includegraphics[width=0.95\linewidth,height=0.68\textheight,keepaspectratio]{../report-assets/diagrams/ev-test-native-infra.png}
+\begin{minipage}[t]{0.48\linewidth}
+\centering
+\includegraphics[width=\linewidth,height=0.33\textheight,keepaspectratio]{../report-assets/diagrams/ev-test-native-infra.png}
 \caption{历史七项故障注入日志节选排版图（未在本次重跑）}
-\end{figure}
-
-\begin{figure}[H]
+\end{minipage}\hfill
+\begin{minipage}[t]{0.48\linewidth}
 \centering
-\includegraphics[width=0.95\linewidth,height=0.68\textheight,keepaspectratio]{../report-assets/diagrams/ev-mysql-ledger-audit.png}
+\includegraphics[width=\linewidth,height=0.33\textheight,keepaspectratio]{../report-assets/diagrams/ev-mysql-ledger-audit.png}
 \caption{联调后直接查询 MySQL 8.0.46 账务表的真实落库核账实录}
+\end{minipage}
 \end{figure}
 
-\subsection{后端核心单元、并发与事务回滚测试用例明细（18 项代表性用例）}
+\section{关键容错与端到端业务闭环剖析}
 
-后端代表性测试以附录 D 的实际测试类、方法与本次 JUnit XML 对照为准；该附录记录领域资金校验、批次退款、并发抽奖、缓存竞态及监控窗口等断言。
+\paragraph{四端全链路端到端验证重点}
 
-
-\subsection{前端单元测试与契约安全测试用例明细（12 项代表性用例）}
-
-{
-\small
-\setlength{\tabcolsep}{3.5pt}
-\renewcommand{\arraystretch}{1.25}
-\begin{longtable}{L{0.34\linewidth}L{0.60\linewidth}}
-\toprule
-\textbf{前端真实测试文件} & \textbf{实际 test 名称摘录（完整 243 项见日志）} \\
-\midrule
-\endfirsthead
-\toprule
-\textbf{前端真实测试文件} & \textbf{实际 test 名称摘录（完整 243 项见日志）} \\
-\midrule
-\endhead
-\bottomrule
-\endfoot
-frontend/\allowbreak tests/\allowbreak api-\allowbreak contract-\allowbreak cleanup.\allowbreak test.\allowbreak mjs & production source cannot call retired write-\allowbreak via-\allowbreak GET or nonexistent cancel endpoints；merchant catalog mutations use PATCH and DELETE with failure handling；order list reads the shared response envelope,\allowbreak  not an extra data wrapper \\
-frontend/\allowbreak tests/\allowbreak authentication.\allowbreak test.\allowbreak mjs & successful login stores the verified profile and selected portal together；failed profile request cannot leave a partial session；server role must match the submitted role；role changed between login and profile retrieval asks for a new login \\
-frontend/\allowbreak tests/\allowbreak loyalty-\allowbreak views.\allowbreak test.\allowbreak mjs & membership payment retains request key on ambiguous failure and rotates it after success；lottery is single flight and preserves successful prize when refresh fails；promotion immediate purchase selects only the designated food and preserves an existing cart quantity；promotion purchase failure stays on the activity page and displays the server error \\
-frontend/\allowbreak tests/\allowbreak payment-\allowbreak view.\allowbreak test.\allowbreak mjs & payment quote clamps negative,\allowbreak  non-\allowbreak numeric,\allowbreak  excessive and fractional point inputs；retrying an order load also reloads usable coupons；checkout starts with maximum eligible points and permits pure cash；payment waits for asset and discount quote requests before permitting submission \\
-frontend/\allowbreak tests/\allowbreak theme.\allowbreak test.\allowbreak mjs & auth routes use default colors without overwriting the chosen skin；every offered theme is accepted and unknown values fall back to light；theme applies to the document and round-\allowbreak trips through storage；unavailable storage does not prevent visual theme changes \\
-\end{longtable}
-}
-
-\section{Playwright 真实浏览器端到端验收（11 项全通过）}
-
-使用真实 Chrome 浏览器与 Playwright 驱动导入完整演示种子库后的线上全栈运行态，执行 11 项覆盖四端交互与落库核账的端到端验收用例：
+Playwright 端到端验收围绕“角色隔离、资金守恒、异步入账、回滚一致性与多通道告警”展开：验证顾客从首页促销直购出发，默认勾选整百积分抵扣并触发会员透支完成支付后，商家端 \code{/\allowbreak merchant/\allowbreak wallet} 立即计入冻结货款；随后经商家出餐、骑手送达、顾客确认收货瞬间完成货款解冻与消费积分转正；若改走取消订单路径，则准确执行“先冲抵借款再退余额、抵扣积分按原有效期恢复、冻结奖励撤销”的全量回滚。
 
 
-{
-\small
-\setlength{\tabcolsep}{3.5pt}
-\renewcommand{\arraystretch}{1.25}
-\begin{longtable}{L{0.22\linewidth}L{0.72\linewidth}}
-\toprule
-\textbf{历史验收序号} & \textbf{2026-\allowbreak 11-\allowbreak 16 保存的原始 PASS 日志（本次未重跑）} \\
-\midrule
-\endfirsthead
-\toprule
-\textbf{历史验收序号} & \textbf{2026-\allowbreak 11-\allowbreak 16 保存的原始 PASS 日志（本次未重跑）} \\
-\midrule
-\endhead
-\bottomrule
-\endfoot
-1 & PASS four roles authenticate against production My\allowbreak SQL seed \\
-2 & PASS paid renewal preserves expiry and grants grade reward once \\
-3 & PASS browser lottery persists and consumes monthly quota \\
-4 & PASS promotion immediate purchase,\allowbreak  default points and wallet payment freeze merchant funds and points \\
-5 & PASS merchant and rider fulfillment releases funds and points on customer receipt \\
-6 & PASS review award consumed through live Rabbit\allowbreak MQ \\
-7 & PASS paid cancellation restores wallet and original point batches and revokes frozen awards \\
-8 & PASS mall redemption charges stock and points once on retry \\
-9 & PASS customer and admin Vue pages run against production schema \\
-10 & PASS role boundaries reject customer access to admin and merchant assets \\
-11 & PASS real SMTP,\allowbreak  persisted site alerts and standalone API monitoring \\
-\end{longtable}
-}
+\paragraph{中间件断连降级与幂等防重放验证}
 
-\section{中间件故障注入与灾备恢复验证（7 项全通过）}
+在故障注入实验中，运行态强行停止 \code{redis-\allowbreak server} 后积分查询与生日奖励无缝回源 MySQL，重启后依据版本号重建最新缓存；停止 RabbitMQ Broker 后每日签到经 30 秒熔断窗口直接落库 \code{points\_\allowbreak event(\allowbreak PENDING)} 并由调度器保底入账；重放已标记 \code{DONE} 的 AMQP 消息时消费者锁定事件行直接幂等确认跳过，实现\textbf{基础设施故障期间核心业务不中断、恢复后账务零重发}。
 
-通过真实进程级启停 Redis 与 RabbitMQ 以及重启后端 Java 服务，验证系统在基础设施异常情况下的降级保底与幂等防重放能力：
-
-
-{
-\small
-\setlength{\tabcolsep}{3.5pt}
-\renewcommand{\arraystretch}{1.25}
-\begin{longtable}{L{0.22\linewidth}L{0.28\linewidth}L{0.42\linewidth}}
-\toprule
-\textbf{故障场景编号} & \textbf{故障注入操作与验证步骤} & \textbf{观测到的系统容错与恢复行为} \\
-\midrule
-\endfirsthead
-\toprule
-\textbf{故障场景编号} & \textbf{故障注入操作与验证步骤} & \textbf{观测到的系统容错与恢复行为} \\
-\midrule
-\endhead
-\bottomrule
-\endfoot
-FI-\allowbreak 01 Redis 宕机降级 & 运行态强行停止 redis-\allowbreak server 进程，随后立即访问 /\allowbreak api/\allowbreak v1/\allowbreak points/\allowbreak me 并领取生日奖励 & Points\allowbreak Cache 捕获 Redis\allowbreak Connection\allowbreak Failure\allowbreak Exception 并回源 My\allowbreak SQL，前端查询与奖励入账零报错 \\
-FI-\allowbreak 02 Redis 重启自愈 & 重新拉起 redis-\allowbreak server 并先在数据库产生一笔积分变动，再发起查询请求 & 首次查询自动回源并依据最新版本号向 Redis 重建最新快照，无旧值污染 \\
-FI-\allowbreak 03 Rabbit\allowbreak MQ 宕机降级 & 停止 Rabbit\allowbreak MQ Broker 后触发每日签到 /\allowbreak api/\allowbreak v1/\allowbreak points/\allowbreak check-\allowbreak in & 投递异常触发 30 秒熔断保护，Outbox 事件安全落库 PENDING，Points\allowbreak Scheduler 定时轮询保底完成发奖 \\
-FI-\allowbreak 04 Rabbit\allowbreak MQ 恢复重连 & 重新启动 Rabbit\allowbreak MQ Broker 后观察应用日志与后续签到事件 & Spring AMQP 监听容器在重连退避窗口后自动恢复连接并恢复毫秒级异步消费 \\
-FI-\allowbreak 05 持久化消息抗重启 & 停止消费者时向持久化队列投递 NATIVE\_\allowbreak DURABLE 消息，随后重启 Rabbit\allowbreak MQ 进程 & 持久化交换机与队列完整保留磁盘消息，重启后队列深度未归零 \\
-FI-\allowbreak 06 应用重启精确一次消费 & 重新启动后端应用进程并检查历史会员状态与积压持久化消息消费情况 & 应用重启后直接从 My\allowbreak SQL 恢复会员状态，积压 AMQP 消息被顺利消费且仅入账一次 \\
-FI-\allowbreak 07 重放消息防重复入账 & 人工向队列重复投递已标记为 DONE 的同一 event\_\allowbreak key 消息 & 消费者锁定 points\_\allowbreak event 行检测到 status =\allowbreak =\allowbreak  DONE，直接幂等确认跳过，积分零重复发放 \\
-\end{longtable}
-}

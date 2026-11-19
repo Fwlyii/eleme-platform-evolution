@@ -2,83 +2,58 @@
 
 \section{Docker Compose 一键演示部署与原生拓扑对照}
 
-项目根目录提供完整的 docker-compose.demo.yml 七容器编排文件（mysql、migrate、redis、rabbitmq、mailpit、backend、frontend），所有宿主机暴露端口默认绑定本地回环 127.0.0.1，且强制校验强随机 JWT\_SECRET，避免弱默认密钥或公网裸露风险。
+项目根目录提供完整的 \code{docker-\allowbreak compose.\allowbreak demo.\allowbreak yml} 七容器编排文件（\code{mysql}、\code{migrate}、\code{redis}、\code{rabbitmq}、\code{mailpit}、\code{backend}、\code{frontend}）。在安全设计上，所有宿主机暴露端口默认绑定本地回环 \code{127.0.0.1}，且由 \code{ensure-\allowbreak demo-\allowbreak env.\allowbreak sh} 强制生成 64 位随机 \code{JWT\_\allowbreak SECRET}，杜绝弱默认密钥或端口公网裸露风险。
 
 
-\begin{figure}[H]
+\begin{figure}[htbp]
 \centering
-\includegraphics[width=0.95\linewidth,height=0.68\textheight,keepaspectratio]{../report-assets/diagrams/diag-deploy-topology.png}
+\begin{minipage}[c]{0.54\linewidth}
+\centering
+\includegraphics[width=\linewidth,height=0.25\textheight,keepaspectratio]{../report-assets/diagrams/diag-deploy-topology.png}
 \caption{Docker Compose 七容器编排与宿主机原生等价联调部署拓扑图}
+\end{minipage}\hfill
+\begin{minipage}[c]{0.42\linewidth}
+{\setlength{\fboxsep}{7pt}%
+\fcolorbox{tjublue!45}{lightblue}{%
+\parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}{\raggedright%
+\wuhao\textbf{\color{tjublue}核心服务端口与回环安全对照}\par\smallskip \begin{itemize}[leftmargin=1.4em,itemsep=2pt,topsep=2pt]
+\item \textbf{前端入口}：Compose \code{18081} /\allowbreak  原生 \code{28081}（同源反代 \code{/\allowbreak api} 与 \code{/\allowbreak ws}）。
+\item \textbf{后端 \& Swagger}：Compose \code{18080} /\allowbreak  原生 \code{28080}。
+\item \textbf{独立监控看板}：\code{127.0.0.1:\allowbreak 8888/\allowbreak apistat} /\allowbreak  原生 \code{28888/\allowbreak apistat}。
+\item \textbf{Mailpit \& RabbitMQ}：邮件收件箱 \code{18025}（原生 SMTP \code{21025}）；MQ 控制台 \code{15672}（原生 \code{25679}）。
+\item \textbf{MySQL \& Redis}：内部容器网络 \code{3306 /\allowbreak  6379}（原生 \code{23306 /\allowbreak  26379}）。
+\end{itemize}
+}}
+}
+\end{minipage}
 \end{figure}
 
-\begin{figure}[H]
+\begin{figure}[htbp]
 \centering
-\includegraphics[width=0.95\linewidth,height=0.68\textheight,keepaspectratio]{../report-assets/diagrams/ev-compose-yaml-overview.png}
+\includegraphics[width=0.91\linewidth,height=0.40\textheight,keepaspectratio]{../report-assets/diagrams/ev-compose-yaml-overview.png}
 \caption{docker-compose.demo.yml 七容器健康探测与启动依赖链路}
 \end{figure}
 
+\section{环境配置治理与存量数据库平滑升级}
+
+\paragraph{分层配置开关与演示隔离}
+
+系统通过环境变量精细控制外部集成能力与演示边界：例如 \code{APP\_\allowbreak DEMO\_\allowbreak ENABLED} 控制是否开放模拟充值与宽松兜底支付（生产环境强制关闭）；\code{POINTS\_\allowbreak REDIS\_\allowbreak ENABLED} 与 \code{POINTS\_\allowbreak RABBITMQ\_\allowbreak ENABLED} 允许在轻量部署时独立降级为纯数据库模式；\code{API\_\allowbreak MONITOR\_\allowbreak ENABLED} 与 \code{API\_\allowbreak ALERT\_\allowbreak EMAIL\_\allowbreak ENABLED} 则结合后台运行时策略共同控制独立看板与 SMTP 告警邮件通道。完整环境变量字典与默认值说明见 \textbf{附录 F.3}。
+
+
+\paragraph{基于既有 1.0 数据库的幂等增量升级}
+
+在已有饿了吧 1.0 存量 MySQL 数据库上升级部署时，切忌直接覆盖数据目录，而应按序执行 \code{003}、\code{005}、\code{007}、\code{008} 增量迁移脚本（Compose \code{migrate} 容器已预置该顺序，应用首次访问也会完成基础初始化校验），即可在完整保留历史用户、店铺、菜品与订单档案的同时无缝启用全部平台演进能力。
+
+
+\needspace{6\baselineskip}
 \begin{lstlisting}[caption={标准一键演示部署与健康核验命令}]
-# 1. 拉取演进主分支代码
+# 1. 拉取演进主分支代码并生成本地随机密钥（写入 .env，已配置 .gitignore 忽略）
 git clone --branch main https://github.com/Fwlyii/eleme-platform-evolution.git
 cd eleme-platform-evolution
-
-# 2. 生成本地强随机 JWT_SECRET 与初始演示密钥（写入 .env，已配置 .gitignore 忽略）
 bash scripts/ensure-demo-env.sh
 
-# 3. 编排启动完整演示环境（migrate 自动完成003、005、007、008 指定迁移后退出）
+# 2. 编排启动完整七容器演示环境（migrate 完成增量迁移后退出）
 docker compose -f docker-compose.demo.yml up -d --build
 docker compose -f docker-compose.demo.yml ps -a
 \end{lstlisting}
-
-{
-\small
-\setlength{\tabcolsep}{3.5pt}
-\renewcommand{\arraystretch}{1.25}
-\begin{longtable}{L{0.16\linewidth}L{0.22\linewidth}L{0.24\linewidth}L{0.28\linewidth}}
-\toprule
-\textbf{服务 /\allowbreak  演进功能入口} & \textbf{Compose 默认映射地址} & \textbf{无 Docker 原生等价端口} & \textbf{核心用途与安全说明} \\
-\midrule
-\endfirsthead
-\toprule
-\textbf{服务 /\allowbreak  演进功能入口} & \textbf{Compose 默认映射地址} & \textbf{无 Docker 原生等价端口} & \textbf{核心用途与安全说明} \\
-\midrule
-\endhead
-\bottomrule
-\endfoot
-顾客 /\allowbreak  商家 /\allowbreak  骑手 /\allowbreak  管理端前端 & http:\allowbreak /\allowbreak /\allowbreak localhost:\allowbreak 18081/\allowbreak index & http:\allowbreak /\allowbreak /\allowbreak 127.0.0.1:\allowbreak 28081/\allowbreak index & Nginx /\allowbreak  Node 托管 Vue 3 产物，同源反代 /\allowbreak api 与 /\allowbreak ws \\
-后端核心 API 与 Swagger & http:\allowbreak /\allowbreak /\allowbreak localhost:\allowbreak 18080/\allowbreak swagger-\allowbreak ui/\allowbreak index.\allowbreak html & http:\allowbreak /\allowbreak /\allowbreak 127.0.0.1:\allowbreak 28080/\allowbreak swagger-\allowbreak ui/\allowbreak index.\allowbreak html & Spring Boot 3 业务服务，包含全部核心与扩展接口 \\
-独立 API 监控看板 & http:\allowbreak /\allowbreak /\allowbreak 127.0.0.1:\allowbreak 8888/\allowbreak apistat & http:\allowbreak /\allowbreak /\allowbreak 127.0.0.1:\allowbreak 28888/\allowbreak apistat & 内嵌 Simple\allowbreak Http\allowbreak Server，只读输出表格、SVG 趋势图与告警历史 \\
-Mailpit 告警演示收件箱 & http:\allowbreak /\allowbreak /\allowbreak localhost:\allowbreak 18025 & 本地 SMTP 端口 21025 (\allowbreak mailbox.\allowbreak jsonl) & 接收 API 阈值告警邮件与API 告警邮件 \\
-Rabbit\allowbreak MQ 管理控制台 & http:\allowbreak /\allowbreak /\allowbreak localhost:\allowbreak 15672 & 原生端口 25679 & 查看 eleme.\allowbreak points.\allowbreak events、主队列与死信队列状态 \\
-My\allowbreak SQL 8 \& Redis 缓存 & 内部容器网络 (\allowbreak mysql:\allowbreak 3306 /\allowbreak  redis:\allowbreak 6379) & 原生端口 23306 /\allowbreak  26379 & 核心 Inno\allowbreak DB 事务账本与版本化 Cache-\allowbreak Aside 缓存 \\
-\end{longtable}
-}
-
-\section{关键环境变量、演示账号与旧库平滑升级}
-
-{
-\small
-\setlength{\tabcolsep}{3.5pt}
-\renewcommand{\arraystretch}{1.25}
-\begin{longtable}{L{0.22\linewidth}L{0.28\linewidth}L{0.42\linewidth}}
-\toprule
-\textbf{环境变量} & \textbf{默认值 /\allowbreak  建议值} & \textbf{工程作用与生效模块} \\
-\midrule
-\endfirsthead
-\toprule
-\textbf{环境变量} & \textbf{默认值 /\allowbreak  建议值} & \textbf{工程作用与生效模块} \\
-\midrule
-\endhead
-\bottomrule
-\endfoot
-JWT\_\allowbreak SECRET & 由 ensure-\allowbreak demo-\allowbreak env.\allowbreak sh 生成 64 位随机串 & JWT 签名密钥；未设置或过短时应用拒绝启动以保障安全 \\
-APP\_\allowbreak DEMO\_\allowbreak ENABLED & 演示环境 true /\allowbreak  生产 false & 控制是否开放 /\allowbreak wallet/\allowbreak recharge 模拟充值与宽松支付兜底 \\
-POINTS\_\allowbreak REDIS\_\allowbreak ENABLED /\allowbreak  REDIS\_\allowbreak HOST /\allowbreak  REDIS\_\allowbreak PORT & true /\allowbreak  redis /\allowbreak  6379 & 控制积分账户与策略 Redis Cache-\allowbreak Aside 开关；关闭或故障自动回源 My\allowbreak SQL \\
-POINTS\_\allowbreak RABBITMQ\_\allowbreak ENABLED /\allowbreak  RABBITMQ\_\allowbreak * & true /\allowbreak  rabbitmq /\allowbreak  5672 & 控制 Outbox 事件是否通过 Rabbit\allowbreak MQ 异步投递，关闭时走数据库轮询补偿 \\
-API\_\allowbreak MONITOR\_\allowbreak ENABLED /\allowbreak  HOST /\allowbreak  PORT & true /\allowbreak  127.0.0.1 /\allowbreak  8888 & 控制独立 Simple\allowbreak Http\allowbreak Server 监控端口启停与回环绑定地址 \\
-API\_\allowbreak ALERT\_\allowbreak EMAIL\_\allowbreak ENABLED /\allowbreak  SMTP\_\allowbreak * & true /\allowbreak  mailpit /\allowbreak  1025 & 控制告警邮件通道（同时受管理员后台 Email\allowbreak Alert\allowbreak Policy 运行时总开关约束） \\
-\end{longtable}
-}
-
-已有数据库升级前先备份 schema 与数据，核对已执行的迁移，再按依赖执行缺少的 SQL。Compose migrate 实际挂载并执行 003、005、007、008；基础 schema 与种子由 MySQL 新目录初始化时导入。应用启动本身不自动扫描并执行迁移。请勿对生产库直接导入演示种子，勿把删除数据目录作为升级步骤。
-

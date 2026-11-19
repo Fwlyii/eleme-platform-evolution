@@ -2,44 +2,85 @@
 
 \section{虚拟钱包 DDD 充血模型与并发防死锁}
 
-虚拟钱包领域核心位于 elm\_bk.wallet.domain.VirtualWallet。所有金额计算统一采用 BigDecimal（禁止 float/double 浮点误差），其中可用余额 balance、冻结货款 frozen、不可提现奖励 bonus 与欠款本金 debt 均严格保留 2 位小数，而逾期累计利息 interest 保留 8 位小数（RoundingMode.UNNECESSARY 构造校验），仅在展示或还款冲抵瞬间按 RoundingMode.HALF\_UP 四舍五入至 2 位小数，消除多日小额计息过早截断导致的精度误差。
+\paragraph{领域金额精度与强不变量防线}
+
+虚拟钱包领域聚合根位于 \code{elm\_\allowbreak bk.\allowbreak wallet.\allowbreak domain.\allowbreak Virtual\allowbreak Wallet}。全部资金计算统一采用 \code{Big\allowbreak Decimal}：可用余额 \code{balance}、待收货冻款 \code{frozen}、不可提现奖励 \code{bonus} 与未还本金 \code{debt} 严格保持 \textbf{2 位小数}，而逾期累计利息 \code{interest} 保留 \textbf{8 位小数}中间精度，仅在展示或还款冲抵瞬间按 \code{Rounding\allowbreak Mode.\allowbreak HALF\_\allowbreak UP} 结算至分。每次领域状态变更末尾均执行 \code{verify(\allowbreak )} 强不变量自检（确保各资金字段非负且 \code{bonus <=\allowbreak  balance}），从领域模型根部杜绝异常负值或奖励金越界。
 
 
-\begin{figure}[H]
+\begin{figure}[htbp]
 \centering
-\includegraphics[width=0.95\linewidth,height=0.68\textheight,keepaspectratio]{../report-assets/diagrams/diag-wallet-class.png}
+\includegraphics[width=0.91\linewidth,height=0.40\textheight,keepaspectratio]{../report-assets/diagrams/diag-wallet-class.png}
 \caption{虚拟钱包 DDD 充血模型核心类图}
 \end{figure}
 
-\begin{figure}[H]
+\paragraph{充值返利、提现按比例回收与双向锁序防死锁}
+
+充值达到 \code{recharge\allowbreak Threshold} 后按 \code{reward\allowbreak Rate} 向下取整赠送 \code{bonus}；提现时先核算可提现本金 \code{principal =\allowbreak  balance -\allowbreak  bonus}，超额即抛业务异常，合法则按 \code{ceil(\allowbreak bonus * amount /\allowbreak  principal)} 向上取整回收对应比例奖励金再扣减提现手续费。在订单双钱包流转中，\code{Wallet\allowbreak Service.\allowbreak pay\allowbreak Order(\allowbreak )} 与 \code{refund\allowbreak Order(\allowbreak )} 严格对买卖双方钱包 ID 取 \code{Math.\allowbreak min} 与 \code{Math.\allowbreak max} 按升序执行 \code{SELECT ... FOR UPDATE} 行锁；\emph{在 MySQL 默认 REPEATABLE READ 隔离级别下，拿到商家锁后强制二次调用 `findLocked()` 重读交易状态}，既规避相反锁序死锁，又彻底阻断并发重复解冻或退款。
+
+
+\begin{figure}[htbp]
 \centering
-\includegraphics[width=0.95\linewidth,height=0.68\textheight,keepaspectratio]{../report-assets/diagrams/diag-wallet-recharge-withdraw-activity.png}
+\begin{minipage}[t]{0.48\linewidth}
+\centering
+\includegraphics[width=\linewidth,height=0.33\textheight,keepaspectratio]{../report-assets/diagrams/diag-wallet-recharge-withdraw-activity.png}
 \caption{虚拟钱包充值返利与提现按比例回收奖励 UML 活动图}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.48\linewidth}
+\centering
+\includegraphics[width=\linewidth,height=0.33\textheight,keepaspectratio]{../report-assets/diagrams/diag-wallet-overdraft-state.png}
+\caption{会员透支借款状态机与 8 位小数计息/\allowbreak 还款流转图}
+\end{minipage}
 \end{figure}
 
-\begin{figure}[H]
+\begin{figure}[htbp]
 \centering
-\includegraphics[width=0.95\linewidth,height=0.68\textheight,keepaspectratio]{../report-assets/diagrams/diag-wallet-overdraft-state.png}
-\caption{会员透支借款状态机与 8 位小数计息/还款流转图}
-\end{figure}
-
-\begin{figure}[H]
-\centering
-\includegraphics[width=0.95\linewidth,height=0.68\textheight,keepaspectratio]{../report-assets/diagrams/diag-wallet-sequence.png}
+\includegraphics[width=0.91\linewidth,height=0.40\textheight,keepaspectratio]{../report-assets/diagrams/diag-wallet-sequence.png}
 \caption{订单双钱包原子支付、冻结解冻与取消退款时序图}
 \end{figure}
 
-领域不变量与并发核心实现细节如下：
+顾客与商家端钱包前端界面与领域状态实时联动：\textbf{图 4-5 至图 4-7} 展示了顾客从资产聚合中心进入我的钱包并执行满千元充值触发 10\% 返利的即时变化；\textbf{图 4-8 至图 4-10} 则依次呈现提现实时预估手续费与奖励回收、透支借款明细与先息后本还款，以及商家端对“待收货冻结货款”与“可提现经营余额”的清晰隔离展示。
 
 
-\begin{itemize}
-\item 1. 强不变量防线（VirtualWallet.verify）：每次领域状态变更结束均自检 balance >= 0、frozen >= 0、bonus >= 0、debt >= 0、interest >= 0 以及 bonus <= balance，确保任何路径下“不可提现奖励金”都不会超过当前账户总余额。
-\item 2. 防薅羊毛回收公式：提现时首先算出可提现本金 principal = balance.subtract(bonus)；若 amount > principal 立即抛业务异常拒绝；随后按 reclaimed = bonus.multiply(amount).divide(principal, 2, RoundingMode.UP).min(bonus) 向上取整回收对应比例奖励金，再按向上取整费率扣减提现手续费。
-\item 3. 严格防死锁双向加锁与重读：WalletService.payOrder() 与 refundOrder() 通过 WalletRepository.lockPair(a, b) 对两个钱包 ID 取 Math.min 与 Math.max 按升序执行 SELECT ... FOR UPDATE；在 MySQL 默认 REPEATABLE READ 隔离级别下，拿到行锁后必重新查询最新交易状态，防止并发重放读到过期一致性视图。
-\item 4. 透支优先冲抵与先息后本：下单支付使用透支额度时记录 wallet\_loan；若订单随后取消退款，WalletService.refundOrder() 先用退款额冲抵该笔订单关联的未还借款本金再退回现金与原抵扣奖励；主动还款时则先全额结清截至当日的 8 位小数利息，再按借款单主键顺序逐笔核销本金。
-\end{itemize}
+\begin{figure}[htbp]
+\centering
+\begin{minipage}[t]{0.315\linewidth}
+\centering
+\includegraphics[width=\linewidth,height=0.25\textheight,keepaspectratio]{../report-assets/screens/ui-assets-hub.png}
+\caption{顾客端“钱包与优惠”资产聚合入口}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.315\linewidth}
+\centering
+\includegraphics[width=\linewidth,height=0.25\textheight,keepaspectratio]{../report-assets/screens/ui-wallet-customer.png}
+\caption{顾客端“我的钱包”初始状态与透支面板}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.315\linewidth}
+\centering
+\includegraphics[width=\linewidth,height=0.25\textheight,keepaspectratio]{../report-assets/screens/ui-wallet-recharge-done.png}
+\caption{顾客端满 1000 元充值返利 100 元实景}
+\end{minipage}
+\end{figure}
 
-\begin{lstlisting}[caption={Virtual\allowbreak Wallet 充血模型核心方法实现（Virtual\allowbreak Wallet.\allowbreak java 节选）（原文）}]
+\begin{figure}[htbp]
+\centering
+\begin{minipage}[t]{0.315\linewidth}
+\centering
+\includegraphics[width=\linewidth,height=0.25\textheight,keepaspectratio]{../report-assets/screens/ui-wallet-withdraw-preview.png}
+\caption{提现实时预估手续费与奖励回收提示}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.315\linewidth}
+\centering
+\includegraphics[width=\linewidth,height=0.25\textheight,keepaspectratio]{../report-assets/screens/ui-wallet-overdraft-repay.png}
+\caption{顾客端透支归还交互与借款筛选实景}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.315\linewidth}
+\centering
+\includegraphics[width=\linewidth,height=0.25\textheight,keepaspectratio]{../report-assets/screens/ui-wallet-merchant.png}
+\caption{商家端“店铺资金账户”冻款与余额实景}
+\end{minipage}
+\end{figure}
+
+\needspace{6\baselineskip}
+\begin{lstlisting}[caption={Virtual\allowbreak Wallet 充血领域方法与 Wallet\allowbreak Service 防死锁核心源码（原文）}]
 public BigDecimal recharge(BigDecimal amount, WalletPolicy policy) {
         amount = positiveMoney(amount);
         BigDecimal reward = amount.compareTo(policy.rechargeThreshold()) >= 0
@@ -93,116 +134,151 @@ public void accrueInterest(WalletPolicy policy, LocalDate today) {
     }
 \end{lstlisting}
 
-\begin{lstlisting}[caption={Wallet\allowbreak Service 双向排序加锁与加锁后二次重读实现（Wallet\allowbreak Service.\allowbreak java 节选）（原文）}]
-public void payOrder(long userId, long businessId, long orderId, BigDecimal amount) {
-        if (amount.signum() == 0) return;
-        long buyerId = wallets.ensure("USER", userId);
-        long sellerId = wallets.ensure("BUSINESS", businessId);
-        var pair = wallets.lockPair(buyerId, sellerId);
-        var buyer = pair.stream().filter(wallet -> wallet.getId() == buyerId).findFirst().orElseThrow();
-        var seller = pair.stream().filter(wallet -> wallet.getId() == sellerId).findFirst().orElseThrow();
-        String key = "ORDER:" + orderId;
-        var previous = wallets.findLocked(key);
-        if (previous != null) {
-            if (previous.amount().compareTo(amount) != 0 || !previous.fromWalletId().equals(buyerId)
-                    || !previous.toWalletId().equals(sellerId)) throw new APIException("订单支付信息不一致");
-            return;
-        }
-        buyer.accrueInterest(policy(), LocalDate.now());
-        var debit = buyer.pay(amount, creditLimit(userId), LocalDate.now());
-        if(debit.borrowed().signum()>0)wallets.openLoan(buyerId,key,debit.borrowed(),buyer.getDebtSince().plusDays(policy().graceDays()),policy().dailyInterestRate());
-        seller.receiveFrozen(amount);
-        wallets.save(buyer);
-        wallets.save(seller);
-        wallets.record(key, "PAYMENT", buyerId, sellerId, amount, BigDecimal.ZERO,
-                debit.bonus(), debit.borrowed(), orderId, "FROZEN");
-    }
-\end{lstlisting}
-
-\begin{figure}[H]
-\centering
-\begin{minipage}[t]{0.48\linewidth}
-\centering
-\includegraphics[width=\linewidth,height=0.42\textheight,keepaspectratio]{../report-assets/screens/ui-assets-hub.png}
-\caption{顾客端“钱包与优惠”统一资产聚合入口实景}
-\end{minipage}\hfill
-\begin{minipage}[t]{0.48\linewidth}
-\centering
-\includegraphics[width=\linewidth,height=0.42\textheight,keepaspectratio]{../report-assets/screens/ui-wallet-customer.png}
-\caption{顾客端“我的钱包”初始状态与透支借款面板实景}
-\end{minipage}
-\end{figure}
-
-\begin{figure}[H]
-\centering
-\begin{minipage}[t]{0.48\linewidth}
-\centering
-\includegraphics[width=\linewidth,height=0.42\textheight,keepaspectratio]{../report-assets/screens/ui-wallet-recharge-done.png}
-\caption{顾客端执行满 1000 元充值后返利 100 元奖励金实时状态}
-\end{minipage}\hfill
-\begin{minipage}[t]{0.48\linewidth}
-\centering
-\includegraphics[width=\linewidth,height=0.42\textheight,keepaspectratio]{../report-assets/screens/ui-wallet-withdraw-preview.png}
-\caption{顾客端选择模拟提现时实时预估到账、手续费与奖励回收提示}
-\end{minipage}
-\end{figure}
-
-\begin{figure}[H]
-\centering
-\begin{minipage}[t]{0.48\linewidth}
-\centering
-\includegraphics[width=\linewidth,height=0.42\textheight,keepaspectratio]{../report-assets/screens/ui-wallet-overdraft-repay.png}
-\caption{顾客端透支归还交互与借款记录筛选实景}
-\end{minipage}\hfill
-\begin{minipage}[t]{0.48\linewidth}
-\centering
-\includegraphics[width=\linewidth,height=0.42\textheight,keepaspectratio]{../report-assets/screens/ui-wallet-merchant.png}
-\caption{商家端“店铺资金账户”实景（待收货冻结货款与可提现余额）}
-\end{minipage}
-\end{figure}
-
 \section{积分批次账务、商城兑换与忠诚度营销}
 
-积分系统由 PointsService、PointsQueryService、PointsMallService、PointsEventService 及 PointsScheduler 协同构成，并与 Loyalty 模块（MembershipService、MembershipPurchaseService、MarketingService、LoyaltyNotificationService）深度配合，形成完整的获取—抵扣—兑换—过期—营销闭环。
+\paragraph{FIFO 批次消耗、退款原效期回滚与冻结解锁}
+
+积分系统由 \code{Points\allowbreak Service}、\code{Points\allowbreak Query\allowbreak Service}、\code{Points\allowbreak Mall\allowbreak Service}、\code{Points\allowbreak Event\allowbreak Service} 与 \code{Points\allowbreak Scheduler} 协同构成。订单抵扣时校验抵扣积分为 \code{points\allowbreak Per\allowbreak Yuan} 整数倍且不超过 \code{max\allowbreak Discount\allowbreak Rate} 上限，随后按 \code{expires\_\allowbreak at ASC,\allowbreak  id ASC} 逐批消耗未过期批次并记录 \code{points\_\allowbreak allocation}；订单取消退款时回溯分配记录恢复尚未过期的原批次（\textbf{已过期批次不再复活延寿}）。订单支付产生的消费奖励暂存于 \code{points\_\allowbreak frozen\_\allowbreak reward}，待确认收货通过 \code{UNFREEZE} 转正，取消订单则写入 \code{REVOKE} 撤销。
 
 
-\begin{figure}[H]
+\begin{figure}[htbp]
 \centering
-\includegraphics[width=0.95\linewidth,height=0.68\textheight,keepaspectratio]{../report-assets/diagrams/diag-points-class.png}
+\includegraphics[width=0.91\linewidth,height=0.40\textheight,keepaspectratio]{../report-assets/diagrams/diag-points-class.png}
 \caption{积分管理、会员营销与异步缓存协同核心类图}
 \end{figure}
 
-\begin{figure}[H]
+\begin{figure}[htbp]
 \centering
-\includegraphics[width=0.95\linewidth,height=0.68\textheight,keepaspectratio]{../report-assets/diagrams/diag-points-fifo-activity.png}
+\begin{minipage}[t]{0.48\linewidth}
+\centering
+\includegraphics[width=\linewidth,height=0.33\textheight,keepaspectratio]{../report-assets/diagrams/diag-points-fifo-activity.png}
 \caption{积分批次 FIFO 临近过期优先抵扣与退款回滚 UML 活动图}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.48\linewidth}
+\centering
+\includegraphics[width=\linewidth,height=0.33\textheight,keepaspectratio]{../report-assets/diagrams/diag-points-expiry-activity.png}
+\caption{积分定时过期清理与临近到期预警活动图}
+\end{minipage}
 \end{figure}
 
-\begin{figure}[H]
-\centering
-\includegraphics[width=0.95\linewidth,height=0.68\textheight,keepaspectratio]{../report-assets/diagrams/diag-points-expiry-activity.png}
-\caption{积分定时过期清理与临近到期站内信预警活动图}
-\end{figure}
+\paragraph{积分商城原子兑换、三级会员、并发抽奖与组合促销}
 
-\begin{figure}[H]
+积分商城 \code{Points\allowbreak Mall\allowbreak Service.\allowbreak redeem(\allowbreak )} 在单事务内校验收货地址归属、以 \code{WHERE id =\allowbreak  ? AND enabled =\allowbreak  TRUE AND stock >=\allowbreak  1} 原子扣减库存，并固化不可变收货地址快照，同时依靠 \code{(\allowbreak user\_\allowbreak id,\allowbreak  request\_\allowbreak key)} 唯一索引阻断并发重复扣分。忠诚度营销模块实现白银/\allowbreak 黄金/\allowbreak 钻石三级付费开通与续费（\emph{拒绝有效高阶会员低价降级购买}），利用 \code{loyalty\_\allowbreak reward\_\allowbreak claim} 保证一次性等级赠分（100/\allowbreak 200/\allowbreak 300 分）与年度生日当天奖励不重复发放；月度抽奖通过行锁串行校验自然月配额杜绝超发，组合促销则按 \code{priority DESC} 查询匹配首个生效高优活动并实时渲染于首页横幅。
+
+
+\begin{figure}[htbp]
 \centering
-\includegraphics[width=0.95\linewidth,height=0.68\textheight,keepaspectratio]{../report-assets/diagrams/diag-points-mall-sequence.png}
+\begin{minipage}[t]{0.48\linewidth}
+\centering
+\includegraphics[width=\linewidth,height=0.33\textheight,keepaspectratio]{../report-assets/diagrams/diag-points-mall-sequence.png}
 \caption{积分商城原子兑换与地址快照时序图}
-\end{figure}
-
-\begin{figure}[H]
+\end{minipage}\hfill
+\begin{minipage}[t]{0.48\linewidth}
 \centering
-\includegraphics[width=0.95\linewidth,height=0.68\textheight,keepaspectratio]{../report-assets/diagrams/diag-loyalty-promotion-activity.png}
+\includegraphics[width=\linewidth,height=0.33\textheight,keepaspectratio]{../report-assets/diagrams/diag-loyalty-promotion-activity.png}
 \caption{付费会员续费、月度抽奖防超发与组合促销活动图}
+\end{minipage}
 \end{figure}
 
-\begin{itemize}
-\item 1. FIFO 批次消耗与防退款刷延寿：PointsService.useForOrder() 校验抵扣积分必须为 pointsPerYuan（默认 100）整数倍且不超订单 maxDiscountRate（默认 20\%），随后严格按 WHERE expires\_at > NOW() AND remaining > 0 ORDER BY expires\_at ASC, id ASC 顺序逐批扣减，并记录 points\_allocation。取消订单退款时遍历原分配记录：若原批次未过期则直接恢复 remaining（过期时间不变）；若已过期则不再复活分值。
-\item 2. 订单冻结奖励与收货解冻：顾客支付订单后，Outbox 事件异步生成 points\_frozen\_reward；顾客在积分中心可实时看到冻结积分；确认收货时 OrderSettlementService 调用 settleReward(..., true) 将冻结奖励解冻转为可用批次；若取消订单则调用 settleReward(..., false) 写入 REVOKE 流水并删除冻结记录。
-\item 3. 积分商城幂等原子兑换：PointsMallService.redeem() 强制校验收货地址确属当前下单用户且未被删除，然后通过 WHERE id = ? AND enabled = TRUE AND stock >= 1 原子扣减库存，按 FIFO 消耗可用积分并落库不可变收货地址快照，同时依靠 uk\_redemption\_request(user\_id, request\_key) 阻断重复扣分。
-\item 4. 会员权益、抽奖与组合促销：会员付费开通/续费拒绝降级购买并叠加周期，借助 loyalty\_reward\_claim 保证白银(100)/黄金(200)/钻石(300)一次性等级赠分与年度生日奖励不重复领取；月度抽奖通过行锁用户资产并统计 month\_key 已抽次数杜绝并发超发；多条件组合促销按 priority DESC 匹配会员等级、订单实付区间与限定菜品列表，同步在首页横幅与活动页动态展示。
-\end{itemize}
+以下 5 组紧凑三联屏依次呈现了顾客从积分查询、每日签到、商城礼品兑换、浏览首页促销与参与会员抽奖，到加购下单、历史订单跟踪与个人生态中心的全流程实机交互界面：
 
+
+\begin{figure}[htbp]
+\centering
+\begin{minipage}[t]{0.315\linewidth}
+\centering
+\includegraphics[width=\linewidth,height=0.25\textheight,keepaspectratio]{../report-assets/screens/ui-points-center.png}
+\caption{顾客端“我的积分”中心实景}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.315\linewidth}
+\centering
+\includegraphics[width=\linewidth,height=0.25\textheight,keepaspectratio]{../report-assets/screens/ui-points-checkin-batches.png}
+\caption{每日签到入账与多批次有效期列表}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.315\linewidth}
+\centering
+\includegraphics[width=\linewidth,height=0.25\textheight,keepaspectratio]{../report-assets/screens/ui-points-redeem-done.png}
+\caption{积分商城兑换与地址选择入口实景}
+\end{minipage}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\begin{minipage}[t]{0.315\linewidth}
+\centering
+\includegraphics[width=\linewidth,height=0.25\textheight,keepaspectratio]{../report-assets/screens/ui-home-promotions.png}
+\caption{首页顶部积分促销活动实时横幅}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.315\linewidth}
+\centering
+\includegraphics[width=\linewidth,height=0.25\textheight,keepaspectratio]{../report-assets/screens/ui-promotions-catalog.png}
+\caption{积分促销活动中心与限定商品直购}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.315\linewidth}
+\centering
+\includegraphics[width=\linewidth,height=0.25\textheight,keepaspectratio]{../report-assets/screens/ui-membership-lottery.png}
+\caption{会员中心付费续费与月度概率抽奖}
+\end{minipage}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\begin{minipage}[t]{0.315\linewidth}
+\centering
+\includegraphics[width=\linewidth,height=0.25\textheight,keepaspectratio]{../report-assets/screens/ui-membership-birthday.png}
+\caption{会员中心个人生日首次绑定与年度当日领分}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.315\linewidth}
+\centering
+\includegraphics[width=\linewidth,height=0.25\textheight,keepaspectratio]{../report-assets/screens/ui-business-detail-cart.png}
+\caption{顾客端店铺菜品浏览与购物车加购}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.315\linewidth}
+\centering
+\includegraphics[width=\linewidth,height=0.25\textheight,keepaspectratio]{../report-assets/screens/ui-customer-cart.png}
+\caption{顾客端独立购物车与多商家分单结算}
+\end{minipage}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\begin{minipage}[t]{0.315\linewidth}
+\centering
+\includegraphics[width=\linewidth,height=0.25\textheight,keepaspectratio]{../report-assets/screens/ui-order-list-customer.png}
+\caption{顾客端历史订单列表与多状态标签}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.315\linewidth}
+\centering
+\includegraphics[width=\linewidth,height=0.25\textheight,keepaspectratio]{../report-assets/screens/ui-order-detail-customer.png}
+\caption{顾客端待支付订单详情与收货信息}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.315\linewidth}
+\centering
+\includegraphics[width=\linewidth,height=0.25\textheight,keepaspectratio]{../report-assets/screens/ui-customer-favorites.png}
+\caption{顾客端我的收藏列表（JWT 确定归属）}
+\end{minipage}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\begin{minipage}[t]{0.315\linewidth}
+\centering
+\includegraphics[width=\linewidth,height=0.25\textheight,keepaspectratio]{../report-assets/screens/ui-customer-profile.png}
+\caption{顾客端个人中心与钱包优惠/\allowbreak 主题入口}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.315\linewidth}
+\centering
+\includegraphics[width=\linewidth,height=0.25\textheight,keepaspectratio]{../report-assets/screens/ui-customer-preferences.png}
+\caption{顾客端多套主题皮肤与消费偏好设置}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.315\linewidth}
+\centering
+\includegraphics[width=\linewidth,height=0.25\textheight,keepaspectratio]{../report-assets/screens/ui-customer-aichat.png}
+\caption{顾客端 AI 智能客服与菜品推荐助手}
+\end{minipage}
+\end{figure}
+
+\needspace{6\baselineskip}
 \begin{lstlisting}[caption={积分 FIFO 扣减、退款按原效期回滚与冻结奖励解冻源码（Points\allowbreak Service.\allowbreak java 节选）（原文）}]
 public BigDecimal useForOrder(long userId, long orderId, int amount, BigDecimal payable) {
         var policy = policy();
@@ -234,115 +310,19 @@ public void refundOrder(long userId, long orderId, int legacyPoints) {
     }
 \end{lstlisting}
 
-\begin{figure}[H]
-\centering
-\begin{minipage}[t]{0.48\linewidth}
-\centering
-\includegraphics[width=\linewidth,height=0.42\textheight,keepaspectratio]{../report-assets/screens/ui-points-center.png}
-\caption{顾客端“我的积分”中心实景（总分/冻结分/可用分与规则）}
-\end{minipage}\hfill
-\begin{minipage}[t]{0.48\linewidth}
-\centering
-\includegraphics[width=\linewidth,height=0.42\textheight,keepaspectratio]{../report-assets/screens/ui-points-checkin-batches.png}
-\caption{顾客端每日签到入账与多来源积分批次有效期列表实景}
-\end{minipage}
-\end{figure}
-
-\begin{figure}[H]
-\centering
-\begin{minipage}[t]{0.48\linewidth}
-\centering
-\includegraphics[width=\linewidth,height=0.42\textheight,keepaspectratio]{../report-assets/screens/ui-points-redeem-done.png}
-\caption{顾客端积分商城商品与地址选择入口实景（此图未展示兑换成功凭证）}
-\end{minipage}\hfill
-\begin{minipage}[t]{0.48\linewidth}
-\centering
-\includegraphics[width=\linewidth,height=0.42\textheight,keepaspectratio]{../report-assets/screens/ui-home-promotions.png}
-\caption{首页顶部积分促销活动实时横幅展示实景}
-\end{minipage}
-\end{figure}
-
-\begin{figure}[H]
-\centering
-\begin{minipage}[t]{0.48\linewidth}
-\centering
-\includegraphics[width=\linewidth,height=0.42\textheight,keepaspectratio]{../report-assets/screens/ui-promotions-catalog.png}
-\caption{积分促销活动中心与限定商品一键购买实景}
-\end{minipage}\hfill
-\begin{minipage}[t]{0.48\linewidth}
-\centering
-\includegraphics[width=\linewidth,height=0.42\textheight,keepaspectratio]{../report-assets/screens/ui-membership-lottery.png}
-\caption{会员中心付费开通续费与月度概率抽奖实景}
-\end{minipage}
-\end{figure}
-
-\begin{figure}[H]
-\centering
-\begin{minipage}[t]{0.48\linewidth}
-\centering
-\includegraphics[width=\linewidth,height=0.42\textheight,keepaspectratio]{../report-assets/screens/ui-membership-birthday.png}
-\caption{会员中心个人生日绑定与年度专属奖励领取状态实景}
-\end{minipage}\hfill
-\begin{minipage}[t]{0.48\linewidth}
-\centering
-\includegraphics[width=\linewidth,height=0.42\textheight,keepaspectratio]{../report-assets/screens/ui-business-detail-cart.png}
-\caption{顾客端店铺菜品浏览与购物车加购实景}
-\end{minipage}
-\end{figure}
-
-\begin{figure}[H]
-\centering
-\begin{minipage}[t]{0.48\linewidth}
-\centering
-\includegraphics[width=\linewidth,height=0.42\textheight,keepaspectratio]{../report-assets/screens/ui-checkout-points-wallet.png}
-\caption{结算页默认开启积分整步长抵扣与钱包支付实景}
-\end{minipage}\hfill
-\begin{minipage}[t]{0.48\linewidth}
-\centering
-\includegraphics[width=\linewidth,height=0.42\textheight,keepaspectratio]{../report-assets/screens/ui-checkout-cash-only.png}
-\caption{结算页取消勾选积分抵扣（切换为纯现金/钱包支付）对比实景}
-\end{minipage}
-\end{figure}
-
-\begin{figure}[H]
-\centering
-\begin{minipage}[t]{0.48\linewidth}
-\centering
-\includegraphics[width=\linewidth,height=0.42\textheight,keepaspectratio]{../report-assets/screens/ui-order-list-customer.png}
-\caption{顾客端历史订单列表与多状态标签实景}
-\end{minipage}\hfill
-\begin{minipage}[t]{0.48\linewidth}
-\centering
-\includegraphics[width=\linewidth,height=0.42\textheight,keepaspectratio]{../report-assets/screens/ui-order-detail-customer.png}
-\caption{顾客端待支付订单详情与商品、收货信息实景}
-\end{minipage}
-\end{figure}
-
-\begin{figure}[H]
-\centering
-\begin{minipage}[t]{0.48\linewidth}
-\centering
-\includegraphics[width=\linewidth,height=0.42\textheight,keepaspectratio]{../report-assets/screens/ui-customer-cart.png}
-\caption{顾客端独立购物车与多商家分单结算界面实景}
-\end{minipage}\hfill
-\begin{minipage}[t]{0.48\linewidth}
-\centering
-\includegraphics[width=\linewidth,height=0.42\textheight,keepaspectratio]{../report-assets/screens/ui-customer-favorites.png}
-\caption{顾客端我的收藏列表实景（由登录态确定归属）}
-\end{minipage}
-\end{figure}
-
 \section{高可用中间件：Redis Cache-\allowbreak Aside 与 Rabbit\allowbreak MQ Outbox}
 
-针对高并发积分账户查询与大促异步发奖需求，系统可选开启 Redis（app.integrations.redis.enabled=true）与 RabbitMQ（app.integrations.rabbitmq.enabled=true），且在关闭或基础设施故障时保持 在已测试故障场景下回退数据库处理：
+\paragraph{事务提交后版本化缓存失效机制}
+
+开启 Redis 缓存（\code{app.\allowbreak integrations.\allowbreak redis.\allowbreak enabled=\allowbreak true}）后，\code{Points\allowbreak Cache} 为用户积分账户维护 \code{points:\allowbreak account:\allowbreak \{user\allowbreak Id\}:\allowbreak \{user\allowbreak Ver\}:\allowbreak \{policy\allowbreak Ver\}} 版本化快照，TTL 上限 30 秒且不晚于最早批次失效时间。写事务通过 \code{Transaction\allowbreak Synchronization\allowbreak Manager.\allowbreak after\allowbreak Commit(\allowbreak )} 在数据库真正提交后才递增版本号，读路径回填缓存前复检版本号是否仍与读取初期一致，从而在并发读写场景下彻底拦截旧快照回填。
 
 
-\begin{itemize}
-\item 1. Redis 版本化 Cache-Aside：PointsCache 为用户积分账户维护版本组合键 points:account:\{userId\}:\{userVer\}:\{policyVer\}，TTL 上限 30 秒且不晚于最早批次过期时间。写事务中通过 TransactionSynchronizationManager.afterCommit() 在提交后才调用 INCR 递增版本号；读取回填前先记录 version，写入前复检 !version.equals(version(userId)) 则放弃回填，彻底杜绝并发读写脏缓存。
-\item 2. RabbitMQ 持久拓扑与死信保底：PointsMessageConfiguration 声明持久化 Direct Exchange（eleme.points.events）、持久化主队列（eleme.points.awards，启用 Publisher Confirms 与 mandatory=true）以及死信交换机/死信队列（eleme.points.failed）。消费者处理异常拒绝消息时不直接无限重入主队列，而是路由至死信队列并记录 last\_error 供后台重试。
-\item 3. 30 秒熔断器与 Outbox 轮询兜底：当 RabbitMQ Broker 断连或发布超时，PointsMessageBridge 自动进入 30 秒熔断保护期跳过同步阻塞等待，此时事件已安全持久化在本地 MySQL points\_event(status='PENDING') 中，PointsScheduler 定时轮询直接接管补偿发奖；待 MQ 恢复后自动重连恢复实时异步投递，且消费者入口以 FOR UPDATE 锁定事件行并复查订单未被取消/退款，彻底杜绝重复入账或退款后补发。
-\end{itemize}
+\paragraph{持久化 Direct 队列、死信隔离与 30 秒熔断保底}
 
+\code{Points\allowbreak Message\allowbreak Configuration} 声明持久化 Direct 交换机 \code{eleme.\allowbreak points.\allowbreak events}、主队列 \code{eleme.\allowbreak points.\allowbreak awards}（开启 Publisher Confirms 与 \code{mandatory=\allowbreak true}）及死信队列 \code{eleme.\allowbreak points.\allowbreak failed}。当 RabbitMQ Broker 断连或确认超时时，\code{Points\allowbreak Message\allowbreak Bridge} 立即触发 \textbf{30 秒投递熔断窗口}跳过阻塞等待，依托本地同事务落库的 \code{points\_\allowbreak event} 发件箱由 \code{Points\allowbreak Scheduler}（每轮 5 秒退避重试、上限 10 次）完成兜底发奖，并在消费者入口以 \code{FOR UPDATE} 锁定事件行复查订单状态，杜绝重复入账或取消后补分。
+
+
+\needspace{6\baselineskip}
 \begin{lstlisting}[caption={Redis 版本化 Cache-\allowbreak Aside 与事务提交后失效实现（Points\allowbreak Cache.\allowbreak java 节选）（原文）}]
 public void put(long userId,String version,PointsService.Snapshot snapshot) {
         if(version==null)return;
@@ -365,240 +345,174 @@ private void afterCommit(Runnable action) {
 
 \section{运营配置中心与四端协同管理后台}
 
-为满足任务书“规则非固定、应具备动态配置能力”及全角色闭环协同要求，系统为管理员打造了 /admin/evolution（核心演进规则）与 /admin/loyalty（会员营销与通知治理）两大后台模块，并与原有的顾客、商家、骑手、管理员日常页面形成完整四端联动：
+针对任务书“规则非固定、需具备在线动态治理能力”的要求，管理端打造了 \code{/\allowbreak admin/\allowbreak evolution}（钱包策略、积分规则与商城、API 监控阈值）与 \code{/\allowbreak admin/\allowbreak loyalty}（会员权益、万分比抽奖奖池、组合促销、预警策略）两大运营台，所有配置动态持久化至 \code{platform\_\allowbreak policy} 与规则表并主动刷新缓存。同时商家端接单出餐、骑手端抢单配送与全端统一登录页共同构成完整闭环。
 
 
-\begin{figure}[H]
+\begin{figure}[htbp]
 \centering
-\begin{minipage}[t]{0.48\linewidth}
+\begin{minipage}[t]{0.315\linewidth}
 \centering
-\includegraphics[width=\linewidth,height=0.42\textheight,keepaspectratio]{../report-assets/screens/ui-admin-evolution-wallet.png}
-\caption{运营中心：虚拟钱包返利门槛、提现费率与透支计息参数配置}
+\includegraphics[width=\linewidth,height=0.25\textheight,keepaspectratio]{../report-assets/screens/ui-admin-evolution-wallet.png}
+\caption{演进后台：虚拟钱包返利/\allowbreak 费率/\allowbreak 透支治理}
 \end{minipage}\hfill
-\begin{minipage}[t]{0.48\linewidth}
+\begin{minipage}[t]{0.315\linewidth}
 \centering
-\includegraphics[width=\linewidth,height=0.42\textheight,keepaspectratio]{../report-assets/screens/ui-admin-evolution-points.png}
-\caption{运营中心：积分全局抵扣规则、规则 CRUD 与商品管理}
+\includegraphics[width=\linewidth,height=0.25\textheight,keepaspectratio]{../report-assets/screens/ui-admin-evolution-points.png}
+\caption{演进后台：积分规则、兑换比例与商品}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.315\linewidth}
+\centering
+\includegraphics[width=\linewidth,height=0.25\textheight,keepaspectratio]{../report-assets/screens/ui-admin-evolution-monitor.png}
+\caption{演进后台：API 监控阈值与告警面板}
 \end{minipage}
 \end{figure}
 
-\begin{figure}[H]
+\begin{figure}[htbp]
 \centering
-\begin{minipage}[t]{0.48\linewidth}
+\begin{minipage}[t]{0.315\linewidth}
 \centering
-\includegraphics[width=\linewidth,height=0.42\textheight,keepaspectratio]{../report-assets/screens/ui-admin-evolution-events.png}
-\caption{运营中心：积分规则与兑换商品管理运行页面（事件能力见接口和测试证据）}
+\includegraphics[width=\linewidth,height=0.25\textheight,keepaspectratio]{../report-assets/screens/ui-admin-loyalty-membership.png}
+\caption{忠诚度后台：分级会员价格/\allowbreak 额度/\allowbreak 倍率}
 \end{minipage}\hfill
-\begin{minipage}[t]{0.48\linewidth}
+\begin{minipage}[t]{0.315\linewidth}
 \centering
-\includegraphics[width=\linewidth,height=0.42\textheight,keepaspectratio]{../report-assets/screens/ui-admin-evolution-monitor.png}
-\caption{运营中心：API 实时指标监控表格与告警阈值编辑}
+\includegraphics[width=\linewidth,height=0.25\textheight,keepaspectratio]{../report-assets/screens/ui-admin-loyalty-lottery.png}
+\caption{忠诚度后台：月度抽奖万分比奖池配置}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.315\linewidth}
+\centering
+\includegraphics[width=\linewidth,height=0.25\textheight,keepaspectratio]{../report-assets/screens/ui-admin-loyalty-promo.png}
+\caption{忠诚度后台：多条件组合促销活动管理}
 \end{minipage}
 \end{figure}
 
-\begin{figure}[H]
+\begin{figure}[htbp]
 \centering
 \begin{minipage}[t]{0.48\linewidth}
 \centering
-\includegraphics[width=\linewidth,height=0.42\textheight,keepaspectratio]{../report-assets/screens/ui-admin-loyalty-membership.png}
-\caption{忠诚度后台：白银/黄金/钻石三级会员费率、额度与倍率配置}
+\includegraphics[width=\linewidth,height=0.33\textheight,keepaspectratio]{../report-assets/screens/ui-admin-home.png}
+\caption{管理员工作台首页与全站治理导航实景}
 \end{minipage}\hfill
 \begin{minipage}[t]{0.48\linewidth}
 \centering
-\includegraphics[width=\linewidth,height=0.42\textheight,keepaspectratio]{../report-assets/screens/ui-admin-loyalty-lottery.png}
-\caption{忠诚度后台：月度抽奖万分比概率奖池配置页面}
+\includegraphics[width=\linewidth,height=0.33\textheight,keepaspectratio]{../report-assets/screens/ui-admin-evolution-events.png}
+\caption{管理员：积分规则与商品管理运行态（事件重试见接口测试）}
 \end{minipage}
 \end{figure}
 
-\begin{figure}[H]
+\begin{figure}[htbp]
 \centering
 \begin{minipage}[t]{0.48\linewidth}
 \centering
-\includegraphics[width=\linewidth,height=0.42\textheight,keepaspectratio]{../report-assets/screens/ui-admin-loyalty-promo.png}
-\caption{忠诚度后台：多条件组合促销活动管理页面}
+\includegraphics[width=\linewidth,height=0.33\textheight,keepaspectratio]{../report-assets/screens/ui-admin-loyalty-warnings.png}
+\caption{管理员：会员权益与抽奖配置运行态（预警参数见源码测试）}
 \end{minipage}\hfill
 \begin{minipage}[t]{0.48\linewidth}
 \centering
-\includegraphics[width=\linewidth,height=0.42\textheight,keepaspectratio]{../report-assets/screens/ui-admin-loyalty-warnings.png}
-\caption{忠诚度后台：会员权益与抽奖配置页面运行态（预警实现见源码与测试）}
-\end{minipage}
-\end{figure}
-
-\begin{figure}[H]
-\centering
-\begin{minipage}[t]{0.48\linewidth}
-\centering
-\includegraphics[width=\linewidth,height=0.42\textheight,keepaspectratio]{../report-assets/screens/ui-admin-home.png}
-\caption{管理员工作台首页与治理导航实景}
-\end{minipage}\hfill
-\begin{minipage}[t]{0.48\linewidth}
-\centering
-\includegraphics[width=\linewidth,height=0.42\textheight,keepaspectratio]{../report-assets/screens/ui-admin-users.png}
+\includegraphics[width=\linewidth,height=0.33\textheight,keepaspectratio]{../report-assets/screens/ui-admin-users.png}
 \caption{管理员账号权限与启用状态治理实景}
 \end{minipage}
 \end{figure}
 
-\begin{figure}[H]
+\begin{figure}[htbp]
 \centering
 \begin{minipage}[t]{0.48\linewidth}
 \centering
-\includegraphics[width=\linewidth,height=0.42\textheight,keepaspectratio]{../report-assets/screens/ui-admin-businesses.png}
+\includegraphics[width=\linewidth,height=0.33\textheight,keepaspectratio]{../report-assets/screens/ui-admin-businesses.png}
 \caption{管理员入驻商家信息管理实景}
 \end{minipage}\hfill
 \begin{minipage}[t]{0.48\linewidth}
 \centering
-\includegraphics[width=\linewidth,height=0.42\textheight,keepaspectratio]{../report-assets/screens/ui-admin-riders.png}
+\includegraphics[width=\linewidth,height=0.33\textheight,keepaspectratio]{../report-assets/screens/ui-admin-riders.png}
 \caption{管理员骑手资质审核与运力管理实景}
 \end{minipage}
 \end{figure}
 
-\begin{figure}[H]
+\begin{figure}[htbp]
 \centering
-\begin{minipage}[t]{0.48\linewidth}
+\begin{minipage}[t]{0.315\linewidth}
 \centering
-\includegraphics[width=\linewidth,height=0.42\textheight,keepaspectratio]{../report-assets/screens/ui-merchant-business.png}
-\caption{商家端店铺经营中心与多模块入口实景}
+\includegraphics[width=\linewidth,height=0.25\textheight,keepaspectratio]{../report-assets/screens/ui-merchant-business.png}
+\caption{商家端店铺经营中心入口}
 \end{minipage}\hfill
-\begin{minipage}[t]{0.48\linewidth}
+\begin{minipage}[t]{0.315\linewidth}
 \centering
-\includegraphics[width=\linewidth,height=0.42\textheight,keepaspectratio]{../report-assets/screens/ui-merchant-orders.png}
-\caption{商家端订单接单、制作与出餐流转实景}
+\includegraphics[width=\linewidth,height=0.25\textheight,keepaspectratio]{../report-assets/screens/ui-merchant-orders.png}
+\caption{商家端接单制作与出餐流转}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.315\linewidth}
+\centering
+\includegraphics[width=\linewidth,height=0.25\textheight,keepaspectratio]{../report-assets/screens/ui-merchant-reviews.png}
+\caption{商家端顾客评价查看与互动}
 \end{minipage}
 \end{figure}
 
-\begin{figure}[H]
+\begin{figure}[htbp]
 \centering
 \begin{minipage}[t]{0.48\linewidth}
 \centering
-\includegraphics[width=\linewidth,height=0.42\textheight,keepaspectratio]{../report-assets/screens/ui-merchant-reviews.png}
-\caption{商家端顾客评价查看与互动实景}
-\end{minipage}\hfill
-\begin{minipage}[t]{0.48\linewidth}
-\centering
-\includegraphics[width=\linewidth,height=0.42\textheight,keepaspectratio]{../report-assets/screens/ui-rider-dashboard.png}
+\includegraphics[width=\linewidth,height=0.33\textheight,keepaspectratio]{../report-assets/screens/ui-rider-dashboard.png}
 \caption{骑手端待抢单与配送任务实时工作台实景}
-\end{minipage}
-\end{figure}
-
-\begin{figure}[H]
-\centering
-\begin{minipage}[t]{0.48\linewidth}
-\centering
-\includegraphics[width=\linewidth,height=0.42\textheight,keepaspectratio]{../report-assets/screens/ui-customer-notifications.png}
-\caption{顾客端消息中心（含积分临近过期站内提醒）实景}
 \end{minipage}\hfill
 \begin{minipage}[t]{0.48\linewidth}
 \centering
-\includegraphics[width=\linewidth,height=0.42\textheight,keepaspectratio]{../report-assets/screens/ui-customer-profile.png}
-\caption{顾客端个人中心与钱包优惠/主题入口实景}
-\end{minipage}
-\end{figure}
-
-\begin{figure}[H]
-\centering
-\begin{minipage}[t]{0.48\linewidth}
-\centering
-\includegraphics[width=\linewidth,height=0.42\textheight,keepaspectratio]{../report-assets/screens/ui-customer-preferences.png}
-\caption{顾客端主题皮肤与消费偏好设置实景}
-\end{minipage}\hfill
-\begin{minipage}[t]{0.48\linewidth}
-\centering
-\includegraphics[width=\linewidth,height=0.42\textheight,keepaspectratio]{../report-assets/screens/ui-login-page.png}
+\includegraphics[width=\linewidth,height=0.33\textheight,keepaspectratio]{../report-assets/screens/ui-login-page.png}
 \caption{全端统一登录页（含角色选择与后端端校验）实景}
 \end{minipage}
 \end{figure}
 
-\begin{figure}[H]
-\centering
-\includegraphics[width=0.55\linewidth,height=0.68\textheight,keepaspectratio]{../report-assets/screens/ui-customer-aichat.png}
-\caption{顾客端 AI 智能客服与菜品推荐助手实景}
-\end{figure}
-
 \section{可扩展 API 监控告警与独立 Simple\allowbreak Http\allowbreak Server}
 
-参考《设计模式之美》中“非侵入式采集 + 可扩展告警规则与通知通道 + 独立端口展示”的经典架构思想，我们在 elm\_bk.monitoring 包下完整实现了课程演进实现的 API 运行监控系统：
+\paragraph{路径模板收敛、60 秒有序时间桶与多通道告警隔离}
+
+参考《设计模式之美》的经典监控设计，\code{Api\allowbreak Metrics\allowbreak Filter} 拦截全站 \code{/\allowbreak api/\allowbreak **} 请求并优先读取 Spring \code{BEST\_\allowbreak MATCHING\_\allowbreak PATTERN\_\allowbreak ATTRIBUTE} 将路径参数归并为接口模板（未命中路由统一归至 \code{/\allowbreak api/\allowbreak UNMATCHED}），防止恶意探测撑爆内存。\code{Api\allowbreak Metrics} 为各模板维护 60 秒 \code{Navigable\allowbreak Map<Long,\allowbreak  Bucket>} 有序时间桶，精确统计瞬时 TPS、60 秒平均 TPS、峰值 TPS、平均延迟与 \code{>=\allowbreak 400} 错误率；\code{Monitoring\allowbreak Service} 在启动延迟 5 秒后每轮间隔 1 秒评估启用规则，采用严格大于判定与 CAS 原子冷却戳防告警风暴，并逐一调用日志、管理员 \code{type=\allowbreak 7} 站内信与 \code{Email\allowbreak Alert\allowbreak Channel}（单通道异常独立隔离）。
 
 
-\begin{figure}[H]
+\begin{figure}[htbp]
 \centering
-\includegraphics[width=0.95\linewidth,height=0.68\textheight,keepaspectratio]{../report-assets/diagrams/diag-monitoring-class.png}
+\includegraphics[width=0.91\linewidth,height=0.40\textheight,keepaspectratio]{../report-assets/diagrams/diag-monitoring-class.png}
 \caption{API 运行监控与可扩展告警模块核心类图}
 \end{figure}
 
-\begin{figure}[H]
+\begin{figure}[htbp]
 \centering
-\includegraphics[width=0.95\linewidth,height=0.68\textheight,keepaspectratio]{../report-assets/diagrams/diag-monitoring-pipeline.png}
+\includegraphics[width=0.91\linewidth,height=0.40\textheight,keepaspectratio]{../report-assets/diagrams/diag-monitoring-pipeline.png}
 \caption{API 监控采集、告警评估与独立 HTTP 服务架构图}
 \end{figure}
 
-\begin{itemize}
-\item 1. 路由模板去参聚合：ApiMetricsFilter 拦截全站请求，优先通过 HandlerMapping.BEST\_MATCHING\_PATTERN\_ATTRIBUTE 提取 REST 模板路径（如将 /api/v1/wallet/business/12 聚合为 GET /api/v1/wallet/business/\{businessId\}），对于未匹配到路由的异常探测统一归并至 /api/UNMATCHED，避免恶意 URL 扫描撑爆内存中的 ConcurrentHashMap。
-\item 2. 60 秒 NavigableMap 滑动窗口：ApiMetrics 为每个接口模板维护 NavigableMap<Long, Bucket> buckets（每桶对应 1 个自然秒），通过 synchronized 轻量窗口同步累加请求数、总耗时、>=400 错误数并及时清理超过 60 秒的过期桶，按当前窗口实时计算瞬时 TPS、60 秒平均 TPS、平均延迟与错误率。
-\item 3. CAS 冷却防告警风暴与多通道隔离：MonitoringService 启动延迟 5 秒、之后每轮延迟 1 秒评估全部启用规则，命中阈值时使用 lastSent.putIfAbsent / replace CAS 原子更新最近告警时间戳，确保同一 (endpoint, metric) 在 cooldownSeconds 冷却期内只发送一次；随后循环调用所有 AlertChannel（日志、管理员 type=7 站内信、SMTP 邮件），单通道异常由 try-catch 捕获记录而不影响其余通道。
-\item 4. 独立端口 SimpleHttpServer：在 app.monitoring.server.enabled=true 时使用 JDK 自带 com.sun.net.httpserver.HttpServer 绑定至 127.0.0.1:8888（守护线程池 2 线程隔离），对外暴露 /apistat（纯静态单页 HTML + 内嵌 SVG 柱状趋势图、自动 3 秒轮询）与 /apistat/data（JSON 实时看板数据），即便业务 Tomcat 线程高压也依然保持响应流畅。
-\end{itemize}
+\paragraph{独立守护线程 Simple\allowbreak Http\allowbreak Server 与多通道实测凭证}
 
-\begin{lstlisting}[caption={API 60 秒滑动窗口与独立端口服务核心源码（Api\allowbreak Metrics.\allowbreak java \& Simple\allowbreak Http\allowbreak Server.\allowbreak java 节选）}]
-// ApiMetrics.Window：60 秒滑动桶统计与自动淘汰
-synchronized Snapshot snapshot(String endpoint, long second) {
-    buckets.headMap(second - 60, false).clear();
-    long count = 0, failed = 0, nanos = 0, peak = 0;
-    List<Long> history = new ArrayList<>();
-    for (long tick = second - 60; tick < second; tick++) {
-        var bucket = buckets.get(tick);
-        long value = bucket == null ? 0 : bucket.count;
-        history.add(value);
-        count += value;
-        if (bucket != null) { failed += bucket.errors; nanos += bucket.nanos; }
-        peak = Math.max(peak, value);
-    }
-    var previous = buckets.get(second - 1);
-    return new Snapshot(endpoint, total, errors, previous == null ? 0 : previous.count, peak,
-            count / 60.0, count == 0 ? 0 : failed / (double) count,
-            count == 0 ? 0 : nanos / 1000000.0 / count, history);
-}
+当 \code{app.\allowbreak monitoring.\allowbreak server.\allowbreak enabled=\allowbreak true} 时，系统使用 JDK 内置 \code{Http\allowbreak Server} 在 \code{127.0.0.1:\allowbreak 8888}（2 守护线程隔离）提供只读 GET 端点 \code{/\allowbreak apistat} 与 \code{/\allowbreak apistat/\allowbreak data}，内嵌自动轮询与 SVG 可视化图表，即便在业务 Tomcat 线程池高负载饱和时，监控看板仍可保持独立、低延迟的实时响应。
 
-// SimpleHttpServer：绑定 127.0.0.1:8888 提供只读 /apistat 与 /apistat/data
-server = HttpServer.create(new InetSocketAddress(host, port), 32);
-server.createContext("/apistat", exchange -> {
-    if (!"GET".equals(exchange.getRequestMethod())) respond(exchange, 405, "text/plain", ...);
-    else if ("/apistat/data".equals(exchange.getRequestURI().getPath()))
-        respond(exchange, 200, "application/json", json.writeValueAsBytes(monitoring.dashboard()));
-    else if ("/apistat".equals(exchange.getRequestURI().getPath()))
-        respond(exchange, 200, "text/html", page);
-});
-\end{lstlisting}
 
-\begin{figure}[H]
+\needspace{11\baselineskip}
+\begin{wrapfigure}{r}{0.50\linewidth}
+\vspace{-6pt}
 \centering
-\begin{minipage}[t]{0.48\linewidth}
+\includegraphics[width=\linewidth,height=0.32\textheight,keepaspectratio]{../report-assets/diagrams/ev-smtp-alert-mail.png}
+\caption{真实捕获的 SMTP API 告警邮件渲染凭证（mailbox.jsonl 解码）}
+\vspace{-8pt}
+\end{wrapfigure}
+如 \textbf{图 4-50} 所示，当管理员在后台开启运行时邮件开关并将某接口 TPS 或错误率阈值调低后，短时间并发压测会触发 \code{Email\allowbreak Alert\allowbreak Channel} 向指定运维收件箱投递中文告警邮件（包含触发接口模板、当前观测值、设定阈值与时间戳），同时站内信与监控页面底部记录同步刷新。
+
+需要说明的是，该邮件能力受\emph{应用环境变量开关}与\emph{后台运行时策略}双重约束，专用于 API 异常态势通知，不与积分临近到期站内信预警混用；\textbf{图 4-51 至图 4-53} 进一步展示了独立监控页面指标汇总、底部告警记录与管理员站内信实景。
+\par\medskip
+
+\begin{figure}[htbp]
 \centering
-\includegraphics[width=\linewidth,height=0.42\textheight,keepaspectratio]{../report-assets/screens/ui-apistat-overview.png}
-\caption{独立监控页 127.0.0.1:8888/apistat 顶部实时概览与路由汇总表实景}
+\begin{minipage}[t]{0.315\linewidth}
+\centering
+\includegraphics[width=\linewidth,height=0.25\textheight,keepaspectratio]{../report-assets/screens/ui-apistat-overview.png}
+\caption{独立看板 /\allowbreak apistat 指标汇总表}
 \end{minipage}\hfill
-\begin{minipage}[t]{0.48\linewidth}
+\begin{minipage}[t]{0.315\linewidth}
 \centering
-\includegraphics[width=\linewidth,height=0.42\textheight,keepaspectratio]{../report-assets/screens/ui-apistat-chart.png}
-\caption{独立监控页 /apistat 路由 TPS / 延迟实时图表可视化实景}
-\end{minipage}
-\end{figure}
-
-\begin{figure}[H]
-\centering
-\begin{minipage}[t]{0.48\linewidth}
-\centering
-\includegraphics[width=\linewidth,height=0.42\textheight,keepaspectratio]{../report-assets/screens/ui-apistat-alerts.png}
-\caption{独立监控页 /apistat 底部告警触发记录面板实景}
+\includegraphics[width=\linewidth,height=0.25\textheight,keepaspectratio]{../report-assets/screens/ui-apistat-alerts.png}
+\caption{/\allowbreak apistat 底部告警触发记录面板}
 \end{minipage}\hfill
-\begin{minipage}[t]{0.48\linewidth}
+\begin{minipage}[t]{0.315\linewidth}
 \centering
-\includegraphics[width=\linewidth,height=0.42\textheight,keepaspectratio]{../report-assets/screens/ui-admin-notifications.png}
-\caption{管理员登录站内信收件箱收到的真实 API 告警消息 (type=7) 实景}
+\includegraphics[width=\linewidth,height=0.25\textheight,keepaspectratio]{../report-assets/screens/ui-admin-notifications.png}
+\caption{管理员站内信 API 告警 (type=7)}
 \end{minipage}
-\end{figure}
-
-\begin{figure}[H]
-\centering
-\includegraphics[width=0.95\linewidth,height=0.68\textheight,keepaspectratio]{../report-assets/diagrams/ev-smtp-alert-mail.png}
-\caption{真实捕获的 SMTP API 告警邮件渲染凭证（mailbox.jsonl 原始报文解码）}
 \end{figure}

@@ -37,7 +37,7 @@ def escape_tex(text, breakable=True):
                 parts.append(r'\allowbreak ')
         else:
             parts.append(ch)
-            if breakable and (ch in ('/', '_', '-', ':', '=', ',', '(', '@') or (ch == '.' and prev.isalpha())):
+            if ch in ('/', '_') or (breakable and (ch in ('-', ':', '=', ',', '(', '@') or (ch == '.' and prev.isalpha()))):
                 parts.append(r'\allowbreak ')
         prev = ch
     return ''.join(parts)
@@ -47,8 +47,11 @@ def format_code_inline(text):
     return r'\code{' + escape_tex(text, breakable=True) + '}'
 
 
+INLINE_TOKEN_RE = re.compile(r'(`[^`]+`|\*\*[^*\n]+?\*\*|\*[^\s*\n](?:[^*\n]*?[^\s*\n])?\*)')
+
+
 def format_inline(text, in_table=False):
-    tokens = re.split(r'(`[^`]+`|\*\*[^*]+\*\*)', text)
+    tokens = INLINE_TOKEN_RE.split(text)
     out = []
     for tok in tokens:
         if not tok:
@@ -57,6 +60,8 @@ def format_inline(text, in_table=False):
             out.append(format_code_inline(tok[1:-1]))
         elif tok.startswith('**') and tok.endswith('**') and len(tok) >= 4:
             out.append(r'\textbf{' + escape_tex(tok[2:-2], breakable=in_table) + '}')
+        elif tok.startswith('*') and tok.endswith('*') and len(tok) >= 3:
+            out.append(r'\emph{' + escape_tex(tok[1:-1], breakable=in_table) + '}')
         else:
             out.append(escape_tex(tok, breakable=in_table))
     return ''.join(out)
@@ -67,14 +72,14 @@ def strip_heading_prefix(level, title):
         m = re.match(r'^第\s*\d+\s*章\s*(.+)$', title)
         if m:
             return 'chapter', m.group(1).strip()
-        m = re.match(r'^附录\s*[A-E]\s*(.+)$', title)
+        m = re.match(r'^附录\s*[A-Z]\s*(?:[:：]?\s*)(.+)$', title)
         if m:
             return 'appendix', m.group(1).strip()
         return 'chapter', title.strip()
     if level == 'h2':
-        m = re.match(r'^(?:\d+\.\d+|[A-E]\.\d+)\s+(.+)$', title)
+        m = re.match(r'^(?:\d+\.\d+|[A-Z]\.\d+)\s+(.+)$', title)
         return 'section', (m.group(1).strip() if m else title.strip())
-    m = re.match(r'^(?:\d+\.\d+\.\d+|[A-E]\.\d+\.\d+)\s+(.+)$', title)
+    m = re.match(r'^(?:\d+\.\d+\.\d+|[A-Z]\.\d+\.\d+)\s+(.+)$', title)
     if m:
         return 'subsection', m.group(1).strip()
     return 'subsection*', title.strip()
@@ -83,36 +88,87 @@ def strip_heading_prefix(level, title):
 def strip_fig_prefix(caption):
     return re.sub(r'^图\s*\d+[-—.]\d+\s*', '', caption).strip()
 
+def strip_table_prefix(caption):
+    return re.sub(r'^表\s*\d+[-—.]\d+\s*', '', caption).strip()
 
-def table_col_widths(headers):
+
+def table_col_widths(headers, max_width=0.92):
     n = len(headers)
     if n == 2:
+        if headers[0] == '仓储源文件':
+            return ['0.24\\linewidth', '0.70\\linewidth'], r'\scriptsize'
         if headers[0] in ('契约维度', '检查维度', '历史验收序号'):
-            return ['0.22\\linewidth', '0.72\\linewidth'], r'\small'
-        return ['0.34\\linewidth', '0.60\\linewidth'], r'\small'
+            return [f'{0.20 * max_width / 0.92:.2f}\\linewidth', f'{0.74 * max_width / 0.92:.2f}\\linewidth'], r'\small'
+        return [f'{0.30 * max_width / 0.92:.2f}\\linewidth', f'{0.64 * max_width / 0.92:.2f}\\linewidth'], r'\small'
     if n == 3:
-        return ['0.22\\linewidth', '0.28\\linewidth', '0.42\\linewidth'], r'\small'
+        if headers[0] in ('环境变量', '服务 / 演进功能入口'):
+            return [f'{0.28 * max_width / 0.92:.2f}\\linewidth', f'{0.26 * max_width / 0.92:.2f}\\linewidth', f'{0.40 * max_width / 0.92:.2f}\\linewidth'], r'\small'
+        if headers[0] == '指标 / 机制维度':
+            return ['0.25\\linewidth', '0.38\\linewidth', '0.31\\linewidth'], r'\footnotesize'
+        if headers[0] == '问题编号':
+            return ['0.11\\linewidth', '0.40\\linewidth', '0.43\\linewidth'], r'\small'
+        return ['0.23\\linewidth', '0.27\\linewidth', '0.44\\linewidth'], r'\small'
     if n == 4:
         if '字段数' in headers:
-            return ['0.22\\linewidth', '0.24\\linewidth', '0.09\\linewidth', '0.35\\linewidth'], r'\small'
-        return ['0.16\\linewidth', '0.22\\linewidth', '0.24\\linewidth', '0.28\\linewidth'], r'\small'
+            return ['0.22\\linewidth', '0.25\\linewidth', '0.09\\linewidth', '0.36\\linewidth'], r'\small'
+        if '权限要求' in headers or '核心逻辑与返回值' in headers:
+            return ['0.18\\linewidth', '0.26\\linewidth', '0.12\\linewidth', '0.36\\linewidth'], r'\footnotesize'
+        if headers[0] == '重构维度':
+            return ['0.14\\linewidth', '0.27\\linewidth', '0.31\\linewidth', '0.22\\linewidth'], r'\footnotesize'
+        return ['0.20\\linewidth', '0.22\\linewidth', '0.24\\linewidth', '0.28\\linewidth'], r'\footnotesize'
     if n == 5:
-        return ['0.14\\linewidth', '0.22\\linewidth', '0.11\\linewidth', '0.20\\linewidth', '0.23\\linewidth'], r'\footnotesize'
+        if '权限要求' in headers:
+            return ['0.15\\linewidth', '0.24\\linewidth', '0.09\\linewidth', '0.20\\linewidth', '0.24\\linewidth'], r'\footnotesize'
+        return ['0.15\\linewidth', '0.21\\linewidth', '0.20\\linewidth', '0.18\\linewidth', '0.20\\linewidth'], r'\footnotesize'
     if n == 6:
-        return ['0.16\\linewidth', '0.18\\linewidth', '0.08\\linewidth', '0.13\\linewidth', '0.09\\linewidth', '0.24\\linewidth'], r'\footnotesize'
-    pct = round(0.90 / max(n, 1), 2)
+        return ['0.17\\linewidth', '0.14\\linewidth', '0.11\\linewidth', '0.13\\linewidth', '0.09\\linewidth', '0.28\\linewidth'], r'\footnotesize'
+    pct = round(max_width / max(n, 1), 2)
     return [f'{pct:.2f}\\linewidth'] * n, r'\footnotesize'
 
 
+def render_table_rows(rows):
+    out = []
+    for row in rows:
+        cells = []
+        for cell in row:
+            cell_text = str(cell)
+            cell_lines = [format_inline(line, in_table=True) for line in cell_text.split('\n')]
+            cells.append(r'\newline '.join(cell_lines))
+        out.append(' & '.join(cells) + r' \\')
+    return out
+
+
 def render_table(headers, rows):
+    # Compact 2-col metadata cards in appendices should stay intact instead of splitting as longtable
+    if len(headers) == 2 and len(rows) <= 5 and headers[0] in ('契约维度', '检查维度'):
+        widths, font_cmd = table_col_widths(headers)
+        spec = ''.join(f'L{{{w}}}' for w in widths)
+        header_row = ' & '.join(r'\textbf{' + format_inline(str(h), in_table=True) + '}' for h in headers) + r' \\'
+        lines = [
+            r'\needspace{6\baselineskip}',
+            r'\begin{center}',
+            font_cmd,
+            r'\setlength{\tabcolsep}{3.5pt}',
+            r'\renewcommand{\arraystretch}{1.14}',
+            rf'\begin{{tabular}}{{{spec}}}',
+            r'\toprule',
+            header_row,
+            r'\midrule',
+            *render_table_rows(rows),
+            r'\bottomrule',
+            r'\end{tabular}',
+            r'\end{center}',
+        ]
+        return '\n'.join(lines)
+
     widths, font_cmd = table_col_widths(headers)
     spec = ''.join(f'L{{{w}}}' for w in widths)
     header_row = ' & '.join(r'\textbf{' + format_inline(str(h), in_table=True) + '}' for h in headers) + r' \\'
     lines = [
         '{',
         font_cmd,
-        r'\setlength{\tabcolsep}{3.5pt}',
-        r'\renewcommand{\arraystretch}{1.25}',
+        r'\setlength{\tabcolsep}{2.8pt}',
+        r'\renewcommand{\arraystretch}{1.22}',
         rf'\begin{{longtable}}{{{spec}}}',
         r'\toprule',
         header_row,
@@ -124,15 +180,36 @@ def render_table(headers, rows):
         r'\endhead',
         r'\bottomrule',
         r'\endfoot',
+        *render_table_rows(rows),
+        r'\end{longtable}',
+        '}',
     ]
-    for row in rows:
-        cells = []
-        for cell in row:
-            cell_text = str(cell)
-            cell_lines = [format_inline(line, in_table=True) for line in cell_text.split('\n')]
-            cells.append(r'\newline '.join(cell_lines))
-        lines.append(' & '.join(cells) + r' \\')
-    lines.extend([r'\end{longtable}', '}'])
+    return '\n'.join(lines)
+
+
+def render_compact_table(headers, rows, caption=None):
+    widths, font_cmd = table_col_widths(headers)
+    spec = ''.join(f'L{{{w}}}' for w in widths)
+    header_row = ' & '.join(r'\textbf{' + format_inline(str(h), in_table=True) + '}' for h in headers) + r' \\'
+    lines = [
+        r'\begin{table}[htbp]',
+        r'\centering',
+    ]
+    if caption:
+        lines.append(rf'\caption{{{format_inline(strip_table_prefix(caption), in_table=True)}}}')
+    lines.extend([
+        font_cmd,
+        r'\setlength{\tabcolsep}{3pt}',
+        r'\renewcommand{\arraystretch}{1.22}',
+        rf'\begin{{tabular}}{{{spec}}}',
+        r'\toprule',
+        header_row,
+        r'\midrule',
+        *render_table_rows(rows),
+        r'\bottomrule',
+        r'\end{tabular}',
+        r'\end{table}',
+    ])
     return '\n'.join(lines)
 
 
@@ -142,6 +219,7 @@ def render_code(title, body):
     if '\\end{lstlisting}' in safe_body:
         safe_body = safe_body.replace('\\end{lstlisting}', '\\end {lstlisting}')
     return '\n'.join([
+        r'\needspace{6\baselineskip}',
         rf'\begin{{lstlisting}}[caption={{{safe_title}}}]',
         safe_body,
         r'\end{lstlisting}',
@@ -161,6 +239,8 @@ def render_block(block):
     if kind == 'h3':
         cmd, text = strip_heading_prefix('h3', block[1])
         return rf'\{cmd}{{{format_inline(text, in_table=True)}}}'
+    if kind == 'h4':
+        return rf'\paragraph{{{format_inline(block[1], in_table=True)}}}'
     if kind == 'p':
         return format_inline(block[1]) + '\n'
     if kind == 'bullets':
@@ -170,36 +250,139 @@ def render_block(block):
         return rf'\reportcallout{{{format_inline(block[1])}}}{{{format_inline(block[2])}}}'
     if kind == 'table':
         return render_table(block[1], block[2])
+    if kind == 'compact_table':
+        cap = block[3] if len(block) > 3 else None
+        return render_compact_table(block[1], block[2], cap)
     if kind == 'code':
         return render_code(block[1], block[2])
     if kind == 'fig':
         _, path_obj, cap, w = block
-        width_ratio = min(0.95, max(0.55, float(w) / 6.4))
+        width_ratio = min(0.92, max(0.50, float(w) / 6.4))
         clean_cap = format_inline(strip_fig_prefix(cap))
         return '\n'.join([
-            r'\begin{figure}[H]',
+            r'\begin{figure}[htbp]',
             r'\centering',
-            rf'\includegraphics[width={width_ratio:.2f}\linewidth,height=0.68\textheight,keepaspectratio]{{{fig_rel_path(path_obj)}}}',
+            rf'\includegraphics[width={width_ratio:.2f}\linewidth,height=0.40\textheight,keepaspectratio]{{{fig_rel_path(path_obj)}}}',
             rf'\caption{{{clean_cap}}}',
             r'\end{figure}',
         ])
     if kind == 'fig_pair':
         _, p1, c1, p2, c2 = block
         return '\n'.join([
-            r'\begin{figure}[H]',
+            r'\begin{figure}[htbp]',
             r'\centering',
             r'\begin{minipage}[t]{0.48\linewidth}',
             r'\centering',
-            rf'\includegraphics[width=\linewidth,height=0.42\textheight,keepaspectratio]{{{fig_rel_path(p1)}}}',
+            rf'\includegraphics[width=\linewidth,height=0.33\textheight,keepaspectratio]{{{fig_rel_path(p1)}}}',
             rf'\caption{{{format_inline(strip_fig_prefix(c1))}}}',
             r'\end{minipage}\hfill',
             r'\begin{minipage}[t]{0.48\linewidth}',
             r'\centering',
-            rf'\includegraphics[width=\linewidth,height=0.42\textheight,keepaspectratio]{{{fig_rel_path(p2)}}}',
+            rf'\includegraphics[width=\linewidth,height=0.33\textheight,keepaspectratio]{{{fig_rel_path(p2)}}}',
             rf'\caption{{{format_inline(strip_fig_prefix(c2))}}}',
             r'\end{minipage}',
             r'\end{figure}',
         ])
+    if kind == 'fig_trio':
+        _, p1, c1, p2, c2, p3, c3 = block
+        return '\n'.join([
+            r'\begin{figure}[htbp]',
+            r'\centering',
+            r'\begin{minipage}[t]{0.315\linewidth}',
+            r'\centering',
+            rf'\includegraphics[width=\linewidth,height=0.25\textheight,keepaspectratio]{{{fig_rel_path(p1)}}}',
+            rf'\caption{{{format_inline(strip_fig_prefix(c1))}}}',
+            r'\end{minipage}\hfill',
+            r'\begin{minipage}[t]{0.315\linewidth}',
+            r'\centering',
+            rf'\includegraphics[width=\linewidth,height=0.25\textheight,keepaspectratio]{{{fig_rel_path(p2)}}}',
+            rf'\caption{{{format_inline(strip_fig_prefix(c2))}}}',
+            r'\end{minipage}\hfill',
+            r'\begin{minipage}[t]{0.315\linewidth}',
+            r'\centering',
+            rf'\includegraphics[width=\linewidth,height=0.25\textheight,keepaspectratio]{{{fig_rel_path(p3)}}}',
+            rf'\caption{{{format_inline(strip_fig_prefix(c3))}}}',
+            r'\end{minipage}',
+            r'\end{figure}',
+        ])
+    if kind == 'wrap_fig':
+        _, path_obj, cap, width_ratio, side, paras = block
+        place = 'r' if side == 'right' else 'l'
+        clean_cap = format_inline(strip_fig_prefix(cap))
+        body_paras = '\n\n'.join(format_inline(p) for p in paras)
+        return '\n'.join([
+            r'\needspace{11\baselineskip}',
+            rf'\begin{{wrapfigure}}{{{place}}}{{{width_ratio:.2f}\linewidth}}',
+            r'\vspace{-6pt}',
+            r'\centering',
+            rf'\includegraphics[width=\linewidth,height=0.32\textheight,keepaspectratio]{{{fig_rel_path(path_obj)}}}',
+            rf'\caption{{{clean_cap}}}',
+            r'\vspace{-8pt}',
+            r'\end{wrapfigure}',
+            body_paras,
+            r'\par\medskip',
+        ])
+    if kind == 'fig_text':
+        _, path_obj, cap, side, box_title, items, fig_ratio = block
+        text_ratio = round(0.96 - fig_ratio, 2)
+        clean_cap = format_inline(strip_fig_prefix(cap))
+        if isinstance(items, (list, tuple)):
+            inner = '\n'.join([r'\begin{itemize}[leftmargin=1.4em,itemsep=2pt,topsep=2pt]', *[r'\item ' + format_inline(x) for x in items], r'\end{itemize}'])
+        else:
+            inner = format_inline(str(items))
+        fig_box = '\n'.join([
+            rf'\begin{{minipage}}[c]{{{fig_ratio:.2f}\linewidth}}',
+            r'\centering',
+            rf'\includegraphics[width=\linewidth,height=0.25\textheight,keepaspectratio]{{{fig_rel_path(path_obj)}}}',
+            rf'\caption{{{clean_cap}}}',
+            r'\end{minipage}',
+        ])
+        txt_box = '\n'.join([
+            rf'\begin{{minipage}}[c]{{{text_ratio:.2f}\linewidth}}',
+            r'{\setlength{\fboxsep}{7pt}%',
+            r'\fcolorbox{tjublue!45}{lightblue}{%',
+            r'\parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}{\raggedright%',
+            rf'\wuhao\textbf{{\color{{tjublue}}{format_inline(box_title)}}}\par\smallskip {inner}',
+            r'}}',
+            r'}',
+            r'\end{minipage}',
+        ])
+        pair = (fig_box + r'\hfill' + '\n' + txt_box) if side == 'left' else (txt_box + r'\hfill' + '\n' + fig_box)
+        return '\n'.join([r'\begin{figure}[htbp]', r'\centering', pair, r'\end{figure}'])
+    if kind == 'fig_table':
+        _, path_obj, cap, headers, rows, side, fig_ratio = block
+        tbl_ratio = round(0.97 - fig_ratio, 2)
+        clean_cap = format_inline(strip_fig_prefix(cap))
+        # Build compact table fitting inside tbl_ratio minipage
+        n = len(headers)
+        col_w = [round(0.90 / n, 2)] * n if n != 2 else [0.24, 0.70]
+        if n == 3:
+            col_w = [0.24, 0.28, 0.40]
+        spec = ''.join(f'L{{{w:.2f}\\linewidth}}' for w in col_w)
+        header_row = ' & '.join(r'\textbf{' + format_inline(str(h), in_table=True) + '}' for h in headers) + r' \\'
+        fig_box = '\n'.join([
+            rf'\begin{{minipage}}[c]{{{fig_ratio:.2f}\linewidth}}',
+            r'\centering',
+            rf'\includegraphics[width=\linewidth,height=0.35\textheight,keepaspectratio]{{{fig_rel_path(path_obj)}}}',
+            rf'\caption{{{clean_cap}}}',
+            r'\end{minipage}',
+        ])
+        tbl_box = '\n'.join([
+            rf'\begin{{minipage}}[c]{{{tbl_ratio:.2f}\linewidth}}',
+            r'\footnotesize',
+            r'\setlength{\tabcolsep}{2.5pt}',
+            r'\renewcommand{\arraystretch}{1.18}',
+            rf'\begin{{tabular}}{{{spec}}}',
+            r'\toprule',
+            header_row,
+            r'\midrule',
+            *render_table_rows(rows),
+            r'\bottomrule',
+            r'\end{tabular}',
+            r'\end{minipage}',
+        ])
+        pair = (fig_box + r'\hfill' + '\n' + tbl_box) if side == 'left' else (tbl_box + r'\hfill' + '\n' + fig_box)
+        return '\n'.join([r'\begin{figure}[htbp]', r'\centering', pair, r'\end{figure}'])
     raise ValueError(f'Unknown block type: {kind}')
 
 
@@ -234,7 +417,8 @@ def write_latex_sources(blocks):
             else:
                 ch_idx += 1
                 fname = f'ch_{ch_idx:02d}.tex'
-                current = (fname, [rf'\chapter{{{format_inline(title)}}}'])
+                prefix = ''
+                current = (fname, [prefix + rf'\chapter{{{format_inline(title)}}}'])
             chapters.append(current)
         else:
             if current is None:

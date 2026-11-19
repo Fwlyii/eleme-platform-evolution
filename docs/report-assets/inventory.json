@@ -633,25 +633,19 @@
     },
     {
       "path": "docs/report-assets/diagrams/diag-refactoring-patterns.png",
-      "caption": "图 2-3 代码重构、SOLID 原则与设计模式全景映射图",
+      "caption": "图 2-3 本项目应用的七大核心设计模式与代码落点图谱",
       "sha256": "ef89d63b77ae68813760c5c4f609597bf9f4ab9f75d36c9fdfeff1ece2b3a200",
       "kind": "设计示意图"
     },
     {
-      "path": "docs/report-assets/diagrams/diag-frontend-role-guards.png",
-      "caption": "图 2-4 Vue 3 四端路由守卫、懒加载与统一接口契约图",
-      "sha256": "ba2d5cfb7b5524ec22b4d1f401a82fb5894ab6529055e7b57191279d903184a7",
-      "kind": "设计示意图"
-    },
-    {
       "path": "docs/report-assets/diagrams/ev-arch-repo-check.png",
-      "caption": "图 2-5 仓库规范静态扫描与 18 条架构防退化校验实录",
+      "caption": "图 2-4 仓库规范检查与 18 条架构防退化自动扫描实录",
       "sha256": "cbdc79c5ee031cdd5d60ccbb72a1a86bca2a4b018997e4edeb565287254460a7",
       "kind": "日志排版图"
     },
     {
       "path": "docs/report-assets/diagrams/diag-architecture.png",
-      "caption": "图 3-1 饿了吧平台演进总体系统架构图",
+      "caption": "图 3-1 饿了吧平台演进总体四层系统架构图",
       "sha256": "58323f055b41d34f54e00cda35ee223d2cd1d69b1b174aa2d1613fa1dc4899dc",
       "kind": "设计示意图"
     },
@@ -710,6 +704,12 @@
       "kind": "运行页面截图"
     },
     {
+      "path": "docs/report-assets/diagrams/diag-frontend-role-guards.png",
+      "caption": "图 3-11 前端四端路由权限隔离守卫与统一演进 API 服务封装架构",
+      "sha256": "ba2d5cfb7b5524ec22b4d1f401a82fb5894ab6529055e7b57191279d903184a7",
+      "kind": "设计示意图"
+    },
+    {
       "path": "docs/report-assets/diagrams/diag-wallet-class.png",
       "caption": "图 4-1 虚拟钱包 DDD 充血模型核心类图",
       "sha256": "6d097f9a01f77a292338d13ab4c1b5403de01712d7d23621c7f30d9faee81bec",
@@ -735,37 +735,37 @@
     },
     {
       "path": "docs/report-assets/screens/ui-assets-hub.png",
-      "caption": "图 4-5 顾客端“钱包与优惠”统一资产聚合入口实景",
+      "caption": "图 4-5 顾客端“钱包与优惠”资产聚合入口",
       "sha256": "4c65ddfa04924a0fe8db8a7a31492eb77505f2ab732e66a5ed6941e762df5779",
       "kind": "运行页面截图"
     },
     {
       "path": "docs/report-assets/screens/ui-wallet-customer.png",
-      "caption": "图 4-6 顾客端“我的钱包”初始状态与透支借款面板实景",
+      "caption": "图 4-6 顾客端“我的钱包”初始状态与透支面板",
       "sha256": "3e1c0a707856115239160d2081cebfb0ecf7e271f2f91d7b3ab21dc970b4c064",
       "kind": "运行页面截图"
     },
     {
       "path": "docs/report-assets/screens/ui-wallet-recharge-done.png",
-      "caption": "图 4-7 顾客端执行满 1000 元充值后返利 100 元奖励金实时状态",
+      "caption": "图 4-7 顾客端满 1000 元充值返利 100 元实景",
       "sha256": "4fca57330e887258f4e9ed0064298366db76b66e94a639b5ba2c766dae0f302f",
       "kind": "运行页面截图"
     },
     {
       "path": "docs/report-assets/screens/ui-wallet-withdraw-preview.png",
-      "caption": "图 4-8 顾客端选择模拟提现时实时预估到账、手续费与奖励回收提示",
+      "caption": "图 4-8 提现实时预估手续费与奖励回收提示",
       "sha256": "742bbed8d637aa8e3188ff84d0cd6b7bf05c165ad5dd2748f266da3d6196863c",
       "kind": "运行页面截图"
     },
     {
       "path": "docs/report-assets/screens/ui-wallet-overdraft-repay.png",
-      "caption": "图 4-9 顾客端透支归还交互与借款记录筛选实景",
+      "caption": "图 4-9 顾客端透支归还交互与借款筛选实景",
       "sha256": "3334f7be8c18d9ae325cbb477bf138da2653e08c7560ea5b50dce644aece5f38",
       "kind": "运行页面截图"
     },
     {
       "path": "docs/report-assets/screens/ui-wallet-merchant.png",
-      "caption": "图 4-10 商家端“店铺资金账户”实景（待收货冻结货款与可提现余额）",
+      "caption": "图 4-10 商家端“店铺资金账户”冻款与余额实景",
       "sha256": "fbca3a6734dfc955a80ad4e2a83ac3cc96325a22c3611af09d1227030cdfd960",
       "kind": "运行页面截图"
     },
@@ -783,7 +783,7 @@
     },
     {
       "path": "docs/report-assets/diagrams/diag-points-expiry-activity.png",
-      "caption": "图 4-13 积分定时过期清理与临近到期站内信预警活动图",
+      "caption": "图 4-13 积分定时过期清理与临近到期预警活动图",
       "sha256": "483ef93c47b0289e467002c2ef5926b33d2bbf8b5aebeff6f026c6d420ab8f56",
       "kind": "设计示意图"
     },
@@ -801,255 +801,231 @@
     },
     {
       "path": "docs/report-assets/screens/ui-points-center.png",
-      "caption": "图 4-16 顾客端“我的积分”中心实景（总分/冻结分/可用分与规则）",
+      "caption": "图 4-16 顾客端“我的积分”中心实景",
       "sha256": "5d7bb3e797ae07fd35fb4a60c04803e6fe01d1719162d58ccff7d7223c4a8fb9",
       "kind": "运行页面截图"
     },
     {
       "path": "docs/report-assets/screens/ui-points-checkin-batches.png",
-      "caption": "图 4-17 顾客端每日签到入账与多来源积分批次有效期列表实景",
+      "caption": "图 4-17 每日签到入账与多批次有效期列表",
       "sha256": "badc98a6aafb7e8ad3ce5e644376654df070b846b1b0a66f4ab4fa29d471a791",
       "kind": "运行页面截图"
     },
     {
       "path": "docs/report-assets/screens/ui-points-redeem-done.png",
-      "caption": "图 4-18 顾客端积分商城商品与地址选择入口实景（此图未展示兑换成功凭证）",
+      "caption": "图 4-18 积分商城兑换与地址选择入口实景",
       "sha256": "badc98a6aafb7e8ad3ce5e644376654df070b846b1b0a66f4ab4fa29d471a791",
       "kind": "运行页面截图"
     },
     {
       "path": "docs/report-assets/screens/ui-home-promotions.png",
-      "caption": "图 4-19 首页顶部积分促销活动实时横幅展示实景",
+      "caption": "图 4-19 首页顶部积分促销活动实时横幅",
       "sha256": "f9ac4542d30a01e72bd77023323dbec09dfb1ca9bd475f05591843fd4107d864",
       "kind": "运行页面截图"
     },
     {
       "path": "docs/report-assets/screens/ui-promotions-catalog.png",
-      "caption": "图 4-20 积分促销活动中心与限定商品一键购买实景",
+      "caption": "图 4-20 积分促销活动中心与限定商品直购",
       "sha256": "29de46d3004433c5b132959d2dd65bcf30d0d6d337e370bf4b94a52487a120a5",
       "kind": "运行页面截图"
     },
     {
       "path": "docs/report-assets/screens/ui-membership-lottery.png",
-      "caption": "图 4-21 会员中心付费开通续费与月度概率抽奖实景",
+      "caption": "图 4-21 会员中心付费续费与月度概率抽奖",
       "sha256": "60f65a440108e050038e868ae3f78dc0f52f10e1320148f85091ef28030d725e",
       "kind": "运行页面截图"
     },
     {
       "path": "docs/report-assets/screens/ui-membership-birthday.png",
-      "caption": "图 4-22 会员中心个人生日绑定与年度专属奖励领取状态实景",
+      "caption": "图 4-22 会员中心个人生日首次绑定与年度当日领分",
       "sha256": "fe1bf357ab3610ae8a86adfeed96c1a68e333de33380c5d6119c0830ce4db880",
       "kind": "运行页面截图"
     },
     {
       "path": "docs/report-assets/screens/ui-business-detail-cart.png",
-      "caption": "图 4-23 顾客端店铺菜品浏览与购物车加购实景",
+      "caption": "图 4-23 顾客端店铺菜品浏览与购物车加购",
       "sha256": "3e78c62915d60a93ac62652ec16e5b0b0db7fddcef5e08dcb0a6c90abd87ac59",
       "kind": "运行页面截图"
     },
     {
-      "path": "docs/report-assets/screens/ui-checkout-points-wallet.png",
-      "caption": "图 4-24 结算页默认开启积分整步长抵扣与钱包支付实景",
-      "sha256": "a3a650ed956a1b39eb1c2210033400909d49c08ca877a616b6dab5bae58bcd4d",
-      "kind": "运行页面截图"
-    },
-    {
-      "path": "docs/report-assets/screens/ui-checkout-cash-only.png",
-      "caption": "图 4-25 结算页取消勾选积分抵扣（切换为纯现金/钱包支付）对比实景",
-      "sha256": "a3a650ed956a1b39eb1c2210033400909d49c08ca877a616b6dab5bae58bcd4d",
+      "path": "docs/report-assets/screens/ui-customer-cart.png",
+      "caption": "图 4-24 顾客端独立购物车与多商家分单结算",
+      "sha256": "6f1877ad30faed7c19d33f5030643c0a31acea5d27456d0b462419bce3196b5d",
       "kind": "运行页面截图"
     },
     {
       "path": "docs/report-assets/screens/ui-order-list-customer.png",
-      "caption": "图 4-26 顾客端历史订单列表与多状态标签实景",
+      "caption": "图 4-25 顾客端历史订单列表与多状态标签",
       "sha256": "fce23e0b502f35e001228c5f8c323feb92f217b548ffe33cf0c7800b506b16ff",
       "kind": "运行页面截图"
     },
     {
       "path": "docs/report-assets/screens/ui-order-detail-customer.png",
-      "caption": "图 4-27 顾客端待支付订单详情与商品、收货信息实景",
+      "caption": "图 4-26 顾客端待支付订单详情与收货信息",
       "sha256": "0991f549329abddc9efa63665d3b4eff7d4e5eb0c0d740e798738fa748a74142",
       "kind": "运行页面截图"
     },
     {
-      "path": "docs/report-assets/screens/ui-customer-cart.png",
-      "caption": "图 4-28 顾客端独立购物车与多商家分单结算界面实景",
-      "sha256": "6f1877ad30faed7c19d33f5030643c0a31acea5d27456d0b462419bce3196b5d",
-      "kind": "运行页面截图"
-    },
-    {
       "path": "docs/report-assets/screens/ui-customer-favorites.png",
-      "caption": "图 4-29 顾客端我的收藏列表实景（由登录态确定归属）",
+      "caption": "图 4-27 顾客端我的收藏列表（JWT 确定归属）",
       "sha256": "d87a0a3ff81ecf6061c090139de67c3a1b258cbf58d154aa3d9d111d73ecf102",
       "kind": "运行页面截图"
     },
     {
-      "path": "docs/report-assets/screens/ui-admin-evolution-wallet.png",
-      "caption": "图 4-30 运营中心：虚拟钱包返利门槛、提现费率与透支计息参数配置",
-      "sha256": "93fb520e524dd7af281e65e318aef3b6f2e5c4c71d9b4da64a5f5c828278a437",
-      "kind": "运行页面截图"
-    },
-    {
-      "path": "docs/report-assets/screens/ui-admin-evolution-points.png",
-      "caption": "图 4-31 运营中心：积分全局抵扣规则、规则 CRUD 与商品管理",
-      "sha256": "e4deec5a307b6e9314636a3dc8a2bfad1aeb05b69f45ce3637e486049b4b25b3",
-      "kind": "运行页面截图"
-    },
-    {
-      "path": "docs/report-assets/screens/ui-admin-evolution-events.png",
-      "caption": "图 4-32 运营中心：积分规则与兑换商品管理运行页面（事件能力见接口和测试证据）",
-      "sha256": "5908460a5704cff13fda6d9a5300e8cd63873cf05440aff69855b70b5a69ed88",
-      "kind": "运行页面截图"
-    },
-    {
-      "path": "docs/report-assets/screens/ui-admin-evolution-monitor.png",
-      "caption": "图 4-33 运营中心：API 实时指标监控表格与告警阈值编辑",
-      "sha256": "6a904b072b109c2f6eae73eaf9fc069fbe19b29042195a20214eecba1708c626",
-      "kind": "运行页面截图"
-    },
-    {
-      "path": "docs/report-assets/screens/ui-admin-loyalty-membership.png",
-      "caption": "图 4-34 忠诚度后台：白银/黄金/钻石三级会员费率、额度与倍率配置",
-      "sha256": "b96ce19bbfdf03b5bb49276d01a949352532b1bf71d6094aaadbccd9fafe64fd",
-      "kind": "运行页面截图"
-    },
-    {
-      "path": "docs/report-assets/screens/ui-admin-loyalty-lottery.png",
-      "caption": "图 4-35 忠诚度后台：月度抽奖万分比概率奖池配置页面",
-      "sha256": "30d7925df3921b81b1a7ed1e31bf9088a144022559c642fdec93686f926ebafd",
-      "kind": "运行页面截图"
-    },
-    {
-      "path": "docs/report-assets/screens/ui-admin-loyalty-promo.png",
-      "caption": "图 4-36 忠诚度后台：多条件组合促销活动管理页面",
-      "sha256": "8ee916bf894cb0df5790db53abd722f6a7d9b54664e678bb94695de2b50212a5",
-      "kind": "运行页面截图"
-    },
-    {
-      "path": "docs/report-assets/screens/ui-admin-loyalty-warnings.png",
-      "caption": "图 4-37 忠诚度后台：会员权益与抽奖配置页面运行态（预警实现见源码与测试）",
-      "sha256": "a1cd53040a5e76642ecea3016ccfbdcdb38b73a5b3f3feaa9cbeb57f476754c0",
-      "kind": "运行页面截图"
-    },
-    {
-      "path": "docs/report-assets/screens/ui-admin-home.png",
-      "caption": "图 4-38 管理员工作台首页与治理导航实景",
-      "sha256": "ff068be81f3d8f8a1456532d5c445341c672286909f12a91c2794b255dd6e16d",
-      "kind": "运行页面截图"
-    },
-    {
-      "path": "docs/report-assets/screens/ui-admin-users.png",
-      "caption": "图 4-39 管理员账号权限与启用状态治理实景",
-      "sha256": "10dce158e8d6b3e936d70490442608c20261dd3c024f8855adb35afb0c8db6cb",
-      "kind": "运行页面截图"
-    },
-    {
-      "path": "docs/report-assets/screens/ui-admin-businesses.png",
-      "caption": "图 4-40 管理员入驻商家信息管理实景",
-      "sha256": "4b52ef92d21a6d7422ea5b3eed6867e8481d92674eacdb5044d1b938e61bc8d2",
-      "kind": "运行页面截图"
-    },
-    {
-      "path": "docs/report-assets/screens/ui-admin-riders.png",
-      "caption": "图 4-41 管理员骑手资质审核与运力管理实景",
-      "sha256": "691cdc0c076b4ccb324cf06b6777c4249c8559bfa329c4a463b13c62dd9b9358",
-      "kind": "运行页面截图"
-    },
-    {
-      "path": "docs/report-assets/screens/ui-merchant-business.png",
-      "caption": "图 4-42 商家端店铺经营中心与多模块入口实景",
-      "sha256": "5267eb360a8e95475cf04b9c58475d77d4ac21343b716eab5ddd9e54017b3c22",
-      "kind": "运行页面截图"
-    },
-    {
-      "path": "docs/report-assets/screens/ui-merchant-orders.png",
-      "caption": "图 4-43 商家端订单接单、制作与出餐流转实景",
-      "sha256": "9fee19f346496d9bffb7603c5db7ddf037706430e63d58446f11af3ab36791d9",
-      "kind": "运行页面截图"
-    },
-    {
-      "path": "docs/report-assets/screens/ui-merchant-reviews.png",
-      "caption": "图 4-44 商家端顾客评价查看与互动实景",
-      "sha256": "bb8018bc5edf022aab3afad342dcb589eda20e67216681ce0abd9f52c8aa802d",
-      "kind": "运行页面截图"
-    },
-    {
-      "path": "docs/report-assets/screens/ui-rider-dashboard.png",
-      "caption": "图 4-45 骑手端待抢单与配送任务实时工作台实景",
-      "sha256": "63581d696a292d0dad628bcd1adbee5cdf1b2d8fd6bb327891764c7123bae5f6",
-      "kind": "运行页面截图"
-    },
-    {
-      "path": "docs/report-assets/screens/ui-customer-notifications.png",
-      "caption": "图 4-46 顾客端消息中心（含积分临近过期站内提醒）实景",
-      "sha256": "8b9650d50ef2960470bcf1e206138c045b22c2b3f5dd5028c3486d3f53deb740",
-      "kind": "运行页面截图"
-    },
-    {
       "path": "docs/report-assets/screens/ui-customer-profile.png",
-      "caption": "图 4-47 顾客端个人中心与钱包优惠/主题入口实景",
+      "caption": "图 4-28 顾客端个人中心与钱包优惠/主题入口",
       "sha256": "a10f2115a96874a55ad12cc03bea69e0d7611a2b0cbb4ab014441f75cd705b71",
       "kind": "运行页面截图"
     },
     {
       "path": "docs/report-assets/screens/ui-customer-preferences.png",
-      "caption": "图 4-48 顾客端主题皮肤与消费偏好设置实景",
+      "caption": "图 4-29 顾客端多套主题皮肤与消费偏好设置",
       "sha256": "7a05e40770cc1d058a25b2be8183f41df96ff95bae38d2536b65474e5e1b03e9",
       "kind": "运行页面截图"
     },
     {
-      "path": "docs/report-assets/screens/ui-login-page.png",
-      "caption": "图 4-49 全端统一登录页（含角色选择与后端端校验）实景",
-      "sha256": "f9662a55ce62fe3c6bda6ef3cb011c6412bd0549eef9b84bec845fd45118fea4",
-      "kind": "运行页面截图"
-    },
-    {
       "path": "docs/report-assets/screens/ui-customer-aichat.png",
-      "caption": "图 4-50 顾客端 AI 智能客服与菜品推荐助手实景",
+      "caption": "图 4-30 顾客端 AI 智能客服与菜品推荐助手",
       "sha256": "e77725b9b5a56ba6af22673d2348ef31090c42081e15a811296f5cd6e86a764c",
       "kind": "运行页面截图"
     },
     {
+      "path": "docs/report-assets/screens/ui-admin-evolution-wallet.png",
+      "caption": "图 4-31 演进后台：虚拟钱包返利/费率/透支治理",
+      "sha256": "93fb520e524dd7af281e65e318aef3b6f2e5c4c71d9b4da64a5f5c828278a437",
+      "kind": "运行页面截图"
+    },
+    {
+      "path": "docs/report-assets/screens/ui-admin-evolution-points.png",
+      "caption": "图 4-32 演进后台：积分规则、兑换比例与商品",
+      "sha256": "e4deec5a307b6e9314636a3dc8a2bfad1aeb05b69f45ce3637e486049b4b25b3",
+      "kind": "运行页面截图"
+    },
+    {
+      "path": "docs/report-assets/screens/ui-admin-evolution-monitor.png",
+      "caption": "图 4-33 演进后台：API 监控阈值与告警面板",
+      "sha256": "6a904b072b109c2f6eae73eaf9fc069fbe19b29042195a20214eecba1708c626",
+      "kind": "运行页面截图"
+    },
+    {
+      "path": "docs/report-assets/screens/ui-admin-loyalty-membership.png",
+      "caption": "图 4-34 忠诚度后台：分级会员价格/额度/倍率",
+      "sha256": "b96ce19bbfdf03b5bb49276d01a949352532b1bf71d6094aaadbccd9fafe64fd",
+      "kind": "运行页面截图"
+    },
+    {
+      "path": "docs/report-assets/screens/ui-admin-loyalty-lottery.png",
+      "caption": "图 4-35 忠诚度后台：月度抽奖万分比奖池配置",
+      "sha256": "30d7925df3921b81b1a7ed1e31bf9088a144022559c642fdec93686f926ebafd",
+      "kind": "运行页面截图"
+    },
+    {
+      "path": "docs/report-assets/screens/ui-admin-loyalty-promo.png",
+      "caption": "图 4-36 忠诚度后台：多条件组合促销活动管理",
+      "sha256": "8ee916bf894cb0df5790db53abd722f6a7d9b54664e678bb94695de2b50212a5",
+      "kind": "运行页面截图"
+    },
+    {
+      "path": "docs/report-assets/screens/ui-admin-home.png",
+      "caption": "图 4-37 管理员工作台首页与全站治理导航实景",
+      "sha256": "ff068be81f3d8f8a1456532d5c445341c672286909f12a91c2794b255dd6e16d",
+      "kind": "运行页面截图"
+    },
+    {
+      "path": "docs/report-assets/screens/ui-admin-evolution-events.png",
+      "caption": "图 4-38 管理员：积分规则与商品管理运行态（事件重试见接口测试）",
+      "sha256": "5908460a5704cff13fda6d9a5300e8cd63873cf05440aff69855b70b5a69ed88",
+      "kind": "运行页面截图"
+    },
+    {
+      "path": "docs/report-assets/screens/ui-admin-loyalty-warnings.png",
+      "caption": "图 4-39 管理员：会员权益与抽奖配置运行态（预警参数见源码测试）",
+      "sha256": "a1cd53040a5e76642ecea3016ccfbdcdb38b73a5b3f3feaa9cbeb57f476754c0",
+      "kind": "运行页面截图"
+    },
+    {
+      "path": "docs/report-assets/screens/ui-admin-users.png",
+      "caption": "图 4-40 管理员账号权限与启用状态治理实景",
+      "sha256": "10dce158e8d6b3e936d70490442608c20261dd3c024f8855adb35afb0c8db6cb",
+      "kind": "运行页面截图"
+    },
+    {
+      "path": "docs/report-assets/screens/ui-admin-businesses.png",
+      "caption": "图 4-41 管理员入驻商家信息管理实景",
+      "sha256": "4b52ef92d21a6d7422ea5b3eed6867e8481d92674eacdb5044d1b938e61bc8d2",
+      "kind": "运行页面截图"
+    },
+    {
+      "path": "docs/report-assets/screens/ui-admin-riders.png",
+      "caption": "图 4-42 管理员骑手资质审核与运力管理实景",
+      "sha256": "691cdc0c076b4ccb324cf06b6777c4249c8559bfa329c4a463b13c62dd9b9358",
+      "kind": "运行页面截图"
+    },
+    {
+      "path": "docs/report-assets/screens/ui-merchant-business.png",
+      "caption": "图 4-43 商家端店铺经营中心入口",
+      "sha256": "5267eb360a8e95475cf04b9c58475d77d4ac21343b716eab5ddd9e54017b3c22",
+      "kind": "运行页面截图"
+    },
+    {
+      "path": "docs/report-assets/screens/ui-merchant-orders.png",
+      "caption": "图 4-44 商家端接单制作与出餐流转",
+      "sha256": "9fee19f346496d9bffb7603c5db7ddf037706430e63d58446f11af3ab36791d9",
+      "kind": "运行页面截图"
+    },
+    {
+      "path": "docs/report-assets/screens/ui-merchant-reviews.png",
+      "caption": "图 4-45 商家端顾客评价查看与互动",
+      "sha256": "bb8018bc5edf022aab3afad342dcb589eda20e67216681ce0abd9f52c8aa802d",
+      "kind": "运行页面截图"
+    },
+    {
+      "path": "docs/report-assets/screens/ui-rider-dashboard.png",
+      "caption": "图 4-46 骑手端待抢单与配送任务实时工作台实景",
+      "sha256": "63581d696a292d0dad628bcd1adbee5cdf1b2d8fd6bb327891764c7123bae5f6",
+      "kind": "运行页面截图"
+    },
+    {
+      "path": "docs/report-assets/screens/ui-login-page.png",
+      "caption": "图 4-47 全端统一登录页（含角色选择与后端端校验）实景",
+      "sha256": "f9662a55ce62fe3c6bda6ef3cb011c6412bd0549eef9b84bec845fd45118fea4",
+      "kind": "运行页面截图"
+    },
+    {
       "path": "docs/report-assets/diagrams/diag-monitoring-class.png",
-      "caption": "图 4-51 API 运行监控与可扩展告警模块核心类图",
+      "caption": "图 4-48 API 运行监控与可扩展告警模块核心类图",
       "sha256": "c8fe0446a03a418a1d85be185d935ba10f98b2165c2a374d7db30b441107e07f",
       "kind": "设计示意图"
     },
     {
       "path": "docs/report-assets/diagrams/diag-monitoring-pipeline.png",
-      "caption": "图 4-52 API 监控采集、告警评估与独立 HTTP 服务架构图",
+      "caption": "图 4-49 API 监控采集、告警评估与独立 HTTP 服务架构图",
       "sha256": "261c5f2888f380245648384fee5e17a620c990b8b50d33f6b1969fbd939f3747",
       "kind": "设计示意图"
     },
     {
+      "path": "docs/report-assets/diagrams/ev-smtp-alert-mail.png",
+      "caption": "图 4-50 真实捕获的 SMTP API 告警邮件渲染凭证（mailbox.jsonl 解码）",
+      "sha256": "1c0c665df5cf551659d2bdf024c8c791ceca0aee3fcf00389dcd06b909cda275",
+      "kind": "日志排版图"
+    },
+    {
       "path": "docs/report-assets/screens/ui-apistat-overview.png",
-      "caption": "图 4-53 独立监控页 127.0.0.1:8888/apistat 顶部实时概览与路由汇总表实景",
+      "caption": "图 4-51 独立看板 /apistat 指标汇总表",
       "sha256": "e4e4707b721f18dd5e4cc7640d5049f6f3515fdc20667451286d81680435b5ac",
       "kind": "运行页面截图"
     },
     {
-      "path": "docs/report-assets/screens/ui-apistat-chart.png",
-      "caption": "图 4-54 独立监控页 /apistat 路由 TPS / 延迟实时图表可视化实景",
-      "sha256": "f5c9c2d058c38dea32a95c449dfe6a97f421255962763bf71a051369a15e671a",
-      "kind": "运行页面截图"
-    },
-    {
       "path": "docs/report-assets/screens/ui-apistat-alerts.png",
-      "caption": "图 4-55 独立监控页 /apistat 底部告警触发记录面板实景",
+      "caption": "图 4-52 /apistat 底部告警触发记录面板",
       "sha256": "cad9a4faf6f92403d846223f436374f47ae4da73e6b1a14388daa95224e5bdc2",
       "kind": "运行页面截图"
     },
     {
       "path": "docs/report-assets/screens/ui-admin-notifications.png",
-      "caption": "图 4-56 管理员登录站内信收件箱收到的真实 API 告警消息 (type=7) 实景",
+      "caption": "图 4-53 管理员站内信 API 告警 (type=7)",
       "sha256": "a1c180081414c9dff4b19df7a74cc00ebb04e0cc2d43fa156c74ebafe6883d93",
       "kind": "运行页面截图"
-    },
-    {
-      "path": "docs/report-assets/diagrams/ev-smtp-alert-mail.png",
-      "caption": "图 4-57 真实捕获的 SMTP API 告警邮件渲染凭证（mailbox.jsonl 原始报文解码）",
-      "sha256": "1c0c665df5cf551659d2bdf024c8c791ceca0aee3fcf00389dcd06b909cda275",
-      "kind": "日志排版图"
     },
     {
       "path": "docs/report-assets/diagrams/diag-test-summary.png",
@@ -1092,6 +1068,30 @@
       "caption": "图 6-2 docker-compose.demo.yml 七容器健康探测与启动依赖链路",
       "sha256": "d65227c858dcc997ae0a59b26f780376cb99c46cf16ae0b37518040b1329722a",
       "kind": "设计示意图"
+    },
+    {
+      "path": "docs/report-assets/screens/ui-checkout-points-wallet.png",
+      "caption": "图 8-1 结算页默认启用积分整步长抵扣与钱包支付实景",
+      "sha256": "a3a650ed956a1b39eb1c2210033400909d49c08ca877a616b6dab5bae58bcd4d",
+      "kind": "运行页面截图"
+    },
+    {
+      "path": "docs/report-assets/screens/ui-checkout-cash-only.png",
+      "caption": "图 8-2 结算页取消积分抵扣（切换纯现金/钱包支付）对比实景",
+      "sha256": "a3a650ed956a1b39eb1c2210033400909d49c08ca877a616b6dab5bae58bcd4d",
+      "kind": "运行页面截图"
+    },
+    {
+      "path": "docs/report-assets/screens/ui-customer-notifications.png",
+      "caption": "图 8-3 顾客端消息中心（含积分临近过期站内提醒）实景",
+      "sha256": "8b9650d50ef2960470bcf1e206138c045b22c2b3f5dd5028c3486d3f53deb740",
+      "kind": "运行页面截图"
+    },
+    {
+      "path": "docs/report-assets/screens/ui-apistat-chart.png",
+      "caption": "图 8-4 独立监控页 /apistat 路由 TPS 与延迟可视化实景",
+      "sha256": "f5c9c2d058c38dea32a95c449dfe6a97f421255962763bf71a051369a15e671a",
+      "kind": "运行页面截图"
     }
   ]
 }

@@ -1,0 +1,94 @@
+\chapter{需求追踪矩阵、前端路由权限与运维配置字典}
+
+本附录集中归档需求追踪对照表、前端四端路由权限守卫矩阵与部署运维环境变量字典。第 1 章、第 3 章与第 6 章正文保留体系设计决策与故障处置分析，具体核对条目可在此快速检索。
+
+
+\section{演进需求追踪矩阵（15 项核心与扩展需求）}
+
+{
+\footnotesize
+\setlength{\tabcolsep}{2.8pt}
+\renewcommand{\arraystretch}{1.22}
+\begin{longtable}{L{0.20\linewidth}L{0.22\linewidth}L{0.24\linewidth}L{0.28\linewidth}}
+\toprule
+\textbf{模块域} & \textbf{需求编号与名称} & \textbf{核心业务规则与异常边界约束} & \textbf{参与角色} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{模块域} & \textbf{需求编号与名称} & \textbf{核心业务规则与异常边界约束} & \textbf{参与角色} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+代码重构 & RF-\allowbreak 01 唯一订单结算门面 & 下单支付、超时取消、人工取消、确认收货全部收敛至 Order\allowbreak Settlement\allowbreak Service；禁止其它 Service 直接改写钱包余额与积分批次 & 系统内部 \\
+代码重构 & RF-\allowbreak 02 前端服务契约化与守卫 & 抽离前端统一演进 API 封装与 request\allowbreak Key 工具；router meta.\allowbreak role 阻断跨端跳转；18 条架构防退化脚本拦截违规回归 & 全四端 \\
+虚拟钱包 & WL-\allowbreak 01 充值与可配置阶梯返利 & 充值金额 >=\allowbreak  recharge\allowbreak Threshold 时按 reward\allowbreak Rate 向下取整赠送不可提现奖励金 bonus，存入可用 balance；同 request\allowbreak Key 幂等 & 顾客/\allowbreak 管理员 \\
+虚拟钱包 & WL-\allowbreak 02 提现手续费与奖励回收 & 校验提现额 <=\allowbreak  principal (\allowbreak balance -\allowbreak  bonus)；按 withdrawal\allowbreak Fee\allowbreak Rate 向上取整收手续费，并按 bonus*amount/\allowbreak principal 向上取整回收 & 顾客/\allowbreak 商家 \\
+虚拟钱包 & WL-\allowbreak 03 双钱包原子支付与冻结 & 支付按 lock\allowbreak Pair(\allowbreak min\allowbreak Id,\allowbreak max\allowbreak Id) 锁定买卖双方钱包；买家扣款(\allowbreak 优先扣奖励与余额，不足走透支)，卖家增加 frozen 冻款，写 FROZEN 流水 & 顾客/\allowbreak 商家 \\
+虚拟钱包 & WL-\allowbreak 04 确认收货解冻与取消退款 & 收货时释放商家冻款至 balance；取消已支付订单先扣减商家 frozen，再按原构成先冲抵对应借款再退余额与奖励 & 顾客/\allowbreak 商家 \\
+虚拟钱包 & WL-\allowbreak 05 会员透支、免息计息与还款 & 有效白银/\allowbreak 黄金/\allowbreak 钻石会员享有分级透支额度；超 30 天免息期按 8 位小数日利率计息；还款先息后本且禁止使用奖励金 & 顾客/\allowbreak 管理员 \\
+积分系统 & PT-\allowbreak 01 冻结奖励与异步事件 & 支付订单通过 Outbox 写入 points\_\allowbreak frozen\_\allowbreak reward；收货转入可用批次，取消则撤销；评价/\allowbreak 签到/\allowbreak 还款通过 Outbox 异步发分 & 顾客/\allowbreak MQ \\
+积分系统 & PT-\allowbreak 02 规则优先级与策略配置 & 支持 ORDER/\allowbreak REVIEW/\allowbreak ACTIVITY/\allowbreak REPAY 多来源规则，按 priority DESC 查询后选取首条满足启用、起止窗与最低门槛的规则；全局配置兑换比例与抵扣上限 & 管理员 \\
+积分系统 & PT-\allowbreak 03 FIFO 批次抵扣与退款回滚 & 结算默认勾选积分抵扣且支持纯现金；整步长校验且不超过 max\allowbreak Discount\allowbreak Rate；退款退回未过期原批次，已过期批次不复活 & 顾客 \\
+积分系统 & PT-\allowbreak 04 积分商城与地址校验 & 商品上架/\allowbreak 库存维护；兑换校验地址归属当前用户与库存 >=\allowbreak 1 原子扣减，记录 request\_\allowbreak key 幂等与收货地址快照 & 顾客/\allowbreak 管理员 \\
+积分系统 & PT-\allowbreak 05 定时过期与到期预警 & 定时任务清理到期批次清零落账；临近过期按配置提前天数发送去重站内信通知 & 系统/\allowbreak 顾客 \\
+忠诚度营销 & LY-\allowbreak 01 付费会员与一次性赠分 & 白银/\allowbreak 黄金/\allowbreak 钻石付费开通与续费；拒绝降级购买，续费累加有效期；一次性发放等级奖励（100/\allowbreak 200/\allowbreak 300 分）与年度生日当天奖励 & 顾客/\allowbreak 管理员 \\
+忠诚度营销 & LY-\allowbreak 02 月度抽奖与组合促销 & 按等级授予每月抽奖次数上限，万分比奖池并发锁库防超发；支持时段/\allowbreak 金额/\allowbreak 等级/\allowbreak 指定菜品多条件促销及首页展示 & 顾客/\allowbreak 管理员 \\
+API 监控 & MN-\allowbreak 01 全接口采集与独立看板 & Filter 拦截 /\allowbreak api/\allowbreak ** 采集 60s 有序时间桶 TPS/\allowbreak 延迟/\allowbreak 错误率；支持阈值+冷却+日志/\allowbreak 站内信/\allowbreak 邮件告警及 127.0.0.1:\allowbreak 8888/\allowbreak apistat 独立展示 & 系统/\allowbreak 运维 \\
+\end{longtable}
+}
+
+\section{前端四端角色路由与页面组件映射矩阵}
+
+{
+\footnotesize
+\setlength{\tabcolsep}{2.8pt}
+\renewcommand{\arraystretch}{1.22}
+\begin{longtable}{L{0.20\linewidth}L{0.22\linewidth}L{0.24\linewidth}L{0.28\linewidth}}
+\toprule
+\textbf{所属角色端} & \textbf{核心新增 /\allowbreak  重构路由路径} & \textbf{对应视图组件} & \textbf{核心交互功能与状态协同} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{所属角色端} & \textbf{核心新增 /\allowbreak  重构路由路径} & \textbf{对应视图组件} & \textbf{核心交互功能与状态协同} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+顾客端 (\allowbreak USER) & /\allowbreak assets & Assets.\allowbreak vue & 个人资产聚合枢纽：展示钱包余额、可用积分、会员等级、优惠券并快速路由各子中心 \\
+顾客端 (\allowbreak USER) & /\allowbreak wallet & Wallet.\allowbreak vue & 余额/\allowbreak 冻款/\allowbreak 奖励/\allowbreak 透支概览、充值返利、提现实时预估手续费与奖励回收、透支借款表与还款 \\
+顾客端 (\allowbreak USER) & /\allowbreak points & Points.\allowbreak vue & 总分/\allowbreak 冻结分/\allowbreak 可用分、批次有效期展示、每日签到、流水筛选、商城商品兑换与历史快照 \\
+顾客端 (\allowbreak USER) & /\allowbreak membership & Membership.\allowbreak vue & 白银/\allowbreak 黄金/\allowbreak 钻石开通续费、生日首次绑定与年度当天领分、月度概率抽奖面板与中奖明细 \\
+顾客端 (\allowbreak USER) & /\allowbreak promotions & Promotions.\allowbreak vue & 实时在架组合积分促销列表、点击展开限定活动商品并一键“立即购买”进入确认下单 \\
+顾客端 (\allowbreak USER) & /\allowbreak payment & Payment.\allowbreak vue & 默认自动勾选并计算积分整步长最大抵扣（支持取消改为纯现金/\allowbreak 钱包支付）、钱包/\allowbreak 模拟支付切换 \\
+商家端 (\allowbreak BUSINESS) & /\allowbreak merchant/\allowbreak wallet & Wallet.\allowbreak vue (\allowbreak 复用) & 商家专属资金视图：只读待收货冻结货款、可提现经营款提现、全量订单入账/\allowbreak 解冻/\allowbreak 退款共享流水 \\
+管理端 (\allowbreak ADMIN) & /\allowbreak admin/\allowbreak evolution & Admin\allowbreak Evolution.\allowbreak vue & 三标签运营台：钱包参数治理、积分规则/\allowbreak 商品配置、API 监控阈值与告警面板 \\
+管理端 (\allowbreak ADMIN) & /\allowbreak admin/\allowbreak loyalty & Admin\allowbreak Loyalty.\allowbreak vue & 三标签扩展台：会员权益编辑、万分比抽奖奖池配置、组合促销管理及预警通知设置 \\
+\end{longtable}
+}
+
+\section{关键部署环境变量与安全边界字典}
+
+{
+\small
+\setlength{\tabcolsep}{2.8pt}
+\renewcommand{\arraystretch}{1.22}
+\begin{longtable}{L{0.28\linewidth}L{0.26\linewidth}L{0.40\linewidth}}
+\toprule
+\textbf{环境变量} & \textbf{默认值 /\allowbreak  建议值} & \textbf{工程作用与生效模块} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{环境变量} & \textbf{默认值 /\allowbreak  建议值} & \textbf{工程作用与生效模块} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+JWT\_\allowbreak SECRET & 由 ensure-\allowbreak demo-\allowbreak env.\allowbreak sh 生成 64 位随机串 & JWT 签名密钥；未设置或过短时应用拒绝启动以保障安全 \\
+APP\_\allowbreak DEMO\_\allowbreak ENABLED & 演示环境 true /\allowbreak  生产 false & 控制是否开放 /\allowbreak wallet/\allowbreak recharge 模拟充值与宽松支付兜底 \\
+POINTS\_\allowbreak REDIS\_\allowbreak ENABLED /\allowbreak  REDIS\_\allowbreak HOST /\allowbreak  REDIS\_\allowbreak PORT & true /\allowbreak  redis /\allowbreak  6379 & 控制积分账户与策略 Redis Cache-\allowbreak Aside 开关；关闭或故障自动回源 My\allowbreak SQL \\
+POINTS\_\allowbreak RABBITMQ\_\allowbreak ENABLED /\allowbreak  RABBITMQ\_\allowbreak * & true /\allowbreak  rabbitmq /\allowbreak  5672 & 控制 Outbox 事件是否通过 Rabbit\allowbreak MQ 异步投递，关闭时走数据库轮询补偿 \\
+API\_\allowbreak MONITOR\_\allowbreak ENABLED /\allowbreak  HOST /\allowbreak  PORT & true /\allowbreak  127.0.0.1 /\allowbreak  8888 & 控制独立 Simple\allowbreak Http\allowbreak Server 监控端口启停与回环绑定地址 \\
+API\_\allowbreak ALERT\_\allowbreak EMAIL\_\allowbreak ENABLED /\allowbreak  SMTP\_\allowbreak * & true /\allowbreak  mailpit /\allowbreak  1025 & 控制告警邮件通道（同时受管理员后台 Email\allowbreak Alert\allowbreak Policy 运行时总开关约束） \\
+\end{longtable}
+}

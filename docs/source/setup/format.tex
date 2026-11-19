@@ -82,6 +82,9 @@
 \titleformat{\subsubsection}{\sihao\hei}{\thesubsubsection}{1em}{}
 \titlespacing{\subsubsection}{0pt}{0.05\baselineskip}{0.1\baselineskip}
 
+\titleformat{\paragraph}{\needspace{3\baselineskip}\xiaosi\hei\color{tjublue}}{}{0pt}{}
+\titlespacing*{\paragraph}{0pt}{0.45\baselineskip}{0.15\baselineskip}
+
 %%%%%%%%%% Table, Figure and Equation %%%%%%%%%%%%%%%%%
 \renewcommand{\tablename}{表}                                     % 插表题头
 \renewcommand{\figurename}{图}                                    % 插图题头
@@ -191,17 +194,17 @@
 
       {\hei\yihao\textbf{天津大学}}\\[3pt]
       {\rmfamily\sanhao\textbf{TIANJIN UNIVERSITY}}\\[15pt]
-      \hei\erhao{\textbf{\@ccovertitle}} \\[22pt]
-      \hei\erhao{\textbf{\@ctitle}} \\[18pt]
+      \hei\erhao{\textbf{\@ccovertitle}} \\[14pt]
+      \hei\erhao{\textbf{\@ctitle}} \\[12pt]
       {\song\sanhao\textbf{\@cproject}}
-      \vspace*{24pt}
+      \vspace*{12pt}
 
       \begin{figure}[h]
       \centering
-      \includegraphics[width=0.3\textwidth]{figures/Tjulogo}
+      \includegraphics[width=0.25\textwidth]{figures/Tjulogo}
       \end{figure}
 
-      \vspace*{34pt}
+      \vspace*{14pt}
       \renewcommand\arraystretch{1.55}
       \setlength{\@title@width}{8cm}
       {
@@ -217,7 +220,7 @@
       \vspace{10pt}
       {\xiaosi\song\membertable}
 
-    \vspace*{20pt}
+    \vspace*{10pt}
 
     \song\sanhao{\textbf{\@cdate}}
     \end{center}
