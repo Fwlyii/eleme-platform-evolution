@@ -1,10 +1,10 @@
 <?xml version='1.0' encoding='utf-8'?>
-<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="elm_bk.auth.GuestCatalogTest" time="1.092" tests="5" errors="0" skipped="0" failures="0">
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="elm_bk.auth.GuestCatalogTest" time="1.044" tests="5" errors="0" skipped="0" failures="0">
   <testcase name="publicReviewsOmitPrivateIdentifiersAndHiddenContent" classname="elm_bk.auth.GuestCatalogTest" time="0.01">
     </testcase>
   <testcase name="invalidTokenDoesNotPreventPublicBrowsingOrAuthorizePrivateAccess" classname="elm_bk.auth.GuestCatalogTest" time="0.009">
     </testcase>
-  <testcase name="guestsCanReadCatalogButNotPrivateOrManagementEndpoints" classname="elm_bk.auth.GuestCatalogTest" time="0.017">
+  <testcase name="guestsCanReadCatalogButNotPrivateOrManagementEndpoints" classname="elm_bk.auth.GuestCatalogTest" time="0.018">
     </testcase>
   <testcase name="categoryUsesHomepagePresentationAndFiltersRequestedType" classname="elm_bk.auth.GuestCatalogTest" time="0.005">
     </testcase>

@@ -1,1097 +1,2050 @@
 {
-  "date": "2026-11-17",
+  "date": "2026-11-21",
   "endpoints": [
     {
+      "controller": "WalletController",
       "method": "GET",
       "path": "/api/v1/wallet/me",
-      "source": "backend/src/main/java/elm_bk/wallet/controller/WalletController.java",
-      "handler": "me"
+      "role": "USER",
+      "description": "查询当前登录顾客钱包快照（含余额、奖励金、透支本息与剩余额度）"
     },
     {
+      "controller": "WalletController",
       "method": "GET",
       "path": "/api/v1/wallet/transactions",
-      "source": "backend/src/main/java/elm_bk/wallet/controller/WalletController.java",
-      "handler": "transactions"
+      "role": "USER",
+      "description": "分页查询当前顾客钱包收支交易流水"
     },
     {
+      "controller": "WalletController",
       "method": "GET",
       "path": "/api/v1/wallet/loans",
-      "source": "backend/src/main/java/elm_bk/wallet/controller/WalletController.java",
-      "handler": "loans"
+      "role": "USER",
+      "description": "查询当前顾客历史透支借款单与待还本金状态"
     },
     {
+      "controller": "WalletController",
       "method": "POST",
       "path": "/api/v1/wallet/recharge",
-      "source": "backend/src/main/java/elm_bk/wallet/controller/WalletController.java",
-      "handler": "recharge"
+      "role": "USER",
+      "description": "顾客模拟充值（达门槛赠送奖励金，需携带 requestKey）"
     },
     {
+      "controller": "WalletController",
       "method": "POST",
       "path": "/api/v1/wallet/withdraw",
-      "source": "backend/src/main/java/elm_bk/wallet/controller/WalletController.java",
-      "handler": "withdraw"
+      "role": "USER",
+      "description": "顾客提现本金（按比例回收未花完奖励金并扣除手续费）"
     },
     {
+      "controller": "WalletController",
       "method": "POST",
       "path": "/api/v1/wallet/repay",
-      "source": "backend/src/main/java/elm_bk/wallet/controller/WalletController.java",
-      "handler": "repay"
+      "role": "USER",
+      "description": "顾客使用非奖励余额归还透支利息与本金（先息后本）"
     },
     {
+      "controller": "WalletController",
       "method": "GET",
       "path": "/api/v1/wallet/business/{businessId}",
-      "source": "backend/src/main/java/elm_bk/wallet/controller/WalletController.java",
-      "handler": "business"
+      "role": "BUSINESS（本人店铺）",
+      "description": "查询本人名下指定商家的店铺钱包快照（含冻结货款与可提余额）"
     },
     {
+      "controller": "WalletController",
       "method": "GET",
       "path": "/api/v1/wallet/business/{businessId}/transactions",
-      "source": "backend/src/main/java/elm_bk/wallet/controller/WalletController.java",
-      "handler": "businessHistory"
+      "role": "BUSINESS（本人店铺）",
+      "description": "查询本人名下指定商家的店铺钱包交易流水"
     },
     {
+      "controller": "WalletController",
       "method": "POST",
       "path": "/api/v1/wallet/business/{businessId}/withdraw",
-      "source": "backend/src/main/java/elm_bk/wallet/controller/WalletController.java",
-      "handler": "businessWithdraw"
+      "role": "BUSINESS（本人店铺）",
+      "description": "商家提现已解冻的店铺经营余额"
     },
     {
+      "controller": "PointsController",
       "method": "GET",
       "path": "/api/v1/points/me",
-      "source": "backend/src/main/java/elm_bk/points/controller/PointsController.java",
-      "handler": "me"
+      "role": "USER",
+      "description": "查询顾客积分账户快照（优先走版本化 Redis 缓存，含可用/冻结/临期批次）"
     },
     {
+      "controller": "PointsController",
       "method": "GET",
       "path": "/api/v1/points/transactions",
-      "source": "backend/src/main/java/elm_bk/points/controller/PointsController.java",
-      "handler": "history"
+      "role": "USER",
+      "description": "按变动类型与来源渠道筛选查询积分审计流水"
     },
     {
+      "controller": "PointsController",
       "method": "GET",
       "path": "/api/v1/points/rules",
-      "source": "backend/src/main/java/elm_bk/points/controller/PointsController.java",
-      "handler": "rules"
+      "role": "USER",
+      "description": "查询当前启用的各渠道积分获取规则说明"
     },
     {
+      "controller": "PointsController",
       "method": "POST",
       "path": "/api/v1/points/check-in",
-      "source": "backend/src/main/java/elm_bk/points/controller/PointsController.java",
-      "handler": "checkIn"
+      "role": "USER",
+      "description": "顾客每日签到（按自然日幂等入队签到奖励积分事件）"
     },
     {
+      "controller": "PointsController",
       "method": "GET",
       "path": "/api/v1/points/products",
-      "source": "backend/src/main/java/elm_bk/points/controller/PointsController.java",
-      "handler": "products"
+      "role": "USER",
+      "description": "查询积分商城当前上架可兑换商品列表"
     },
     {
+      "controller": "PointsController",
       "method": "POST",
       "path": "/api/v1/points/redemptions",
-      "source": "backend/src/main/java/elm_bk/points/controller/PointsController.java",
-      "handler": "redeem"
+      "role": "USER",
+      "description": "提交积分商城实物兑换（条件扣库存、FIFO 扣分并保存地址快照）"
     },
     {
+      "controller": "PointsController",
       "method": "GET",
       "path": "/api/v1/points/redemptions",
-      "source": "backend/src/main/java/elm_bk/points/controller/PointsController.java",
-      "handler": "redemptions"
+      "role": "USER",
+      "description": "查询当前顾客历史积分商城兑换订单记录"
     },
     {
+      "controller": "LoyaltyController",
       "method": "GET",
       "path": "/api/v1/loyalty/membership",
-      "source": "backend/src/main/java/elm_bk/loyalty/controller/LoyaltyController.java",
-      "handler": "membership"
+      "role": "USER",
+      "description": "查询顾客当前会员等级、到期时间、透支额度与月度剩余抽奖次数"
     },
     {
+      "controller": "LoyaltyController",
       "method": "POST",
       "path": "/api/v1/loyalty/membership",
-      "source": "backend/src/main/java/elm_bk/loyalty/controller/LoyaltyController.java",
-      "handler": "purchase"
+      "role": "USER",
+      "description": "使用钱包余额购买或续费升级付费会员（发放一次性升级礼）"
     },
     {
+      "controller": "LoyaltyController",
       "method": "PUT",
       "path": "/api/v1/loyalty/birthday",
-      "source": "backend/src/main/java/elm_bk/loyalty/controller/LoyaltyController.java",
-      "handler": "birthday"
+      "role": "USER",
+      "description": "顾客首次绑定个人生日（绑定后不可随意篡改）"
     },
     {
+      "controller": "LoyaltyController",
       "method": "POST",
       "path": "/api/v1/loyalty/birthday-reward",
-      "source": "backend/src/main/java/elm_bk/loyalty/controller/LoyaltyController.java",
-      "handler": "birthdayReward"
+      "role": "USER",
+      "description": "生日当天手动领取当前会员等级对应的年度生日积分"
     },
     {
+      "controller": "LoyaltyController",
       "method": "POST",
       "path": "/api/v1/loyalty/lottery/draw",
-      "source": "backend/src/main/java/elm_bk/loyalty/controller/LoyaltyController.java",
-      "handler": "draw"
+      "role": "USER",
+      "description": "付费会员参与月度概率抽奖（支持固定积分与可用积分翻倍）"
     },
     {
+      "controller": "LoyaltyController",
       "method": "GET",
       "path": "/api/v1/loyalty/lottery/records",
-      "source": "backend/src/main/java/elm_bk/loyalty/controller/LoyaltyController.java",
-      "handler": "records"
+      "role": "USER",
+      "description": "查询顾客历史转盘抽奖结果记录"
     },
     {
+      "controller": "LoyaltyController",
       "method": "GET",
       "path": "/api/v1/loyalty/promotions",
-      "source": "backend/src/main/java/elm_bk/loyalty/controller/LoyaltyController.java",
-      "handler": "promotions"
+      "role": "USER",
+      "description": "查询当前时间窗内生效的多条件组合积分促销活动"
     },
     {
+      "controller": "LoyaltyController",
       "method": "GET",
       "path": "/api/v1/loyalty/promotions/{id}/foods",
-      "source": "backend/src/main/java/elm_bk/loyalty/controller/LoyaltyController.java",
-      "handler": "foods"
+      "role": "USER",
+      "description": "查询指定促销活动关联的可售菜品列表供直购下单"
     },
     {
+      "controller": "EvolutionAdminController",
       "method": "GET",
       "path": "/api/v1/admin/evolution/policies",
-      "source": "backend/src/main/java/elm_bk/evolution/EvolutionAdminController.java",
-      "handler": "policies"
+      "role": "ADMIN",
+      "description": "管理员读取虚拟钱包与积分抵扣全局策略配置"
     },
     {
+      "controller": "EvolutionAdminController",
       "method": "PUT",
       "path": "/api/v1/admin/evolution/wallet-policy",
-      "source": "backend/src/main/java/elm_bk/evolution/EvolutionAdminController.java",
-      "handler": "walletPolicy"
+      "role": "ADMIN",
+      "description": "管理员在线保存虚拟钱包返利门槛、费率、免息期与日利率"
     },
     {
+      "controller": "EvolutionAdminController",
       "method": "PUT",
       "path": "/api/v1/admin/evolution/points-policy",
-      "source": "backend/src/main/java/elm_bk/evolution/EvolutionAdminController.java",
-      "handler": "pointsPolicy"
+      "role": "ADMIN",
+      "description": "管理员在线保存积分抵扣比例与单笔上限（同步递增策略缓存版本）"
     },
     {
+      "controller": "EvolutionAdminController",
       "method": "GET",
       "path": "/api/v1/admin/evolution/points-rules",
-      "source": "backend/src/main/java/elm_bk/evolution/EvolutionAdminController.java",
-      "handler": "rules"
+      "role": "ADMIN",
+      "description": "管理员查看全部积分获取规则列表"
     },
     {
+      "controller": "EvolutionAdminController",
       "method": "POST",
       "path": "/api/v1/admin/evolution/points-rules",
-      "source": "backend/src/main/java/elm_bk/evolution/EvolutionAdminController.java",
-      "handler": "addRule"
+      "role": "ADMIN",
+      "description": "管理员新增渠道积分获取规则"
     },
     {
+      "controller": "EvolutionAdminController",
       "method": "PUT",
       "path": "/api/v1/admin/evolution/points-rules/{id}",
-      "source": "backend/src/main/java/elm_bk/evolution/EvolutionAdminController.java",
-      "handler": "editRule"
+      "role": "ADMIN",
+      "description": "管理员编辑指定积分获取规则"
     },
     {
+      "controller": "EvolutionAdminController",
       "method": "DELETE",
       "path": "/api/v1/admin/evolution/points-rules/{id}",
-      "source": "backend/src/main/java/elm_bk/evolution/EvolutionAdminController.java",
-      "handler": "deleteRule"
+      "role": "ADMIN",
+      "description": "管理员删除指定积分获取规则"
     },
     {
+      "controller": "EvolutionAdminController",
       "method": "GET",
       "path": "/api/v1/admin/evolution/products",
-      "source": "backend/src/main/java/elm_bk/evolution/EvolutionAdminController.java",
-      "handler": "products"
+      "role": "ADMIN",
+      "description": "管理员查看积分商城全部商品（含下架商品）"
     },
     {
+      "controller": "EvolutionAdminController",
       "method": "POST",
       "path": "/api/v1/admin/evolution/products",
-      "source": "backend/src/main/java/elm_bk/evolution/EvolutionAdminController.java",
-      "handler": "addProduct"
+      "role": "ADMIN",
+      "description": "管理员新增积分商城可兑换商品"
     },
     {
+      "controller": "EvolutionAdminController",
       "method": "PUT",
       "path": "/api/v1/admin/evolution/products/{id}",
-      "source": "backend/src/main/java/elm_bk/evolution/EvolutionAdminController.java",
-      "handler": "editProduct"
+      "role": "ADMIN",
+      "description": "管理员更新积分商城商品价格、库存与上下架状态"
     },
     {
+      "controller": "EvolutionAdminController",
       "method": "DELETE",
       "path": "/api/v1/admin/evolution/products/{id}",
-      "source": "backend/src/main/java/elm_bk/evolution/EvolutionAdminController.java",
-      "handler": "deleteProduct"
+      "role": "ADMIN",
+      "description": "管理员删除指定积分商城商品"
     },
     {
+      "controller": "EvolutionAdminController",
       "method": "GET",
       "path": "/api/v1/admin/evolution/events",
-      "source": "backend/src/main/java/elm_bk/evolution/EvolutionAdminController.java",
-      "handler": "events"
+      "role": "ADMIN",
+      "description": "管理员查看最近 100 条 Outbox 积分异步事件状态与错误摘要"
     },
     {
+      "controller": "EvolutionAdminController",
       "method": "POST",
       "path": "/api/v1/admin/evolution/events/{id}/retry",
-      "source": "backend/src/main/java/elm_bk/evolution/EvolutionAdminController.java",
-      "handler": "retry"
+      "role": "ADMIN",
+      "description": "管理员将 FAILED 状态的异步积分事件重置为 PENDING 重新投递"
     },
     {
+      "controller": "EvolutionAdminController",
       "method": "GET",
       "path": "/api/v1/admin/evolution/monitoring",
-      "source": "backend/src/main/java/elm_bk/evolution/EvolutionAdminController.java",
-      "handler": "monitoring"
+      "role": "ADMIN",
+      "description": "管理员获取全站 API 滑窗监控快照、最近告警与生效规则"
     },
     {
+      "controller": "EvolutionAdminController",
       "method": "PUT",
       "path": "/api/v1/admin/evolution/monitoring-rules",
-      "source": "backend/src/main/java/elm_bk/evolution/EvolutionAdminController.java",
-      "handler": "monitorRules"
+      "role": "ADMIN",
+      "description": "管理员在线保存 API 监控阈值与冷却时间规则"
     },
     {
+      "controller": "LoyaltyAdminController",
       "method": "GET",
       "path": "/api/v1/admin/evolution/optional/settings",
-      "source": "backend/src/main/java/elm_bk/loyalty/controller/LoyaltyAdminController.java",
-      "handler": "settings"
+      "role": "ADMIN",
+      "description": "管理员读取四级会员权益奖池、临期预警与告警邮件配置"
     },
     {
+      "controller": "LoyaltyAdminController",
       "method": "PUT",
       "path": "/api/v1/admin/evolution/optional/loyalty-policy",
-      "source": "backend/src/main/java/elm_bk/loyalty/controller/LoyaltyAdminController.java",
-      "handler": "loyalty"
+      "role": "ADMIN",
+      "description": "管理员在线更新四级会员权益与万分比抽奖奖池"
     },
     {
+      "controller": "LoyaltyAdminController",
       "method": "PUT",
       "path": "/api/v1/admin/evolution/optional/warning-policy",
-      "source": "backend/src/main/java/elm_bk/loyalty/controller/LoyaltyAdminController.java",
-      "handler": "warning"
+      "role": "ADMIN",
+      "description": "管理员更新积分临近过期提前预警天数与文案模板"
     },
     {
+      "controller": "LoyaltyAdminController",
       "method": "PUT",
       "path": "/api/v1/admin/evolution/optional/email-policy",
-      "source": "backend/src/main/java/elm_bk/loyalty/controller/LoyaltyAdminController.java",
-      "handler": "email"
+      "role": "ADMIN",
+      "description": "管理员更新 API 告警 SMTP 邮件启停状态与收件人列表"
     },
     {
+      "controller": "LoyaltyAdminController",
       "method": "GET",
       "path": "/api/v1/admin/evolution/optional/promotions",
-      "source": "backend/src/main/java/elm_bk/loyalty/controller/LoyaltyAdminController.java",
-      "handler": "promotions"
+      "role": "ADMIN",
+      "description": "管理员查看全部组合积分促销活动配置"
     },
     {
+      "controller": "LoyaltyAdminController",
       "method": "POST",
       "path": "/api/v1/admin/evolution/optional/promotions",
-      "source": "backend/src/main/java/elm_bk/loyalty/controller/LoyaltyAdminController.java",
-      "handler": "add"
+      "role": "ADMIN",
+      "description": "管理员新增多条件组合积分促销活动"
     },
     {
+      "controller": "LoyaltyAdminController",
       "method": "PUT",
       "path": "/api/v1/admin/evolution/optional/promotions/{id}",
-      "source": "backend/src/main/java/elm_bk/loyalty/controller/LoyaltyAdminController.java",
-      "handler": "edit"
+      "role": "ADMIN",
+      "description": "管理员编辑指定组合积分促销活动"
     },
     {
+      "controller": "LoyaltyAdminController",
       "method": "DELETE",
       "path": "/api/v1/admin/evolution/optional/promotions/{id}",
-      "source": "backend/src/main/java/elm_bk/loyalty/controller/LoyaltyAdminController.java",
-      "handler": "delete"
+      "role": "ADMIN",
+      "description": "管理员删除指定组合积分促销活动"
     }
   ],
   "tests": [
     {
-      "class": "VirtualWalletTest",
-      "name": "withdrawingRechargePrincipalRecoversAllAssociatedRewards",
-      "status": "本次通过"
+      "file": "backend/src/test/java/elm_bk/ElmBkApplicationTests.java",
+      "method": "contextLoadsWithoutBackgroundSchedulersWhenDisabled"
     },
     {
-      "class": "VirtualWalletTest",
-      "name": "frozenFundsCannotBeSpentOrWithdrawn",
-      "status": "本次通过"
+      "file": "backend/src/test/java/elm_bk/adapter/impl/AmapUriMapAdapterTest.java",
+      "method": "shouldEncodeAddressAndUseFixedAmapHost"
     },
     {
-      "class": "VirtualWalletTest",
-      "name": "revolvingDebtAccruesOnceAfterGracePeriodAndRepaysInterestFirst",
-      "status": "本次通过"
+      "file": "backend/src/test/java/elm_bk/adapter/impl/DashScopeImageRecognitionAdapterTest.java",
+      "method": "shouldParseJsonInsideMarkdownFence"
     },
     {
-      "class": "VirtualWalletTest",
-      "name": "rejectsFractionalCentsAndOverLimitDebtBeforeMutation",
-      "status": "本次通过"
+      "file": "backend/src/test/java/elm_bk/adapter/impl/DashScopeSpeechAdapterTest.java",
+      "method": "shouldUseOpenAiCompatibleInputAudioObject"
     },
     {
-      "class": "VirtualWalletTest",
-      "name": "frequentQueriesDoNotEraseFractionalAccruedInterest",
-      "status": "本次通过"
+      "file": "backend/src/test/java/elm_bk/adapter/impl/RuleBasedRecommendationAdapterTest.java",
+      "method": "shouldUseCompletedSalesForColdStart"
     },
     {
-      "class": "EvolutionJourneyTest",
-      "name": "rechargeAndWithdrawalAreIdempotentAndDoNotPermitRewardArbitrage",
-      "status": "本次通过"
+      "file": "backend/src/test/java/elm_bk/adapter/impl/RuleBasedRecommendationAdapterTest.java",
+      "method": "shouldApplyQueryBudgetAvoidTagsAndPurchaseHistory"
     },
     {
-      "class": "EvolutionJourneyTest",
-      "name": "paymentTransfersToFrozenMerchantFundsAndConfirmationSettlesOnce",
-      "status": "本次通过"
+      "file": "backend/src/test/java/elm_bk/adapter/impl/RuleBasedRecommendationAdapterTest.java",
+      "method": "shouldRejectQuantityWhenCheckoutTotalExceedsBudget"
     },
     {
-      "class": "EvolutionJourneyTest",
-      "name": "refundReversesBothFrozenPaymentAndBorrowedPrincipalExactlyOnce",
-      "status": "本次通过"
+      "file": "backend/src/test/java/elm_bk/adapter/impl/RuleBasedRecommendationAdapterTest.java",
+      "method": "budgetOnlyQuickQuestionDoesNotTreatQuestionWordsAsFoodNames"
     },
     {
-      "class": "EvolutionJourneyTest",
-      "name": "expiredMemberCannotBorrowAndFailedTransferWritesNeitherSide",
-      "status": "本次通过"
+      "file": "backend/src/test/java/elm_bk/adapter/impl/RuleBasedRecommendationAdapterTest.java",
+      "method": "shouldCalculateStartPriceDeliveryAndPromotion"
     },
     {
-      "class": "EvolutionJourneyTest",
-      "name": "pointsUseEarliestExpiryAndRefundPreservesOriginalExpiry",
-      "status": "本次通过"
+      "file": "backend/src/test/java/elm_bk/ai/AiChatJourneyTest.java",
+      "method": "configuredProviderIsUsedAndItsResponseIsPersistedOnce"
     },
     {
-      "class": "EvolutionJourneyTest",
-      "name": "expiredBatchesCannotBeSpentAndProduceOneExpiryLedger",
-      "status": "本次通过"
+      "file": "backend/src/test/java/elm_bk/ai/AiChatJourneyTest.java",
+      "method": "missingCredentialsUseLocalHelpWithoutCallingTheProvider"
     },
     {
-      "class": "EvolutionJourneyTest",
-      "name": "legacyBalanceAndPointsImportOnlyOnce",
-      "status": "本次通过"
+      "file": "backend/src/test/java/elm_bk/ai/AiChatJourneyTest.java",
+      "method": "providerFailureFallsBackWithoutLosingTheSessionOrDuplicatingHistory"
     },
     {
-      "class": "EvolutionJourneyTest",
-      "name": "highestPriorityTimedRuleWinsAndOutboxIsIdempotent",
-      "status": "本次通过"
+      "file": "backend/src/test/java/elm_bk/ai/AiChatJourneyTest.java",
+      "method": "emptyProviderReplyAlsoUsesLocalHelp"
     },
     {
-      "class": "EvolutionJourneyTest",
-      "name": "failedCashPaymentRollsBackPreviouslyDeductedPoints",
-      "status": "本次通过"
+      "file": "backend/src/test/java/elm_bk/ai/AiChatJourneyTest.java",
+      "method": "anotherUsersHistoryCannotBeDeleted"
     },
     {
-      "class": "EvolutionJourneyTest",
-      "name": "mallRedemptionDeductsStockAndPointsOnceAndRejectsWrongOwnerAddress",
-      "status": "本次通过"
+      "file": "backend/src/test/java/elm_bk/ai/AiChatJourneyTest.java",
+      "method": "ownHistoryCanBeDeletedButNotDeletedTwice"
     },
     {
-      "class": "EvolutionJourneyTest",
-      "name": "concurrentPurchasesCannotOverdrawTheSameWallet",
-      "status": "本次通过"
+      "file": "backend/src/test/java/elm_bk/ai/AiChatJourneyTest.java",
+      "method": "anotherUsersSessionCannotBeReadOrContinued"
     },
     {
-      "class": "EvolutionJourneyTest",
-      "name": "httpBoundaryRejectsAdminActionsAndInvalidAmounts",
-      "status": "本次通过"
+      "file": "backend/src/test/java/elm_bk/ai/AiChatJourneyTest.java",
+      "method": "anonymousRequestsCannotCreateHistory"
     },
     {
-      "class": "EvolutionJourneyTest",
-      "name": "guestsCannotAccessAssetsOrMonitoringAdministration",
-      "status": "本次通过"
+      "file": "backend/src/test/java/elm_bk/ai/AiChatJourneyTest.java",
+      "method": "historyOnlyIncludesTheRequestedUsersVisibleRecords"
     },
     {
-      "class": "EvolutionJourneyTest",
-      "name": "dailyCheckInApiEnqueuesOneRewardEvent",
-      "status": "本次通过"
+      "file": "backend/src/test/java/elm_bk/ai/AiChatJourneyTest.java",
+      "method": "providerContextContainsOnlyTheLastThreeTurnsOfTheOwnedSession"
     },
     {
-      "class": "EvolutionJourneyTest",
-      "name": "mallRedemptionIsAtomicIdempotentAndCannotOversell",
-      "status": "本次通过"
+      "file": "backend/src/test/java/elm_bk/ai/AiChatJourneyTest.java",
+      "method": "localHelpDoesNotPretendToConnectAHumanAgent"
     },
     {
-      "class": "EvolutionJourneyTest",
-      "name": "foreignAddressCannotConsumeStockOrPoints",
-      "status": "本次通过"
+      "file": "backend/src/test/java/elm_bk/ai/AssistantIntegrationTest.java",
+      "method": "structuredRecommendationsUseRealAvailableInventoryAndPersistOnce"
     },
     {
-      "class": "EvolutionJourneyTest",
-      "name": "concurrentPaymentsNeverOverdrawOrInventMerchantCredit",
-      "status": "本次通过"
+      "file": "backend/src/test/java/elm_bk/ai/AssistantIntegrationTest.java",
+      "method": "recommendationQuantityParticipatesInBudgetFiltering"
     },
     {
-      "class": "EvolutionJourneyTest",
-      "name": "adminCanConfigureRulesAndValidationRejectsInvalidRates",
-      "status": "本次通过"
+      "file": "backend/src/test/java/elm_bk/ai/AssistantIntegrationTest.java",
+      "method": "anotherUsersStructuredSessionIsRejectedBeforeGeneration"
     },
     {
-      "class": "EvolutionJourneyTest",
-      "name": "membershipPurchaseChargesOnceAndRenewalDoesNotRepeatSignupReward",
-      "status": "本次通过"
+      "file": "backend/src/test/java/elm_bk/ai/AssistantIntegrationTest.java",
+      "method": "storageFailureCannotBeReportedAsASuccessfulConversation"
     },
     {
-      "class": "EvolutionJourneyTest",
-      "name": "failedMembershipPaymentRollsBackAllRightsAndExpiredMembershipLosesCredit",
-      "status": "本次通过"
+      "file": "backend/src/test/java/elm_bk/ai/AssistantIntegrationTest.java",
+      "method": "allLocalStructuredRepliesUseTheSharedHistorySource"
     },
     {
-      "class": "EvolutionJourneyTest",
-      "name": "lotteryDoublesOnlyAvailablePointsAndRetryDoesNotSpendAnotherChance",
-      "status": "本次通过"
+      "file": "backend/src/test/java/elm_bk/ai/AssistantIntegrationTest.java",
+      "method": "anonymousStructuredRequestsCannotReadPreferencesOrWriteHistory"
     },
     {
-      "class": "EvolutionJourneyTest",
-      "name": "concurrentLotteryCannotExceedMonthlyQuota",
-      "status": "本次通过"
+      "file": "backend/src/test/java/elm_bk/ai/AssistantIntegrationTest.java",
+      "method": "blankMessagesAndInvalidQuantitiesAreRejected"
     },
     {
-      "class": "EvolutionJourneyTest",
-      "name": "birthdayRewardIsAnnualAndBirthdayCannotBeChangedToFarmRewards",
-      "status": "本次通过"
+      "file": "backend/src/test/java/elm_bk/ai/AssistantIntegrationTest.java",
+      "method": "unconfiguredMediaCapabilitiesAreNotPresentedAsAvailable"
     },
     {
-      "class": "EvolutionJourneyTest",
-      "name": "behaviorEventsRewardEachShopOnceEvenAfterRepeatedToggleRequests",
-      "status": "本次通过"
+      "file": "backend/src/test/java/elm_bk/ai/DeepSeekDeadlineTest.java",
+      "method": "retryBudgetCannotExtendTheOverallDeadline"
     },
     {
-      "class": "EvolutionJourneyTest",
-      "name": "paymentRewardIsFrozenThenReleasedExactlyOnceOnReceipt",
-      "status": "本次通过"
+      "file": "backend/src/test/java/elm_bk/auth/AdminUserJourneyTest.java",
+      "method": "listSearchAndStatusFilterExcludeCredentials"
     },
     {
-      "class": "EvolutionJourneyTest",
-      "name": "cancellationRevokesFrozenRewardAndLateEventCannotAwardRefundedOrder",
-      "status": "本次通过"
+      "file": "backend/src/test/java/elm_bk/auth/AdminUserJourneyTest.java",
+      "method": "canToggleCustomerButNotAdmin"
     },
     {
-      "class": "EvolutionJourneyTest",
-      "name": "receiptBeforeWorkerProcessesEventAwardsAvailablePointsDirectly",
-      "status": "本次通过"
+      "file": "backend/src/test/java/elm_bk/auth/AdminUserJourneyTest.java",
+      "method": "customerCannotListOrChangeAccounts"
     },
     {
-      "class": "EvolutionJourneyTest",
-      "name": "receiptAndAnotherPaymentCanShareTheSamePointsAccountAndMerchant",
-      "status": "本次通过"
+      "file": "backend/src/test/java/elm_bk/auth/AdminUserJourneyTest.java",
+      "method": "guestCannotListAccounts"
     },
     {
-      "class": "EvolutionJourneyTest",
-      "name": "frozenExpiryIsFoundByBackgroundScanAndCannotBeReleasedLater",
-      "status": "本次通过"
+      "file": "backend/src/test/java/elm_bk/auth/ApiContractCleanupTest.java",
+      "method": "merchantCanReadAggregateStatsButCannotUseCustomerInteractions"
     },
     {
-      "class": "EvolutionJourneyTest",
-      "name": "promotionRequiresAllConditionsAndOnlyHighestPriorityWins",
-      "status": "本次通过"
+      "file": "backend/src/test/java/elm_bk/auth/ApiContractCleanupTest.java",
+      "method": "unrelatedPortalCannotReadStoreManagementCounters"
     },
     {
-      "class": "EvolutionJourneyTest",
-      "name": "expiryWarningIsConfigurableAndDeduplicatesEachBatch",
-      "status": "本次通过"
+      "file": "backend/src/test/java/elm_bk/auth/ApiContractCleanupTest.java",
+      "method": "merchandiseMutationsUseWriteMethods"
     },
     {
-      "class": "EvolutionJourneyTest",
-      "name": "loanHistoryTracksRefundOfSpecificOrderAndPrincipalRepayment",
-      "status": "本次通过"
+      "file": "backend/src/test/java/elm_bk/auth/ApiContractCleanupTest.java",
+      "method": "customerCannotModifyMerchandise"
     },
     {
-      "class": "EvolutionJourneyTest",
-      "name": "optionalEndpointsEnforceRoleAndBirthdayValidation",
-      "status": "本次通过"
+      "file": "backend/src/test/java/elm_bk/auth/ApiContractCleanupTest.java",
+      "method": "retiredCartGetRequestsCannotMutateData"
     },
     {
-      "class": "EvolutionJourneyTest",
-      "name": "promotionCatalogHasStableFieldsAndHidesUnsellableFoods",
-      "status": "本次通过"
+      "file": "backend/src/test/java/elm_bk/auth/ApiContractCleanupTest.java",
+      "method": "retiredFoodGetRequestsCannotMutateData"
     },
     {
-      "class": "EvolutionJourneyTest",
-      "name": "optionalMigrationCanBeRepeatedWithoutDuplicatingDefaultPromotion",
-      "status": "本次通过"
+      "file": "backend/src/test/java/elm_bk/auth/ApiContractCleanupTest.java",
+      "method": "cartCanBeClearedOnlyByDelete"
     },
     {
-      "class": "EvolutionJourneyTest",
-      "name": "concurrentFirstPointAwardsImportLegacyBalanceOnlyOnce",
-      "status": "本次通过"
+      "file": "backend/src/test/java/elm_bk/auth/ApiContractCleanupTest.java",
+      "method": "missingRoutesAndRemovedDemoEndpointsAre404Not500"
     },
     {
-      "class": "OptionalInfrastructureTest",
-      "name": "redisOutageFallsBackToAuthoritativeDatabase",
-      "status": "本次通过"
+      "file": "backend/src/test/java/elm_bk/auth/ApiContractCleanupTest.java",
+      "method": "malformedOrUnsupportedBodyKeepsClientErrorStatus"
     },
     {
-      "class": "OptionalInfrastructureTest",
-      "name": "cacheHitAvoidsDatabaseAndWritesInvalidateOnlyAfterCommit",
-      "status": "本次通过"
+      "file": "backend/src/test/java/elm_bk/auth/AuthenticationHardeningTest.java",
+      "method": "databaseItselfRejectsDuplicateUsername"
     },
     {
-      "class": "OptionalInfrastructureTest",
-      "name": "staleReadCannotRefillCacheAfterAnotherWriteChangesGeneration",
-      "status": "本次通过"
+      "file": "backend/src/test/java/elm_bk/auth/AuthenticationHardeningTest.java",
+      "method": "databaseItselfRejectsDuplicatePhone"
     },
     {
-      "class": "OptionalInfrastructureTest",
-      "name": "cachedAccountNeverOutlivesItsNearestExpiry",
-      "status": "本次通过"
+      "file": "backend/src/test/java/elm_bk/auth/AuthenticationHardeningTest.java",
+      "method": "concurrentRegistrationsOfOneUsernameHaveExactlyOneWinner"
     },
     {
-      "class": "OptionalInfrastructureTest",
-      "name": "rabbitPublisherWaitsForConfirmationBeforeDeferringOutbox",
-      "status": "本次通过"
+      "file": "backend/src/test/java/elm_bk/auth/AuthenticationHardeningTest.java",
+      "method": "concurrentRegistrationsOfOnePhoneHaveExactlyOneWinner"
     },
     {
-      "class": "OptionalInfrastructureTest",
-      "name": "brokerFailureOpensCircuitAndSchedulerProcessesDatabaseEvent",
-      "status": "本次通过"
+      "file": "backend/src/test/java/elm_bk/auth/AuthenticationHardeningTest.java",
+      "method": "uploadedAvatarIsStoredAndCanBeReadBack"
     },
     {
-      "class": "OptionalInfrastructureTest",
-      "name": "consumerRejectsMalformedMessageAndRecordsBusinessFailureForOutboxRetry",
-      "status": "本次通过"
+      "file": "backend/src/test/java/elm_bk/auth/AuthenticationHardeningTest.java",
+      "method": "fakeImageCannotCreateAnAccountOrAFile"
     },
     {
-      "class": "OptionalInfrastructureTest",
-      "name": "emailChannelUsesConfiguredRecipientsAndCanBeDisabled",
-      "status": "本次通过"
+      "file": "backend/src/test/java/elm_bk/auth/AuthenticationHardeningTest.java",
+      "method": "oversizedImageCannotCreateAnAccountOrAFile"
     },
     {
-      "class": "MonitoringTest",
-      "name": "filterGroupsResourceIdsAndBoundsUnknownRoutesAndMethods",
-      "status": "本次通过"
+      "file": "backend/src/test/java/elm_bk/auth/AuthenticationHardeningTest.java",
+      "method": "missingMultipartUserIsAClientError"
     },
     {
-      "class": "MonitoringTest",
-      "name": "completedSecondTpsAndWindowExpireWithoutLosingCumulativeTotals",
-      "status": "本次通过"
+      "file": "backend/src/test/java/elm_bk/auth/AuthenticationHardeningTest.java",
+      "method": "rollbackAlsoRemovesUploadedAvatar"
     },
     {
-      "class": "MonitoringTest",
-      "name": "currentTrafficDoesNotRemoveTheOldestOfSixtyCompletedSeconds",
-      "status": "本次通过"
+      "file": "backend/src/test/java/elm_bk/auth/AuthenticationHardeningTest.java",
+      "method": "currentProfileUsesAuthenticatedIdentityNotQueryUserId"
     },
     {
-      "class": "MonitoringTest",
-      "name": "alertUsesStrictThresholdAndCooldownAndAllowsAdditionalChannels",
-      "status": "本次通过"
+      "file": "backend/src/test/java/elm_bk/auth/AuthenticationHardeningTest.java",
+      "method": "anonymousUserCannotReadCurrentProfile"
     },
     {
-      "class": "MonitoringTest",
-      "name": "standaloneServerServesHtmlAndJsonOnItsOwnPort",
-      "status": "本次通过"
+      "file": "backend/src/test/java/elm_bk/auth/AuthenticationHardeningTest.java",
+      "method": "applicantTokenCannotBeReusedAfterApproval"
     },
     {
-      "class": "NativeInfrastructureJourneyTest",
-      "name": "confirmedRabbitPublicationIsConsumedAndDuplicateDeliveryCannotAwardTwice",
-      "status": "按条件跳过"
+      "file": "backend/src/test/java/elm_bk/auth/AuthenticationHardeningTest.java",
+      "method": "deletedAccountCannotKeepUsingItsToken"
     },
     {
-      "class": "NativeInfrastructureJourneyTest",
-      "name": "malformedMessageIsRoutedToRealDeadLetterQueue",
-      "status": "按条件跳过"
+      "file": "backend/src/test/java/elm_bk/auth/AuthenticationHardeningTest.java",
+      "method": "accountUpdateInvalidatesOlderToken"
     },
     {
-      "class": "NativeInfrastructureJourneyTest",
-      "name": "failedConsumerTransactionRollsBackAndCanBeRetriedAfterRepair",
-      "status": "按条件跳过"
+      "file": "backend/src/test/java/elm_bk/auth/AuthenticationJourneyTest.java",
+      "method": "registrationWithoutAvatarStoresDefaultAvatarAndHashedPassword"
     },
     {
-      "class": "NativeInfrastructureJourneyTest",
-      "name": "realRedisCacheInvalidatesAfterPointWritesAndPolicyChanges",
-      "status": "按条件跳过"
+      "file": "backend/src/test/java/elm_bk/auth/AuthenticationJourneyTest.java",
+      "method": "multipartRegistrationAlsoAllowsOmittingTheAvatar"
+    },
+    {
+      "file": "backend/src/test/java/elm_bk/auth/AuthenticationJourneyTest.java",
+      "method": "clientCannotAssignAdministrativeAuthorityOrAnArbitraryAvatarUrl"
+    },
+    {
+      "file": "backend/src/test/java/elm_bk/auth/AuthenticationJourneyTest.java",
+      "method": "registrationCanBeFollowedByARealLoginAndAuthenticatedRequest"
+    },
+    {
+      "file": "backend/src/test/java/elm_bk/auth/AuthenticationJourneyTest.java",
+      "method": "registeredPhoneCanAlsoBeUsedToLogInAsRequiredByTheSrs"
+    },
+    {
+      "file": "backend/src/test/java/elm_bk/auth/AuthenticationJourneyTest.java",
+      "method": "duplicateUsernameIsRejectedWithoutCreatingAnotherAccount"
+    },
+    {
+      "file": "backend/src/test/java/elm_bk/auth/AuthenticationJourneyTest.java",
+      "method": "duplicatePhoneIsRejectedWithoutCreatingAnOrphanAccount"
+    },
+    {
+      "file": "backend/src/test/java/elm_bk/auth/AuthenticationJourneyTest.java",
+      "method": "registrationTrimsUsernameBeforeCheckingUniqueness"
+    },
+    {
+      "file": "backend/src/test/java/elm_bk/auth/AuthenticationJourneyTest.java",
+      "method": "failureToAssignBaseAuthorityRollsBackTheWholeRegistration"
+    },
+    {
+      "file": "backend/src/test/java/elm_bk/auth/AuthenticationJourneyTest.java",
+      "method": "riderWithLegacyBaseUserAuthorityStillCannotEnterCustomerPortal"
+    },
+    {
+      "file": "backend/src/test/java/elm_bk/auth/AuthenticationJourneyTest.java",
+      "method": "wrongPasswordAndUnknownAccountReturnTheSameAuthenticationFailure"
+    },
+    {
+      "file": "backend/src/test/java/elm_bk/auth/AuthenticationJourneyTest.java",
+      "method": "disabledAccountCannotReceiveAToken"
+    },
+    {
+      "file": "backend/src/test/java/elm_bk/auth/AuthenticationJourneyTest.java",
+      "method": "changingTheAccountStatusInvalidatesAnAlreadyIssuedToken"
+    },
+    {
+      "file": "backend/src/test/java/elm_bk/auth/AuthenticationJourneyTest.java",
+      "method": "expiredTokensAreRejectedEvenWhenTheirSignatureIsCorrect"
+    },
+    {
+      "file": "backend/src/test/java/elm_bk/auth/AuthenticationTestEnvironmentTest.java",
+      "method": "applicationAndRealMybatisMappingsWorkAgainstAnIsolatedDatabase"
+    },
+    {
+      "file": "backend/src/test/java/elm_bk/auth/CheckoutCartJourneyTest.java",
+      "method": "globalCartReadsOnlyCurrentUsersActiveRowsAcrossMerchants"
+    },
+    {
+      "file": "backend/src/test/java/elm_bk/auth/CheckoutCartJourneyTest.java",
+      "method": "requestCannotOverrideCartOwner"
+    },
+    {
+      "file": "backend/src/test/java/elm_bk/auth/CheckoutCartJourneyTest.java",
+      "method": "guestCannotReadGlobalCart"
+    },
+    {
+      "file": "backend/src/test/java/elm_bk/auth/GuestCatalogTest.java",
+      "method": "guestsCanReadCatalogButNotPrivateOrManagementEndpoints"
+    },
+    {
+      "file": "backend/src/test/java/elm_bk/auth/GuestCatalogTest.java",
+      "method": "categoryUsesHomepagePresentationAndFiltersRequestedType"
+    },
+    {
+      "file": "backend/src/test/java/elm_bk/auth/GuestCatalogTest.java",
+      "method": "publicReviewsOmitPrivateIdentifiersAndHiddenContent"
+    },
+    {
+      "file": "backend/src/test/java/elm_bk/auth/GuestCatalogTest.java",
+      "method": "storefrontOmitsOwnerAndAuditFields"
+    },
+    {
+      "file": "backend/src/test/java/elm_bk/auth/GuestCatalogTest.java",
+      "method": "invalidTokenDoesNotPreventPublicBrowsingOrAuthorizePrivateAccess"
+    },
+    {
+      "file": "backend/src/test/java/elm_bk/auth/MainlineApprovalIntegrationTest.java",
+      "method": "successfulApprovalCommitsRoleStatusAndMessageTogether"
+    },
+    {
+      "file": "backend/src/test/java/elm_bk/auth/MainlineApprovalIntegrationTest.java",
+      "method": "missingRoleConfigurationRollsBackPreviouslyUpdatedAuditRow"
+    },
+    {
+      "file": "backend/src/test/java/elm_bk/auth/MainlineApprovalIntegrationTest.java",
+      "method": "nonAdminCannotBypassControllerAndInvokeAuditService"
+    },
+    {
+      "file": "backend/src/test/java/elm_bk/auth/MainlineApprovalIntegrationTest.java",
+      "method": "adminCanReachInstalledDeliveryModule"
+    },
+    {
+      "file": "backend/src/test/java/elm_bk/auth/MainlineApprovalIntegrationTest.java",
+      "method": "deliveryEndpointStillEnforcesAdminPermission"
+    },
+    {
+      "file": "backend/src/test/java/elm_bk/constant/DeliveryTaskStatusTest.java",
+      "method": "shouldAllowHappyPathTransitions"
+    },
+    {
+      "file": "backend/src/test/java/elm_bk/constant/DeliveryTaskStatusTest.java",
+      "method": "shouldRejectSkippedOrTerminalTransitions"
+    },
+    {
+      "file": "backend/src/test/java/elm_bk/constant/DeliveryTaskStatusTest.java",
+      "method": "shouldAllowExceptionRecovery"
+    },
+    {
+      "file": "backend/src/test/java/elm_bk/controller/NotificationControllerTest.java",
+      "method": "historyIgnoresCallerSuppliedOwnerAndNeedsNoRealtimeTransport"
+    },
+    {
+      "file": "backend/src/test/java/elm_bk/controller/NotificationControllerTest.java",
+      "method": "readUpdateAlwaysIncludesAuthenticatedOwner"
+    },
+    {
+      "file": "backend/src/test/java/elm_bk/controller/NotificationControllerTest.java",
+      "method": "missingIdentityCannotQueryOrUpdateNotifications"
+    },
+    {
+      "file": "backend/src/test/java/elm_bk/controller/PreferenceControllerTest.java",
+      "method": "rejectsUnknownThemeInsteadOfSilentlyPersistingIt"
+    },
+    {
+      "file": "backend/src/test/java/elm_bk/controller/PreferenceControllerTest.java",
+      "method": "missingPreferenceReturnsDefaultsAndClearUsesCurrentAccount"
+    },
+    {
+      "file": "backend/src/test/java/elm_bk/controller/PreferenceControllerTest.java",
+      "method": "rejectsMissingPayloadInvalidSpiceAndOversizedTags"
+    },
+    {
+      "file": "backend/src/test/java/elm_bk/dto/BusinessOwnerDTOValidationTest.java",
+      "method": "testValidUsername"
+    },
+    {
+      "file": "backend/src/test/java/elm_bk/dto/BusinessOwnerDTOValidationTest.java",
+      "method": "testEmptyUsername"
+    },
+    {
+      "file": "backend/src/test/java/elm_bk/dto/BusinessOwnerDTOValidationTest.java",
+      "method": "testNullUsername"
+    },
+    {
+      "file": "backend/src/test/java/elm_bk/dto/BusinessOwnerDTOValidationTest.java",
+      "method": "testUsernameTooLong"
+    },
+    {
+      "file": "backend/src/test/java/elm_bk/dto/BusinessOwnerDTOValidationTest.java",
+      "method": "testUsernameMinLength"
+    },
+    {
+      "file": "backend/src/test/java/elm_bk/dto/BusinessOwnerDTOValidationTest.java",
+      "method": "testUsernameMaxLength"
+    },
+    {
+      "file": "backend/src/test/java/elm_bk/dto/BusinessOwnerDTOValidationTest.java",
+      "method": "testUsernameWithSpaces"
+    },
+    {
+      "file": "backend/src/test/java/elm_bk/evolution/EvolutionJourneyTest.java",
+      "method": "rechargeAndWithdrawalAreIdempotentAndDoNotPermitRewardArbitrage"
+    },
+    {
+      "file": "backend/src/test/java/elm_bk/evolution/EvolutionJourneyTest.java",
+      "method": "paymentTransfersToFrozenMerchantFundsAndConfirmationSettlesOnce"
+    },
+    {
+      "file": "backend/src/test/java/elm_bk/evolution/EvolutionJourneyTest.java",
+      "method": "refundReversesBothFrozenPaymentAndBorrowedPrincipalExactlyOnce"
+    },
+    {
+      "file": "backend/src/test/java/elm_bk/evolution/EvolutionJourneyTest.java",
+      "method": "expiredMemberCannotBorrowAndFailedTransferWritesNeitherSide"
+    },
+    {
+      "file": "backend/src/test/java/elm_bk/evolution/EvolutionJourneyTest.java",
+      "method": "pointsUseEarliestExpiryAndRefundPreservesOriginalExpiry"
+    },
+    {
+      "file": "backend/src/test/java/elm_bk/evolution/EvolutionJourneyTest.java",
+      "method": "expiredBatchesCannotBeSpentAndProduceOneExpiryLedger"
+    },
+    {
+      "file": "backend/src/test/java/elm_bk/evolution/EvolutionJourneyTest.java",
+      "method": "legacyBalanceAndPointsImportOnlyOnce"
+    },
+    {
+      "file": "backend/src/test/java/elm_bk/evolution/EvolutionJourneyTest.java",
+      "method": "highestPriorityTimedRuleWinsAndOutboxIsIdempotent"
+    },
+    {
+      "file": "backend/src/test/java/elm_bk/evolution/EvolutionJourneyTest.java",
+      "method": "failedCashPaymentRollsBackPreviouslyDeductedPoints"
+    },
+    {
+      "file": "backend/src/test/java/elm_bk/evolution/EvolutionJourneyTest.java",
+      "method": "mallRedemptionDeductsStockAndPointsOnceAndRejectsWrongOwnerAddress"
+    },
+    {
+      "file": "backend/src/test/java/elm_bk/evolution/EvolutionJourneyTest.java",
+      "method": "concurrentPurchasesCannotOverdrawTheSameWallet"
+    },
+    {
+      "file": "backend/src/test/java/elm_bk/evolution/EvolutionJourneyTest.java",
+      "method": "httpBoundaryRejectsAdminActionsAndInvalidAmounts"
+    },
+    {
+      "file": "backend/src/test/java/elm_bk/evolution/EvolutionJourneyTest.java",
+      "method": "guestsCannotAccessAssetsOrMonitoringAdministration"
+    },
+    {
+      "file": "backend/src/test/java/elm_bk/evolution/EvolutionJourneyTest.java",
+      "method": "dailyCheckInApiEnqueuesOneRewardEvent"
+    },
+    {
+      "file": "backend/src/test/java/elm_bk/evolution/EvolutionJourneyTest.java",
+      "method": "mallRedemptionIsAtomicIdempotentAndCannotOversell"
+    },
+    {
+      "file": "backend/src/test/java/elm_bk/evolution/EvolutionJourneyTest.java",
+      "method": "foreignAddressCannotConsumeStockOrPoints"
+    },
+    {
+      "file": "backend/src/test/java/elm_bk/evolution/EvolutionJourneyTest.java",
+      "method": "concurrentPaymentsNeverOverdrawOrInventMerchantCredit"
+    },
+    {
+      "file": "backend/src/test/java/elm_bk/evolution/EvolutionJourneyTest.java",
+      "method": "adminCanConfigureRulesAndValidationRejectsInvalidRates"
+    },
+    {
+      "file": "backend/src/test/java/elm_bk/evolution/EvolutionJourneyTest.java",
+      "method": "membershipPurchaseChargesOnceAndRenewalDoesNotRepeatSignupReward"
+    },
+    {
+      "file": "backend/src/test/java/elm_bk/evolution/EvolutionJourneyTest.java",
+      "method": "failedMembershipPaymentRollsBackAllRightsAndExpiredMembershipLosesCredit"
+    },
+    {
+      "file": "backend/src/test/java/elm_bk/evolution/EvolutionJourneyTest.java",
+      "method": "lotteryDoublesOnlyAvailablePointsAndRetryDoesNotSpendAnotherChance"
+    },
+    {
+      "file": "backend/src/test/java/elm_bk/evolution/EvolutionJourneyTest.java",
+      "method": "concurrentLotteryCannotExceedMonthlyQuota"
+    },
+    {
+      "file": "backend/src/test/java/elm_bk/evolution/EvolutionJourneyTest.java",
+      "method": "birthdayRewardIsAnnualAndBirthdayCannotBeChangedToFarmRewards"
+    },
+    {
+      "file": "backend/src/test/java/elm_bk/evolution/EvolutionJourneyTest.java",
+      "method": "behaviorEventsRewardEachShopOnceEvenAfterRepeatedToggleRequests"
+    },
+    {
+      "file": "backend/src/test/java/elm_bk/evolution/EvolutionJourneyTest.java",
+      "method": "paymentRewardIsFrozenThenReleasedExactlyOnceOnReceipt"
+    },
+    {
+      "file": "backend/src/test/java/elm_bk/evolution/EvolutionJourneyTest.java",
+      "method": "cancellationRevokesFrozenRewardAndLateEventCannotAwardRefundedOrder"
+    },
+    {
+      "file": "backend/src/test/java/elm_bk/evolution/EvolutionJourneyTest.java",
+      "method": "receiptBeforeWorkerProcessesEventAwardsAvailablePointsDirectly"
+    },
+    {
+      "file": "backend/src/test/java/elm_bk/evolution/EvolutionJourneyTest.java",
+      "method": "receiptAndAnotherPaymentCanShareTheSamePointsAccountAndMerchant"
+    },
+    {
+      "file": "backend/src/test/java/elm_bk/evolution/EvolutionJourneyTest.java",
+      "method": "frozenExpiryIsFoundByBackgroundScanAndCannotBeReleasedLater"
+    },
+    {
+      "file": "backend/src/test/java/elm_bk/evolution/EvolutionJourneyTest.java",
+      "method": "promotionRequiresAllConditionsAndOnlyHighestPriorityWins"
+    },
+    {
+      "file": "backend/src/test/java/elm_bk/evolution/EvolutionJourneyTest.java",
+      "method": "expiryWarningIsConfigurableAndDeduplicatesEachBatch"
+    },
+    {
+      "file": "backend/src/test/java/elm_bk/evolution/EvolutionJourneyTest.java",
+      "method": "loanHistoryTracksRefundOfSpecificOrderAndPrincipalRepayment"
+    },
+    {
+      "file": "backend/src/test/java/elm_bk/evolution/EvolutionJourneyTest.java",
+      "method": "optionalEndpointsEnforceRoleAndBirthdayValidation"
+    },
+    {
+      "file": "backend/src/test/java/elm_bk/evolution/EvolutionJourneyTest.java",
+      "method": "promotionCatalogHasStableFieldsAndHidesUnsellableFoods"
+    },
+    {
+      "file": "backend/src/test/java/elm_bk/evolution/EvolutionJourneyTest.java",
+      "method": "optionalMigrationCanBeRepeatedWithoutDuplicatingDefaultPromotion"
+    },
+    {
+      "file": "backend/src/test/java/elm_bk/evolution/EvolutionJourneyTest.java",
+      "method": "concurrentFirstPointAwardsImportLegacyBalanceOnlyOnce"
+    },
+    {
+      "file": "backend/src/test/java/elm_bk/evolution/MonitoringTest.java",
+      "method": "filterGroupsResourceIdsAndBoundsUnknownRoutesAndMethods"
+    },
+    {
+      "file": "backend/src/test/java/elm_bk/evolution/MonitoringTest.java",
+      "method": "completedSecondTpsAndWindowExpireWithoutLosingCumulativeTotals"
+    },
+    {
+      "file": "backend/src/test/java/elm_bk/evolution/MonitoringTest.java",
+      "method": "currentTrafficDoesNotRemoveTheOldestOfSixtyCompletedSeconds"
+    },
+    {
+      "file": "backend/src/test/java/elm_bk/evolution/MonitoringTest.java",
+      "method": "alertUsesStrictThresholdAndCooldownAndAllowsAdditionalChannels"
+    },
+    {
+      "file": "backend/src/test/java/elm_bk/evolution/MonitoringTest.java",
+      "method": "standaloneServerServesHtmlAndJsonOnItsOwnPort"
+    },
+    {
+      "file": "backend/src/test/java/elm_bk/evolution/NativeInfrastructureJourneyTest.java",
+      "method": "confirmedRabbitPublicationIsConsumedAndDuplicateDeliveryCannotAwardTwice"
+    },
+    {
+      "file": "backend/src/test/java/elm_bk/evolution/NativeInfrastructureJourneyTest.java",
+      "method": "malformedMessageIsRoutedToRealDeadLetterQueue"
+    },
+    {
+      "file": "backend/src/test/java/elm_bk/evolution/NativeInfrastructureJourneyTest.java",
+      "method": "failedConsumerTransactionRollsBackAndCanBeRetriedAfterRepair"
+    },
+    {
+      "file": "backend/src/test/java/elm_bk/evolution/NativeInfrastructureJourneyTest.java",
+      "method": "realRedisCacheInvalidatesAfterPointWritesAndPolicyChanges"
+    },
+    {
+      "file": "backend/src/test/java/elm_bk/evolution/OptionalInfrastructureTest.java",
+      "method": "redisOutageFallsBackToAuthoritativeDatabase"
+    },
+    {
+      "file": "backend/src/test/java/elm_bk/evolution/OptionalInfrastructureTest.java",
+      "method": "cacheHitAvoidsDatabaseAndWritesInvalidateOnlyAfterCommit"
+    },
+    {
+      "file": "backend/src/test/java/elm_bk/evolution/OptionalInfrastructureTest.java",
+      "method": "staleReadCannotRefillCacheAfterAnotherWriteChangesGeneration"
+    },
+    {
+      "file": "backend/src/test/java/elm_bk/evolution/OptionalInfrastructureTest.java",
+      "method": "cachedAccountNeverOutlivesItsNearestExpiry"
+    },
+    {
+      "file": "backend/src/test/java/elm_bk/evolution/OptionalInfrastructureTest.java",
+      "method": "rabbitPublisherWaitsForConfirmationBeforeDeferringOutbox"
+    },
+    {
+      "file": "backend/src/test/java/elm_bk/evolution/OptionalInfrastructureTest.java",
+      "method": "brokerFailureOpensCircuitAndSchedulerProcessesDatabaseEvent"
+    },
+    {
+      "file": "backend/src/test/java/elm_bk/evolution/OptionalInfrastructureTest.java",
+      "method": "consumerRejectsMalformedMessageAndRecordsBusinessFailureForOutboxRetry"
+    },
+    {
+      "file": "backend/src/test/java/elm_bk/evolution/OptionalInfrastructureTest.java",
+      "method": "emailChannelUsesConfiguredRecipientsAndCanBeDisabled"
+    },
+    {
+      "file": "backend/src/test/java/elm_bk/evolution/VirtualWalletTest.java",
+      "method": "withdrawingRechargePrincipalRecoversAllAssociatedRewards"
+    },
+    {
+      "file": "backend/src/test/java/elm_bk/evolution/VirtualWalletTest.java",
+      "method": "frozenFundsCannotBeSpentOrWithdrawn"
+    },
+    {
+      "file": "backend/src/test/java/elm_bk/evolution/VirtualWalletTest.java",
+      "method": "revolvingDebtAccruesOnceAfterGracePeriodAndRepaysInterestFirst"
+    },
+    {
+      "file": "backend/src/test/java/elm_bk/evolution/VirtualWalletTest.java",
+      "method": "rejectsFractionalCentsAndOverLimitDebtBeforeMutation"
+    },
+    {
+      "file": "backend/src/test/java/elm_bk/evolution/VirtualWalletTest.java",
+      "method": "frequentQueriesDoNotEraseFractionalAccruedInterest"
+    },
+    {
+      "file": "backend/src/test/java/elm_bk/mapper/AiChatHistoryMapperAuthorizationTest.java",
+      "method": "deleteMustIncludeOwnerAndSoftDeletePredicates"
+    },
+    {
+      "file": "backend/src/test/java/elm_bk/order/OrderNameSnapshotJourneyTest.java",
+      "method": "takeawayOnlyShopSupportsPickupWithoutAddressOrDeliveryFee"
+    },
+    {
+      "file": "backend/src/test/java/elm_bk/order/OrderNameSnapshotJourneyTest.java",
+      "method": "completedOrderKeepsItsOriginalName"
+    },
+    {
+      "file": "backend/src/test/java/elm_bk/order/OrderNameSnapshotJourneyTest.java",
+      "method": "oldAndNewOrdersKeepTheirOwnNamesAndPrices"
+    },
+    {
+      "file": "backend/src/test/java/elm_bk/order/OrderNameSnapshotJourneyTest.java",
+      "method": "multipleItemsAndRepeatedRenamesKeepEachSnapshot"
+    },
+    {
+      "file": "backend/src/test/java/elm_bk/order/OrderNameSnapshotJourneyTest.java",
+      "method": "clientCannotSupplyTheSnapshotNameOrPrice"
+    },
+    {
+      "file": "backend/src/test/java/elm_bk/order/OrderNameSnapshotJourneyTest.java",
+      "method": "failedSubmissionLeavesNoOrderOrSnapshot"
+    },
+    {
+      "file": "backend/src/test/java/elm_bk/order/OrderNameSnapshotJourneyTest.java",
+      "method": "repeatedSubmissionKeepsTheOriginalSnapshot"
+    },
+    {
+      "file": "backend/src/test/java/elm_bk/order/OrderNameSnapshotJourneyTest.java",
+      "method": "snapshotNameIsPersistedOnTheOrderLine"
+    },
+    {
+      "file": "backend/src/test/java/elm_bk/profile/ProfileAddressJourneyTest.java",
+      "method": "mapCoordinatesRoundTripAndPartialCoordinatesCannotBeSaved"
+    },
+    {
+      "file": "backend/src/test/java/elm_bk/profile/ProfileAddressJourneyTest.java",
+      "method": "avatarUploadOnlyChangesTheAuthenticatedAccountAndPreservesProfile"
+    },
+    {
+      "file": "backend/src/test/java/elm_bk/profile/ProfileAddressJourneyTest.java",
+      "method": "avatarRejectsExecutableContentDisguisedAsAnImage"
+    },
+    {
+      "file": "backend/src/test/java/elm_bk/profile/ProfileAddressJourneyTest.java",
+      "method": "avatarUploadRequiresLogin"
+    },
+    {
+      "file": "backend/src/test/java/elm_bk/profile/ProfileAddressJourneyTest.java",
+      "method": "parallelFirstAddressesHaveExactlyOneDefault"
+    },
+    {
+      "file": "backend/src/test/java/elm_bk/profile/ProfileAddressJourneyTest.java",
+      "method": "parallelFavoritesKeepOneRelationship"
+    },
+    {
+      "file": "backend/src/test/java/elm_bk/profile/ProfileAddressJourneyTest.java",
+      "method": "anonymousCannotReadPersonalData"
+    },
+    {
+      "file": "backend/src/test/java/elm_bk/profile/ProfileAddressJourneyTest.java",
+      "method": "favoritesReflectNewReviewsWithoutResavingFavorite"
+    },
+    {
+      "file": "backend/src/test/java/elm_bk/profile/ProfileAddressJourneyTest.java",
+      "method": "addressCrudAndFirstDefaultUseServerIdentity"
+    },
+    {
+      "file": "backend/src/test/java/elm_bk/profile/ProfileAddressJourneyTest.java",
+      "method": "switchingAndDeletingDefaultLeavesExactlyOneDefault"
+    },
+    {
+      "file": "backend/src/test/java/elm_bk/profile/ProfileAddressJourneyTest.java",
+      "method": "invalidPhoneSexAndOversizedAddressAreRejected"
+    },
+    {
+      "file": "backend/src/test/java/elm_bk/profile/ProfileAddressJourneyTest.java",
+      "method": "profileUpdateCannotChangeIdentityRolePasswordOrAvatarUrl"
+    },
+    {
+      "file": "backend/src/test/java/elm_bk/profile/ProfileAddressJourneyTest.java",
+      "method": "duplicatePhoneCannotPartiallyUpdateProfile"
+    },
+    {
+      "file": "backend/src/test/java/elm_bk/profile/ProfileAddressJourneyTest.java",
+      "method": "optionalProfileFieldsCanBeCleared"
+    },
+    {
+      "file": "backend/src/test/java/elm_bk/profile/ProfileAddressJourneyTest.java",
+      "method": "profileRejectsInvalidEmailAndPhone"
+    },
+    {
+      "file": "backend/src/test/java/elm_bk/profile/ProfileAddressJourneyTest.java",
+      "method": "favoriteIsIdempotentAndSharesLiveRatingWithSearch"
+    },
+    {
+      "file": "backend/src/test/java/elm_bk/profile/ProfileAddressJourneyTest.java",
+      "method": "cannotFavoriteUnapprovedStore"
+    },
+    {
+      "file": "backend/src/test/java/elm_bk/profile/ProfileAddressJourneyTest.java",
+      "method": "hiddenStoreDisappearsButCanStillBeUnfavorited"
+    },
+    {
+      "file": "backend/src/test/java/elm_bk/profile/ProfileAddressJourneyTest.java",
+      "method": "riderSessionCannotUseCustomerAddressOrFavoriteEndpoints"
+    },
+    {
+      "file": "backend/src/test/java/elm_bk/profile/ProfileAddressJourneyTest.java",
+      "method": "partialInteractionUpdatePreservesTheOtherFlag"
+    },
+    {
+      "file": "backend/src/test/java/elm_bk/profile/ProfileAddressJourneyTest.java",
+      "method": "emptyInteractionUpdateCannotCreateARow"
+    },
+    {
+      "file": "backend/src/test/java/elm_bk/profile/ProfileAddressJourneyTest.java",
+      "method": "cannotLikeUnapprovedStore"
+    },
+    {
+      "file": "backend/src/test/java/elm_bk/security/LoginRolePolicyTest.java",
+      "method": "approvedRiderCannotLoginThroughCustomerPortal"
+    },
+    {
+      "file": "backend/src/test/java/elm_bk/security/LoginRolePolicyTest.java",
+      "method": "approvedMerchantCannotLoginThroughCustomerPortal"
+    },
+    {
+      "file": "backend/src/test/java/elm_bk/security/LoginRolePolicyTest.java",
+      "method": "approvedRiderReceivesOnlyRiderSessionAuthority"
+    },
+    {
+      "file": "backend/src/test/java/elm_bk/security/LoginRolePolicyTest.java",
+      "method": "pureCustomerMayEnterRiderPortalOnlyToApply"
+    },
+    {
+      "file": "backend/src/test/java/elm_bk/security/LoginRolePolicyTest.java",
+      "method": "adminPortalHasHighestPriority"
+    },
+    {
+      "file": "backend/src/test/java/elm_bk/security/LoginRolePolicyTest.java",
+      "method": "sessionBecomesInvalidWhenCandidateIsApproved"
+    },
+    {
+      "file": "backend/src/test/java/elm_bk/security/OrderPricingTrustBoundaryTest.java",
+      "method": "legacyOrderRequestCannotOverrideDatabasePriceOrDeliveryFee"
+    },
+    {
+      "file": "backend/src/test/java/elm_bk/security/RequestIdentityBoundaryTest.java",
+      "method": "aiRequestCannotInjectAUserIdThroughJson"
+    },
+    {
+      "file": "backend/src/test/java/elm_bk/security/RequestIdentityBoundaryTest.java",
+      "method": "interactionRequestCannotInjectAUserIdThroughJson"
+    },
+    {
+      "file": "backend/src/test/java/elm_bk/security/RequestIdentityBoundaryTest.java",
+      "method": "shopApplicationCannotInjectAUserIdThroughJson"
+    },
+    {
+      "file": "backend/src/test/java/elm_bk/security/RequestIdentityBoundaryTest.java",
+      "method": "addressWithoutClientIdentityBelongsToAuthenticatedUser"
+    },
+    {
+      "file": "backend/src/test/java/elm_bk/security/RequestIdentityBoundaryTest.java",
+      "method": "addressRequestCannotInjectOwnershipThroughJson"
+    },
+    {
+      "file": "backend/src/test/java/elm_bk/security/SecurityHardeningTest.java",
+      "method": "adminAndAccountStatusEndpointsRequireAdminAuthority"
+    },
+    {
+      "file": "backend/src/test/java/elm_bk/security/SecurityHardeningTest.java",
+      "method": "portalSpecificEndpointsRequireTheirSessionAuthority"
+    },
+    {
+      "file": "backend/src/test/java/elm_bk/security/SecurityHardeningTest.java",
+      "method": "uploadRejectsSpoofedMimeTypeUsingActualFileSignature"
+    },
+    {
+      "file": "backend/src/test/java/elm_bk/security/SecurityHardeningTest.java",
+      "method": "websocketRejectsConnectionWithoutAuthenticationToken"
+    },
+    {
+      "file": "backend/src/test/java/elm_bk/security/SecurityHardeningTest.java",
+      "method": "demoMoneyCreationIsDisabledByDefault"
+    },
+    {
+      "file": "backend/src/test/java/elm_bk/security/SecurityHardeningTest.java",
+      "method": "unreasonableFoodValuesAreRejected"
+    },
+    {
+      "file": "backend/src/test/java/elm_bk/security/SecurityHardeningTest.java",
+      "method": "accountChangeInvalidatesPreviouslyIssuedToken"
+    },
+    {
+      "file": "backend/src/test/java/elm_bk/security/SecurityHardeningTest.java",
+      "method": "roleBoundTokenCarriesOnlyTheSelectedPortalAuthority"
+    },
+    {
+      "file": "backend/src/test/java/elm_bk/security/SecurityHardeningTest.java",
+      "method": "securityHandlersKeepUnauthorizedAndForbiddenDistinct"
+    },
+    {
+      "file": "backend/src/test/java/elm_bk/security/TokenSessionTest.java",
+      "method": "signedSessionCanBeCheckedWithoutRetainingCredentials"
+    },
+    {
+      "file": "backend/src/test/java/elm_bk/security/TokenSessionTest.java",
+      "method": "signedSessionCannotBeAppliedToAnotherAccount"
+    },
+    {
+      "file": "backend/src/test/java/elm_bk/security/TokenSessionTest.java",
+      "method": "signedButNonExpiringTokenIsRejected"
+    },
+    {
+      "file": "backend/src/test/java/elm_bk/security/TokenSessionTest.java",
+      "method": "signedMultiAuthorityTokenIsRejected"
+    },
+    {
+      "file": "backend/src/test/java/elm_bk/security/TokenSessionTest.java",
+      "method": "malformedTokenNeverPassesLegacyCompatibilityMethods"
+    },
+    {
+      "file": "backend/src/test/java/elm_bk/security/TokenSessionTest.java",
+      "method": "revokedRoleInvalidatesBothSessionAndCompatibilityMethod"
+    },
+    {
+      "file": "backend/src/test/java/elm_bk/security/TokenSessionTest.java",
+      "method": "browserWebSocketHandshakeUsesTheSameSignedSessionValidation"
+    },
+    {
+      "file": "backend/src/test/java/elm_bk/security/TokenSessionTest.java",
+      "method": "queryTokenDoesNotAuthenticateOrdinaryHttpRequests"
+    },
+    {
+      "file": "backend/src/test/java/elm_bk/security/TokenSessionTest.java",
+      "method": "invalidOrRevokedQueryTokenCannotAuthenticateWebSocket"
+    },
+    {
+      "file": "backend/src/test/java/elm_bk/service/AdminDeliveryAvailabilityTest.java",
+      "method": "absentDeliveryModuleReturnsExplicit503NotEmptySuccess"
+    },
+    {
+      "file": "backend/src/test/java/elm_bk/service/AdminDeliveryAvailabilityTest.java",
+      "method": "installedDeliveryModuleIsCalledWithoutChangingController"
+    },
+    {
+      "file": "backend/src/test/java/elm_bk/service/AdminRefinementTest.java",
+      "method": "trendGroupingUsesTheSelectedDayExpressionForStrictMysql"
+    },
+    {
+      "file": "backend/src/test/java/elm_bk/service/AdminRefinementTest.java",
+      "method": "dashboardEnrichesExistingTotalsWithoutChangingTheirContract"
+    },
+    {
+      "file": "backend/src/test/java/elm_bk/service/AdminRefinementTest.java",
+      "method": "newDispatchSummaryRemainsAdminOnly"
+    },
+    {
+      "file": "backend/src/test/java/elm_bk/service/AssetServiceTest.java",
+      "method": "couponGrantLocksAccountBeforeCheckingAndWritesLedger"
+    },
+    {
+      "file": "backend/src/test/java/elm_bk/service/AssetServiceTest.java",
+      "method": "previouslyClaimedCouponCannotBeGrantedAgain"
+    },
+    {
+      "file": "backend/src/test/java/elm_bk/service/AssetServiceTest.java",
+      "method": "failedCouponWriteCannotProduceSuccessfulLedger"
+    },
+    {
+      "file": "backend/src/test/java/elm_bk/service/AssetServiceTest.java",
+      "method": "ledgerAndCouponsUseCurrentAccountAndBoundedLimit"
+    },
+    {
+      "file": "backend/src/test/java/elm_bk/service/AssetServiceTest.java",
+      "method": "simulatedBenefitsAreDisabledByDefault"
+    },
+    {
+      "file": "backend/src/test/java/elm_bk/service/AssetServiceTest.java",
+      "method": "rechargePropagatesDomainValidationFailure"
+    },
+    {
+      "file": "backend/src/test/java/elm_bk/service/AssetServiceTest.java",
+      "method": "rechargeDelegatesToWalletWithoutChangingLegacyBalance"
+    },
+    {
+      "file": "backend/src/test/java/elm_bk/service/AssetServiceTest.java",
+      "method": "activeMembershipIsNotExtendedByRepeatedRequests"
+    },
+    {
+      "file": "backend/src/test/java/elm_bk/service/AssetServiceTest.java",
+      "method": "refundPreservesOrderReferenceForBothWalletAndPoints"
+    },
+    {
+      "file": "backend/src/test/java/elm_bk/service/AuditRegressionTest.java",
+      "method": "productEditsLockBeforeReadingStock"
+    },
+    {
+      "file": "backend/src/test/java/elm_bk/service/AuditRegressionTest.java",
+      "method": "deletionMustGuardActiveOrdersAndSerializeWithSubmission"
+    },
+    {
+      "file": "backend/src/test/java/elm_bk/service/AuditRegressionTest.java",
+      "method": "clearingPromotionExplicitlyWritesBothColumnsToNull"
+    },
+    {
+      "file": "backend/src/test/java/elm_bk/service/AuditRegressionTest.java",
+      "method": "hiddenReviewRemainsVisibleToOwnerButNotPublic"
+    },
+    {
+      "file": "backend/src/test/java/elm_bk/service/AuditRegressionTest.java",
+      "method": "monthlySalesExcludeDemoBaselineAndOldOrders"
+    },
+    {
+      "file": "backend/src/test/java/elm_bk/service/AuditRegressionTest.java",
+      "method": "databaseRefusesDeletionForEveryUnfinishedOrderState"
+    },
+    {
+      "file": "backend/src/test/java/elm_bk/service/AuditRegressionTest.java",
+      "method": "actualSalesQueryCountsOnlyRecentCompletedOrders"
+    },
+    {
+      "file": "backend/src/test/java/elm_bk/service/BusinessPricingPolicyTest.java",
+      "method": "acceptsNoPromotionOrOneCompleteValidPromotion"
+    },
+    {
+      "file": "backend/src/test/java/elm_bk/service/BusinessPricingPolicyTest.java",
+      "method": "rejectsPartialOrSelfConsumingPromotionConfiguration"
+    },
+    {
+      "file": "backend/src/test/java/elm_bk/service/BusinessRecommendationPolicyTest.java",
+      "method": "buildsAtMostThreeTagsWithStablePriority"
+    },
+    {
+      "file": "backend/src/test/java/elm_bk/service/BusinessRecommendationPolicyTest.java",
+      "method": "reputationLabelsRequireEnoughCompletedSales"
+    },
+    {
+      "file": "backend/src/test/java/elm_bk/service/BusinessRecommendationPolicyTest.java",
+      "method": "recommendationReasonComesFromRealFields"
+    },
+    {
+      "file": "backend/src/test/java/elm_bk/service/CartRemarksTest.java",
+      "method": "trimsRemarksAndAlwaysScopesUpdatesToAuthenticatedOwner"
+    },
+    {
+      "file": "backend/src/test/java/elm_bk/service/CartRemarksTest.java",
+      "method": "validatesMerchantAndRemarkLengthBeforeWriting"
+    },
+    {
+      "file": "backend/src/test/java/elm_bk/service/CartRemarksTest.java",
+      "method": "newFoodInSameMerchantCartInheritsSavedRemark"
+    },
+    {
+      "file": "backend/src/test/java/elm_bk/service/CheckoutSelectionTest.java",
+      "method": "selectedItemsCannotSilentlyDisappearDuringCheckout"
+    },
+    {
+      "file": "backend/src/test/java/elm_bk/service/GeoPointTest.java",
+      "method": "openingAShopRequiresMapCoordinatesAndAddress"
+    },
+    {
+      "file": "backend/src/test/java/elm_bk/service/GeoPointTest.java",
+      "method": "validatesPairsAndBounds"
+    },
+    {
+      "file": "backend/src/test/java/elm_bk/service/GeoPointTest.java",
+      "method": "unknownNeverBecomesInventedDistance"
+    },
+    {
+      "file": "backend/src/test/java/elm_bk/service/GeoPointTest.java",
+      "method": "navigationUsesGcjCoordinatesAndEncodesAddress"
+    },
+    {
+      "file": "backend/src/test/java/elm_bk/service/GuestMenuTest.java",
+      "method": "guestCannotRequestUnpublishedFoodEvenByPassingStatus"
+    },
+    {
+      "file": "backend/src/test/java/elm_bk/service/GuestMenuTest.java",
+      "method": "guestCannotReadMenuOfUnapprovedBusiness"
+    },
+    {
+      "file": "backend/src/test/java/elm_bk/service/ImageStorageServiceTest.java",
+      "method": "storesPngUsingServerGeneratedFilename"
+    },
+    {
+      "file": "backend/src/test/java/elm_bk/service/ImageStorageServiceTest.java",
+      "method": "rejectsContentWhoseDeclaredMimeTypeIsSpoofed"
+    },
+    {
+      "file": "backend/src/test/java/elm_bk/service/MainlinePolicyCompatibilityTest.java",
+      "method": "adminCheckDoesNotGrantPermissionToMissingOrOrdinaryAccount"
+    },
+    {
+      "file": "backend/src/test/java/elm_bk/service/MainlinePolicyCompatibilityTest.java",
+      "method": "invalidOrderStateProducesBusinessErrorInsteadOfNullPointer"
+    },
+    {
+      "file": "backend/src/test/java/elm_bk/service/MainlinePolicyCompatibilityTest.java",
+      "method": "recommendationPolicyHonorsQualificationAndVisibleTagLimit"
+    },
+    {
+      "file": "backend/src/test/java/elm_bk/service/NotificationDispatcherTest.java",
+      "method": "missingTransportDoesNotBreakBusinessOperation"
+    },
+    {
+      "file": "backend/src/test/java/elm_bk/service/NotificationDispatcherTest.java",
+      "method": "sendsOutsideTransaction"
+    },
+    {
+      "file": "backend/src/test/java/elm_bk/service/NotificationDispatcherTest.java",
+      "method": "sendsOnlyAfterTransactionCommits"
+    },
+    {
+      "file": "backend/src/test/java/elm_bk/service/NotificationDispatcherTest.java",
+      "method": "rollbackDoesNotPushUncommittedResult"
+    },
+    {
+      "file": "backend/src/test/java/elm_bk/service/NotificationDispatcherTest.java",
+      "method": "transportFailureDoesNotTurnCommittedApprovalIntoHttpFailure"
+    },
+    {
+      "file": "backend/src/test/java/elm_bk/service/OrderPricingServiceTest.java",
+      "method": "serverQuoteCombinesMerchantPromotionMembershipAndDelivery"
+    },
+    {
+      "file": "backend/src/test/java/elm_bk/service/OrderPricingServiceTest.java",
+      "method": "pickupNeverChargesDeliveryOrAppliesDeliveryStartPrice"
+    },
+    {
+      "file": "backend/src/test/java/elm_bk/service/OrderPricingServiceTest.java",
+      "method": "deliveryStillEnforcesStartPriceOnServer"
+    },
+    {
+      "file": "backend/src/test/java/elm_bk/service/OrderSettlementServiceTest.java",
+      "method": "paidCancellationRestoresEveryReservedResource"
+    },
+    {
+      "file": "backend/src/test/java/elm_bk/service/OrderSettlementServiceTest.java",
+      "method": "unpaidCancellationDoesNotInventARefund"
+    },
+    {
+      "file": "backend/src/test/java/elm_bk/service/OrderSettlementServiceTest.java",
+      "method": "completionPointsUseTheActuallyPaidAmount"
+    },
+    {
+      "file": "backend/src/test/java/elm_bk/service/ProductPurchasePolicyTest.java",
+      "method": "allowsNormalQuantityWhenNoPurchaseLimitIsConfigured"
+    },
+    {
+      "file": "backend/src/test/java/elm_bk/service/ProductPurchasePolicyTest.java",
+      "method": "explainsPurchaseLimitInsteadOfReturningGenericFailure"
+    },
+    {
+      "file": "backend/src/test/java/elm_bk/service/ProductPurchasePolicyTest.java",
+      "method": "explainsAvailableStockAndRejectsUnshelvedProducts"
+    },
+    {
+      "file": "backend/src/test/java/elm_bk/service/ProductPurchasePolicyTest.java",
+      "method": "reportsTheSmallestEffectiveLimitWhenStockAndPurchaseLimitBothApply"
+    },
+    {
+      "file": "backend/src/test/java/elm_bk/service/RiderAuditCompatibilityTest.java",
+      "method": "approvalGrantsRiderAndPersistsNotification"
+    },
+    {
+      "file": "backend/src/test/java/elm_bk/service/RiderAuditCompatibilityTest.java",
+      "method": "alreadyReviewedApplicationCannotGrantAgain"
+    },
+    {
+      "file": "backend/src/test/java/elm_bk/service/RiderAuditCompatibilityTest.java",
+      "method": "concurrentAuditLoserCannotGrantOrNotify"
+    },
+    {
+      "file": "backend/src/test/java/elm_bk/service/RiderAuditCompatibilityTest.java",
+      "method": "rejectionNeedsReasonAndDoesNotGrantRole"
+    },
+    {
+      "file": "backend/src/test/java/elm_bk/service/RiderAuditCompatibilityTest.java",
+      "method": "missingConfigurationDoesNotSendSuccessNotification"
+    },
+    {
+      "file": "backend/src/test/java/elm_bk/service/RiderAuditCompatibilityTest.java",
+      "method": "invalidInputFailsBeforeDatabaseAccess"
+    },
+    {
+      "file": "backend/src/test/java/elm_bk/service/impl/AiRecommendationServiceImplTest.java",
+      "method": "shouldExtractBudgetFromNaturalLanguage"
+    },
+    {
+      "file": "backend/src/test/java/elm_bk/service/impl/DeliveryServiceNavigationTest.java",
+      "method": "shouldNavigateOwnedAcceptedTaskToMerchant"
+    },
+    {
+      "file": "backend/src/test/java/elm_bk/service/impl/DeliveryServiceNavigationTest.java",
+      "method": "shouldRejectTerminalTaskNavigation"
+    },
+    {
+      "file": "backend/src/test/java/elm_bk/service/impl/MultimodalAssistantServiceImplTest.java",
+      "method": "shouldDeduplicateImageCandidates"
+    },
+    {
+      "file": "backend/src/test/java/elm_bk/service/impl/MultimodalAssistantServiceImplTest.java",
+      "method": "shouldCreateEditableVoiceDraft"
+    },
+    {
+      "file": "backend/src/test/java/elm_bk/service/impl/StructuredAssistantServiceImplTest.java",
+      "method": "shouldReturnRealCandidatesForRecommendationIntent"
+    },
+    {
+      "file": "backend/src/test/java/elm_bk/service/impl/StructuredAssistantServiceImplTest.java",
+      "method": "shouldRejectAnotherUsersSession"
+    },
+    {
+      "file": "backend/src/test/java/elm_bk/utils/AiCircuitBreakerTest.java",
+      "method": "shouldOpenAfterThreeConsecutiveFailures"
+    },
+    {
+      "file": "backend/src/test/java/elm_bk/utils/MediaFileValidatorTest.java",
+      "method": "shouldAcceptJpegSignature"
+    },
+    {
+      "file": "backend/src/test/java/elm_bk/utils/MediaFileValidatorTest.java",
+      "method": "shouldRejectSpoofedImage"
+    },
+    {
+      "file": "backend/src/test/java/elm_bk/utils/MediaFileValidatorTest.java",
+      "method": "shouldRejectOversizedImageBeforeSignatureUse"
+    },
+    {
+      "file": "backend/src/test/java/elm_bk/utils/MediaFileValidatorTest.java",
+      "method": "shouldAcceptWebmAudioWithCodecContentType"
+    },
+    {
+      "file": "backend/src/test/java/elm_bk/utils/MediaFileValidatorTest.java",
+      "method": "shouldRejectOversizedAudio"
+    },
+    {
+      "file": "backend/src/test/java/elm_bk/utils/VoiceOrderParserTest.java",
+      "method": "shouldExtractChineseQuantityAndFoodQuery"
+    },
+    {
+      "file": "backend/src/test/java/elm_bk/utils/VoiceOrderParserTest.java",
+      "method": "shouldExtractArabicQuantity"
+    },
+    {
+      "file": "backend/src/test/java/elm_bk/utils/VoiceOrderParserTest.java",
+      "method": "shouldExtractSpecificationsAndBudget"
+    },
+    {
+      "file": "backend/src/test/java/elm_bk/utils/VoiceOrderParserTest.java",
+      "method": "shouldUseOneWhenQuantityIsMissing"
+    },
+    {
+      "file": "backend/src/test/java/elm_bk/utils/VoiceOrderParserTest.java",
+      "method": "shouldExtractSpeechNormalizedCurrencyBudget"
     }
   ],
   "figures": [
     {
       "path": "docs/report-assets/diagrams/ev-git-repo-structure.png",
-      "caption": "图 1-1 规范化工程仓库目录结构与前后端模块职责对照",
+      "caption": "图 1-1 演进后的仓库目录结构与前后端模块划分",
       "sha256": "cf6f84eb6ffe8defa0beb86e06832beb96b259b9eace1b24db595252d2900de4",
-      "kind": "设计示意图"
+      "kind": "日志与实录图"
     },
     {
       "path": "docs/report-assets/diagrams/diag-usecase.png",
       "caption": "图 1-2 饿了吧平台演进四角色全系统用例图",
       "sha256": "6c9fa2f6bb5ae858932099de080d21637dc68a8a152898531fa6c596b6166a64",
-      "kind": "设计示意图"
+      "kind": "架构与UML图"
     },
     {
       "path": "docs/report-assets/diagrams/diag-wallet-usecase.png",
-      "caption": "图 1-3 虚拟钱包子系统 UML 用例图",
+      "caption": "图 1-3 虚拟钱包子系统用例图",
       "sha256": "3a0cfcef5345bf01d61ded59f4a2f3366990113fb275344213c18f12883902f5",
-      "kind": "设计示意图"
+      "kind": "架构与UML图"
     },
     {
       "path": "docs/report-assets/diagrams/diag-points-usecase.png",
-      "caption": "图 1-4 积分与忠诚度营销子系统 UML 用例图",
+      "caption": "图 1-4 积分与会员营销子系统用例图",
       "sha256": "8006570367b91fe02b39ccd3f1d517857bc5e03d2a432f438570e4c2cd9f9c13",
-      "kind": "设计示意图"
+      "kind": "架构与UML图"
     },
     {
       "path": "docs/report-assets/diagrams/diag-monitoring-usecase.png",
-      "caption": "图 1-5 API 运行监控告警子系统 UML 用例图",
+      "caption": "图 1-5 API 监控告警子系统用例图",
       "sha256": "f2e91c3fde62e5927afa1e06c61f6f9ce87f75ca5cac5a58fc6a57c150922443",
-      "kind": "设计示意图"
+      "kind": "架构与UML图"
     },
     {
       "path": "docs/report-assets/diagrams/diag-order-activity.png",
-      "caption": "图 1-6 订单支付、货款与积分冻结、确认收货与取消退款 UML 活动图",
+      "caption": "图 1-6 订单混合支付、资金积分双冻结与收货/退款活动图",
       "sha256": "84027a16ca42974f21be1885a069dd8bb43fac99372a9eae0341d3df03238cb3",
-      "kind": "设计示意图"
+      "kind": "架构与UML图"
     },
     {
       "path": "docs/report-assets/diagrams/diag-order-state-machine.png",
-      "caption": "图 1-7 订单生命周期状态机与资金/积分联动流转图",
+      "caption": "图 1-7 订单生命周期状态机与钱包/积分联动关系",
       "sha256": "781456893bc47ad05d38e27874103f34ec769056bc59c65eb7b824e326088e3b",
-      "kind": "设计示意图"
+      "kind": "架构与UML图"
     },
     {
       "path": "docs/report-assets/diagrams/diag-refactoring-before-after.png",
-      "caption": "图 2-1 演进重构前后依赖结构与分层解耦对比图",
+      "caption": "图 2-1 重构前后包结构与结算调用链对比",
       "sha256": "43af079ceebd93d14f0fdfbcb695b3642fe5568be834babb599f115d3d0315de",
-      "kind": "设计示意图"
+      "kind": "架构与UML图"
     },
     {
       "path": "docs/report-assets/diagrams/diag-class-domain-overview.png",
-      "caption": "图 2-2 平台演进后端六大业务包与核心组件依赖全景图",
+      "caption": "图 2-2 演进模块六大核心包组件依赖全景图",
       "sha256": "d60dc0a0f5d5ebd26600e9f7f86a489051aaa3a34bad5ee33a4e911c4410fef6",
-      "kind": "设计示意图"
+      "kind": "架构与UML图"
     },
     {
       "path": "docs/report-assets/diagrams/diag-refactoring-patterns.png",
-      "caption": "图 2-3 本项目应用的七大核心设计模式与代码落点图谱",
+      "caption": "图 2-3 项目核心设计模式与对应代码落点",
       "sha256": "ef89d63b77ae68813760c5c4f609597bf9f4ab9f75d36c9fdfeff1ece2b3a200",
-      "kind": "设计示意图"
+      "kind": "架构与UML图"
     },
     {
       "path": "docs/report-assets/diagrams/ev-arch-repo-check.png",
-      "caption": "图 2-4 仓库规范检查与 18 条架构防退化自动扫描实录",
+      "caption": "图 2-4 仓库规范检查与 18 条架构约束静态扫描输出",
       "sha256": "cbdc79c5ee031cdd5d60ccbb72a1a86bca2a4b018997e4edeb565287254460a7",
-      "kind": "日志排版图"
+      "kind": "日志与实录图"
     },
     {
       "path": "docs/report-assets/diagrams/diag-architecture.png",
-      "caption": "图 3-1 饿了吧平台演进总体四层系统架构图",
+      "caption": "图 3-1 饿了吧平台演进总体四层技术架构图",
       "sha256": "58323f055b41d34f54e00cda35ee223d2cd1d69b1b174aa2d1613fa1dc4899dc",
-      "kind": "设计示意图"
+      "kind": "架构与UML图"
     },
     {
       "path": "docs/report-assets/diagrams/diag-outbox-sequence.png",
-      "caption": "图 3-2 DB Outbox + RabbitMQ 异步积分与 Redis Cache-Aside 容错时序图",
+      "caption": "图 3-2 事务发件箱 + RabbitMQ 异步发分与 Redis 缓存协同时序图",
       "sha256": "41239db25782d4c05dad1cef50c97659dc4d47c06754b509b5bbb33404d17a3b",
-      "kind": "设计示意图"
+      "kind": "架构与UML图"
     },
     {
       "path": "docs/report-assets/diagrams/diag-redis-cache-aside.png",
-      "caption": "图 3-3 Redis Cache-Aside 事务后失效与版本化容错降级流程图",
+      "caption": "图 3-3 版本化 Redis Cache-Aside 读取与事务提交后失效流程",
       "sha256": "eafd98f03965340d6bd369aaa10f48d22d0f77e04f1c1beaaadda25348cac091",
-      "kind": "设计示意图"
+      "kind": "架构与UML图"
     },
     {
       "path": "docs/report-assets/diagrams/diag-rabbitmq-outbox-topology.png",
-      "caption": "图 3-4 RabbitMQ 持久化队列/死信拓扑与 DB Outbox 防重放图",
+      "caption": "图 3-4 RabbitMQ 交换机/死信队列拓扑与 Outbox 降级回退机制",
       "sha256": "1bed8fb4ed836b25705cf26e3b0dcd921e00d3f5df8a7a8475e80609162ed5b6",
-      "kind": "设计示意图"
-    },
-    {
-      "path": "docs/report-assets/diagrams/diag-api-auth-security.png",
-      "caption": "图 3-5 JWT 无状态鉴权、方法级权限隔离与实体归属校验时序图",
-      "sha256": "e4836a7cd7c80d37dc8668e73bb3549209803f7f5d9e148d2141896597bbc67a",
-      "kind": "设计示意图"
+      "kind": "架构与UML图"
     },
     {
       "path": "docs/report-assets/diagrams/diag-er-schema.png",
-      "caption": "图 3-6 平台演进新增数据库 19 张核心表 E-R 关系图",
+      "caption": "图 3-5 平台演进新增 19 张数据表 E-R 关系图",
       "sha256": "4257634465150571860fd0fbd396f6689d27be5530ba7d377b19bdb964f3517a",
-      "kind": "设计示意图"
+      "kind": "架构与UML图"
+    },
+    {
+      "path": "docs/report-assets/diagrams/diag-api-auth-security.png",
+      "caption": "图 3-6 JWT 无状态鉴权、角色隔离与商家实体归属校验流程",
+      "sha256": "e4836a7cd7c80d37dc8668e73bb3549209803f7f5d9e148d2141896597bbc67a",
+      "kind": "架构与UML图"
     },
     {
       "path": "docs/report-assets/screens/ui-swagger-evolution.png",
-      "caption": "图 3-7 后端 Swagger UI (/swagger-ui) 演进模块接口总览实景",
+      "caption": "图 3-7 Swagger UI 演进控制器分组总览",
       "sha256": "f41783b072f4f95e02b68a6000f22426e8311881c50874e2848af8ed82316b28",
       "kind": "运行页面截图"
     },
     {
       "path": "docs/report-assets/screens/ui-swagger-wallet-detail.png",
-      "caption": "图 3-8 Swagger UI：虚拟钱包控制器 (WalletController) 接口契约实景",
+      "caption": "图 3-8 虚拟钱包控制器接口契约详情",
       "sha256": "f34fd28edd924814fed807d82791cf7c72651069b819953c3689ec44e9b6458e",
       "kind": "运行页面截图"
     },
     {
       "path": "docs/report-assets/screens/ui-swagger-points-detail.png",
-      "caption": "图 3-9 Swagger UI：积分控制器 (PointsController) 接口契约实景",
+      "caption": "图 3-9 积分与商城控制器接口契约详情",
       "sha256": "18e584258361f1eb9b04502e88f56f8f50988b763ecce4923da64fe57cafeb93",
       "kind": "运行页面截图"
     },
     {
       "path": "docs/report-assets/screens/ui-swagger-admin-detail.png",
-      "caption": "图 3-10 Swagger UI：运营管理控制器 (EvolutionAdminController) 接口契约实景",
+      "caption": "图 3-10 运营管理后台控制器接口契约详情",
       "sha256": "1e039f6404fab3cce5c19472f7340d0cb9d54ba1c411d79d59938c26c9212468",
       "kind": "运行页面截图"
     },
     {
       "path": "docs/report-assets/diagrams/diag-frontend-role-guards.png",
-      "caption": "图 3-11 前端四端路由权限隔离守卫与统一演进 API 服务封装架构",
+      "caption": "图 3-11 前端四端路由权限守卫与演进 API 封装结构",
       "sha256": "ba2d5cfb7b5524ec22b4d1f401a82fb5894ab6529055e7b57191279d903184a7",
-      "kind": "设计示意图"
+      "kind": "架构与UML图"
+    },
+    {
+      "path": "docs/report-assets/screens/ui-login-page.png",
+      "caption": "图 3-12 支持四角色身份选择与服务端权限核验的统一登录页",
+      "sha256": "f9662a55ce62fe3c6bda6ef3cb011c6412bd0549eef9b84bec845fd45118fea4",
+      "kind": "运行页面截图"
     },
     {
       "path": "docs/report-assets/diagrams/diag-wallet-class.png",
-      "caption": "图 4-1 虚拟钱包 DDD 充血模型核心类图",
+      "caption": "图 4-1 虚拟钱包模块 DDD 充血模型类结构图",
       "sha256": "6d097f9a01f77a292338d13ab4c1b5403de01712d7d23621c7f30d9faee81bec",
-      "kind": "设计示意图"
+      "kind": "架构与UML图"
     },
     {
       "path": "docs/report-assets/diagrams/diag-wallet-recharge-withdraw-activity.png",
-      "caption": "图 4-2 虚拟钱包充值返利与提现按比例回收奖励 UML 活动图",
+      "caption": "图 4-2 充值返利与提现按本金比例回收奖励活动图",
       "sha256": "8fadca2ddb048c47be62b80adffdb4db571e9bb1b6307c1f0d01dcec79b388ef",
-      "kind": "设计示意图"
+      "kind": "架构与UML图"
     },
     {
       "path": "docs/report-assets/diagrams/diag-wallet-overdraft-state.png",
-      "caption": "图 4-3 会员透支借款状态机与 8 位小数计息/还款流转图",
+      "caption": "图 4-3 会员透支免息期、8 位精度计息与先息后本状态流转",
       "sha256": "d1f6496cc93c08f754bf95b57015c85d266acbc4427dbd7e5a3193d657a19d25",
-      "kind": "设计示意图"
+      "kind": "架构与UML图"
     },
     {
       "path": "docs/report-assets/diagrams/diag-wallet-sequence.png",
-      "caption": "图 4-4 订单双钱包原子支付、冻结解冻与取消退款时序图",
+      "caption": "图 4-4 订单双钱包原子支付、商家货款冻结、收货解冻与取消退款时序图",
       "sha256": "cced24f78807f6c7af61260a457ba33e1207b0f6f389932ff95fcdf1ce810bd7",
-      "kind": "设计示意图"
+      "kind": "架构与UML图"
     },
     {
       "path": "docs/report-assets/screens/ui-assets-hub.png",
-      "caption": "图 4-5 顾客端“钱包与优惠”资产聚合入口",
+      "caption": "图 4-5 顾客端“钱包与优惠”聚合入口",
       "sha256": "4c65ddfa04924a0fe8db8a7a31492eb77505f2ab732e66a5ed6941e762df5779",
       "kind": "运行页面截图"
     },
     {
       "path": "docs/report-assets/screens/ui-wallet-customer.png",
-      "caption": "图 4-6 顾客端“我的钱包”初始状态与透支面板",
+      "caption": "图 4-6 顾客端钱包首页余额与透支额度面板",
       "sha256": "3e1c0a707856115239160d2081cebfb0ecf7e271f2f91d7b3ab21dc970b4c064",
       "kind": "运行页面截图"
     },
     {
       "path": "docs/report-assets/screens/ui-wallet-recharge-done.png",
-      "caption": "图 4-7 顾客端满 1000 元充值返利 100 元实景",
+      "caption": "图 4-7 充值满 1000 元自动获赠 100 元奖励金",
       "sha256": "4fca57330e887258f4e9ed0064298366db76b66e94a639b5ba2c766dae0f302f",
       "kind": "运行页面截图"
     },
     {
       "path": "docs/report-assets/screens/ui-wallet-withdraw-preview.png",
-      "caption": "图 4-8 提现实时预估手续费与奖励回收提示",
+      "caption": "图 4-8 提现页面实时提示手续费与回收奖励金",
       "sha256": "742bbed8d637aa8e3188ff84d0cd6b7bf05c165ad5dd2748f266da3d6196863c",
       "kind": "运行页面截图"
     },
     {
       "path": "docs/report-assets/screens/ui-wallet-overdraft-repay.png",
-      "caption": "图 4-9 顾客端透支归还交互与借款筛选实景",
+      "caption": "图 4-9 会员透支借款明细与先息后本还款交互",
       "sha256": "3334f7be8c18d9ae325cbb477bf138da2653e08c7560ea5b50dce644aece5f38",
       "kind": "运行页面截图"
     },
     {
       "path": "docs/report-assets/screens/ui-wallet-merchant.png",
-      "caption": "图 4-10 商家端“店铺资金账户”冻款与余额实景",
+      "caption": "图 4-10 商家端店铺钱包冻结货款与可提余额页",
       "sha256": "fbca3a6734dfc955a80ad4e2a83ac3cc96325a22c3611af09d1227030cdfd960",
       "kind": "运行页面截图"
     },
     {
       "path": "docs/report-assets/diagrams/diag-points-class.png",
-      "caption": "图 4-11 积分管理、会员营销与异步缓存协同核心类图",
+      "caption": "图 4-11 积分账务、积分商城与会员营销协同类图",
       "sha256": "b98983ff8689d24480eaefa851588fadf5cd7c596995c66d20a27d471b21bb16",
-      "kind": "设计示意图"
+      "kind": "架构与UML图"
     },
     {
       "path": "docs/report-assets/diagrams/diag-points-fifo-activity.png",
-      "caption": "图 4-12 积分批次 FIFO 临近过期优先抵扣与退款回滚 UML 活动图",
+      "caption": "图 4-12 积分批次 FIFO 临近过期优先扣减与原效期回退活动图",
       "sha256": "c748ae6e42c35fe78ce18c1089a8fe3660121b42cd1a68020f17df79e6928f5d",
-      "kind": "设计示意图"
+      "kind": "架构与UML图"
     },
     {
       "path": "docs/report-assets/diagrams/diag-points-expiry-activity.png",
-      "caption": "图 4-13 积分定时过期清理与临近到期预警活动图",
+      "caption": "图 4-13 积分懒过期清理、定时扫描与临期预警活动图",
       "sha256": "483ef93c47b0289e467002c2ef5926b33d2bbf8b5aebeff6f026c6d420ab8f56",
-      "kind": "设计示意图"
+      "kind": "架构与UML图"
     },
     {
       "path": "docs/report-assets/diagrams/diag-points-mall-sequence.png",
-      "caption": "图 4-14 积分商城原子兑换与地址快照时序图",
+      "caption": "图 4-14 积分商城并发防超卖扣库存与地址快照兑换时序图",
       "sha256": "963091dfa7aaa7a0adbf9c60a880d7fd8da8f4e2222cd27d8db577c010a125ec",
-      "kind": "设计示意图"
-    },
-    {
-      "path": "docs/report-assets/diagrams/diag-loyalty-promotion-activity.png",
-      "caption": "图 4-15 付费会员续费、月度抽奖防超发与组合促销活动图",
-      "sha256": "93bdf79ed66cf2fbfd3f6294449e8fbc1e1157cdfa9564a8962a172208897e28",
-      "kind": "设计示意图"
+      "kind": "架构与UML图"
     },
     {
       "path": "docs/report-assets/screens/ui-points-center.png",
-      "caption": "图 4-16 顾客端“我的积分”中心实景",
+      "caption": "图 4-15 顾客端积分中心（可用/冻结/临期概览）",
       "sha256": "5d7bb3e797ae07fd35fb4a60c04803e6fe01d1719162d58ccff7d7223c4a8fb9",
       "kind": "运行页面截图"
     },
     {
       "path": "docs/report-assets/screens/ui-points-checkin-batches.png",
-      "caption": "图 4-17 每日签到入账与多批次有效期列表",
+      "caption": "图 4-16 每日签到入账与各批次到期时间明细",
       "sha256": "badc98a6aafb7e8ad3ce5e644376654df070b846b1b0a66f4ab4fa29d471a791",
       "kind": "运行页面截图"
     },
     {
       "path": "docs/report-assets/screens/ui-points-redeem-done.png",
-      "caption": "图 4-18 积分商城兑换与地址选择入口实景",
+      "caption": "图 4-17 积分商城礼品列表与收货地址选择界面",
       "sha256": "badc98a6aafb7e8ad3ce5e644376654df070b846b1b0a66f4ab4fa29d471a791",
       "kind": "运行页面截图"
     },
     {
-      "path": "docs/report-assets/screens/ui-home-promotions.png",
-      "caption": "图 4-19 首页顶部积分促销活动实时横幅",
-      "sha256": "f9ac4542d30a01e72bd77023323dbec09dfb1ca9bd475f05591843fd4107d864",
-      "kind": "运行页面截图"
-    },
-    {
-      "path": "docs/report-assets/screens/ui-promotions-catalog.png",
-      "caption": "图 4-20 积分促销活动中心与限定商品直购",
-      "sha256": "29de46d3004433c5b132959d2dd65bcf30d0d6d337e370bf4b94a52487a120a5",
-      "kind": "运行页面截图"
-    },
-    {
-      "path": "docs/report-assets/screens/ui-membership-lottery.png",
-      "caption": "图 4-21 会员中心付费续费与月度概率抽奖",
-      "sha256": "60f65a440108e050038e868ae3f78dc0f52f10e1320148f85091ef28030d725e",
-      "kind": "运行页面截图"
-    },
-    {
-      "path": "docs/report-assets/screens/ui-membership-birthday.png",
-      "caption": "图 4-22 会员中心个人生日首次绑定与年度当日领分",
-      "sha256": "fe1bf357ab3610ae8a86adfeed96c1a68e333de33380c5d6119c0830ce4db880",
-      "kind": "运行页面截图"
-    },
-    {
-      "path": "docs/report-assets/screens/ui-business-detail-cart.png",
-      "caption": "图 4-23 顾客端店铺菜品浏览与购物车加购",
-      "sha256": "3e78c62915d60a93ac62652ec16e5b0b0db7fddcef5e08dcb0a6c90abd87ac59",
-      "kind": "运行页面截图"
-    },
-    {
-      "path": "docs/report-assets/screens/ui-customer-cart.png",
-      "caption": "图 4-24 顾客端独立购物车与多商家分单结算",
-      "sha256": "6f1877ad30faed7c19d33f5030643c0a31acea5d27456d0b462419bce3196b5d",
-      "kind": "运行页面截图"
-    },
-    {
-      "path": "docs/report-assets/screens/ui-order-list-customer.png",
-      "caption": "图 4-25 顾客端历史订单列表与多状态标签",
-      "sha256": "fce23e0b502f35e001228c5f8c323feb92f217b548ffe33cf0c7800b506b16ff",
-      "kind": "运行页面截图"
-    },
-    {
-      "path": "docs/report-assets/screens/ui-order-detail-customer.png",
-      "caption": "图 4-26 顾客端待支付订单详情与收货信息",
-      "sha256": "0991f549329abddc9efa63665d3b4eff7d4e5eb0c0d740e798738fa748a74142",
-      "kind": "运行页面截图"
-    },
-    {
-      "path": "docs/report-assets/screens/ui-customer-favorites.png",
-      "caption": "图 4-27 顾客端我的收藏列表（JWT 确定归属）",
-      "sha256": "d87a0a3ff81ecf6061c090139de67c3a1b258cbf58d154aa3d9d111d73ecf102",
-      "kind": "运行页面截图"
-    },
-    {
-      "path": "docs/report-assets/screens/ui-customer-profile.png",
-      "caption": "图 4-28 顾客端个人中心与钱包优惠/主题入口",
-      "sha256": "a10f2115a96874a55ad12cc03bea69e0d7611a2b0cbb4ab014441f75cd705b71",
-      "kind": "运行页面截图"
-    },
-    {
-      "path": "docs/report-assets/screens/ui-customer-preferences.png",
-      "caption": "图 4-29 顾客端多套主题皮肤与消费偏好设置",
-      "sha256": "7a05e40770cc1d058a25b2be8183f41df96ff95bae38d2536b65474e5e1b03e9",
-      "kind": "运行页面截图"
-    },
-    {
-      "path": "docs/report-assets/screens/ui-customer-aichat.png",
-      "caption": "图 4-30 顾客端 AI 智能客服与菜品推荐助手",
-      "sha256": "e77725b9b5a56ba6af22673d2348ef31090c42081e15a811296f5cd6e86a764c",
-      "kind": "运行页面截图"
-    },
-    {
-      "path": "docs/report-assets/screens/ui-admin-evolution-wallet.png",
-      "caption": "图 4-31 演进后台：虚拟钱包返利/费率/透支治理",
-      "sha256": "93fb520e524dd7af281e65e318aef3b6f2e5c4c71d9b4da64a5f5c828278a437",
-      "kind": "运行页面截图"
-    },
-    {
-      "path": "docs/report-assets/screens/ui-admin-evolution-points.png",
-      "caption": "图 4-32 演进后台：积分规则、兑换比例与商品",
-      "sha256": "e4deec5a307b6e9314636a3dc8a2bfad1aeb05b69f45ce3637e486049b4b25b3",
-      "kind": "运行页面截图"
-    },
-    {
-      "path": "docs/report-assets/screens/ui-admin-evolution-monitor.png",
-      "caption": "图 4-33 演进后台：API 监控阈值与告警面板",
-      "sha256": "6a904b072b109c2f6eae73eaf9fc069fbe19b29042195a20214eecba1708c626",
-      "kind": "运行页面截图"
-    },
-    {
-      "path": "docs/report-assets/screens/ui-admin-loyalty-membership.png",
-      "caption": "图 4-34 忠诚度后台：分级会员价格/额度/倍率",
-      "sha256": "b96ce19bbfdf03b5bb49276d01a949352532b1bf71d6094aaadbccd9fafe64fd",
-      "kind": "运行页面截图"
-    },
-    {
-      "path": "docs/report-assets/screens/ui-admin-loyalty-lottery.png",
-      "caption": "图 4-35 忠诚度后台：月度抽奖万分比奖池配置",
-      "sha256": "30d7925df3921b81b1a7ed1e31bf9088a144022559c642fdec93686f926ebafd",
-      "kind": "运行页面截图"
-    },
-    {
-      "path": "docs/report-assets/screens/ui-admin-loyalty-promo.png",
-      "caption": "图 4-36 忠诚度后台：多条件组合促销活动管理",
-      "sha256": "8ee916bf894cb0df5790db53abd722f6a7d9b54664e678bb94695de2b50212a5",
-      "kind": "运行页面截图"
-    },
-    {
-      "path": "docs/report-assets/screens/ui-admin-home.png",
-      "caption": "图 4-37 管理员工作台首页与全站治理导航实景",
-      "sha256": "ff068be81f3d8f8a1456532d5c445341c672286909f12a91c2794b255dd6e16d",
-      "kind": "运行页面截图"
-    },
-    {
-      "path": "docs/report-assets/screens/ui-admin-evolution-events.png",
-      "caption": "图 4-38 管理员：积分规则与商品管理运行态（事件重试见接口测试）",
-      "sha256": "5908460a5704cff13fda6d9a5300e8cd63873cf05440aff69855b70b5a69ed88",
-      "kind": "运行页面截图"
-    },
-    {
-      "path": "docs/report-assets/screens/ui-admin-loyalty-warnings.png",
-      "caption": "图 4-39 管理员：会员权益与抽奖配置运行态（预警参数见源码测试）",
-      "sha256": "a1cd53040a5e76642ecea3016ccfbdcdb38b73a5b3f3feaa9cbeb57f476754c0",
-      "kind": "运行页面截图"
-    },
-    {
-      "path": "docs/report-assets/screens/ui-admin-users.png",
-      "caption": "图 4-40 管理员账号权限与启用状态治理实景",
-      "sha256": "10dce158e8d6b3e936d70490442608c20261dd3c024f8855adb35afb0c8db6cb",
-      "kind": "运行页面截图"
-    },
-    {
-      "path": "docs/report-assets/screens/ui-admin-businesses.png",
-      "caption": "图 4-41 管理员入驻商家信息管理实景",
-      "sha256": "4b52ef92d21a6d7422ea5b3eed6867e8481d92674eacdb5044d1b938e61bc8d2",
-      "kind": "运行页面截图"
-    },
-    {
-      "path": "docs/report-assets/screens/ui-admin-riders.png",
-      "caption": "图 4-42 管理员骑手资质审核与运力管理实景",
-      "sha256": "691cdc0c076b4ccb324cf06b6777c4249c8559bfa329c4a463b13c62dd9b9358",
-      "kind": "运行页面截图"
-    },
-    {
-      "path": "docs/report-assets/screens/ui-merchant-business.png",
-      "caption": "图 4-43 商家端店铺经营中心入口",
-      "sha256": "5267eb360a8e95475cf04b9c58475d77d4ac21343b716eab5ddd9e54017b3c22",
-      "kind": "运行页面截图"
-    },
-    {
-      "path": "docs/report-assets/screens/ui-merchant-orders.png",
-      "caption": "图 4-44 商家端接单制作与出餐流转",
-      "sha256": "9fee19f346496d9bffb7603c5db7ddf037706430e63d58446f11af3ab36791d9",
-      "kind": "运行页面截图"
-    },
-    {
-      "path": "docs/report-assets/screens/ui-merchant-reviews.png",
-      "caption": "图 4-45 商家端顾客评价查看与互动",
-      "sha256": "bb8018bc5edf022aab3afad342dcb589eda20e67216681ce0abd9f52c8aa802d",
-      "kind": "运行页面截图"
-    },
-    {
-      "path": "docs/report-assets/screens/ui-rider-dashboard.png",
-      "caption": "图 4-46 骑手端待抢单与配送任务实时工作台实景",
-      "sha256": "63581d696a292d0dad628bcd1adbee5cdf1b2d8fd6bb327891764c7123bae5f6",
-      "kind": "运行页面截图"
-    },
-    {
-      "path": "docs/report-assets/screens/ui-login-page.png",
-      "caption": "图 4-47 全端统一登录页（含角色选择与后端端校验）实景",
-      "sha256": "f9662a55ce62fe3c6bda6ef3cb011c6412bd0549eef9b84bec845fd45118fea4",
-      "kind": "运行页面截图"
-    },
-    {
-      "path": "docs/report-assets/diagrams/diag-monitoring-class.png",
-      "caption": "图 4-48 API 运行监控与可扩展告警模块核心类图",
-      "sha256": "c8fe0446a03a418a1d85be185d935ba10f98b2165c2a374d7db30b441107e07f",
-      "kind": "设计示意图"
-    },
-    {
-      "path": "docs/report-assets/diagrams/diag-monitoring-pipeline.png",
-      "caption": "图 4-49 API 监控采集、告警评估与独立 HTTP 服务架构图",
-      "sha256": "261c5f2888f380245648384fee5e17a620c990b8b50d33f6b1969fbd939f3747",
-      "kind": "设计示意图"
-    },
-    {
-      "path": "docs/report-assets/diagrams/ev-smtp-alert-mail.png",
-      "caption": "图 4-50 真实捕获的 SMTP API 告警邮件渲染凭证（mailbox.jsonl 解码）",
-      "sha256": "1c0c665df5cf551659d2bdf024c8c791ceca0aee3fcf00389dcd06b909cda275",
-      "kind": "日志排版图"
-    },
-    {
-      "path": "docs/report-assets/screens/ui-apistat-overview.png",
-      "caption": "图 4-51 独立看板 /apistat 指标汇总表",
-      "sha256": "e4e4707b721f18dd5e4cc7640d5049f6f3515fdc20667451286d81680435b5ac",
-      "kind": "运行页面截图"
-    },
-    {
-      "path": "docs/report-assets/screens/ui-apistat-alerts.png",
-      "caption": "图 4-52 /apistat 底部告警触发记录面板",
-      "sha256": "cad9a4faf6f92403d846223f436374f47ae4da73e6b1a14388daa95224e5bdc2",
-      "kind": "运行页面截图"
-    },
-    {
-      "path": "docs/report-assets/screens/ui-admin-notifications.png",
-      "caption": "图 4-53 管理员站内信 API 告警 (type=7)",
-      "sha256": "a1c180081414c9dff4b19df7a74cc00ebb04e0cc2d43fa156c74ebafe6883d93",
-      "kind": "运行页面截图"
-    },
-    {
-      "path": "docs/report-assets/diagrams/diag-test-summary.png",
-      "caption": "图 5-1 全层次自动化测试、真实中间件联调与容错验收总览",
-      "sha256": "d08b53c9311f39e04525c60e10288982ae993560e053d62cd141baa36abac045",
-      "kind": "设计示意图"
-    },
-    {
-      "path": "docs/report-assets/diagrams/ev-test-backend-mvn.png",
-      "caption": "图 5-2 后端 Maven 全量回归日志节选排版图（398 项运行 0 失败）",
-      "sha256": "0640a5c10c97445f52e542e6b96a2433e086cb09ba4554827a0adae48d87d3c8",
-      "kind": "日志排版图"
-    },
-    {
-      "path": "docs/report-assets/diagrams/ev-test-frontend-node.png",
-      "caption": "图 5-3 前端 243 项单元测试日志节选（构建另按历史结果注明）",
-      "sha256": "dcd6f490e6983342c98d5fc12bb1e4fcb0a349e857a7decca846e65dea29c3e6",
-      "kind": "日志排版图"
-    },
-    {
-      "path": "docs/report-assets/diagrams/ev-test-native-infra.png",
-      "caption": "图 5-4 历史七项故障注入日志节选排版图（未在本次重跑）",
-      "sha256": "69df6d9c87f821768a767472a7ef6b35d54ea54eb2ce36e9a21cbc8141d69fd9",
-      "kind": "日志排版图"
-    },
-    {
-      "path": "docs/report-assets/diagrams/ev-mysql-ledger-audit.png",
-      "caption": "图 5-5 联调后直接查询 MySQL 8.0.46 账务表的真实落库核账实录",
-      "sha256": "0e6cd9cefce6f3793cf48f7a609ee616b10624d2c09d260a4a2085e191648b57",
-      "kind": "日志排版图"
-    },
-    {
-      "path": "docs/report-assets/diagrams/diag-deploy-topology.png",
-      "caption": "图 6-1 Docker Compose 七容器编排与宿主机原生等价联调部署拓扑图",
-      "sha256": "8e5743abb225e308ac080b67be74fb4f5cc0bb86fb87aca1983c12b07e99a9eb",
-      "kind": "设计示意图"
-    },
-    {
-      "path": "docs/report-assets/diagrams/ev-compose-yaml-overview.png",
-      "caption": "图 6-2 docker-compose.demo.yml 七容器健康探测与启动依赖链路",
-      "sha256": "d65227c858dcc997ae0a59b26f780376cb99c46cf16ae0b37518040b1329722a",
-      "kind": "设计示意图"
-    },
-    {
       "path": "docs/report-assets/screens/ui-checkout-points-wallet.png",
-      "caption": "图 8-1 结算页默认启用积分整步长抵扣与钱包支付实景",
+      "caption": "图 4-18 结算页默认按整步长启用最高可用积分抵扣",
       "sha256": "a3a650ed956a1b39eb1c2210033400909d49c08ca877a616b6dab5bae58bcd4d",
       "kind": "运行页面截图"
     },
     {
       "path": "docs/report-assets/screens/ui-checkout-cash-only.png",
-      "caption": "图 8-2 结算页取消积分抵扣（切换纯现金/钱包支付）对比实景",
+      "caption": "图 4-19 结算页手动关闭积分抵扣切换纯钱包/现金支付",
       "sha256": "a3a650ed956a1b39eb1c2210033400909d49c08ca877a616b6dab5bae58bcd4d",
       "kind": "运行页面截图"
     },
     {
+      "path": "docs/report-assets/diagrams/diag-loyalty-promotion-activity.png",
+      "caption": "图 4-20 付费会员购卡续费、月度配额抽奖与组合促销匹配活动图",
+      "sha256": "93bdf79ed66cf2fbfd3f6294449e8fbc1e1157cdfa9564a8962a172208897e28",
+      "kind": "架构与UML图"
+    },
+    {
+      "path": "docs/report-assets/screens/ui-membership-lottery.png",
+      "caption": "图 4-21 会员中心等级权益续费与月度转盘抽奖",
+      "sha256": "60f65a440108e050038e868ae3f78dc0f52f10e1320148f85091ef28030d725e",
+      "kind": "运行页面截图"
+    },
+    {
+      "path": "docs/report-assets/screens/ui-membership-birthday.png",
+      "caption": "图 4-22 个人生日首次绑定与年度生日积分领取",
+      "sha256": "fe1bf357ab3610ae8a86adfeed96c1a68e333de33380c5d6119c0830ce4db880",
+      "kind": "运行页面截图"
+    },
+    {
       "path": "docs/report-assets/screens/ui-customer-notifications.png",
-      "caption": "图 8-3 顾客端消息中心（含积分临近过期站内提醒）实景",
+      "caption": "图 4-23 顾客消息中心收到的积分临近过期站内信",
       "sha256": "8b9650d50ef2960470bcf1e206138c045b22c2b3f5dd5028c3486d3f53deb740",
       "kind": "运行页面截图"
     },
     {
+      "path": "docs/report-assets/screens/ui-home-promotions.png",
+      "caption": "图 4-24 首页顶部实时展示进行中的积分促销横幅",
+      "sha256": "f9ac4542d30a01e72bd77023323dbec09dfb1ca9bd475f05591843fd4107d864",
+      "kind": "运行页面截图"
+    },
+    {
+      "path": "docs/report-assets/screens/ui-promotions-catalog.png",
+      "caption": "图 4-25 促销活动专区规则说明与指定菜品直购入口",
+      "sha256": "29de46d3004433c5b132959d2dd65bcf30d0d6d337e370bf4b94a52487a120a5",
+      "kind": "运行页面截图"
+    },
+    {
+      "path": "docs/report-assets/diagrams/diag-monitoring-class.png",
+      "caption": "图 4-26 API 监控指标、评估条件、通知通道与 HTTP 服务类图",
+      "sha256": "c8fe0446a03a418a1d85be185d935ba10f98b2165c2a374d7db30b441107e07f",
+      "kind": "架构与UML图"
+    },
+    {
+      "path": "docs/report-assets/diagrams/diag-monitoring-pipeline.png",
+      "caption": "图 4-27 请求采集、60 秒时间桶聚合、多通道告警与独立看板架构",
+      "sha256": "261c5f2888f380245648384fee5e17a620c990b8b50d33f6b1969fbd939f3747",
+      "kind": "架构与UML图"
+    },
+    {
+      "path": "docs/report-assets/screens/ui-apistat-overview.png",
+      "caption": "图 4-28 独立监控页 /apistat 顶部汇总卡片与接口流量表",
+      "sha256": "e4e4707b721f18dd5e4cc7640d5049f6f3515fdc20667451286d81680435b5ac",
+      "kind": "运行页面截图"
+    },
+    {
       "path": "docs/report-assets/screens/ui-apistat-chart.png",
-      "caption": "图 8-4 独立监控页 /apistat 路由 TPS 与延迟可视化实景",
+      "caption": "图 4-29 /apistat 按路由模板聚合的最近 60 秒 TPS 柱状趋势与延迟",
       "sha256": "f5c9c2d058c38dea32a95c449dfe6a97f421255962763bf71a051369a15e671a",
       "kind": "运行页面截图"
+    },
+    {
+      "path": "docs/report-assets/screens/ui-apistat-alerts.png",
+      "caption": "图 4-30 /apistat 底部告警触发记录与阈值对比面板",
+      "sha256": "cad9a4faf6f92403d846223f436374f47ae4da73e6b1a14388daa95224e5bdc2",
+      "kind": "运行页面截图"
+    },
+    {
+      "path": "docs/report-assets/diagrams/ev-smtp-alert-mail.png",
+      "caption": "图 4-31 压测触发阈值后 Mailpit 捕获的真实 SMTP 告警邮件",
+      "sha256": "1c0c665df5cf551659d2bdf024c8c791ceca0aee3fcf00389dcd06b909cda275",
+      "kind": "日志与实录图"
+    },
+    {
+      "path": "docs/report-assets/screens/ui-business-detail-cart.png",
+      "caption": "图 4-32 顾客端店铺菜单浏览与加购",
+      "sha256": "3e78c62915d60a93ac62652ec16e5b0b0db7fddcef5e08dcb0a6c90abd87ac59",
+      "kind": "运行页面截图"
+    },
+    {
+      "path": "docs/report-assets/screens/ui-customer-cart.png",
+      "caption": "图 4-33 顾客端多店铺独立购物车结算",
+      "sha256": "6f1877ad30faed7c19d33f5030643c0a31acea5d27456d0b462419bce3196b5d",
+      "kind": "运行页面截图"
+    },
+    {
+      "path": "docs/report-assets/screens/ui-order-detail-customer.png",
+      "caption": "图 4-34 顾客端待支付订单详情与配送地址信息",
+      "sha256": "0991f549329abddc9efa63665d3b4eff7d4e5eb0c0d740e798738fa748a74142",
+      "kind": "运行页面截图"
+    },
+    {
+      "path": "docs/report-assets/screens/ui-order-list-customer.png",
+      "caption": "图 4-35 顾客端历史订单列表与多状态流转标签",
+      "sha256": "fce23e0b502f35e001228c5f8c323feb92f217b548ffe33cf0c7800b506b16ff",
+      "kind": "运行页面截图"
+    },
+    {
+      "path": "docs/report-assets/screens/ui-merchant-business.png",
+      "caption": "图 4-36 商家端店铺经营中心与店铺钱包入口",
+      "sha256": "5267eb360a8e95475cf04b9c58475d77d4ac21343b716eab5ddd9e54017b3c22",
+      "kind": "运行页面截图"
+    },
+    {
+      "path": "docs/report-assets/screens/ui-merchant-orders.png",
+      "caption": "图 4-37 商家端接单制作与出餐管理",
+      "sha256": "9fee19f346496d9bffb7603c5db7ddf037706430e63d58446f11af3ab36791d9",
+      "kind": "运行页面截图"
+    },
+    {
+      "path": "docs/report-assets/screens/ui-rider-dashboard.png",
+      "caption": "图 4-38 骑手端待抢单与配送任务实时工作台",
+      "sha256": "63581d696a292d0dad628bcd1adbee5cdf1b2d8fd6bb327891764c7123bae5f6",
+      "kind": "运行页面截图"
+    },
+    {
+      "path": "docs/report-assets/screens/ui-merchant-reviews.png",
+      "caption": "图 4-39 商家端顾客订单评价查看与互动",
+      "sha256": "bb8018bc5edf022aab3afad342dcb589eda20e67216681ce0abd9f52c8aa802d",
+      "kind": "运行页面截图"
+    },
+    {
+      "path": "docs/report-assets/screens/ui-customer-favorites.png",
+      "caption": "图 4-40 顾客端收藏店铺列表（服务端登录态鉴权）",
+      "sha256": "d87a0a3ff81ecf6061c090139de67c3a1b258cbf58d154aa3d9d111d73ecf102",
+      "kind": "运行页面截图"
+    },
+    {
+      "path": "docs/report-assets/screens/ui-customer-profile.png",
+      "caption": "图 4-41 顾客端个人中心与钱包优惠/主题入口",
+      "sha256": "a10f2115a96874a55ad12cc03bea69e0d7611a2b0cbb4ab014441f75cd705b71",
+      "kind": "运行页面截图"
+    },
+    {
+      "path": "docs/report-assets/screens/ui-customer-preferences.png",
+      "caption": "图 4-42 顾客端主题皮肤切换与饮食偏好设置",
+      "sha256": "7a05e40770cc1d058a25b2be8183f41df96ff95bae38d2536b65474e5e1b03e9",
+      "kind": "运行页面截图"
+    },
+    {
+      "path": "docs/report-assets/screens/ui-customer-aichat.png",
+      "caption": "图 4-43 顾客端 AI 智能点餐推荐对话页",
+      "sha256": "e77725b9b5a56ba6af22673d2348ef31090c42081e15a811296f5cd6e86a764c",
+      "kind": "运行页面截图"
+    },
+    {
+      "path": "docs/report-assets/screens/ui-admin-home.png",
+      "caption": "图 4-44 管理员后台总览与运营中心导航",
+      "sha256": "ff068be81f3d8f8a1456532d5c445341c672286909f12a91c2794b255dd6e16d",
+      "kind": "运行页面截图"
+    },
+    {
+      "path": "docs/report-assets/screens/ui-admin-evolution-wallet.png",
+      "caption": "图 4-45 运营中心：钱包返利、手续费与透支参数配置",
+      "sha256": "93fb520e524dd7af281e65e318aef3b6f2e5c4c71d9b4da64a5f5c828278a437",
+      "kind": "运行页面截图"
+    },
+    {
+      "path": "docs/report-assets/screens/ui-admin-evolution-points.png",
+      "caption": "图 4-46 运营中心：积分抵扣比例、获分规则与商城管理",
+      "sha256": "e4deec5a307b6e9314636a3dc8a2bfad1aeb05b69f45ce3637e486049b4b25b3",
+      "kind": "运行页面截图"
+    },
+    {
+      "path": "docs/report-assets/screens/ui-admin-evolution-events.png",
+      "caption": "图 4-47 运营中心：积分规则与兑换商品列表管理运行页",
+      "sha256": "5908460a5704cff13fda6d9a5300e8cd63873cf05440aff69855b70b5a69ed88",
+      "kind": "运行页面截图"
+    },
+    {
+      "path": "docs/report-assets/screens/ui-admin-evolution-monitor.png",
+      "caption": "图 4-48 运营中心：API 告警规则在线配置与监控快照",
+      "sha256": "6a904b072b109c2f6eae73eaf9fc069fbe19b29042195a20214eecba1708c626",
+      "kind": "运行页面截图"
+    },
+    {
+      "path": "docs/report-assets/screens/ui-admin-notifications.png",
+      "caption": "图 4-49 管理员通知中心接收到的 API 超阈值站内信告警",
+      "sha256": "a1c180081414c9dff4b19df7a74cc00ebb04e0cc2d43fa156c74ebafe6883d93",
+      "kind": "运行页面截图"
+    },
+    {
+      "path": "docs/report-assets/screens/ui-admin-loyalty-membership.png",
+      "caption": "图 4-50 营销后台：四级会员价格、透支额度与积分倍率",
+      "sha256": "b96ce19bbfdf03b5bb49276d01a949352532b1bf71d6094aaadbccd9fafe64fd",
+      "kind": "运行页面截图"
+    },
+    {
+      "path": "docs/report-assets/screens/ui-admin-loyalty-lottery.png",
+      "caption": "图 4-51 营销后台：会员月度抽奖万分比奖池配置",
+      "sha256": "30d7925df3921b81b1a7ed1e31bf9088a144022559c642fdec93686f926ebafd",
+      "kind": "运行页面截图"
+    },
+    {
+      "path": "docs/report-assets/screens/ui-admin-loyalty-promo.png",
+      "caption": "图 4-52 营销后台：多条件组合积分促销活动管理",
+      "sha256": "8ee916bf894cb0df5790db53abd722f6a7d9b54664e678bb94695de2b50212a5",
+      "kind": "运行页面截图"
+    },
+    {
+      "path": "docs/report-assets/screens/ui-admin-loyalty-warnings.png",
+      "caption": "图 4-53 营销后台：会员与通知策略配置面板",
+      "sha256": "a1cd53040a5e76642ecea3016ccfbdcdb38b73a5b3f3feaa9cbeb57f476754c0",
+      "kind": "运行页面截图"
+    },
+    {
+      "path": "docs/report-assets/screens/ui-admin-users.png",
+      "caption": "图 4-54 管理员端：全站用户账号与权限治理页",
+      "sha256": "10dce158e8d6b3e936d70490442608c20261dd3c024f8855adb35afb0c8db6cb",
+      "kind": "运行页面截图"
+    },
+    {
+      "path": "docs/report-assets/screens/ui-admin-businesses.png",
+      "caption": "图 4-55 管理员端：入驻商家审核与经营状态管理页",
+      "sha256": "4b52ef92d21a6d7422ea5b3eed6867e8481d92674eacdb5044d1b938e61bc8d2",
+      "kind": "运行页面截图"
+    },
+    {
+      "path": "docs/report-assets/screens/ui-admin-riders.png",
+      "caption": "图 4-56 管理员端：骑手实名资质审核与配送运力管理页",
+      "sha256": "691cdc0c076b4ccb324cf06b6777c4249c8559bfa329c4a463b13c62dd9b9358",
+      "kind": "运行页面截图"
+    },
+    {
+      "path": "docs/report-assets/diagrams/diag-test-summary.png",
+      "caption": "图 5-1 前后端分层自动化测试与真实中间件容错验证体系",
+      "sha256": "d08b53c9311f39e04525c60e10288982ae993560e053d62cd141baa36abac045",
+      "kind": "架构与UML图"
+    },
+    {
+      "path": "docs/report-assets/diagrams/ev-test-backend-mvn.png",
+      "caption": "图 5-2 后端 Maven 测试套件执行记录（398 项运行，0 失败 0 错误）",
+      "sha256": "0640a5c10c97445f52e542e6b96a2433e086cb09ba4554827a0adae48d87d3c8",
+      "kind": "日志与实录图"
+    },
+    {
+      "path": "docs/report-assets/diagrams/ev-test-frontend-node.png",
+      "caption": "图 5-3 前端 243 项 Node 单元测试通过记录",
+      "sha256": "dcd6f490e6983342c98d5fc12bb1e4fcb0a349e857a7decca846e65dea29c3e6",
+      "kind": "日志与实录图"
+    },
+    {
+      "path": "docs/report-assets/diagrams/ev-test-native-infra.png",
+      "caption": "图 5-4 真实中间件连接异常降级与恢复验证日志记录",
+      "sha256": "69df6d9c87f821768a767472a7ef6b35d54ea54eb2ce36e9a21cbc8141d69fd9",
+      "kind": "日志与实录图"
+    },
+    {
+      "path": "docs/report-assets/diagrams/ev-mysql-ledger-audit.png",
+      "caption": "图 5-5 全链路交易完成后直查 MySQL 账务表的落库核账结果",
+      "sha256": "0e6cd9cefce6f3793cf48f7a609ee616b10624d2c09d260a4a2085e191648b57",
+      "kind": "日志与实录图"
+    },
+    {
+      "path": "docs/report-assets/diagrams/diag-deploy-topology.png",
+      "caption": "图 6-1 Docker Compose 七容器编排与端口映射拓扑图",
+      "sha256": "8e5743abb225e308ac080b67be74fb4f5cc0bb86fb87aca1983c12b07e99a9eb",
+      "kind": "架构与UML图"
+    },
+    {
+      "path": "docs/report-assets/diagrams/ev-compose-yaml-overview.png",
+      "caption": "图 6-2 容器健康检查与 migrate 增量迁移依赖链",
+      "sha256": "d65227c858dcc997ae0a59b26f780376cb99c46cf16ae0b37518040b1329722a",
+      "kind": "日志与实录图"
     }
   ]
 }

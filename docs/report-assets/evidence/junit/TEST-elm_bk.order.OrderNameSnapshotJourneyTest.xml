@@ -1,81 +1,81 @@
 <?xml version='1.0' encoding='utf-8'?>
-<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="elm_bk.order.OrderNameSnapshotJourneyTest" time="1.971" tests="39" errors="0" skipped="0" failures="0">
-  <testcase name="newOrderHasCorrectNamePriceAndQuantity(String)[1]" classname="elm_bk.order.OrderNameSnapshotJourneyTest" time="0.06">
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="elm_bk.order.OrderNameSnapshotJourneyTest" time="2.235" tests="39" errors="0" skipped="0" failures="0">
+  <testcase name="newOrderHasCorrectNamePriceAndQuantity(String)[1]" classname="elm_bk.order.OrderNameSnapshotJourneyTest" time="0.066">
     </testcase>
-  <testcase name="newOrderHasCorrectNamePriceAndQuantity(String)[2]" classname="elm_bk.order.OrderNameSnapshotJourneyTest" time="0.024">
+  <testcase name="newOrderHasCorrectNamePriceAndQuantity(String)[2]" classname="elm_bk.order.OrderNameSnapshotJourneyTest" time="0.03">
     </testcase>
-  <testcase name="oldAndNewOrdersKeepTheirOwnNamesAndPrices" classname="elm_bk.order.OrderNameSnapshotJourneyTest" time="0.067">
+  <testcase name="oldAndNewOrdersKeepTheirOwnNamesAndPrices" classname="elm_bk.order.OrderNameSnapshotJourneyTest" time="0.085">
     </testcase>
-  <testcase name="renamedMenuCannotRewritePendingOrder(String)[1]" classname="elm_bk.order.OrderNameSnapshotJourneyTest" time="0.028">
+  <testcase name="renamedMenuCannotRewritePendingOrder(String)[1]" classname="elm_bk.order.OrderNameSnapshotJourneyTest" time="0.037">
     </testcase>
-  <testcase name="renamedMenuCannotRewritePendingOrder(String)[2]" classname="elm_bk.order.OrderNameSnapshotJourneyTest" time="0.026">
+  <testcase name="renamedMenuCannotRewritePendingOrder(String)[2]" classname="elm_bk.order.OrderNameSnapshotJourneyTest" time="0.036">
     </testcase>
-  <testcase name="renamedMenuCannotRewritePendingOrder(String)[3]" classname="elm_bk.order.OrderNameSnapshotJourneyTest" time="0.03">
+  <testcase name="renamedMenuCannotRewritePendingOrder(String)[3]" classname="elm_bk.order.OrderNameSnapshotJourneyTest" time="0.04">
     </testcase>
-  <testcase name="renamedMenuCannotRewritePendingOrder(String)[4]" classname="elm_bk.order.OrderNameSnapshotJourneyTest" time="0.031">
+  <testcase name="renamedMenuCannotRewritePendingOrder(String)[4]" classname="elm_bk.order.OrderNameSnapshotJourneyTest" time="0.037">
     </testcase>
-  <testcase name="snapshotNameIsPersistedOnTheOrderLine" classname="elm_bk.order.OrderNameSnapshotJourneyTest" time="0.018">
+  <testcase name="snapshotNameIsPersistedOnTheOrderLine" classname="elm_bk.order.OrderNameSnapshotJourneyTest" time="0.02">
     </testcase>
-  <testcase name="legacyOrdersHaveAnExplicitMissingNameLabel(String)[1]" classname="elm_bk.order.OrderNameSnapshotJourneyTest" time="0.016">
+  <testcase name="legacyOrdersHaveAnExplicitMissingNameLabel(String)[1]" classname="elm_bk.order.OrderNameSnapshotJourneyTest" time="0.017">
     </testcase>
-  <testcase name="legacyOrdersHaveAnExplicitMissingNameLabel(String)[2]" classname="elm_bk.order.OrderNameSnapshotJourneyTest" time="0.02">
+  <testcase name="legacyOrdersHaveAnExplicitMissingNameLabel(String)[2]" classname="elm_bk.order.OrderNameSnapshotJourneyTest" time="0.026">
     </testcase>
-  <testcase name="legacyOrdersHaveAnExplicitMissingNameLabel(String)[3]" classname="elm_bk.order.OrderNameSnapshotJourneyTest" time="0.03">
+  <testcase name="legacyOrdersHaveAnExplicitMissingNameLabel(String)[3]" classname="elm_bk.order.OrderNameSnapshotJourneyTest" time="0.023">
     </testcase>
-  <testcase name="unrelatedAccountsCannotReadOrderFoods(String, String)[1]" classname="elm_bk.order.OrderNameSnapshotJourneyTest" time="0.019">
+  <testcase name="unrelatedAccountsCannotReadOrderFoods(String, String)[1]" classname="elm_bk.order.OrderNameSnapshotJourneyTest" time="0.021">
     </testcase>
   <testcase name="unrelatedAccountsCannotReadOrderFoods(String, String)[2]" classname="elm_bk.order.OrderNameSnapshotJourneyTest" time="0.017">
     </testcase>
   <testcase name="unrelatedAccountsCannotReadOrderFoods(String, String)[3]" classname="elm_bk.order.OrderNameSnapshotJourneyTest" time="0.019">
     </testcase>
-  <testcase name="unrelatedAccountsCannotReadOrderFoods(String, String)[4]" classname="elm_bk.order.OrderNameSnapshotJourneyTest" time="0.017">
+  <testcase name="unrelatedAccountsCannotReadOrderFoods(String, String)[4]" classname="elm_bk.order.OrderNameSnapshotJourneyTest" time="0.031">
     </testcase>
-  <testcase name="unrelatedAccountsCannotReadOrderFoods(String, String)[5]" classname="elm_bk.order.OrderNameSnapshotJourneyTest" time="0.019">
+  <testcase name="unrelatedAccountsCannotReadOrderFoods(String, String)[5]" classname="elm_bk.order.OrderNameSnapshotJourneyTest" time="0.018">
     </testcase>
-  <testcase name="unrelatedAccountsCannotReadOrderFoods(String, String)[6]" classname="elm_bk.order.OrderNameSnapshotJourneyTest" time="0.015">
+  <testcase name="unrelatedAccountsCannotReadOrderFoods(String, String)[6]" classname="elm_bk.order.OrderNameSnapshotJourneyTest" time="0.02">
     </testcase>
-  <testcase name="multipleItemsAndRepeatedRenamesKeepEachSnapshot" classname="elm_bk.order.OrderNameSnapshotJourneyTest" time="0.044">
+  <testcase name="multipleItemsAndRepeatedRenamesKeepEachSnapshot" classname="elm_bk.order.OrderNameSnapshotJourneyTest" time="0.053">
     </testcase>
-  <testcase name="menuStillShowsCurrentProductInformation(String)[1]" classname="elm_bk.order.OrderNameSnapshotJourneyTest" time="0.022">
+  <testcase name="menuStillShowsCurrentProductInformation(String)[1]" classname="elm_bk.order.OrderNameSnapshotJourneyTest" time="0.027">
     </testcase>
-  <testcase name="menuStillShowsCurrentProductInformation(String)[2]" classname="elm_bk.order.OrderNameSnapshotJourneyTest" time="0.021">
+  <testcase name="menuStillShowsCurrentProductInformation(String)[2]" classname="elm_bk.order.OrderNameSnapshotJourneyTest" time="0.025">
     </testcase>
-  <testcase name="failedSubmissionLeavesNoOrderOrSnapshot" classname="elm_bk.order.OrderNameSnapshotJourneyTest" time="0.023">
+  <testcase name="failedSubmissionLeavesNoOrderOrSnapshot" classname="elm_bk.order.OrderNameSnapshotJourneyTest" time="0.028">
     </testcase>
-  <testcase name="completedOrderKeepsItsOriginalName" classname="elm_bk.order.OrderNameSnapshotJourneyTest" time="0.177">
+  <testcase name="completedOrderKeepsItsOriginalName" classname="elm_bk.order.OrderNameSnapshotJourneyTest" time="0.188">
     </testcase>
-  <testcase name="missingOrderReturnsNotFound(String)[1]" classname="elm_bk.order.OrderNameSnapshotJourneyTest" time="0.01">
+  <testcase name="missingOrderReturnsNotFound(String)[1]" classname="elm_bk.order.OrderNameSnapshotJourneyTest" time="0.014">
     </testcase>
-  <testcase name="missingOrderReturnsNotFound(String)[2]" classname="elm_bk.order.OrderNameSnapshotJourneyTest" time="0.009">
+  <testcase name="missingOrderReturnsNotFound(String)[2]" classname="elm_bk.order.OrderNameSnapshotJourneyTest" time="0.011">
     </testcase>
-  <testcase name="repeatedSubmissionKeepsTheOriginalSnapshot" classname="elm_bk.order.OrderNameSnapshotJourneyTest" time="0.031">
+  <testcase name="repeatedSubmissionKeepsTheOriginalSnapshot" classname="elm_bk.order.OrderNameSnapshotJourneyTest" time="0.029">
     </testcase>
-  <testcase name="unavailableFoodRemainsInOrderHistory(String, String)[1]" classname="elm_bk.order.OrderNameSnapshotJourneyTest" time="0.028">
+  <testcase name="unavailableFoodRemainsInOrderHistory(String, String)[1]" classname="elm_bk.order.OrderNameSnapshotJourneyTest" time="0.03">
     </testcase>
-  <testcase name="unavailableFoodRemainsInOrderHistory(String, String)[2]" classname="elm_bk.order.OrderNameSnapshotJourneyTest" time="0.026">
+  <testcase name="unavailableFoodRemainsInOrderHistory(String, String)[2]" classname="elm_bk.order.OrderNameSnapshotJourneyTest" time="0.029">
     </testcase>
-  <testcase name="unavailableFoodRemainsInOrderHistory(String, String)[3]" classname="elm_bk.order.OrderNameSnapshotJourneyTest" time="0.023">
+  <testcase name="unavailableFoodRemainsInOrderHistory(String, String)[3]" classname="elm_bk.order.OrderNameSnapshotJourneyTest" time="0.029">
     </testcase>
-  <testcase name="unavailableFoodRemainsInOrderHistory(String, String)[4]" classname="elm_bk.order.OrderNameSnapshotJourneyTest" time="0.022">
+  <testcase name="unavailableFoodRemainsInOrderHistory(String, String)[4]" classname="elm_bk.order.OrderNameSnapshotJourneyTest" time="0.028">
     </testcase>
-  <testcase name="unavailableFoodRemainsInOrderHistory(String, String)[5]" classname="elm_bk.order.OrderNameSnapshotJourneyTest" time="0.022">
+  <testcase name="unavailableFoodRemainsInOrderHistory(String, String)[5]" classname="elm_bk.order.OrderNameSnapshotJourneyTest" time="0.032">
     </testcase>
-  <testcase name="unavailableFoodRemainsInOrderHistory(String, String)[6]" classname="elm_bk.order.OrderNameSnapshotJourneyTest" time="0.036">
+  <testcase name="unavailableFoodRemainsInOrderHistory(String, String)[6]" classname="elm_bk.order.OrderNameSnapshotJourneyTest" time="0.033">
     </testcase>
-  <testcase name="anonymousCannotReadOrderFoods(String)[1]" classname="elm_bk.order.OrderNameSnapshotJourneyTest" time="0.006">
+  <testcase name="anonymousCannotReadOrderFoods(String)[1]" classname="elm_bk.order.OrderNameSnapshotJourneyTest" time="0.008">
     </testcase>
-  <testcase name="anonymousCannotReadOrderFoods(String)[2]" classname="elm_bk.order.OrderNameSnapshotJourneyTest" time="0.005">
+  <testcase name="anonymousCannotReadOrderFoods(String)[2]" classname="elm_bk.order.OrderNameSnapshotJourneyTest" time="0.007">
     </testcase>
   <testcase name="anonymousCannotReadOrderFoods(String)[3]" classname="elm_bk.order.OrderNameSnapshotJourneyTest" time="0.005">
     </testcase>
-  <testcase name="supportedNamesArePreservedExactly(String)[1]" classname="elm_bk.order.OrderNameSnapshotJourneyTest" time="0.025">
+  <testcase name="supportedNamesArePreservedExactly(String)[1]" classname="elm_bk.order.OrderNameSnapshotJourneyTest" time="0.029">
     </testcase>
-  <testcase name="supportedNamesArePreservedExactly(String)[2]" classname="elm_bk.order.OrderNameSnapshotJourneyTest" time="0.027">
+  <testcase name="supportedNamesArePreservedExactly(String)[2]" classname="elm_bk.order.OrderNameSnapshotJourneyTest" time="0.03">
     </testcase>
   <testcase name="supportedNamesArePreservedExactly(String)[3]" classname="elm_bk.order.OrderNameSnapshotJourneyTest" time="0.029">
     </testcase>
-  <testcase name="takeawayOnlyShopSupportsPickupWithoutAddressOrDeliveryFee" classname="elm_bk.order.OrderNameSnapshotJourneyTest" time="0.015">
+  <testcase name="takeawayOnlyShopSupportsPickupWithoutAddressOrDeliveryFee" classname="elm_bk.order.OrderNameSnapshotJourneyTest" time="0.018">
     </testcase>
-  <testcase name="clientCannotSupplyTheSnapshotNameOrPrice" classname="elm_bk.order.OrderNameSnapshotJourneyTest" time="0.016">
+  <testcase name="clientCannotSupplyTheSnapshotNameOrPrice" classname="elm_bk.order.OrderNameSnapshotJourneyTest" time="0.018">
     </testcase>
 </testsuite>

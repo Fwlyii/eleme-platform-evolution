@@ -92,34 +92,32 @@ def strip_table_prefix(caption):
     return re.sub(r'^表\s*\d+[-—.]\d+\s*', '', caption).strip()
 
 
-def table_col_widths(headers, max_width=0.92):
+def table_col_widths(headers, max_width=0.94):
     n = len(headers)
     if n == 2:
-        if headers[0] == '仓储源文件':
-            return ['0.24\\linewidth', '0.70\\linewidth'], r'\scriptsize'
-        if headers[0] in ('契约维度', '检查维度', '历史验收序号'):
-            return [f'{0.20 * max_width / 0.92:.2f}\\linewidth', f'{0.74 * max_width / 0.92:.2f}\\linewidth'], r'\small'
-        return [f'{0.30 * max_width / 0.92:.2f}\\linewidth', f'{0.64 * max_width / 0.92:.2f}\\linewidth'], r'\small'
+        return ['0.28\\linewidth', '0.66\\linewidth'], r'\small'
     if n == 3:
-        if headers[0] in ('环境变量', '服务 / 演进功能入口'):
-            return [f'{0.28 * max_width / 0.92:.2f}\\linewidth', f'{0.26 * max_width / 0.92:.2f}\\linewidth', f'{0.40 * max_width / 0.92:.2f}\\linewidth'], r'\small'
-        if headers[0] == '指标 / 机制维度':
-            return ['0.25\\linewidth', '0.38\\linewidth', '0.31\\linewidth'], r'\footnotesize'
-        if headers[0] == '问题编号':
-            return ['0.11\\linewidth', '0.40\\linewidth', '0.43\\linewidth'], r'\small'
-        return ['0.23\\linewidth', '0.27\\linewidth', '0.44\\linewidth'], r'\small'
+        if headers[0] in ('环境变量名称', '服务入口', '所属角色端'):
+            return ['0.25\\linewidth', '0.28\\linewidth', '0.41\\linewidth'], r'\footnotesize'
+        if headers[0] in ('核心领域术语', '设计模式', '监控环节 / 指标', '演进业务域'):
+            return ['0.20\\linewidth', '0.26\\linewidth', '0.48\\linewidth'], r'\footnotesize'
+        return ['0.22\\linewidth', '0.28\\linewidth', '0.44\\linewidth'], r'\footnotesize'
     if n == 4:
-        if '字段数' in headers:
-            return ['0.22\\linewidth', '0.25\\linewidth', '0.09\\linewidth', '0.36\\linewidth'], r'\small'
-        if '权限要求' in headers or '核心逻辑与返回值' in headers:
-            return ['0.18\\linewidth', '0.26\\linewidth', '0.12\\linewidth', '0.36\\linewidth'], r'\footnotesize'
-        if headers[0] == '重构维度':
-            return ['0.14\\linewidth', '0.27\\linewidth', '0.31\\linewidth', '0.22\\linewidth'], r'\footnotesize'
-        return ['0.20\\linewidth', '0.22\\linewidth', '0.24\\linewidth', '0.28\\linewidth'], r'\footnotesize'
+        if headers[0] == '方法':
+            return ['0.09\\linewidth', '0.33\\linewidth', '0.16\\linewidth', '0.36\\linewidth'], r'\footnotesize'
+        if headers[0] == '字段名':
+            return ['0.17\\linewidth', '0.19\\linewidth', '0.20\\linewidth', '0.38\\linewidth'], r'\footnotesize'
+        if headers[0] == '成员姓名':
+            return ['0.14\\linewidth', '0.15\\linewidth', '0.25\\linewidth', '0.34\\linewidth'], r'\footnotesize'
+        if headers[0] == '控制器类名':
+            return ['0.21\\linewidth', '0.24\\linewidth', '0.17\\linewidth', '0.32\\linewidth'], r'\footnotesize'
+        if headers[0] == '所属表域':
+            return ['0.13\\linewidth', '0.24\\linewidth', '0.22\\linewidth', '0.35\\linewidth'], r'\footnotesize'
+        if headers[0] == '测试场景与对应方法':
+            return ['0.24\\linewidth', '0.26\\linewidth', '0.34\\linewidth', '0.10\\linewidth'], r'\footnotesize'
+        return ['0.19\\linewidth', '0.23\\linewidth', '0.26\\linewidth', '0.26\\linewidth'], r'\footnotesize'
     if n == 5:
-        if '权限要求' in headers:
-            return ['0.15\\linewidth', '0.24\\linewidth', '0.09\\linewidth', '0.20\\linewidth', '0.24\\linewidth'], r'\footnotesize'
-        return ['0.15\\linewidth', '0.21\\linewidth', '0.20\\linewidth', '0.18\\linewidth', '0.20\\linewidth'], r'\footnotesize'
+        return ['0.18\\linewidth', '0.16\\linewidth', '0.15\\linewidth', '0.17\\linewidth', '0.26\\linewidth'], r'\footnotesize'
     if n == 6:
         return ['0.17\\linewidth', '0.14\\linewidth', '0.11\\linewidth', '0.13\\linewidth', '0.09\\linewidth', '0.28\\linewidth'], r'\footnotesize'
     pct = round(max_width / max(n, 1), 2)
@@ -168,7 +166,7 @@ def render_table(headers, rows):
         '{',
         font_cmd,
         r'\setlength{\tabcolsep}{2.8pt}',
-        r'\renewcommand{\arraystretch}{1.22}',
+        r'\renewcommand{\arraystretch}{1.15}',
         rf'\begin{{longtable}}{{{spec}}}',
         r'\toprule',
         header_row,
@@ -191,6 +189,30 @@ def render_compact_table(headers, rows, caption=None):
     widths, font_cmd = table_col_widths(headers)
     spec = ''.join(f'L{{{w}}}' for w in widths)
     header_row = ' & '.join(r'\textbf{' + format_inline(str(h), in_table=True) + '}' for h in headers) + r' \\'
+    if len(rows) >= 6:
+        cap_line = [rf'\caption{{{format_inline(strip_table_prefix(caption), in_table=True)}}}\\'] if caption else []
+        lines = [
+            '{',
+            font_cmd,
+            r'\setlength{\tabcolsep}{2.8pt}',
+            r'\renewcommand{\arraystretch}{1.15}',
+            rf'\begin{{longtable}}{{{spec}}}',
+            *cap_line,
+            r'\toprule',
+            header_row,
+            r'\midrule',
+            r'\endfirsthead',
+            r'\toprule',
+            header_row,
+            r'\midrule',
+            r'\endhead',
+            r'\bottomrule',
+            r'\endfoot',
+            *render_table_rows(rows),
+            r'\end{longtable}',
+            '}',
+        ]
+        return '\n'.join(lines)
     lines = [
         r'\begin{table}[htbp]',
         r'\centering',
@@ -200,7 +222,7 @@ def render_compact_table(headers, rows, caption=None):
     lines.extend([
         font_cmd,
         r'\setlength{\tabcolsep}{3pt}',
-        r'\renewcommand{\arraystretch}{1.22}',
+        r'\renewcommand{\arraystretch}{1.15}',
         rf'\begin{{tabular}}{{{spec}}}',
         r'\toprule',
         header_row,

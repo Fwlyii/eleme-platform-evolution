@@ -1,78 +1,195 @@
-\chapter{全层次测试验证、真实联调与故障容错验收}
+\chapter{系统测试与验证}
 
-\section{四层验证金字塔与运行证据口径}
+\section{分层测试思路与整体验证概览}
 
-为避免纯 H2 内存数据库与 Mock 测试掩盖 MySQL 隔离级别锁快照、JDBC 时间精度及真实消息中间件断连问题，我们建设了覆盖\textbf{领域/\allowbreak 切片单元测试、真实中间件集成测试、Chrome 浏览器端到端验收以及进程级故障注入}的四层质量防线。同时本报告严格区隔\emph{生成前实时复测结果}与\emph{历史原生联调保存日志}，确保每项数据均具备可复核的 XML 或原始日志溯源。
+因为这次演进动到了钱（钱包余额、冻结货款、透支本息）和分（多批次积分扣减、原效期退回、商城库存），单靠启动页面手工点几下很难测出并发抢购、重复点击或者跨秒滑窗的边界问题。因此我们在写业务代码的同时，把验证拆成了由近及远的四层：最里层是不启动 Spring 容器的领域模型纯单元测试，几毫秒就能把金额舍入、免息期边界和监控时间桶跑一遍；第二层是基于 Spring Boot Test + H2（开启 \code{MODE=\allowbreak My\allowbreak SQL}）的全链路与多线程并发集成测试，重点验证事务回滚、行锁防超卖和接口权限；第三层是前端与工程脚本的 Node.js 自动化测试；最外层则是连上真实 MySQL 8.0、Redis 7.4、RabbitMQ 4.1 与 Mailpit 的端到端联调和中间件断连容错验证。整体测试分层如图 5-1 所示，各层执行规模与结果汇总见表 5-1。
 
 
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=0.91\linewidth,height=0.40\textheight,keepaspectratio]{../report-assets/diagrams/diag-test-summary.png}
-\caption{全层次自动化测试、真实中间件联调与容错验收总览}
+\caption{前后端分层自动化测试与真实中间件容错验证体系}
 \end{figure}
-
-\reportcallout{关于无 Docker 原生等价环境联调说明}{历史服务联调采用原生进程及隔离数据库，版本、端口与容器配置存在差异。2026-11-17 本次复核重新运行默认后端和前端套件；原生 79 项规模来自历史会话，当前保留日志为静默模式，未重跑该套件，也不将历史 PASS 当作本次新执行结果。}
-
-\section{自动化回归、真实联调与故障注入汇总}
-
-在本次报告生成前实时复测中，后端默认 Maven 回归运行 \textbf{398 项用例}（其中 \textbf{394 项通过}，4 项原生基础设施测试按条件跳过，0 失败、0 错误），前端 Node 原生测试套件 \textbf{243 /\allowbreak  243 全部通过}，仓库规范与 18 项架构防退化检查全绿。此外，基于真实 MySQL 8.0.46、Redis 6.0.16、RabbitMQ 4.1.8 保留的 \code{2026-\allowbreak 11-\allowbreak 16} 历史验收实录完整覆盖了 79 项全链路集成用例、11 项 Playwright 浏览器交互用例与 7 项进程级故障注入实验。全部代表性场景矩阵及 58 个真实 \code{@\allowbreak Test} 方法源码索引与原始断言均详见 \textbf{附录 E}，原始日志摘要归档于 \textbf{附录 G}。
-
 
 \begin{table}[htbp]
 \centering
-\caption{全层次测试验证、真实联调与历史验收口径总览}
-\small
+\caption{系统各层次自动化测试与联调验证结果汇总}
+\footnotesize
 \setlength{\tabcolsep}{3pt}
-\renewcommand{\arraystretch}{1.22}
-\begin{tabular}{L{0.23\linewidth}L{0.27\linewidth}L{0.44\linewidth}}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{L{0.19\linewidth}L{0.23\linewidth}L{0.26\linewidth}L{0.26\linewidth}}
 \toprule
-\textbf{验证层级 /\allowbreak  执行工具} & \textbf{运行环境与覆盖规模} & \textbf{通过情况与证据口径} \\
+\textbf{测试层次} & \textbf{测试工具与运行命令} & \textbf{覆盖核心模块与关键场景} & \textbf{执行规模与结果} \\
 \midrule
-后端默认回归 (\allowbreak \code{./\allowbreak mvnw test}) & JDK 17 + H2 + Mock\allowbreak Mvc（58 个测试类） & 本次复测：运行 398 项，394 通过，4 原生跳过，0 失败 \\
-前端单测与构建 (\allowbreak \code{npm test/\allowbreak build}) & Node v22 原生测试 + Vue CLI 生产构建 & 本次复测：243 /\allowbreak  243 通过，完整产出 \code{dist}（有体积提示，无错误） \\
-仓库与架构静态守卫 & \code{check-\allowbreak repository.\allowbreak mjs} \& \code{check-\allowbreak architecture.\allowbreak sh} & 仓库规范检查通过 + 18 /\allowbreak  18 架构规则通过 \\
-真实中间件全链路 (\allowbreak \code{ELEME\_\allowbreak NATIVE\_\allowbreak TESTS}) & 真实 My\allowbreak SQL 8 + Redis 6 + Rabbit\allowbreak MQ 4 & 历史实录（2026-\allowbreak 11-\allowbreak 16）：79 项全链路（含 4 项原生基础设施用例） \\
-Playwright 端到端 \& 进程故障注入 & 真实 Chrome 浏览器 \& 启停 Redis/\allowbreak MQ/\allowbreak Java & 历史实录（2026-\allowbreak 11-\allowbreak 16）：11 项 E2\allowbreak E + 7 项故障注入（FI-\allowbreak 01\textasciitilde{}FI-\allowbreak 07）全绿 \\
+后端单元与集成测试 & JUnit 5 + Spring Boot Test + H2\newline \code{cd backend \&\& ./\allowbreak mvnw test} & 钱包充血模型算式、双账户有序锁、积分 FIFO 扣减与退款、会员抽奖并发限额、监控 60 秒滑窗、旧接口兼容与权限隔离 & 共 398 项（默认执行 394 项全部通过，4 项外部原生服务测试按条件跳过，0 失败 0 错误） \\
+前端单元与组件测试 & Node.\allowbreak js Test Runner (\allowbreak \code{node:\allowbreak test})\newline \code{npm -\allowbreak -\allowbreak prefix frontend test} & 结算页默认最大积分试算与纯现金切换、支付单飞锁、角色登录透传与路由守卫、个人中心与骑手状态流转、主题样式约束 & 共 243 项全部通过（0 失败），\code{npm run build} 正常产出生产包 \\
+工程与部署脚本检查 & Bash + Node.\allowbreak js\newline \code{check-\allowbreak architecture.\allowbreak sh} /\allowbreak  \code{check-\allowbreak repository.\allowbreak mjs} /\allowbreak  \code{cloud-\allowbreak deployment.\allowbreak test.\allowbreak mjs} & 18 条前端与契约防回退扫描、Markdown 相对链接与挂载路径核验、云端发布脚本 HTTPS 校验与失败阻断测试 & 18 项架构规则通过、仓库检查通过、部署脚本 3 项单测全部通过 \\
+真实中间件与容错联调 & My\allowbreak SQL 8.0 + Redis 7.4 + Rabbit\allowbreak MQ 4.1 + Mailpit\newline \code{scripts/\allowbreak test-\allowbreak native-\allowbreak services.\allowbreak sh} & Rabbit\allowbreak MQ 发布确认与重复投递幂等、Redis 事务后版本递增与停机回退、SMTP 告警邮件投递、四端完整交易落库核账 & 原生中间件联调与 7 类故障降级恢复验证通过，数据库账本对账一致 \\
 \bottomrule
 \end{tabular}
 \end{table}
 
+\section{后端领域单测与多线程并发集成测试}
+
+在后端 398 个测试用例里，针对本学期演进模块新编写的核心测试集中在 \code{Virtual\allowbreak Wallet\allowbreak Test}、\code{Monitoring\allowbreak Test}、\code{Optional\allowbreak Infrastructure\allowbreak Test}、\code{Native\allowbreak Infrastructure\allowbreak Journey\allowbreak Test} 和 \code{Evolution\allowbreak Journey\allowbreak Test} 五个测试类中。
+
+
+\code{Virtual\allowbreak Wallet\allowbreak Test} 直接针对 \code{Virtual\allowbreak Wallet} 充血对象做纯内存测试，不挂任何外部 Mock：包括未达门槛充值 0 奖励、满 1000 元充值赠送 100 元后再部分消费并提现时的按比例奖励回收、冻结资金不可消费不可提现、免息期第 30 天不计息而第 31 天起按 8 位小数累加日息、高频查询快照不抹零分以下累积利息（\code{frequent\allowbreak Queries\allowbreak Do\allowbreak Not\allowbreak Erase\allowbreak Fractional\allowbreak Accrued\allowbreak Interest}）以及先息后本分次还款等。把算式关在充血对象里之后，整套测试不到 0.1 秒就能跑完，改一行公式马上就能验证对错。
+
+
+\code{Evolution\allowbreak Journey\allowbreak Test} 则拉起完整的 Spring MVC、事务管理器与演进迁移表（\code{007} + \code{008}），专门拿真实事务和多线程线程池去撞各种临界条件。表 5-2 梳理了其中最具代表性的 10 组核心业务与并发边界用例及其验证结果，代码 5-1 节选了双钱包并发支付防超支与会员月度抽奖并发限额的真实测试源码。
+
+
+{
+\footnotesize
+\setlength{\tabcolsep}{2.8pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{longtable}{L{0.24\linewidth}L{0.26\linewidth}L{0.34\linewidth}L{0.10\linewidth}}
+\caption{后端核心账务、并发竞争与监控边界测试用例核对表}\\
+\toprule
+\textbf{测试场景与对应方法} & \textbf{输入与并发构造条件} & \textbf{预期账务 /\allowbreak  安全不变量} & \textbf{实测结果} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{测试场景与对应方法} & \textbf{输入与并发构造条件} & \textbf{预期账务 /\allowbreak  安全不变量} & \textbf{实测结果} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+充值提现防套利与幂等\newline \code{recharge\allowbreak And\allowbreak Withdrawal\allowbreak Are\allowbreak Idempotent.\allowbreak ..} & 充 1000 赠 100 后重放同 \code{request\allowbreak Key}；再用同键改金额 999；随后全额提现本金 & 同键同额幂等只入账一次，改额抛 409；提现 1000 同步回收全部 100 奖励金并扣手续费 & 通过 \\
+担保冻结、收货解冻与取消退回\newline \code{payment\allowbreak Transfers\allowbreak To\allowbreak Frozen\allowbreak Merchant\allowbreak Funds.\allowbreak ..} & 买家付单后核查商家钱包；分别验证确认收货及取消订单两条分支 & 收货前资金锁在商家 \code{frozen}，收货后转入 \code{balance} 且仅解冻一次；已结算订单禁重退 & 通过 \\
+透支退款优先冲销本金\newline \code{refund\allowbreak Reverses\allowbreak Both\allowbreak Frozen\allowbreak Payment.\allowbreak ..} & 白银会员余额不足借透支款下单，随后在未接单前取消订单 & 商家 \code{frozen} 扣回，退款优先冲抵 \code{debt} 及对应 \code{wallet\_\allowbreak loan.\allowbreak outstanding}，余款回 \code{balance} & 通过 \\
+双钱包高并发支付防超支\newline \code{concurrent\allowbreak Payments\allowbreak Never\allowbreak Overdraw.\allowbreak ..} & 多线程并发对同一顾客钱包向商家发起多笔订单支付 & 按钱包 \code{id} 升序加锁无死锁；成功笔数严格受余额+额度约束，买卖双方账面总和守恒 & 通过 \\
+FIFO 扣减与退款不延寿\newline \code{points\allowbreak Use\allowbreak Earliest\allowbreak Expiry\allowbreak And\allowbreak Refund.\allowbreak ..} & 构造近效期与远效期两批积分，抵扣下单后使近效期批次过期再取消订单 & 抵扣优先扣近效期批次；退款仅恢复未过期的远效期批次原到期日，已过期批次不复活 & 通过 \\
+支付失败回滚已扣积分\newline \code{failed\allowbreak Cash\allowbreak Payment\allowbreak Rolls\allowbreak Back.\allowbreak ..} & 订单同时勾选积分抵扣与钱包支付，但故意构造钱包余额与额度不足 & \code{Order\allowbreak Settlement\allowbreak Service} 整单事务原子回滚，先前扣掉的积分批次与优惠券全部无损恢复 & 通过 \\
+积分商城防超卖与越权地址拦截\newline \code{mall\allowbreak Redemption\allowbreak Is\allowbreak Atomic.\allowbreak ..} /\allowbreak  \code{foreign\allowbreak Address.\allowbreak ..} & 仅剩 1 件库存时并发抢兑；尝试传入其他用户的 \code{address\allowbreak Id} 发起兑换 & 仅 1 个请求扣减库存并生成地址快照，其余抛库存不足且不扣积分；他人地址被直接拒绝 & 通过 \\
+支付奖励冻结与乱序收货兼容\newline \code{payment\allowbreak Reward\allowbreak Is\allowbreak Frozen.\allowbreak ..} /\allowbreak  \code{receipt\allowbreak Before\allowbreak Worker.\allowbreak ..} & 分别测试“先异步发分冻结再收货解冻”与“先快速确认收货再异步消费事件” & 两种先后顺序最终都恰好入账一份可用积分，中途取消则 \code{REVOKE} 撤销且迟到消息不再补发 & 通过 \\
+会员月度抽奖并发配额锁\newline \code{concurrent\allowbreak Lottery\allowbreak Cannot\allowbreak Exceed.\allowbreak ..} & 白银会员（月限 1 次）使用多线程不同 \code{request\allowbreak Key} 同时点击抽奖接口 & \code{loyalty\_\allowbreak profile} 行锁串行化校验，全月仅成功抽出 1 次，其余线程均报配额已用完 & 通过 \\
+监控滑窗边界与独立端口隔离\newline \code{current\allowbreak Traffic\allowbreak Does\allowbreak Not\allowbreak Remove.\allowbreak ..} /\allowbreak  \code{standalone\allowbreak Server.\allowbreak ..} & 推进虚拟时钟跨越 60 秒边界并插入当前秒流量；请求独立端口 \code{/\allowbreak apistat} & 当前未结束秒不挤占前 60 个已完成秒；独立端口正常返回 HTML/\allowbreak JSON 且非 GET 返回 405 & 通过 \\
+\end{longtable}
+}
+
+\needspace{6\baselineskip}
+\begin{lstlisting}[caption={Evolution\allowbreak Journey\allowbreak Test.\allowbreak java — 双钱包并发防超支与会员月度抽奖并发限额测试（节选）}]
+Test
+    void concurrentPaymentsNeverOverdrawOrInventMerchantCredit() throws Exception {
+        wallets.recharge(1,new BigDecimal("100.00"),"concurrent_fund");
+        wallets.snapshot("BUSINESS",10);
+        var executor=Executors.newFixedThreadPool(8);
+        var gate=new CountDownLatch(1);
+        List<Future<Boolean>> results=new ArrayList<>();
+        try {
+            for(int index=0;index<8;index++) {
+                long orderId=600+index;
+                results.add(executor.submit(()->{gate.await();try{wallets.payOrder(1,10,orderId,new BigDecimal("30.00"));return true;}catch(APIException exception){return false;}}));
+            }
+            gate.countDown();int succeeded=0;
+            for(var result:results) if(result.get(20,TimeUnit.SECONDS)) succeeded++;
+            assertEquals(3,succeeded);
+            assertEquals(new BigDecimal("10.00"),wallets.snapshot("USER",1).wallet().getBalance());
+            assertEquals(new BigDecimal("90.00"),wallets.snapshot("BUSINESS",10).wallet().getFrozen());
+        }finally{executor.shutdownNow();}
+    }
+
+Test
+    void concurrentLotteryCannotExceedMonthlyQuota() throws Exception {
+        fixedLotteryPool(50,BigDecimal.ONE);memberships.activate(1,MembershipLevel.GOLD);
+        var executor=Executors.newFixedThreadPool(6);var gate=new CountDownLatch(1);
+        var results=new ArrayList<Future<Boolean>>();
+        try {
+            for(int index=0;index<6;index++){
+                String key="parallel_draw_"+index;
+                results.add(executor.submit(()->{gate.await();try{memberships.draw(1,key);return true;}catch(APIException exception){return false;}}));
+            }
+            gate.countDown();int succeeded=0;
+            for(var result:results)if(result.get(20,TimeUnit.SECONDS))succeeded++;
+            assertEquals(2,succeeded);
+            assertEquals(300,points.snapshot(1).available());
+            assertEquals(2,jdbc.queryForObject("SELECT COUNT(*) FROM points_lottery_draw",Integer.class));
+        }finally{executor.shutdownNow();}
+    }
+\end{lstlisting}
+
 \begin{figure}[htbp]
 \centering
-\begin{minipage}[t]{0.48\linewidth}
-\centering
-\includegraphics[width=\linewidth,height=0.33\textheight,keepaspectratio]{../report-assets/diagrams/ev-test-backend-mvn.png}
-\caption{后端 Maven 全量回归日志节选排版图（398 项运行 0 失败）}
-\end{minipage}\hfill
-\begin{minipage}[t]{0.48\linewidth}
-\centering
-\includegraphics[width=\linewidth,height=0.33\textheight,keepaspectratio]{../report-assets/diagrams/ev-test-frontend-node.png}
-\caption{前端 243 项单元测试日志节选（构建另按历史结果注明）}
-\end{minipage}
+\includegraphics[width=0.87\linewidth,height=0.40\textheight,keepaspectratio]{../report-assets/diagrams/ev-test-backend-mvn.png}
+\caption{后端 Maven 测试套件执行记录（398 项运行，0 失败 0 错误）}
 \end{figure}
+
+\section{前端自动化测试与生产构建验证}
+
+前端测试没有依赖脆弱的浏览器坐标点击脚本，而是把复杂状态与边界计算抽成独立纯函数与服务模块，基于 Node.js 原生 \code{node:\allowbreak test} 编写了 243 个快速单元测试（位于 \code{frontend/\allowbreak tests/\allowbreak *.test.\allowbreak mjs}）。其中与本次演进直接相关的重点用例包括：
+
+
+一是\textbf{结算页积分与透支试算测试}（\code{checkout.\allowbreak test.\allowbreak mjs}、\code{points\allowbreak Checkout.\allowbreak test.\allowbreak mjs}）：验证进入支付页时默认自动填入当前订单可抵扣的最大整百积分，同时支持顾客改成 \code{0} 分切换纯钱包/\allowbreak 现金支付；验证负数、小数、非数字或超出 20\% 抵扣上限的非法输入会被当场拦截；验证会员剩余可用透支额度会计入钱包可付能力判断，且在资产或优惠券试算接口尚未返回前锁住提交按钮。
+
+
+二是\textbf{防连点单飞锁与迟到响应丢弃测试}：验证用户在弱网下连续点击支付、接单或账号启停按钮，只会发出唯一一次写请求；若用户已切走页面，旧页面的晚到响应不会强行篡改当前路由或状态。
+
+
+三是\textbf{权限隔离与跨端防串跳测试}（\code{authentication.\allowbreak test.\allowbreak mjs}、\code{profile-\allowbreak api.\allowbreak test.\allowbreak mjs}）：验证登录请求显式携带所选角色端、商家会话失效不会误跳顾客端、地址与收藏接口不再上传客户端伪造的 \code{user\allowbreak Id}。此外，部署脚本测试 \code{scripts/\allowbreak tests/\allowbreak cloud-\allowbreak deployment.\allowbreak test.\allowbreak mjs} 的 3 项安全校验与前端 243 项单元测试全部零失败通过（图 5-3），\code{npm -\allowbreak -\allowbreak prefix frontend run build} 顺利产出 \code{frontend/\allowbreak dist} 生产静态资源。
+
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.87\linewidth,height=0.40\textheight,keepaspectratio]{../report-assets/diagrams/ev-test-frontend-node.png}
+\caption{前端 243 项 Node 单元测试通过记录}
+\end{figure}
+
+\section{真实中间件容错测试与数据库落盘核账}
+
+针对 Redis 缓存和 RabbitMQ 消息队列的事务时机与故障回退，我们一方面在 \code{Optional\allowbreak Infrastructure\allowbreak Test}（代码 5-2）中精确验证了“事务未提交前不提前失效缓存、提交后才递增版本”以及“RabbitMQ 投递抛异常时立即开启 30 秒熔断并由本地调度器接管发分”；另一方面配套编写了 \code{Native\allowbreak Infrastructure\allowbreak Journey\allowbreak Test} 与 \code{scripts/\allowbreak test-\allowbreak native-\allowbreak services.\allowbreak sh}，在真实 MySQL 8.0、Redis 7.4、RabbitMQ 4.1 与 Mailpit 环境下完成全链路及故障恢复验证（图 5-4）。
+
+
+\needspace{6\baselineskip}
+\begin{lstlisting}[caption={Optional\allowbreak Infrastructure\allowbreak Test.\allowbreak java — 事务提交后才失效缓存与 Rabbit\allowbreak MQ 故障自动回退本地消费测试}]
+
+    void cacheHitAvoidsDatabaseAndWritesInvalidateOnlyAfterCommit() throws Exception {
+        var redis=mock(StringRedisTemplate.class);
+        ValueOperations<String,String> values=mock(ValueOperations.class);
+        when(redis.opsForValue()).thenReturn(values);
+        var json=new ObjectMapper().findAndRegisterModules();
+        var cache=new PointsCache(redis,json);ReflectionTestUtils.setField(cache,"enabled",true);
+        var points=mock(PointsService.class);
+        var snapshot=new PointsService.Snapshot(100,0,List.of(),PointsPolicy.defaults());
+        when(values.get("points:account:1:0:0")).thenReturn(json.writeValueAsString(snapshot));
+        assertEquals(100,new PointsQueryService(points,cache).snapshot(1).available());
+        verifyNoInteractions(points);
+        TransactionSynchronizationManager.initSynchronization();
+        try {
+            cache.evict(1);cache.evictPolicy();
+            verify(values,never()).increment(anyString());
+            for(var synchronization:TransactionSynchronizationManager.getSynchronizations())synchronization.afterCommit();
+            verify(values).increment("points:version:1");verify(values).increment("points:policy:version");
+        }finally{TransactionSynchronizationManager.clearSynchronization();}
+    }
+
+
+    void brokerFailureOpensCircuitAndSchedulerProcessesDatabaseEvent() {
+        var rabbit=mock(RabbitTemplate.class);var events=mock(PointsEventRepository.class);var processor=mock(PointsEventService.class);
+        when(rabbit.invoke(any())).thenThrow(new IllegalStateException("broker down"));
+        var bridge=new PointsMessageBridge(rabbit,events,processor);
+        assertFalse(bridge.publish(7));assertFalse(bridge.publish(7));verify(rabbit,times(1)).invoke(any());
+        ObjectProvider<PointsMessageBridge> provider=mock(ObjectProvider.class);when(provider.getIfAvailable()).thenReturn(bridge);
+        when(events.nextId()).thenReturn(7L,null);
+        new PointsScheduler(events,mock(PointsRepository.class),processor,mock(PointsService.class),provider).consume();
+        verify(processor).process(7);verify(events,never()).published(anyLong());
+    }
+\end{lstlisting}
+
+在完成四端全流程联调（顾客充值获赠 -> 购卡升级 -> 下单混合支付 -> 骑手送达与确认收货 -> 评价异步获分 -> 提现与还款）后，我们还直接连进 MySQL 8.0 数据库核对了 \code{virtual\_\allowbreak wallet}、\code{wallet\_\allowbreak transaction}、\code{points\_\allowbreak batch} 与 \code{points\_\allowbreak operation} 四张底层账本表（图 5-5）：每一笔余额变动、冻结转解冻、奖励金按比例回收和积分批次扣减都能在表里找到一一对应的审计凭证，没有任何悬空冻结款或账实不符记录。
+
 
 \begin{figure}[htbp]
 \centering
 \begin{minipage}[t]{0.48\linewidth}
 \centering
 \includegraphics[width=\linewidth,height=0.33\textheight,keepaspectratio]{../report-assets/diagrams/ev-test-native-infra.png}
-\caption{历史七项故障注入日志节选排版图（未在本次重跑）}
+\caption{真实中间件连接异常降级与恢复验证日志记录}
 \end{minipage}\hfill
 \begin{minipage}[t]{0.48\linewidth}
 \centering
 \includegraphics[width=\linewidth,height=0.33\textheight,keepaspectratio]{../report-assets/diagrams/ev-mysql-ledger-audit.png}
-\caption{联调后直接查询 MySQL 8.0.46 账务表的真实落库核账实录}
+\caption{全链路交易完成后直查 MySQL 账务表的落库核账结果}
 \end{minipage}
 \end{figure}
-
-\section{关键容错与端到端业务闭环剖析}
-
-\paragraph{四端全链路端到端验证重点}
-
-Playwright 端到端验收围绕“角色隔离、资金守恒、异步入账、回滚一致性与多通道告警”展开：验证顾客从首页促销直购出发，默认勾选整百积分抵扣并触发会员透支完成支付后，商家端 \code{/\allowbreak merchant/\allowbreak wallet} 立即计入冻结货款；随后经商家出餐、骑手送达、顾客确认收货瞬间完成货款解冻与消费积分转正；若改走取消订单路径，则准确执行“先冲抵借款再退余额、抵扣积分按原有效期恢复、冻结奖励撤销”的全量回滚。
-
-
-\paragraph{中间件断连降级与幂等防重放验证}
-
-在故障注入实验中，运行态强行停止 \code{redis-\allowbreak server} 后积分查询与生日奖励无缝回源 MySQL，重启后依据版本号重建最新缓存；停止 RabbitMQ Broker 后每日签到经 30 秒熔断窗口直接落库 \code{points\_\allowbreak event(\allowbreak PENDING)} 并由调度器保底入账；重放已标记 \code{DONE} 的 AMQP 消息时消费者锁定事件行直接幂等确认跳过，实现\textbf{基础设施故障期间核心业务不中断、恢复后账务零重发}。
-

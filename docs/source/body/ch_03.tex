@@ -1,129 +1,225 @@
-\chapter{系统架构、数据库与接口详细设计}
+\chapter{系统总体设计}
 
-\section{平台总体四层技术架构}
+\section{平台总体四层架构设计}
 
-平台演进版严格遵循前后端分离与横向三层（Controller /\allowbreak  Service /\allowbreak  Repository）协同的工程架构：前端基于 \textbf{Vue 3.2 + Vue Router 4 + Axios} 构建四端响应式界面，除首页外其余路由全部按需懒加载，生产态由 Nginx 同源反代 \code{/\allowbreak api} 与 \code{/\allowbreak ws}；后端基于 \textbf{Java 17 + Spring Boot 3.4.6 + Spring Security (JWT)}，并采取 \emph{MyBatis 与 Spring JDBC 混合持久化策略}——传统列表查询沿用 MyBatis，而高频资金锁表与积分 FIFO 批次更新采用显式 SQL JDBC 精确控制锁序与事务边界。
+演进后的系统整体采用清晰的前后端分离与四层技术架构，自上而下依次为展示交互层、接入与安全控制层、业务与领域服务层、数据存储与中间件层，总体架构如图 3-1 所示。
 
 
 \begin{figure}[htbp]
 \centering
-\begin{minipage}[c]{0.46\linewidth}
-\centering
-\includegraphics[width=\linewidth,height=0.35\textheight,keepaspectratio]{../report-assets/diagrams/diag-architecture.png}
-\caption{饿了吧平台演进总体四层系统架构图}
-\end{minipage}\hfill
-\begin{minipage}[c]{0.51\linewidth}
-\footnotesize
-\setlength{\tabcolsep}{2.5pt}
-\renewcommand{\arraystretch}{1.18}
-\begin{tabular}{L{0.24\linewidth}L{0.70\linewidth}}
-\toprule
-\textbf{架构分层} & \textbf{核心技术栈与关键职责} \\
-\midrule
-表现接入层 & Vue 3.2 + Router 4 + Axios + Nginx；四端 \code{meta.\allowbreak role} 守卫、\code{request\allowbreak Key} 幂等防连击与同源代理 \\
-安全观测层 & Spring Security + JJWT + \code{Api\allowbreak Metrics\allowbreak Filter}；无状态鉴权、方法级权限隔离与全站请求采点 \\
-业务领域层 & Spring Boot 3.4.6 + \code{Order\allowbreak Settlement\allowbreak Service} + \code{Virtual\allowbreak Wallet} + \code{Points*} + \code{Loyalty*} + \code{Monitoring\allowbreak Service} \\
-缓存消息存储层 & My\allowbreak SQL 8 (\allowbreak Inno\allowbreak DB) + Redis (\allowbreak 版本化 Cache-\allowbreak Aside) + Rabbit\allowbreak MQ (\allowbreak Direct/\allowbreak DLQ) + DB Outbox 本地事件兜底 \\
-\bottomrule
-\end{tabular}
-\end{minipage}
+\includegraphics[width=0.92\linewidth,height=0.40\textheight,keepaspectratio]{../report-assets/diagrams/diag-architecture.png}
+\caption{饿了吧平台演进总体四层技术架构图}
 \end{figure}
+
+\textbf{展示交互层}包含两套前端入口：一套是基于 Vue 3 + Vue Router 4 构建的主业务单页应用（服务顾客、商家、骑手、管理员四类角色，容器化部署时由 Nginx 托管并通过 \code{/\allowbreak api/\allowbreak } 反向代理转发至后端），另一套是由后端 JVM 内嵌 \code{Simple\allowbreak Http\allowbreak Server} 在独立端口（默认 \code{8888}）直接输出的零依赖原生监控看板 \code{/\allowbreak apistat}。之所以把监控看板做成独立端口的轻量页面，是因为一旦主业务 Tomcat 线程池繁忙或前端静态服务异常，运维人员依然能直接访问 \code{http:\allowbreak /\allowbreak /\allowbreak 127.0.0.1:\allowbreak 8888/\allowbreak apistat} 查看实时接口吞吐和告警明细。
+
+
+\textbf{接入与安全控制层}由优先级靠前的 \code{Api\allowbreak Metrics\allowbreak Filter}、Spring Security 过滤器链、JWT 令牌解析器以及方法级 \code{@\allowbreak Pre\allowbreak Authorize} 组成。请求进入服务端后，\code{Api\allowbreak Metrics\allowbreak Filter} 先记录起始纳秒时间，待业务链路执行完毕再从 \code{Handler\allowbreak Mapping.\allowbreak BEST\_\allowbreak MATCHING\_\allowbreak PATTERN\_\allowbreak ATTRIBUTE} 取出路由模板（例如把 \code{/\allowbreak api/\allowbreak v1/\allowbreak wallet/\allowbreak business/\allowbreak 10} 归并为 \code{GET /\allowbreak api/\allowbreak v1/\allowbreak wallet/\allowbreak business/\allowbreak \{business\allowbreak Id\}}）写入内存滑动时间桶，既拿到了真实状态码与总耗时，又防止了路径参数导致监控键无限膨胀。
+
+
+\textbf{业务与领域服务层}在保留原有店铺、菜品、购物车、订单、骑手配送和 AI 助手服务的同时，通过 \code{Order\allowbreak Settlement\allowbreak Service} 与新增的 \code{wallet}、\code{points}、\code{loyalty}、\code{evolution}、\code{monitoring} 五大模块衔接。其中虚拟钱包核心规则内聚在充血领域模型 \code{Virtual\allowbreak Wallet} 中，其余模块按标准 \code{Controller -\allowbreak > Service -\allowbreak > Repository} 横向分层。
+
+
+\textbf{数据存储与中间件层}以 MySQL 8.0 作为唯一权威持久化底座，承载原有业务表与本次新增的 19 张演进表；Redis 7.4 负责缓存高频读取的用户积分快照与抵扣比例策略；RabbitMQ 4.1 负责异步投递与消费积分奖励事件；SMTP 邮件服务（本地演示配套 Mailpit）则承接 API 超阈值邮件告警。
+
 
 \section{模块纵向切分与异步交互机制}
 
-\paragraph{集中式积分边界与事务发件箱异步解耦}
+在设计积分与周边系统的职责边界时，我们逐一对比了任务书第 3-(2) 节给出的三种纵向模块划分方案：第一种方案是把积分赚取与消费规则全部上移到独立的营销系统中维护，积分系统退化成纯粹的加减分账本；第二种方案是把规则分散到订单、评价、签到等业务模块各自计算后再调积分接口加分；第三种方案则是把获分渠道规则、消费抵扣规则、批次管理与积分商城统一收拢到积分模块内部，订单等外部系统只负责通知“某笔业务事件已发生”。
 
-对照任务书第 3 部分关于“模块划分方式”的工程对比，如果将积分规则分散到订单、评价、签到等业务模块中维护，极易导致规则重复与数据口径分裂。因此本系统采用\textbf{第三种集中式划分方案}：上游业务系统仅在事务内向积分系统投递标准化事件（\code{source}、\code{event\allowbreak Key}、\code{user\allowbreak Id}、\code{amount}），由积分系统集中掌管规则优先级、有效期计算、批次扣减与过期预警，并通过 \code{points\_\allowbreak event} 发件箱结合 RabbitMQ 实现异步削峰与故障保底。
+
+结合本项目的工程规模权衡下来：如果按第二种方案把规则散到 \code{Order\allowbreak Service\allowbreak Impl}、\code{Review\allowbreak Service\allowbreak Impl}、\code{Merchant\allowbreak Interaction\allowbreak Service\allowbreak Impl} 里，以后每改一次营销口径就得翻好几个老模块，完全违背开闭原则；如果按第一种方案把所有基础规则全抽去外部系统，每次结算抵扣又多出一层跨模块同步耦合。因此我们采用了任务书推荐的\textbf{第三种划分方案为主干、辅以 `loyalty` 扩展包协同}的设计：基础获分规则 \code{points\_\allowbreak rule}、抵扣策略 \code{Points\allowbreak Policy}、可用批次 \code{points\_\allowbreak batch}、冻结表 \code{points\_\allowbreak frozen\_\allowbreak reward} 与积分商城全部收拢在 \code{points} 模块内闭环自治；仅当结算 \code{ORDER} 消费奖励积分需要叠加付费会员等级倍率与限时组合促销倍增器时，由 \code{Points\allowbreak Event\allowbreak Service} 同步调用紧邻的 \code{Marketing\allowbreak Service.\allowbreak order\allowbreak Points(\allowbreak ...)} 完成倍率折算。
+
+
+在模块间交互方式上，主业务模块（订单支付、确认收货、发表评价、点赞收藏、透支还款）与积分发放之间统一采用\textbf{本地事务发件箱（DB Outbox）+ RabbitMQ 异步消息}解耦（整体时序见图 3-2，缓存与队列拓扑分别见图 3-3、图 3-4）。
 
 
 \begin{figure}[htbp]
 \centering
-\includegraphics[width=0.91\linewidth,height=0.40\textheight,keepaspectratio]{../report-assets/diagrams/diag-outbox-sequence.png}
-\caption{DB Outbox + RabbitMQ 异步积分与 Redis Cache-Aside 容错时序图}
+\includegraphics[width=0.92\linewidth,height=0.40\textheight,keepaspectratio]{../report-assets/diagrams/diag-outbox-sequence.png}
+\caption{事务发件箱 + RabbitMQ 异步发分与 Redis 缓存协同时序图}
 \end{figure}
-
-\paragraph{版本化缓存、死信拓扑与无状态鉴权防线}
-
-在中间件高可用交互上，系统围绕\emph{“先提交数据库、再递增缓存版本”}与\emph{“Broker 不可用自动转入 30 秒熔断并由调度器接管”}构建双保险；在安全拦截链上，所有演进接口均先经过 JWT 无状态过滤器解析用户身份，再由 \code{@\allowbreak Pre\allowbreak Authorize} 校验证书角色，并在商家、地址、订单等资源访问点实施严格的数据库归属二次校验。
-
 
 \begin{figure}[htbp]
 \centering
 \begin{minipage}[t]{0.48\linewidth}
 \centering
 \includegraphics[width=\linewidth,height=0.33\textheight,keepaspectratio]{../report-assets/diagrams/diag-redis-cache-aside.png}
-\caption{Redis Cache-Aside 事务后失效与版本化容错降级流程图}
+\caption{版本化 Redis Cache-Aside 读取与事务提交后失效流程}
 \end{minipage}\hfill
 \begin{minipage}[t]{0.48\linewidth}
 \centering
 \includegraphics[width=\linewidth,height=0.33\textheight,keepaspectratio]{../report-assets/diagrams/diag-rabbitmq-outbox-topology.png}
-\caption{RabbitMQ 持久化队列/\allowbreak 死信拓扑与 DB Outbox 防重放图}
+\caption{RabbitMQ 交换机/\allowbreak 死信队列拓扑与 Outbox 降级回退机制}
 \end{minipage}
 \end{figure}
 
-\needspace{11\baselineskip}
-\begin{wrapfigure}{l}{0.52\linewidth}
-\vspace{-6pt}
-\centering
-\includegraphics[width=\linewidth,height=0.32\textheight,keepaspectratio]{../report-assets/diagrams/diag-api-auth-security.png}
-\caption{JWT 无状态鉴权、方法级权限隔离与实体归属校验时序图}
-\vspace{-8pt}
-\end{wrapfigure}
-如 \textbf{图 3-5} 所示，任何携带伪造 \code{user\allowbreak Id} 的请求均无法绕过服务端零信任防线：顾客端全部个人资产、地址兑换与积分流水接口均从 \code{Current\allowbreak User\allowbreak Service} 解析当前 JWT 主体；商家端对 \code{/\allowbreak business/\allowbreak \{business\allowbreak Id\}} 的访问除要求具备 \code{BUSINESS} 角色外，还必须查询 \code{Business\allowbreak Mapper} 验证 \code{business.\allowbreak user\allowbreak Id =\allowbreak =\allowbreak  current\allowbreak User\allowbreak Id}，彻底杜绝跨店越权查询或恶意提现。
+之所以没有在订单事务里直接裸调 \code{rabbit\allowbreak Template.\allowbreak convert\allowbreak And\allowbreak Send}，是为了防备“数据库提交了但网络抖动没发进 MQ”或者“MQ 发出去被瞬间消费时数据库事务还没提交完”这两种经典不一致情况。引入 \code{points\_\allowbreak event} 发件箱表后，订单支付与插入 \code{PENDING} 事件属于同一个本地 MySQL 事务，天然同成同败；随后后台 \code{Points\allowbreak Scheduler} 捞取待发事件，开启 RabbitMQ 时通过 \code{Points\allowbreak Message\allowbreak Bridge} 执行带 3 秒确认超时的持久化投递，并将事件下次扫描时间延后 30 秒防重；若 RabbitMQ 未启用或临时断连，桥接器开启 30 秒熔断冷却窗，直接回退由本地调度线程执行 \code{Points\allowbreak Event\allowbreak Service.\allowbreak process(\allowbreak id)}，兼顾了异步解耦与无中间件环境下的可运行性。
 
-全局异常处理器 \code{Global\allowbreak Exception\allowbreak Handler} 将未授权访问、参数校验异常、领域业务拒绝统一映射为规范化的 \code{Http\allowbreak Result<T>} 错误响应，既避免内部 SQL 堆栈泄露，也为前端提供了稳定可预期的错误边界展示依据。
-\par\medskip
 
-\section{数据库增量演进设计（四大表域与 19 张核心表）}
+\section{数据库增量演进与锁粒度设计}
 
-在保持饿了吧 1.0 原有基础业务表结构完整性的前提下，系统通过 \code{007\_\allowbreak platform\_\allowbreak evolution.\allowbreak sql}（11 张核心表）与 \code{008\_\allowbreak optional\_\allowbreak features.\allowbreak sql}（8 张忠诚度与扩展表）共增量演进 \textbf{19 张数据表}。为防止繁冗的字段字典挤占正文篇幅，全部 19 张表的逐字段数据类型、非空约束与语义说明已系统归档于 \textbf{附录 A}，索引策略与仓储 SQL 访问审查归档于 \textbf{附录 B}，正文仅展示全局 E-R 关系与四大业务表域的协同设计。
+为确保原有演示种子数据和存量数据平滑升级，数据库层严格通过增量迁移脚本演进：\code{007\_\allowbreak platform\_\allowbreak evolution.\allowbreak sql} 创建虚拟钱包、积分核心账务与全局策略共 11 张表；\code{008\_\allowbreak optional\_\allowbreak features.\allowbreak sql} 创建会员档案、透支借款单、冻结奖励积分、临期预警去重、月度抽奖与组合促销共 8 张表。19 张新增表的 E-R 关系如图 3-5 所示，各表主键约束与职责见表 3-1（完整 19 张表字段字典见附录 A）。
 
 
 \begin{figure}[htbp]
 \centering
-\begin{minipage}[c]{0.54\linewidth}
-\centering
-\includegraphics[width=\linewidth,height=0.25\textheight,keepaspectratio]{../report-assets/diagrams/diag-er-schema.png}
-\caption{平台演进新增数据库 19 张核心表 E-R 关系图}
-\end{minipage}\hfill
-\begin{minipage}[c]{0.42\linewidth}
-{\setlength{\fboxsep}{7pt}%
-\fcolorbox{tjublue!45}{lightblue}{%
-\parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}{\raggedright%
-\wuhao\textbf{\color{tjublue}19 张演进表四大域职责划分}\par\smallskip \begin{itemize}[leftmargin=1.4em,itemsep=2pt,topsep=2pt]
-\item \textbf{钱包账务域（3 张）}：\code{virtual\_\allowbreak wallet}、\code{wallet\_\allowbreak transaction}、\code{wallet\_\allowbreak loan}，支撑双钱包方向流水与逐笔透支追踪。
-\item \textbf{积分生命周期域（6 张）}：\code{points\_\allowbreak account}、\code{points\_\allowbreak batch}、\code{points\_\allowbreak operation}、\code{points\_\allowbreak allocation}、\code{points\_\allowbreak frozen\_\allowbreak reward}、\code{points\_\allowbreak expiry\_\allowbreak notice}。
-\item \textbf{会员与营销域（7 张）}：\code{loyalty\_\allowbreak profile}、\code{loyalty\_\allowbreak reward\_\allowbreak claim}、\code{membership\_\allowbreak purchase}、\code{points\_\allowbreak product}、\code{points\_\allowbreak redemption}、\code{points\_\allowbreak lottery\_\allowbreak draw}、\code{points\_\allowbreak promotion}。
-\item \textbf{规则与事件治理域（3 张）}：\code{platform\_\allowbreak policy}、\code{points\_\allowbreak rule}、\code{points\_\allowbreak event}（本地事务发件箱）。
-\end{itemize}
-}}
-}
-\end{minipage}
+\includegraphics[width=0.92\linewidth,height=0.40\textheight,keepaspectratio]{../report-assets/diagrams/diag-er-schema.png}
+\caption{平台演进新增 19 张数据表 E-R 关系图}
 \end{figure}
 
-\section{后端 RESTful API 架构与核心契约设计}
+{
+\footnotesize
+\setlength{\tabcolsep}{2.8pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{longtable}{L{0.13\linewidth}L{0.24\linewidth}L{0.22\linewidth}L{0.35\linewidth}}
+\caption{演进新增 19 张核心数据表结构与职责总览}\\
+\toprule
+\textbf{所属表域} & \textbf{数据表名（迁移脚本）} & \textbf{主键 /\allowbreak  关键唯一约束} & \textbf{核心设计意图与账务职责} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{所属表域} & \textbf{数据表名（迁移脚本）} & \textbf{主键 /\allowbreak  关键唯一约束} & \textbf{核心设计意图与账务职责} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+全局策略域 & \code{platform\_\allowbreak policy} (\allowbreak 007) & PK(\allowbreak \code{policy\_\allowbreak key}) & 以键值 JSON 统一持久化钱包、积分、会员、预警、监控规则与邮件配置 \\
+虚拟钱包域 & \code{virtual\_\allowbreak wallet} (\allowbreak 007) & PK(\allowbreak \code{id}),\allowbreak  UK(\allowbreak \code{owner\_\allowbreak type},\allowbreak \code{owner\_\allowbreak id}) & 聚合顾客/\allowbreak 商家/\allowbreak 平台账户的可用余额、冻结款、奖励金、透支本金与 8 位精度利息 \\
+虚拟钱包域 & \code{wallet\_\allowbreak transaction} (\allowbreak 007) & PK(\allowbreak \code{id}),\allowbreak  UK(\allowbreak \code{business\_\allowbreak key}) & 采用任务书方案一：单流水同时记录 \code{from\_\allowbreak wallet\_\allowbreak id} 与 \code{to\_\allowbreak wallet\_\allowbreak id} 及手续费/\allowbreak 奖励金/\allowbreak 借款 \\
+虚拟钱包域 & \code{wallet\_\allowbreak loan} (\allowbreak 008) & PK(\allowbreak \code{id}),\allowbreak  UK(\allowbreak \code{payment\_\allowbreak key}) & 按笔追踪会员透支借款的原始本金、剩余未还本金、起借日与免息截止日 \\
+积分账务域 & \code{points\_\allowbreak account} (\allowbreak 007) & PK(\allowbreak \code{user\_\allowbreak id}) & 积分账户并发加锁锚点（\code{SELECT ... FOR UPDATE}），串行化同一用户的积分读写 \\
+积分账务域 & \code{points\_\allowbreak batch} (\allowbreak 007) & PK(\allowbreak \code{id}),\allowbreak  IDX(\allowbreak \code{user\_\allowbreak id},\allowbreak \code{expires\_\allowbreak at}) & 按批次记录原始积分、剩余可用积分与到期时间，支撑 FIFO 最早到期优先扣减 \\
+积分账务域 & \code{points\_\allowbreak frozen\_\allowbreak reward} (\allowbreak 008) & PK(\allowbreak \code{id}),\allowbreak  UK(\allowbreak \code{reference\_\allowbreak key}) & 暂存已支付但未确认收货的订单奖励积分，收货后转入 \code{points\_\allowbreak batch}，取消则撤销 \\
+积分账务域 & \code{points\_\allowbreak allocation} (\allowbreak 007) & PK(\allowbreak \code{id}),\allowbreak  IDX(\allowbreak \code{user\_\allowbreak id},\allowbreak \code{reference\_\allowbreak key}) & 精确记录一笔抵扣从哪些 \code{batch\_\allowbreak id} 各扣了多少分，支撑取消订单时按原有效期回退 \\
+积分账务域 & \code{points\_\allowbreak operation} (\allowbreak 007) & PK(\allowbreak \code{id}),\allowbreak  UK(\allowbreak \code{user\_\allowbreak id},\allowbreak \code{op\_\allowbreak type},\allowbreak \code{reference\_\allowbreak key}) & 记录 EARN/\allowbreak SPEND/\allowbreak REFUND/\allowbreak EXPIRE/\allowbreak UNFREEZE/\allowbreak REVOKE 全生命周期审计流水与幂等凭证 \\
+积分账务域 & \code{points\_\allowbreak rule} (\allowbreak 007) & PK(\allowbreak \code{id}) & 维护 ORDER/\allowbreak REVIEW/\allowbreak ACTIVITY 渠道获分比例、固定分、最低金额、有效天数与优先级 \\
+积分账务域 & \code{points\_\allowbreak event} (\allowbreak 007) & PK(\allowbreak \code{id}),\allowbreak  UK(\allowbreak \code{event\_\allowbreak key}) & 本地事务发件箱表，记录异步积分事件状态（PENDING/\allowbreak DONE/\allowbreak FAILED）、重试次数与错误摘要 \\
+积分商城域 & \code{points\_\allowbreak product} /\allowbreak  \code{points\_\allowbreak redemption} (\allowbreak 007) & PK(\allowbreak \code{id}) /\allowbreak  UK(\allowbreak \code{user\_\allowbreak id},\allowbreak \code{request\_\allowbreak key}) & 管理积分商城可兑换商品库存，并在兑换订单中固化商品快照与收货地址文本快照 \\
+会员营销域 & \code{loyalty\_\allowbreak profile} /\allowbreak  \code{membership\_\allowbreak purchase} (\allowbreak 008) & PK(\allowbreak \code{user\_\allowbreak id}) /\allowbreak  PK(\allowbreak \code{user\_\allowbreak id},\allowbreak \code{request\_\allowbreak key}) & 存储用户当前会员等级、绑定生日，以及钱包购卡/\allowbreak 续费的幂等交易记录 \\
+会员营销域 & \code{loyalty\_\allowbreak reward\_\allowbreak claim} /\allowbreak  \code{points\_\allowbreak expiry\_\allowbreak notice} (\allowbreak 008) & 联合主键防重 & 分别保证会员升级礼/\allowbreak 年度生日礼/\allowbreak 行为奖励不重复发放，以及同一临期批次只发一次站内预警 \\
+会员营销域 & \code{points\_\allowbreak lottery\_\allowbreak draw} /\allowbreak  \code{points\_\allowbreak promotion} (\allowbreak 008) & UK(\allowbreak \code{user\_\allowbreak id},\allowbreak \code{request\_\allowbreak key}) /\allowbreak  PK(\allowbreak \code{id}) & 记录会员月度转盘抽奖结果以卡住月度配额，并存储多条件组合积分促销活动配置 \\
+\end{longtable}
+}
 
-\paragraph{统一响应信封、版本前缀与幂等契约}
-
-演进模块主体接口采用 \code{/\allowbreak api/\allowbreak v1/\allowbreak } 版本化前缀与 \code{Http\allowbreak Result<T>} 统一响应信封（包含 \code{success}、\code{code}、\code{message}、\code{data}），并接入 SpringDoc OpenAPI /\allowbreak  Swagger UI 自动生成交互式接口文档。所有资金变动与高频兑换接口均强制要求前端传入 \code{request\allowbreak Key}（8\textasciitilde{}80 位合法字符）：\emph{同一用户同操作同键同参数重放时幂等返回既有结果，同键篡改金额或目标参数则明确拒绝}，从而妥善应对弱网重试与连击问题。
+在建表与索引设计上，我们重点推敲了三处并发与对账细节（关键建表语句见代码 3-1）：第一，\code{wallet\_\allowbreak transaction} 采用任务书推荐的单记录双钱包字段（\code{from\_\allowbreak wallet\_\allowbreak id} + \code{to\_\allowbreak wallet\_\allowbreak id}），搭配 \code{business\_\allowbreak key} 唯一键。订单付款、收货解冻与取消退款都在同一条 \code{ORDER:\allowbreak \{order\allowbreak Id\}} 记录上核对与推进状态，查任意钱包的收支明细只需 \code{WHERE from\_\allowbreak wallet\_\allowbreak id=\allowbreak ? OR to\_\allowbreak wallet\_\allowbreak id=\allowbreak ? ORDER BY id DESC}。第二，为什么在 \code{points\_\allowbreak batch} 之外还要单独建一张只有一列主键的 \code{points\_\allowbreak account(\allowbreak user\_\allowbreak id)}？因为如果一个新用户原本没有任何积分批次，两个并发请求同时进来按 \code{WHERE user\_\allowbreak id=\allowbreak ? FOR UPDATE} 锁 \code{points\_\allowbreak batch}，InnoDB 在空结果集上会退化成间隙锁（Gap Lock），再同时 \code{INSERT} 新批次极易撞上死锁；有了 \code{points\_\allowbreak account} 作为单行父级锁锚点，所有积分操作先锁住该用户的唯一账户行，后面的批次读写自然串行安全。第三，所有外部可重试写表（流水、兑换单、购卡单、抽奖单、发件箱）均在数据库层建立了唯一索引，即便高并发穿透了应用层检查，唯一约束也能兜住最后一道幂等底线。
 
 
-\paragraph{四大控制器职责划分与独立监控接口}
+\needspace{6\baselineskip}
+\begin{lstlisting}[caption={007\_\allowbreak platform\_\allowbreak evolution.\allowbreak sql — 虚拟钱包单流水双账户与积分批次/\allowbreak 溯源核心建表 SQL（节选）}]
+CREATE TABLE IF NOT EXISTS virtual_wallet (
+    id BIGINT PRIMARY KEY AUTO_INCREMENT,
+    owner_type VARCHAR(20) NOT NULL,
+    owner_id BIGINT NOT NULL,
+    balance DECIMAL(18,2) NOT NULL DEFAULT 0,
+    frozen DECIMAL(18,2) NOT NULL DEFAULT 0,
+    bonus DECIMAL(18,2) NOT NULL DEFAULT 0,
+    debt DECIMAL(18,2) NOT NULL DEFAULT 0,
+    interest DECIMAL(18,8) NOT NULL DEFAULT 0,
+    debt_since DATE,
+    interest_date DATE,
+    UNIQUE KEY uk_wallet_owner (owner_type,owner_id)
+);
 
-后端新增入口清晰划分为顾客钱包控制器（\code{Wallet\allowbreak Controller}，含商家店铺资金通道）、积分与商城控制器（\code{Points\allowbreak Controller}）、会员抽奖与促销控制器（\code{Loyalty\allowbreak Controller}）以及双管理后台控制器（\code{Evolution\allowbreak Admin\allowbreak Controller} 与 \code{Loyalty\allowbreak Admin\allowbreak Controller}），并保持与原 \code{Asset\allowbreak Controller}、\code{Order\allowbreak Controller}、\code{Review\allowbreak Controller} 的平滑联动；此外由 JDK \code{Simple\allowbreak Http\allowbreak Server} 在独立端口暴露只读监控看板 \code{/\allowbreak apistat} 与 \code{/\allowbreak apistat/\allowbreak data}。全量 47 个演进端点的速查总表与逐端点源码契约见 \textbf{附录 C}，全部 Java Record 请求/\allowbreak 响应 DTO 定义见 \textbf{附录 D}。
+CREATE TABLE IF NOT EXISTS wallet_transaction (
+    id BIGINT PRIMARY KEY AUTO_INCREMENT,
+    business_key VARCHAR(150) NOT NULL UNIQUE,
+    type VARCHAR(30) NOT NULL,
+    from_wallet_id BIGINT,
+    to_wallet_id BIGINT,
+    amount DECIMAL(18,2) NOT NULL,
+    fee DECIMAL(18,2) NOT NULL DEFAULT 0,
+    bonus DECIMAL(18,2) NOT NULL DEFAULT 0,
+    borrowed DECIMAL(18,2) NOT NULL DEFAULT 0,
+    order_id BIGINT,
+    status VARCHAR(20) NOT NULL,
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    KEY idx_wallet_from (from_wallet_id,id),
+    KEY idx_wallet_to (to_wallet_id,id),
+    KEY idx_wallet_order (order_id,type),
+    FOREIGN KEY (from_wallet_id) REFERENCES virtual_wallet(id),
+    FOREIGN KEY (to_wallet_id) REFERENCES virtual_wallet(id)
+);
 
+CREATE TABLE IF NOT EXISTS points_account (
+    user_id BIGINT PRIMARY KEY,
+    FOREIGN KEY (user_id) REFERENCES users(id)
+);
+
+CREATE TABLE IF NOT EXISTS points_batch (
+    id BIGINT PRIMARY KEY AUTO_INCREMENT,
+    user_id BIGINT NOT NULL,
+    original_points INT NOT NULL,
+    remaining INT NOT NULL,
+    expires_at TIMESTAMP NOT NULL,
+    source VARCHAR(30) NOT NULL,
+    reference_key VARCHAR(150) NOT NULL UNIQUE,
+    KEY idx_points_expiry (user_id,expires_at,id),
+    FOREIGN KEY (user_id) REFERENCES points_account(user_id)
+);
+
+CREATE TABLE IF NOT EXISTS points_operation (
+    id BIGINT PRIMARY KEY AUTO_INCREMENT,
+    user_id BIGINT NOT NULL,
+    kind VARCHAR(30) NOT NULL,
+    reference_key VARCHAR(150) NOT NULL,
+    points_delta INT NOT NULL,
+    description VARCHAR(200) NOT NULL,
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE KEY uk_points_operation (user_id,kind,reference_key),
+    KEY idx_points_history (user_id,id)
+\end{lstlisting}
+
+\section{后端 RESTful 接口契约与鉴权设计}
+
+演进模块新增的后端接口按职责收敛在五个控制器共 47 个 Spring MVC 端点中，另加独立 \code{Simple\allowbreak Http\allowbreak Server} 提供的 2 个监控只读端点（分组概览见表 3-2，逐端点清单见附录 B）。所有接口返回统一的 \code{Http\allowbreak Result<T>} 结构；当参数校验不合法时返回 HTTP \code{400}，未携带合法令牌返回 \code{401}，跨角色访问或商家尝试操作他人店铺钱包返回 \code{403}，余额不足、超抵扣上限或同一 \code{request\allowbreak Key} 金额冲突等业务规则拦截统一由 \code{APIException} 映射为 \code{409 Conflict} 并附带中文说明。
+
+
+{
+\footnotesize
+\setlength{\tabcolsep}{2.8pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{longtable}{L{0.21\linewidth}L{0.24\linewidth}L{0.17\linewidth}L{0.32\linewidth}}
+\caption{演进模块控制器分组、权限边界与契约范围}\\
+\toprule
+\textbf{控制器类名} & \textbf{基础路径前缀} & \textbf{角色权限约束} & \textbf{包含端点数与核心契约范围} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{控制器类名} & \textbf{基础路径前缀} & \textbf{角色权限约束} & \textbf{包含端点数与核心契约范围} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\code{Wallet\allowbreak Controller} & \code{/\allowbreak api/\allowbreak v1/\allowbreak wallet} & \code{USER} /\allowbreak  \code{BUSINESS}（含店主归属核验） & 9 个：顾客钱包快照、流水、借款单、充值、提现、还款；商家店铺钱包快照、流水、提现 \\
+\code{Points\allowbreak Controller} & \code{/\allowbreak api/\allowbreak v1/\allowbreak points} & \code{USER} & 7 个：积分快照（含可用/\allowbreak 冻结/\allowbreak 临期批次）、分类筛选流水、启用规则、每日签到、商城商品、兑换提交与兑换记录 \\
+\code{Loyalty\allowbreak Controller} & \code{/\allowbreak api/\allowbreak v1/\allowbreak loyalty} & \code{USER} & 8 个：会员状态、钱包购卡/\allowbreak 续费、首次生日绑定、年度生日领分、月度抽奖、中奖记录、进行中促销与关联菜品 \\
+\code{Evolution\allowbreak Admin\allowbreak Controller} & \code{/\allowbreak api/\allowbreak v1/\allowbreak admin/\allowbreak evolution} & \code{ADMIN} & 15 个：钱包与积分全局策略读写、获分规则 CRUD、商城商品 CRUD、Outbox 事件查看与手动重试、监控看板与规则保存 \\
+\code{Loyalty\allowbreak Admin\allowbreak Controller} & \code{/\allowbreak api/\allowbreak v1/\allowbreak admin/\allowbreak evolution/\allowbreak optional} & \code{ADMIN} & 8 个：四级会员权益与奖池配置、积分临期预警配置、SMTP 告警邮件策略配置、多条件组合促销活动 CRUD \\
+\code{Simple\allowbreak Http\allowbreak Server} & \code{/\allowbreak apistat}（独立端口 \code{8888}） & 默认绑定 \code{127.0.0.1} 本机回环只读 & 2 个：\code{GET /\allowbreak apistat} 返回可视化监控页面 HTML，\code{GET /\allowbreak apistat/\allowbreak data} 返回全路由滑窗指标与告警 JSON \\
+\end{longtable}
+}
+
+安全链路与在线接口文档实景如图 3-6 至图 3-10 所示：服务端一律通过 \code{Current\allowbreak User\allowbreak Service.\allowbreak require\allowbreak User\allowbreak Id(\allowbreak )} 从安全上下文解析当前用户 ID，绝不采信前端传入的用户标识；所有写接口强制校验 \code{[A-\allowbreak Za-\allowbreak z0-\allowbreak 9\_\allowbreak -\allowbreak ]\{8,\allowbreak 80\}} 格式的 \code{request\allowbreak Key}，确保弱网环境下前端重发请求不会造成二次扣款或双倍发奖。
+
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.91\linewidth,height=0.40\textheight,keepaspectratio]{../report-assets/diagrams/diag-api-auth-security.png}
+\caption{JWT 无状态鉴权、角色隔离与商家实体归属校验流程}
+\end{figure}
 
 \begin{figure}[htbp]
 \centering
 \begin{minipage}[t]{0.48\linewidth}
 \centering
 \includegraphics[width=\linewidth,height=0.33\textheight,keepaspectratio]{../report-assets/screens/ui-swagger-evolution.png}
-\caption{后端 Swagger UI (/\allowbreak swagger-ui) 演进模块接口总览实景}
+\caption{Swagger UI 演进控制器分组总览}
 \end{minipage}\hfill
 \begin{minipage}[t]{0.48\linewidth}
 \centering
 \includegraphics[width=\linewidth,height=0.33\textheight,keepaspectratio]{../report-assets/screens/ui-swagger-wallet-detail.png}
-\caption{Swagger UI：虚拟钱包控制器 (WalletController) 接口契约实景}
+\caption{虚拟钱包控制器接口契约详情}
 \end{minipage}
 \end{figure}
 
@@ -132,43 +228,52 @@
 \begin{minipage}[t]{0.48\linewidth}
 \centering
 \includegraphics[width=\linewidth,height=0.33\textheight,keepaspectratio]{../report-assets/screens/ui-swagger-points-detail.png}
-\caption{Swagger UI：积分控制器 (PointsController) 接口契约实景}
+\caption{积分与商城控制器接口契约详情}
 \end{minipage}\hfill
 \begin{minipage}[t]{0.48\linewidth}
 \centering
 \includegraphics[width=\linewidth,height=0.33\textheight,keepaspectratio]{../report-assets/screens/ui-swagger-admin-detail.png}
-\caption{Swagger UI：运营管理控制器 (EvolutionAdminController) 接口契约实景}
+\caption{运营管理后台控制器接口契约详情}
 \end{minipage}
 \end{figure}
 
-\subsection*{请求/\allowbreak 响应契约示例：钱包快照、充值与提现异常响应（结构以附录 C 的真实 record 为准）}
-
-接口成功码为 OK，成功 message 为 null；无细分代码的 APIException 返回 HTTP 409 与 WITHOUT\_ERROR\_CODE。请求金额使用十进制元，请求键为 8—80 位字母、数字、下划线或短横线。示意请求：POST /\allowbreak api/\allowbreak v1/\allowbreak wallet/\allowbreak recharge，JSON 为 \{"amount":1000.00,"requestKey":"report\_example\_001"\}；商城请求为 \{"productId":1,"addressId":1,"requestKey":"report\_example\_002"\}。这是请求构造说明，没有在生成报告时执行转账。
-
-
 \section{前端四端交互与路由隔离设计}
 
-前端基于 Vue Router 4 构建覆盖顾客、商家、骑手、管理四端的单页应用体系，通过路由元信息 \code{meta.\allowbreak role} 与前置导航守卫严格隔离各端入口，彻底消除基线版本中跨端混跳与未授权暴露风险。前端零散请求统一收口至标准演进 API 模块与 \code{request\allowbreak Key} 生成器，完整九大核心演进路由映射矩阵见 \textbf{附录 F.2}。
+前端在原有四端视图基础上，新增并改造了 8 个核心演进视图与组件（路由与职责见表 3-3）。其中 \code{/\allowbreak wallet} 视图通过路由查询参数区分顾客个人钱包与商家店铺钱包两种工作模式，共享同一套流水表格与提现预估组件；结算页 \code{Payment.\allowbreak vue} /\allowbreak  \code{Checkout\allowbreak Page.\allowbreak vue} 则与钱包快照、会员剩余透支额度及积分策略实时联动，自动按整百步长填入当前订单允许抵扣的最高积分。
+
+
+\begin{table}[htbp]
+\centering
+\caption{前端四端新增与重构演进视图路由对照表}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{L{0.25\linewidth}L{0.28\linewidth}L{0.41\linewidth}}
+\toprule
+\textbf{所属角色端} & \textbf{路由路径与视图组件} & \textbf{核心交互职责与状态保护机制} \\
+\midrule
+顾客端（\code{USER}） & \code{/\allowbreak assets}（\code{Assets.\allowbreak vue}）\newline \code{/\allowbreak wallet}（\code{Wallet.\allowbreak vue}） & 汇总展示钱包余额、可用积分、优惠券与会员到期日；支持模拟充值返利、提现手续费与回收奖励实时预估、透支借单筛选与还款 \\
+顾客端（\code{USER}） & \code{/\allowbreak points}（\code{Points.\allowbreak vue}）\newline \code{/\allowbreak payment}（\code{Payment.\allowbreak vue}） & 展示可用/\allowbreak 冻结/\allowbreak 临期积分批次、按类型与渠道筛选流水、每日签到与积分商城选址兑换；订单结算默认最大整百积分抵扣并支持切纯现金 \\
+顾客端（\code{USER}） & \code{/\allowbreak membership}（\code{Membership.\allowbreak vue}）\newline \code{/\allowbreak promotions}（\code{Promotions.\allowbreak vue}） & 四级会员在线购卡续费、月度转盘抽奖与中奖记录、个人生日绑定领分；首页促销横幅跳转活动专区直购指定商品 \\
+商家端（\code{BUSINESS}） & \code{/\allowbreak wallet?business\allowbreak Id=\allowbreak ...}（\code{Wallet.\allowbreak vue}） & 由店铺详情页进入，区分展示待顾客确认收货的担保冻结货款与可提现营业余额，支持店主发起经营款提现 \\
+管理端（\code{ADMIN}） & \code{/\allowbreak admin/\allowbreak evolution}（\code{Admin\allowbreak Evolution.\allowbreak vue}）\newline \code{/\allowbreak admin/\allowbreak loyalty}（\code{Admin\allowbreak Loyalty.\allowbreak vue}） & 双页多标签运营工作台：在线热更新钱包/\allowbreak 积分策略、获分规则、商城库存、告警规则与邮件收件人、会员权益奖池、组合促销与失败事件重试 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+在会话与路由保护上（图 3-11、图 3-12），\code{frontend/\allowbreak src/\allowbreak router/\allowbreak auth\allowbreak Guard.\allowbreak js} 严格按每个路由声明的 \code{meta.\allowbreak role} 校验本地会话角色：未登录或角色不符一律拦截重定向至对应端的登录视图，且退出登录时仅清理认证令牌而不破坏用户的深浅色主题偏好。
 
 
 \begin{figure}[htbp]
 \centering
-\begin{minipage}[c]{0.42\linewidth}
-{\setlength{\fboxsep}{7pt}%
-\fcolorbox{tjublue!45}{lightblue}{%
-\parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}{\raggedright%
-\wuhao\textbf{\color{tjublue}前端工程化改造四大要点}\par\smallskip \begin{itemize}[leftmargin=1.4em,itemsep=2pt,topsep=2pt]
-\item \textbf{强角色守卫}：\code{meta.\allowbreak role} 与登录态角色不匹配时自动拦截并重定向至所属门户。
-\item \textbf{零信任用户身份}：移除普通用户端主动传递 \code{user\allowbreak Id} 的旧写法，完全依赖服务端 JWT 解析。
-\item \textbf{前端公式同步}：结算积分整步长上限与提现奖励回收预览公式与后端领域层严格一致。
-\item \textbf{多主题变量治理}：全量页面统一使用主题 CSS 变量，支持三套皮肤无硬编码色值切换。
-\end{itemize}
-}}
-}
-\end{minipage}\hfill
-\begin{minipage}[c]{0.54\linewidth}
+\begin{minipage}[t]{0.48\linewidth}
 \centering
-\includegraphics[width=\linewidth,height=0.25\textheight,keepaspectratio]{../report-assets/diagrams/diag-frontend-role-guards.png}
-\caption{前端四端路由权限隔离守卫与统一演进 API 服务封装架构}
+\includegraphics[width=\linewidth,height=0.33\textheight,keepaspectratio]{../report-assets/diagrams/diag-frontend-role-guards.png}
+\caption{前端四端路由权限守卫与演进 API 封装结构}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.48\linewidth}
+\centering
+\includegraphics[width=\linewidth,height=0.33\textheight,keepaspectratio]{../report-assets/screens/ui-login-page.png}
+\caption{支持四角色身份选择与服务端权限核验的统一登录页}
 \end{minipage}
 \end{figure}

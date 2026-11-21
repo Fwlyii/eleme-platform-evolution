@@ -25,7 +25,7 @@ function runDeployment(origin, curlStatus = 0) {
     for (const [name, body] of Object.entries(stubs)) {
       fs.writeFileSync(path.join(root, 'bin', name), body, { mode: 0o700 });
     }
-    const result = spawnSync('zsh', [path.join(root, 'scripts/deploy-cloudflare-pages.sh'), 'qa'], {
+    const result = spawnSync('bash', [path.join(root, 'scripts/deploy-cloudflare-pages.sh'), 'qa'], {
       cwd: root, encoding: 'utf8',
       env: { ...process.env, PATH: path.join(root, 'bin') + path.delimiter + process.env.PATH,
         PAGES_PROJECT: 'test-project', PUBLIC_DEMO_URL: '', BACKEND_ORIGIN: origin,
@@ -37,6 +37,7 @@ function runDeployment(origin, curlStatus = 0) {
 
 test('cloud deployment checks its backend and never starts local Docker', () => {
   const result = runDeployment('https://backend.example.test');
+  assert.equal(result.error, undefined);
   assert.equal(result.status, 0, result.stderr);
   assert.match(result.commands, /backend\.example\.test\/api\/businesses\/search/);
   assert.match(result.commands, /npm --prefix frontend run build/);
@@ -46,6 +47,8 @@ test('cloud deployment checks its backend and never starts local Docker', () => 
 
 test('unreachable cloud backend stops deployment without local fallback', () => {
   const result = runDeployment('https://backend.example.test', 22);
+  assert.equal(result.error, undefined);
+  assert.notEqual(result.status, null);
   assert.notEqual(result.status, 0);
   assert.doesNotMatch(result.commands, /npm|docker/);
 });
@@ -54,6 +57,8 @@ test('cloud backend rejects non-HTTPS URLs and injection characters', () => {
   for (const origin of ['http://backend.example.test', 'https://backend.example.test/path',
     'https://backend.example.test/','https://backend.example.test|bad']) {
     const result = runDeployment(origin);
+    assert.equal(result.error, undefined);
+    assert.notEqual(result.status, null);
     assert.notEqual(result.status, 0);
     assert.equal(result.commands, '');
   }

@@ -1,9 +1,9 @@
 <?xml version='1.0' encoding='utf-8'?>
-<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="elm_bk.service.RiderAuditCompatibilityTest" time="0.39" tests="6" errors="0" skipped="0" failures="0">
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="elm_bk.service.RiderAuditCompatibilityTest" time="0.282" tests="6" errors="0" skipped="0" failures="0">
   <testcase name="missingConfigurationDoesNotSendSuccessNotification" classname="elm_bk.service.RiderAuditCompatibilityTest" time="0.002" />
   <testcase name="invalidInputFailsBeforeDatabaseAccess" classname="elm_bk.service.RiderAuditCompatibilityTest" time="0.001" />
-  <testcase name="alreadyReviewedApplicationCannotGrantAgain" classname="elm_bk.service.RiderAuditCompatibilityTest" time="0.002" />
-  <testcase name="rejectionNeedsReasonAndDoesNotGrantRole" classname="elm_bk.service.RiderAuditCompatibilityTest" time="0.002" />
+  <testcase name="alreadyReviewedApplicationCannotGrantAgain" classname="elm_bk.service.RiderAuditCompatibilityTest" time="0.001" />
+  <testcase name="rejectionNeedsReasonAndDoesNotGrantRole" classname="elm_bk.service.RiderAuditCompatibilityTest" time="0.001" />
   <testcase name="approvalGrantsRiderAndPersistsNotification" classname="elm_bk.service.RiderAuditCompatibilityTest" time="0.001" />
   <testcase name="concurrentAuditLoserCannotGrantOrNotify" classname="elm_bk.service.RiderAuditCompatibilityTest" time="0.001" />
 </testsuite>

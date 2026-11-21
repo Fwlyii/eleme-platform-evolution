@@ -1,61 +1,36 @@
-# 总报告与核验记录
+# 实验报告说明与编译指引
 
-本次交付是一份《软件工程中级实践》平台演进总报告，提供两种文件格式：
+本目录存放《软件工程中级实践》第十组平台演进实验报告的定稿产物与生成源码：
 
-- [Word 可编辑稿](软件工程中级实践-饿了吧平台演进实验报告.docx)
-- [PDF 固定排版稿](软件工程中级实践-饿了吧平台演进实验报告.pdf)
+- [实验报告 PDF 定稿](软件工程中级实践-饿了吧平台演进实验报告.pdf)（天津大学课程实验报告 LaTeX 模板编译，共 96 页）
+- [实验报告 Word 可编辑稿](软件工程中级实践-饿了吧平台演进实验报告.docx)（含原生标题样式与一级大纲目录域）
 
-两种格式采用同一内容模型生成，排版和页数可以不同，不代表两份专题报告。
+## 报告结构与篇幅分布
 
-2026 年 11 月 19 日润色重构与排版审计后的同口径对比如下：
+报告紧扣《26271-软件工程中级实践-任务书》的四项演进要求展开，目录仅保留章与附录一级标题（单页目录），重点充实正文设计与实现剖析，精简备查附录：
 
-| 指标 | 两份参考合计 | 当前总报告 |
-| --- | ---: | ---: |
-| DOCX 段落与表格字符（含英文、数字、代码） | 87,763 | 192,534 |
-| XML 文本中的纯汉字 | 39,763 | 39,946 |
-| 插图出现次数 | 80 | 86 |
-| 不同嵌入图片（当前按 SHA256 去重） | 80 | 84 |
-| LaTeX 编译 PDF 总页数 / 短孤行 / <40% 低填充页 | — | 183 页 / 0 处 / 0 页 |
+- **封面与目录（2 页）**：标明课程名称、第十组成员学号姓名与 GitHub 账号，单页呈现七章正文与四个附录的大纲导航。
+- **正文部分（第 1–7 章，共 72 页，占比约 77%）**
+  - **第 1 章 引言与需求分析**：项目演进背景、小组成员与仓库分工（`https://github.com/Fwlyii/eleme-platform-evolution.git`）、核心账务与监控术语界定、四大演进模块需求分析及角色用例规约。
+  - **第 2 章 代码重构、设计原则与设计模式**：1.0 基线代码痛点诊断、纵向分包与唯一结算门面重构、SOLID / 合成复用 / 最少知识原则落地、横向三层与 `VO / Domain / Entity` 边界设计、六种核心设计模式取舍与静态架构检查。
+  - **第 3 章 系统总体设计**：四层技术架构、积分模块纵向切分选型与 Outbox + RabbitMQ 异步交互机制、19 张增量表结构与行锁防死锁设计、RESTful 接口鉴权与前端四端路由隔离。
+  - **第 4 章 核心模块详细实现**：虚拟钱包 DDD 充血模型与六步资金对账推演、积分批次 FIFO 扣减与原效期退款推演、积分商城并发防超卖与地址快照、四级会员抽奖与多条件组合促销、版本化 Redis 缓存与 RabbitMQ 断连熔断、API 60 秒已完成自然秒滑窗监控与独立 `SimpleHttpServer`（`/apistat`）看板、四端协同与后台运营配置中心。
+  - **第 5 章 系统测试与验证**：后端 398 项单元与多线程并发集成测试、前端 243 项单元测试与构建验证、工程与云部署脚本测试、真实中间件降级容错与 MySQL 底层核账。
+  - **第 6 章 系统部署与运行说明**：Docker Compose 七容器编排与 `migrate` 增量迁移依赖链、核心环境变量与降级策略、存量数据库平滑升级命令及四端验收走查路径。
+  - **第 7 章 问题排查、实践反思与总结**：开发联调与测试审查中定位修复的 6 个典型工程问题（含高返利提现防套利、支付积分冻结防刷、事务后缓存失效、监控滑窗边界、`SchedulingConfig` 调度开关隔离与 `bash` 跨平台部署脚本修复）、充血模型工程体会、总结展望与致谢。
+- **附录部分（附录 A–D，共 22 页，占比约 23%）**
+  - **附录 A 增量数据库表结构字典**：`007` 与 `008` 迁移新增 19 张数据表字段定义汇总。
+  - **附录 B 核心接口明细**：47 个 Spring MVC 演进接口与 2 个 `/apistat` 监控端点清单。
+  - **附录 C 中间件命名与策略配置约定**：Redis 缓存键、RabbitMQ 队列拓扑与 `platform_policy` 策略键说明。
+  - **附录 D 关键源码补录**：`VirtualWallet`、`RequestKeys`、`AlertCondition` / `AlertChannel` 与 `MonitoringConfiguration` 完整源码参考。
 
-PDF 采用复用上游 `lightweight-takeout-platform` 仓库的天津大学实验报告 LaTeX 模板（源码位于 `docs/source/`），由 Tectonic / XeLaTeX 编译生成。正文与附录采用“图文旁插（`wrapfig`）、多图并排（`fig_pair` / `fig_trio`）、图文并排卡片、图表并排”及 `\paragraph` 结构化小标题编排，并将原正文内偏查阅功能的巨型字段表、API 明细表、测试明细表与环境配置矩阵系统迁往附录 A–G。
+## 核验与重新生成
 
-## 内容和证据
+相关图表资源与自动化核验清单保存在 `docs/report-assets/` 下（含 [verification.json](report-assets/verification.json)、[inventory.json](report-assets/inventory.json)、[toc-pages.json](report-assets/toc-pages.json) 与 [layout-contact-sheet.jpg](report-assets/layout-contact-sheet.jpg)）。
 
-总报告包含八章正文与七个附录（附录 A–G）：
-- **正文（第 1–8 章）**：聚焦需求分析、代码重构与设计原则、总体架构与模块协同、钱包/积分/会员营销/监控告警核心实现、四层测试验证、部署运维、问题排查总结以及业务算例与一致性边界。
-- **附录（附录 A–G）**：分类归档 19 张增量数据表完整字段字典（附录 A）、数据一致性与仓储 SQL 审查（附录 B）、47 个演进 RESTful API 总览与逐端点契约（附录 C）、Java Record DTO 全集（附录 D）、全层次测试矩阵与 58 个真实 `@Test` 方法及原始断言（附录 E）、需求追踪与前端路由及运维配置字典（附录 F），以及运行证据与历史验收边界（附录 G）。
-
-2026 年 11 月 17 日复测证据：后端 398 项中 394 项通过、4 项原生基础设施测试按条件跳过，零失败、零错误；前端 243 项通过。历史浏览器十一项验收与七项故障注入来自 2026 年 11 月 16 日保存的 PASS 日志。历史会话记载的 79 项原生服务规模单独注明，静默服务日志未保留完整 Surefire 汇总，不把它写成本次重新执行的结果。
-
-图片包括运行界面截图、架构/UML 设计示意和既有日志的排版图。图题区分三者，日志排版图不冒充终端截图；未展示兑换成功凭证或预警参数的图片也不作为这些动作成功的证明。当前积分到期提醒仅实现站内信，SMTP 邮件属于 API 告警通道。
-
-## 可复核数据
-
-- [完整核验 JSON](report-assets/verification.json)：字符数、纯汉字数、图片去重数、PDF 逐页审查、短孤行与填充率检查项。
-- [端点、测试、图片索引](report-assets/inventory.json)：图片种类、图题、源文件和 SHA256。
-- [源码 SHA256](report-assets/source-sha256.json)：数据库迁移与演进模块源码版本指纹。
-- [后端实际测试摘要](report-assets/evidence/backend-summary.txt)、[前端实际测试摘要](report-assets/evidence/frontend-summary.txt)、[去除环境属性的 JUnit XML](report-assets/evidence/junit)。
-- [历史浏览器记录](report-assets/evidence/browser-historical.log)、[历史故障记录](report-assets/evidence/faults-historical.log)。
-- [PDF 目录页码](report-assets/toc-pages.json)、[分页抽检缩略图](report-assets/layout-contact-sheet.jpg)。
-
-比较口径保持一致：总字符数为 DOCX 正文段落加表格单元格字符，包含中文、英文、数字和代码，不能称为同等数量的汉字。另给出 XML 去重文本字符与纯汉字数，避免表格布局或源代码长度掩盖中文说明篇幅。图片同时统计插入次数与嵌入图像 SHA256 去重数。
-
-Word 使用原生 Heading 1/2/3 与 TOC 目录域。首次打开、改正文或改封面后，在 Word 中更新全部域或右击目录更新，以计算 Word 自身的页码。PDF 版的封面、罗马数字目录与章节交叉引用由 LaTeX（`docs/source/tjumain.tex`）在多轮编译中自动排版生成。
-
-## 再生成
-
-图片、内容、LaTeX 模板（`docs/source/`）、图表渲染器和经过整理的运行证据均已保存到仓库，不依赖临时聊天中的图片数据。请先准备 Python 3.10 或以上以及 Tectonic（或 XeLaTeX）。示例 Python 依赖安装到临时目录，避免混入项目依赖：
+如需从源码重新生成 Word 与 LaTeX PDF 报告并执行排版与源码一致性核验，可在仓库根目录运行：
 
 ```bash
-python3 -m venv /tmp/eleme-report-venv
-/tmp/eleme-report-venv/bin/pip install -r scripts/report/requirements.txt
-export REPORT_TECTONIC=/home/wenli/.local/share/course-report-tools/tectonic/tectonic
-/tmp/eleme-report-venv/bin/python scripts/report/finalize_report.py
-/tmp/eleme-report-venv/bin/python scripts/report/verify_report.py
+python3 scripts/report/finalize_report.py
+python3 scripts/report/verify_report.py
 ```
-
-也可在 `docs/source/` 目录直接运行 `tectonic -C tjumain.tex` 或 `xelatex tjumain.tex` 编译 PDF。现有图片无需重新渲染；修改图文后，可分别运行 `scripts/report/render_diagrams.mjs`、`render_extra_diagrams.mjs`、`render_batch3.mjs` 和 `render_evidence.mjs`（需 Node.js 与 Playwright/Chrome），再生成文档。所有这些命令只生成本地报告，不调用业务写接口或发送邮件。
-
-## 成员信息与提交说明
-
-封面与第 1.1 节的学校、学院、专业、年级、组别、成员姓名、学号及 Git 标识已依据上游仓库 `https://github.com/Fwlyii/lightweight-takeout-platform.git`（`docs/final.pdf` 与 Git 提交记录）补全；在 Word 中编辑正文或封面后请右击目录更新全部域。

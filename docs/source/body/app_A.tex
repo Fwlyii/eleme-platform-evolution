@@ -2,600 +2,532 @@
 \ctexset{chapter/name={附录\space,},chapter/number=\Alph{chapter}}
 \renewcommand{\prechaptername}{附录~}
 \renewcommand{\postchaptername}{}
-\chapter{数据库增量演进表结构完整字段字典（19 张表）}
+\chapter{增量数据库表结构字典}
 
-本附录完整收录平台演进阶段新增的全部 19 张数据表结构，涵盖 \code{007\_\allowbreak platform\_\allowbreak evolution.\allowbreak sql}（11 张必做核心表）与 \code{008\_\allowbreak optional\_\allowbreak features.\allowbreak sql}（8 张忠诚度与扩展特征表）。为避免正文章节被大量查阅型字段表挤占版面，第 3.3 节聚焦于四大域的建模思想与 E-R 协同关系，逐表字段类型、非空约束、默认值及业务语义均整理于此以供开发核对与评审查阅。
-
-
-\section{新增 19 张核心数据表结构总览}
-
-{
-\small
-\setlength{\tabcolsep}{2.8pt}
-\renewcommand{\arraystretch}{1.22}
-\begin{longtable}{L{0.22\linewidth}L{0.25\linewidth}L{0.09\linewidth}L{0.36\linewidth}}
-\toprule
-\textbf{所属迁移脚本} & \textbf{数据表名} & \textbf{字段数} & \textbf{核心主键 /\allowbreak  唯一约束} \\
-\midrule
-\endfirsthead
-\toprule
-\textbf{所属迁移脚本} & \textbf{数据表名} & \textbf{字段数} & \textbf{核心主键 /\allowbreak  唯一约束} \\
-\midrule
-\endhead
-\bottomrule
-\endfoot
-007\_\allowbreak platform\_\allowbreak evolution.\allowbreak sql & platform\_\allowbreak policy & 2 & policy\_\allowbreak key (\allowbreak PK) \\
-007\_\allowbreak platform\_\allowbreak evolution.\allowbreak sql & virtual\_\allowbreak wallet & 10 & UNIQUE KEY uk\_\allowbreak wallet\_\allowbreak owner (\allowbreak owner\_\allowbreak type,\allowbreak owner\_\allowbreak id) \\
-007\_\allowbreak platform\_\allowbreak evolution.\allowbreak sql & wallet\_\allowbreak transaction & 12 & business\_\allowbreak key (\allowbreak UNIQUE) \\
-007\_\allowbreak platform\_\allowbreak evolution.\allowbreak sql & points\_\allowbreak account & 1 & id (\allowbreak PK) \\
-007\_\allowbreak platform\_\allowbreak evolution.\allowbreak sql & points\_\allowbreak batch & 7 & reference\_\allowbreak key (\allowbreak UNIQUE) \\
-007\_\allowbreak platform\_\allowbreak evolution.\allowbreak sql & points\_\allowbreak operation & 7 & UNIQUE KEY uk\_\allowbreak points\_\allowbreak operation (\allowbreak user\_\allowbreak id,\allowbreak kind,\allowbreak reference\_\allowbreak key) \\
-007\_\allowbreak platform\_\allowbreak evolution.\allowbreak sql & points\_\allowbreak allocation & 4 & PRIMARY KEY (\allowbreak user\_\allowbreak id,\allowbreak reference\_\allowbreak key,\allowbreak batch\_\allowbreak id) \\
-007\_\allowbreak platform\_\allowbreak evolution.\allowbreak sql & points\_\allowbreak rule & 11 & id (\allowbreak PK) \\
-007\_\allowbreak platform\_\allowbreak evolution.\allowbreak sql & points\_\allowbreak event & 10 & event\_\allowbreak key (\allowbreak UNIQUE) \\
-007\_\allowbreak platform\_\allowbreak evolution.\allowbreak sql & points\_\allowbreak product & 5 & id (\allowbreak PK) \\
-007\_\allowbreak platform\_\allowbreak evolution.\allowbreak sql & points\_\allowbreak redemption & 9 & UNIQUE KEY uk\_\allowbreak redemption\_\allowbreak request (\allowbreak user\_\allowbreak id,\allowbreak request\_\allowbreak key) \\
-008\_\allowbreak optional\_\allowbreak features.\allowbreak sql & loyalty\_\allowbreak profile & 3 & id (\allowbreak PK) \\
-008\_\allowbreak optional\_\allowbreak features.\allowbreak sql & loyalty\_\allowbreak reward\_\allowbreak claim & 3 & PRIMARY KEY(\allowbreak user\_\allowbreak id,\allowbreak source,\allowbreak reference\_\allowbreak key) \\
-008\_\allowbreak optional\_\allowbreak features.\allowbreak sql & membership\_\allowbreak purchase & 5 & PRIMARY KEY(\allowbreak user\_\allowbreak id,\allowbreak request\_\allowbreak key) \\
-008\_\allowbreak optional\_\allowbreak features.\allowbreak sql & points\_\allowbreak frozen\_\allowbreak reward & 6 & id (\allowbreak PK)；reference\_\allowbreak key (\allowbreak UNIQUE) \\
-008\_\allowbreak optional\_\allowbreak features.\allowbreak sql & points\_\allowbreak expiry\_\allowbreak notice & 2 & PRIMARY KEY(\allowbreak user\_\allowbreak id,\allowbreak batch\_\allowbreak id) \\
-008\_\allowbreak optional\_\allowbreak features.\allowbreak sql & wallet\_\allowbreak loan & 9 & payment\_\allowbreak key (\allowbreak UNIQUE) \\
-008\_\allowbreak optional\_\allowbreak features.\allowbreak sql & points\_\allowbreak lottery\_\allowbreak draw & 8 & UNIQUE KEY uk\_\allowbreak lottery\_\allowbreak request(\allowbreak user\_\allowbreak id,\allowbreak request\_\allowbreak key) \\
-008\_\allowbreak optional\_\allowbreak features.\allowbreak sql & points\_\allowbreak promotion & 12 & id (\allowbreak PK) \\
-\end{longtable}
-}
-
-以下按迁移脚本与业务域顺序逐表列出全部 19 张新增表的字段定义及索引约束：
+这里汇总第 3.3 节所述 \code{007\_\allowbreak platform\_\allowbreak evolution.\allowbreak sql} 与 \code{008\_\allowbreak optional\_\allowbreak features.\allowbreak sql} 两个增量迁移脚本创建的全部 19 张数据表字段定义，类型、约束与默认值均直接从仓库建表 SQL 提取核对。
 
 
-\subsection*{A.\allowbreak 1 表 \code{platform\_\allowbreak policy}（来自 007\_\allowbreak platform\_\allowbreak evolution.\allowbreak sql）}
+\textbf{演进数据表} \code{platform\_\allowbreak policy}（来源脚本：\code{007\_\allowbreak platform\_\allowbreak evolution.\allowbreak sql}；约束：\code{主键单列约束}）
+
 
 {
 \footnotesize
 \setlength{\tabcolsep}{2.8pt}
-\renewcommand{\arraystretch}{1.22}
-\begin{longtable}{L{0.17\linewidth}L{0.14\linewidth}L{0.11\linewidth}L{0.13\linewidth}L{0.09\linewidth}L{0.28\linewidth}}
+\renewcommand{\arraystretch}{1.15}
+\begin{longtable}{L{0.17\linewidth}L{0.19\linewidth}L{0.20\linewidth}L{0.38\linewidth}}
 \toprule
-\textbf{字段名} & \textbf{数据类型} & \textbf{非空约束} & \textbf{默认值 /\allowbreak  自增} & \textbf{键标识} & \textbf{业务语义说明} \\
+\textbf{字段名} & \textbf{数据类型} & \textbf{键与约束} & \textbf{业务语义说明} \\
 \midrule
 \endfirsthead
 \toprule
-\textbf{字段名} & \textbf{数据类型} & \textbf{非空约束} & \textbf{默认值 /\allowbreak  自增} & \textbf{键标识} & \textbf{业务语义说明} \\
+\textbf{字段名} & \textbf{数据类型} & \textbf{键与约束} & \textbf{业务语义说明} \\
 \midrule
 \endhead
 \bottomrule
 \endfoot
-policy\_\allowbreak key & VARCHAR(\allowbreak 60) & NOT NULL（主键） & — & PK & 策略配置主键（wallet /\allowbreak  points /\allowbreak  loyalty /\allowbreak  monitoring /\allowbreak  monitoring-\allowbreak email /\allowbreak  expiry-\allowbreak warning） \\
-policy\_\allowbreak value & TEXT & NOT NULL & — & — & JSON 格式序列化的策略配置详情文本 \\
+\code{policy\_\allowbreak key} & \code{VARCHAR(\allowbreak 60)} & PK & 策略配置主键（wallet /\allowbreak  points /\allowbreak  loyalty /\allowbreak  monitoring /\allowbreak  monitoring-\allowbreak email /\allowbreak  expiry-\allowbreak warning） \\
+\code{policy\_\allowbreak value} & \code{TEXT} & NOT NULL & JSON 格式序列化的策略配置详情文本 \\
 \end{longtable}
 }
 
-\subsection*{A.\allowbreak 2 表 \code{virtual\_\allowbreak wallet}（来自 007\_\allowbreak platform\_\allowbreak evolution.\allowbreak sql）}
+\textbf{演进数据表} \code{virtual\_\allowbreak wallet}（来源脚本：\code{007\_\allowbreak platform\_\allowbreak evolution.\allowbreak sql}；约束：\code{UNIQUE KEY uk\_\allowbreak wallet\_\allowbreak owner (\allowbreak owner\_\allowbreak type,\allowbreak owner\_\allowbreak id)}）
+
 
 {
 \footnotesize
 \setlength{\tabcolsep}{2.8pt}
-\renewcommand{\arraystretch}{1.22}
-\begin{longtable}{L{0.17\linewidth}L{0.14\linewidth}L{0.11\linewidth}L{0.13\linewidth}L{0.09\linewidth}L{0.28\linewidth}}
+\renewcommand{\arraystretch}{1.15}
+\begin{longtable}{L{0.17\linewidth}L{0.19\linewidth}L{0.20\linewidth}L{0.38\linewidth}}
 \toprule
-\textbf{字段名} & \textbf{数据类型} & \textbf{非空约束} & \textbf{默认值 /\allowbreak  自增} & \textbf{键标识} & \textbf{业务语义说明} \\
+\textbf{字段名} & \textbf{数据类型} & \textbf{键与约束} & \textbf{业务语义说明} \\
 \midrule
 \endfirsthead
 \toprule
-\textbf{字段名} & \textbf{数据类型} & \textbf{非空约束} & \textbf{默认值 /\allowbreak  自增} & \textbf{键标识} & \textbf{业务语义说明} \\
+\textbf{字段名} & \textbf{数据类型} & \textbf{键与约束} & \textbf{业务语义说明} \\
 \midrule
 \endhead
 \bottomrule
 \endfoot
-id & BIGINT & NOT NULL（主键） & AUTO\_\allowbreak INCREMENT & PK & 虚拟钱包全局唯一自增主键，用于 lock\allowbreak Pair(\allowbreak min\allowbreak Id,\allowbreak max\allowbreak Id) 防死锁排序 \\
-owner\_\allowbreak type & VARCHAR(\allowbreak 20) & NOT NULL & — & UK & 账户归属类型：USER（顾客）、BUSINESS（商家）、PLATFORM（平台收益账户） \\
-owner\_\allowbreak id & BIGINT & NOT NULL & — & UK & 对应归属实体 ID（users.\allowbreak id 或 business.\allowbreak id） \\
-balance & DECIMAL(\allowbreak 18,\allowbreak 2) & NOT NULL & 0 & — & 钱包可用总余额（含不可提现奖励金 bonus，2 位小数） \\
-frozen & DECIMAL(\allowbreak 18,\allowbreak 2) & NOT NULL & 0 & — & 商家待确认收货冻结货款金额（仅商家账户累积，收货后转入 balance） \\
-bonus & DECIMAL(\allowbreak 18,\allowbreak 2) & NOT NULL & 0 & — & 充值返利所得不可提现奖励金余额（提现时按比例回收，不可用于还款） \\
-debt & DECIMAL(\allowbreak 18,\allowbreak 2) & NOT NULL & 0 & — & 会员透支未还本金总额（支付时优先扣除余额，不足部分走可用额度透支） \\
-interest & DECIMAL(\allowbreak 18,\allowbreak 8) & NOT NULL & 0 & — & 累计逾期利息（8 位小数中间精度，避免复利前过早舍入丢失精度） \\
-debt\_\allowbreak since & DATE & NULL 允许 & — & — & 当前债务周期首次发生透支的日期，用于推算免息截止日 \\
-interest\_\allowbreak date & DATE & NULL 允许 & — & — & 最近一次计息结算日期，用于增量累加逾期天数利息 \\
+\code{id} & \code{BIGINT} & PK,\allowbreak  默认 AUTO\_\allowbreak INCREMENT & 虚拟钱包全局唯一自增主键，用于 lock\allowbreak Pair(\allowbreak min\allowbreak Id,\allowbreak max\allowbreak Id) 防死锁排序 \\
+\code{owner\_\allowbreak type} & \code{VARCHAR(\allowbreak 20)} & UK & 账户归属类型：USER（顾客）、BUSINESS（商家）、PLATFORM（平台收益账户） \\
+\code{owner\_\allowbreak id} & \code{BIGINT} & UK & 对应归属实体 ID（users.\allowbreak id 或 business.\allowbreak id） \\
+\code{balance} & \code{DECIMAL(\allowbreak 18,\allowbreak 2)} & NOT NULL,\allowbreak  默认 0 & 钱包可用总余额（含不可提现奖励金 bonus，2 位小数） \\
+\code{frozen} & \code{DECIMAL(\allowbreak 18,\allowbreak 2)} & NOT NULL,\allowbreak  默认 0 & 商家待确认收货冻结货款金额（仅商家账户累积，收货后转入 balance） \\
+\code{bonus} & \code{DECIMAL(\allowbreak 18,\allowbreak 2)} & NOT NULL,\allowbreak  默认 0 & 充值返利所得不可提现奖励金余额（提现时按比例回收，不可用于还款） \\
+\code{debt} & \code{DECIMAL(\allowbreak 18,\allowbreak 2)} & NOT NULL,\allowbreak  默认 0 & 会员透支未还本金总额（支付时优先扣除余额，不足部分走可用额度透支） \\
+\code{interest} & \code{DECIMAL(\allowbreak 18,\allowbreak 8)} & NOT NULL,\allowbreak  默认 0 & 累计逾期利息（8 位小数中间精度，避免复利前过早舍入丢失精度） \\
+\code{debt\_\allowbreak since} & \code{DATE} & NULL 允许 & 当前债务周期首次发生透支的日期，用于推算免息截止日 \\
+\code{interest\_\allowbreak date} & \code{DATE} & NULL 允许 & 最近一次计息结算日期，用于增量累加逾期天数利息 \\
 \end{longtable}
 }
 
-索引与外键约束：UNIQUE KEY uk\_wallet\_owner (owner\_type,owner\_id)。
+\textbf{演进数据表} \code{wallet\_\allowbreak transaction}（来源脚本：\code{007\_\allowbreak platform\_\allowbreak evolution.\allowbreak sql}；约束：\code{KEY idx\_\allowbreak wallet\_\allowbreak from (\allowbreak from\_\allowbreak wallet\_\allowbreak id,\allowbreak id)；KEY idx\_\allowbreak wallet\_\allowbreak to (\allowbreak to\_\allowbreak wallet\_\allowbreak id,\allowbreak id)；KEY idx\_\allowbreak wallet\_\allowbreak order (\allowbreak order\_\allowbreak id,\allowbreak type)；FOREIGN KEY (\allowbreak from\_\allowbreak wallet\_\allowbreak id) REFERENCES virtual\_\allowbreak wallet(\allowbreak id)；FOREIGN KEY (\allowbreak to\_\allowbreak wallet\_\allowbreak id) REFERENCES virtual\_\allowbreak wallet(\allowbreak id)}）
 
-
-\subsection*{A.\allowbreak 3 表 \code{wallet\_\allowbreak transaction}（来自 007\_\allowbreak platform\_\allowbreak evolution.\allowbreak sql）}
 
 {
 \footnotesize
 \setlength{\tabcolsep}{2.8pt}
-\renewcommand{\arraystretch}{1.22}
-\begin{longtable}{L{0.17\linewidth}L{0.14\linewidth}L{0.11\linewidth}L{0.13\linewidth}L{0.09\linewidth}L{0.28\linewidth}}
+\renewcommand{\arraystretch}{1.15}
+\begin{longtable}{L{0.17\linewidth}L{0.19\linewidth}L{0.20\linewidth}L{0.38\linewidth}}
 \toprule
-\textbf{字段名} & \textbf{数据类型} & \textbf{非空约束} & \textbf{默认值 /\allowbreak  自增} & \textbf{键标识} & \textbf{业务语义说明} \\
+\textbf{字段名} & \textbf{数据类型} & \textbf{键与约束} & \textbf{业务语义说明} \\
 \midrule
 \endfirsthead
 \toprule
-\textbf{字段名} & \textbf{数据类型} & \textbf{非空约束} & \textbf{默认值 /\allowbreak  自增} & \textbf{键标识} & \textbf{业务语义说明} \\
+\textbf{字段名} & \textbf{数据类型} & \textbf{键与约束} & \textbf{业务语义说明} \\
 \midrule
 \endhead
 \bottomrule
 \endfoot
-id & BIGINT & NOT NULL（主键） & AUTO\_\allowbreak INCREMENT & PK/\allowbreak INDEX/\allowbreak FK & 钱包交易流水自增主键 \\
-business\_\allowbreak key & VARCHAR(\allowbreak 150) & NOT NULL & — & UNIQUE & 全局唯一业务幂等键（如 ORDER:\allowbreak 1035、RECHARGE:\allowbreak USER:\allowbreak 3:\allowbreak <key>） \\
-type & VARCHAR(\allowbreak 30) & NOT NULL & — & INDEX & 流水类型：RECHARGE /\allowbreak  WITHDRAW /\allowbreak  PAYMENT /\allowbreak  REFUND /\allowbreak  REPAY /\allowbreak  MEMBERSHIP \\
-from\_\allowbreak wallet\_\allowbreak id & BIGINT & NULL 允许 & — & INDEX/\allowbreak FK & 出账钱包 ID（充值外部入账时为 NULL） \\
-to\_\allowbreak wallet\_\allowbreak id & BIGINT & NULL 允许 & — & INDEX/\allowbreak FK & 入账钱包 ID（提现/\allowbreak 还款外部出账时为 NULL） \\
-amount & DECIMAL(\allowbreak 18,\allowbreak 2) & NOT NULL & — & — & 交易主金额（2 位小数，正数） \\
-fee & DECIMAL(\allowbreak 18,\allowbreak 2) & NOT NULL & 0 & — & 手续费金额（提现时按 withdrawal\allowbreak Fee\allowbreak Rate 向上取整记录） \\
-bonus & DECIMAL(\allowbreak 18,\allowbreak 2) & NOT NULL & 0 & — & 关联奖励金额（充值时为获赠奖励，提现时为按比例回收奖励，支付时为消费奖励） \\
-borrowed & DECIMAL(\allowbreak 18,\allowbreak 2) & NOT NULL & 0 & — & 本次支付中使用会员透支额度的借款金额 \\
-order\_\allowbreak id & BIGINT & NULL 允许 & — & INDEX & 关联订单 ID（订单支付/\allowbreak 退款/\allowbreak 解冻关联，非订单操作为 NULL） \\
-status & VARCHAR(\allowbreak 20) & NOT NULL & — & — & 交易状态：FROZEN（支付冻结商家货款）/\allowbreak  COMPLETED /\allowbreak  REFUNDED \\
-created\_\allowbreak at & TIMESTAMP & NOT NULL & CURRENT\_\allowbreak TIMESTAMP & — & 流水创建时间戳 \\
+\code{id} & \code{BIGINT} & PK/\allowbreak INDEX/\allowbreak FK,\allowbreak  默认 AUTO\_\allowbreak INCREMENT & 钱包交易流水自增主键 \\
+\code{business\_\allowbreak key} & \code{VARCHAR(\allowbreak 150)} & UNIQUE & 全局唯一业务幂等键（如 ORDER:\allowbreak 1035、RECHARGE:\allowbreak USER:\allowbreak 3:\allowbreak <key>） \\
+\code{type} & \code{VARCHAR(\allowbreak 30)} & INDEX & 流水类型：RECHARGE /\allowbreak  WITHDRAW /\allowbreak  PAYMENT /\allowbreak  REFUND /\allowbreak  REPAY /\allowbreak  MEMBERSHIP \\
+\code{from\_\allowbreak wallet\_\allowbreak id} & \code{BIGINT} & INDEX/\allowbreak FK & 出账钱包 ID（充值外部入账时为 NULL） \\
+\code{to\_\allowbreak wallet\_\allowbreak id} & \code{BIGINT} & INDEX/\allowbreak FK & 入账钱包 ID（提现/\allowbreak 还款外部出账时为 NULL） \\
+\code{amount} & \code{DECIMAL(\allowbreak 18,\allowbreak 2)} & NOT NULL & 交易主金额（2 位小数，正数） \\
+\code{fee} & \code{DECIMAL(\allowbreak 18,\allowbreak 2)} & NOT NULL,\allowbreak  默认 0 & 手续费金额（提现时按 withdrawal\allowbreak Fee\allowbreak Rate 向上取整记录） \\
+\code{bonus} & \code{DECIMAL(\allowbreak 18,\allowbreak 2)} & NOT NULL,\allowbreak  默认 0 & 关联奖励金额（充值时为获赠奖励，提现时为按比例回收奖励，支付时为消费奖励） \\
+\code{borrowed} & \code{DECIMAL(\allowbreak 18,\allowbreak 2)} & NOT NULL,\allowbreak  默认 0 & 本次支付中使用会员透支额度的借款金额 \\
+\code{order\_\allowbreak id} & \code{BIGINT} & INDEX & 关联订单 ID（订单支付/\allowbreak 退款/\allowbreak 解冻关联，非订单操作为 NULL） \\
+\code{status} & \code{VARCHAR(\allowbreak 20)} & NOT NULL & 交易状态：FROZEN（支付冻结商家货款）/\allowbreak  COMPLETED /\allowbreak  REFUNDED \\
+\code{created\_\allowbreak at} & \code{TIMESTAMP} & NOT NULL,\allowbreak  默认 CURRENT\_\allowbreak TIMESTAMP & 流水创建时间戳 \\
 \end{longtable}
 }
 
-索引与外键约束：KEY idx\_wallet\_from (from\_wallet\_id,id)；KEY idx\_wallet\_to (to\_wallet\_id,id)；KEY idx\_wallet\_order (order\_id,type)；FOREIGN KEY (from\_wallet\_id) REFERENCES virtual\_wallet(id)；FOREIGN KEY (to\_wallet\_id) REFERENCES virtual\_wallet(id)。
+\textbf{演进数据表} \code{points\_\allowbreak account}（来源脚本：\code{007\_\allowbreak platform\_\allowbreak evolution.\allowbreak sql}；约束：\code{FOREIGN KEY (\allowbreak user\_\allowbreak id) REFERENCES users(\allowbreak id)}）
 
-
-\subsection*{A.\allowbreak 4 表 \code{points\_\allowbreak account}（来自 007\_\allowbreak platform\_\allowbreak evolution.\allowbreak sql）}
 
 {
 \footnotesize
 \setlength{\tabcolsep}{2.8pt}
-\renewcommand{\arraystretch}{1.22}
-\begin{longtable}{L{0.17\linewidth}L{0.14\linewidth}L{0.11\linewidth}L{0.13\linewidth}L{0.09\linewidth}L{0.28\linewidth}}
+\renewcommand{\arraystretch}{1.15}
+\begin{longtable}{L{0.17\linewidth}L{0.19\linewidth}L{0.20\linewidth}L{0.38\linewidth}}
 \toprule
-\textbf{字段名} & \textbf{数据类型} & \textbf{非空约束} & \textbf{默认值 /\allowbreak  自增} & \textbf{键标识} & \textbf{业务语义说明} \\
+\textbf{字段名} & \textbf{数据类型} & \textbf{键与约束} & \textbf{业务语义说明} \\
 \midrule
 \endfirsthead
 \toprule
-\textbf{字段名} & \textbf{数据类型} & \textbf{非空约束} & \textbf{默认值 /\allowbreak  自增} & \textbf{键标识} & \textbf{业务语义说明} \\
+\textbf{字段名} & \textbf{数据类型} & \textbf{键与约束} & \textbf{业务语义说明} \\
 \midrule
 \endhead
 \bottomrule
 \endfoot
-user\_\allowbreak id & BIGINT & NOT NULL（主键） & — & PK/\allowbreak FK & 顾客用户 ID（关联 users.\allowbreak id），用于积分操作前的账户级存在性保障 \\
+\code{user\_\allowbreak id} & \code{BIGINT} & PK/\allowbreak FK & 顾客用户 ID（关联 users.\allowbreak id），用于积分操作前的账户级存在性保障 \\
 \end{longtable}
 }
 
-索引与外键约束：FOREIGN KEY (user\_id) REFERENCES users(id)。
+\textbf{演进数据表} \code{points\_\allowbreak batch}（来源脚本：\code{007\_\allowbreak platform\_\allowbreak evolution.\allowbreak sql}；约束：\code{KEY idx\_\allowbreak points\_\allowbreak expiry (\allowbreak user\_\allowbreak id,\allowbreak expires\_\allowbreak at,\allowbreak id)；FOREIGN KEY (\allowbreak user\_\allowbreak id) REFERENCES points\_\allowbreak account(\allowbreak user\_\allowbreak id)}）
 
-
-\subsection*{A.\allowbreak 5 表 \code{points\_\allowbreak batch}（来自 007\_\allowbreak platform\_\allowbreak evolution.\allowbreak sql）}
 
 {
 \footnotesize
 \setlength{\tabcolsep}{2.8pt}
-\renewcommand{\arraystretch}{1.22}
-\begin{longtable}{L{0.17\linewidth}L{0.14\linewidth}L{0.11\linewidth}L{0.13\linewidth}L{0.09\linewidth}L{0.28\linewidth}}
+\renewcommand{\arraystretch}{1.15}
+\begin{longtable}{L{0.17\linewidth}L{0.19\linewidth}L{0.20\linewidth}L{0.38\linewidth}}
 \toprule
-\textbf{字段名} & \textbf{数据类型} & \textbf{非空约束} & \textbf{默认值 /\allowbreak  自增} & \textbf{键标识} & \textbf{业务语义说明} \\
+\textbf{字段名} & \textbf{数据类型} & \textbf{键与约束} & \textbf{业务语义说明} \\
 \midrule
 \endfirsthead
 \toprule
-\textbf{字段名} & \textbf{数据类型} & \textbf{非空约束} & \textbf{默认值 /\allowbreak  自增} & \textbf{键标识} & \textbf{业务语义说明} \\
+\textbf{字段名} & \textbf{数据类型} & \textbf{键与约束} & \textbf{业务语义说明} \\
 \midrule
 \endhead
 \bottomrule
 \endfoot
-id & BIGINT & NOT NULL（主键） & AUTO\_\allowbreak INCREMENT & PK/\allowbreak INDEX & 积分批次自增主键（FIFO 扣减的次级排序键） \\
-user\_\allowbreak id & BIGINT & NOT NULL & — & INDEX/\allowbreak FK & 积分所属用户 ID \\
-original\_\allowbreak points & INT & NOT NULL & — & — & 该批次初始发放积分数量 \\
-remaining & INT & NOT NULL & — & — & 该批次当前尚未消耗且未过期的剩余可用积分 \\
-expires\_\allowbreak at & TIMESTAMP & NOT NULL & — & INDEX & 批次失效时间戳（FIFO 优先扣减 expires\_\allowbreak at 最早的未过期批次） \\
-source & VARCHAR(\allowbreak 30) & NOT NULL & — & — & 积分来源渠道：ORDER /\allowbreak  REVIEW /\allowbreak  ACTIVITY /\allowbreak  BIRTHDAY /\allowbreak  MEMBERSHIP /\allowbreak  LOTTERY /\allowbreak  REPAY /\allowbreak  LEGACY \\
-reference\_\allowbreak key & VARCHAR(\allowbreak 150) & NOT NULL & — & UNIQUE & 发放幂等业务键，防止同一事件重复生成积分批次 \\
+\code{id} & \code{BIGINT} & PK/\allowbreak INDEX,\allowbreak  默认 AUTO\_\allowbreak INCREMENT & 积分批次自增主键（FIFO 扣减的次级排序键） \\
+\code{user\_\allowbreak id} & \code{BIGINT} & INDEX/\allowbreak FK & 积分所属用户 ID \\
+\code{original\_\allowbreak points} & \code{INT} & NOT NULL & 该批次初始发放积分数量 \\
+\code{remaining} & \code{INT} & NOT NULL & 该批次当前尚未消耗且未过期的剩余可用积分 \\
+\code{expires\_\allowbreak at} & \code{TIMESTAMP} & INDEX & 批次失效时间戳（FIFO 优先扣减 expires\_\allowbreak at 最早的未过期批次） \\
+\code{source} & \code{VARCHAR(\allowbreak 30)} & NOT NULL & 积分来源渠道：ORDER /\allowbreak  REVIEW /\allowbreak  ACTIVITY /\allowbreak  BIRTHDAY /\allowbreak  MEMBERSHIP /\allowbreak  LOTTERY /\allowbreak  REPAY /\allowbreak  LEGACY \\
+\code{reference\_\allowbreak key} & \code{VARCHAR(\allowbreak 150)} & UNIQUE & 发放幂等业务键，防止同一事件重复生成积分批次 \\
 \end{longtable}
 }
 
-索引与外键约束：KEY idx\_points\_expiry (user\_id,expires\_at,id)；FOREIGN KEY (user\_id) REFERENCES points\_account(user\_id)。
+\textbf{演进数据表} \code{points\_\allowbreak operation}（来源脚本：\code{007\_\allowbreak platform\_\allowbreak evolution.\allowbreak sql}；约束：\code{UNIQUE KEY uk\_\allowbreak points\_\allowbreak operation (\allowbreak user\_\allowbreak id,\allowbreak kind,\allowbreak reference\_\allowbreak key)；KEY idx\_\allowbreak points\_\allowbreak history (\allowbreak user\_\allowbreak id,\allowbreak id)}）
 
-
-\subsection*{A.\allowbreak 6 表 \code{points\_\allowbreak operation}（来自 007\_\allowbreak platform\_\allowbreak evolution.\allowbreak sql）}
 
 {
 \footnotesize
 \setlength{\tabcolsep}{2.8pt}
-\renewcommand{\arraystretch}{1.22}
-\begin{longtable}{L{0.17\linewidth}L{0.14\linewidth}L{0.11\linewidth}L{0.13\linewidth}L{0.09\linewidth}L{0.28\linewidth}}
+\renewcommand{\arraystretch}{1.15}
+\begin{longtable}{L{0.17\linewidth}L{0.19\linewidth}L{0.20\linewidth}L{0.38\linewidth}}
 \toprule
-\textbf{字段名} & \textbf{数据类型} & \textbf{非空约束} & \textbf{默认值 /\allowbreak  自增} & \textbf{键标识} & \textbf{业务语义说明} \\
+\textbf{字段名} & \textbf{数据类型} & \textbf{键与约束} & \textbf{业务语义说明} \\
 \midrule
 \endfirsthead
 \toprule
-\textbf{字段名} & \textbf{数据类型} & \textbf{非空约束} & \textbf{默认值 /\allowbreak  自增} & \textbf{键标识} & \textbf{业务语义说明} \\
+\textbf{字段名} & \textbf{数据类型} & \textbf{键与约束} & \textbf{业务语义说明} \\
 \midrule
 \endhead
 \bottomrule
 \endfoot
-id & BIGINT & NOT NULL（主键） & AUTO\_\allowbreak INCREMENT & PK/\allowbreak INDEX & 积分变更审计流水自增主键 \\
-user\_\allowbreak id & BIGINT & NOT NULL & — & UK/\allowbreak INDEX & 用户 ID \\
-kind & VARCHAR(\allowbreak 30) & NOT NULL & — & UK & 流水类型：EARN /\allowbreak  SPEND /\allowbreak  REFUND /\allowbreak  REFUND /\allowbreak  EXPIRE /\allowbreak  REDEEM /\allowbreak  FREEZE /\allowbreak  REVOKE \\
-reference\_\allowbreak key & VARCHAR(\allowbreak 150) & NOT NULL & — & UK & 关联业务幂等键（联合 uk\_\allowbreak points\_\allowbreak operation 保证操作唯一记录） \\
-points\_\allowbreak delta & INT & NOT NULL & — & — & 积分变化量（入账/\allowbreak 退回为正，抵扣/\allowbreak 兑换/\allowbreak 过期清零为负） \\
-description & VARCHAR(\allowbreak 200) & NOT NULL & — & — & 面向用户展示的可读中文流水说明 \\
-created\_\allowbreak at & TIMESTAMP & NOT NULL & CURRENT\_\allowbreak TIMESTAMP & — & 流水记录时间戳 \\
+\code{id} & \code{BIGINT} & PK/\allowbreak INDEX,\allowbreak  默认 AUTO\_\allowbreak INCREMENT & 积分变更审计流水自增主键 \\
+\code{user\_\allowbreak id} & \code{BIGINT} & UK/\allowbreak INDEX & 用户 ID \\
+\code{kind} & \code{VARCHAR(\allowbreak 30)} & UK & 流水类型：EARN /\allowbreak  DEDUCT /\allowbreak  REFUND /\allowbreak  REFUND\_\allowbreak EXPIRED /\allowbreak  EXPIRE /\allowbreak  REDEEM /\allowbreak  FREEZE /\allowbreak  UNFREEZE\_\allowbreak CANCEL \\
+\code{reference\_\allowbreak key} & \code{VARCHAR(\allowbreak 150)} & UK & 关联业务幂等键（联合 uk\_\allowbreak points\_\allowbreak operation 保证操作唯一记录） \\
+\code{points\_\allowbreak delta} & \code{INT} & NOT NULL & 积分变化量（入账/\allowbreak 退回为正，抵扣/\allowbreak 兑换/\allowbreak 过期清零为负） \\
+\code{description} & \code{VARCHAR(\allowbreak 200)} & NOT NULL & 面向用户展示的可读中文流水说明 \\
+\code{created\_\allowbreak at} & \code{TIMESTAMP} & NOT NULL,\allowbreak  默认 CURRENT\_\allowbreak TIMESTAMP & 流水记录时间戳 \\
 \end{longtable}
 }
 
-索引与外键约束：UNIQUE KEY uk\_points\_operation (user\_id,kind,reference\_key)；KEY idx\_points\_history (user\_id,id)。
+\textbf{演进数据表} \code{points\_\allowbreak allocation}（来源脚本：\code{007\_\allowbreak platform\_\allowbreak evolution.\allowbreak sql}；约束：\code{PRIMARY KEY (\allowbreak user\_\allowbreak id,\allowbreak reference\_\allowbreak key,\allowbreak batch\_\allowbreak id)；FOREIGN KEY (\allowbreak batch\_\allowbreak id) REFERENCES points\_\allowbreak batch(\allowbreak id)}）
 
-
-\subsection*{A.\allowbreak 7 表 \code{points\_\allowbreak allocation}（来自 007\_\allowbreak platform\_\allowbreak evolution.\allowbreak sql）}
 
 {
 \footnotesize
 \setlength{\tabcolsep}{2.8pt}
-\renewcommand{\arraystretch}{1.22}
-\begin{longtable}{L{0.17\linewidth}L{0.14\linewidth}L{0.11\linewidth}L{0.13\linewidth}L{0.09\linewidth}L{0.28\linewidth}}
+\renewcommand{\arraystretch}{1.15}
+\begin{longtable}{L{0.17\linewidth}L{0.19\linewidth}L{0.20\linewidth}L{0.38\linewidth}}
 \toprule
-\textbf{字段名} & \textbf{数据类型} & \textbf{非空约束} & \textbf{默认值 /\allowbreak  自增} & \textbf{键标识} & \textbf{业务语义说明} \\
+\textbf{字段名} & \textbf{数据类型} & \textbf{键与约束} & \textbf{业务语义说明} \\
 \midrule
 \endfirsthead
 \toprule
-\textbf{字段名} & \textbf{数据类型} & \textbf{非空约束} & \textbf{默认值 /\allowbreak  自增} & \textbf{键标识} & \textbf{业务语义说明} \\
+\textbf{字段名} & \textbf{数据类型} & \textbf{键与约束} & \textbf{业务语义说明} \\
 \midrule
 \endhead
 \bottomrule
 \endfoot
-user\_\allowbreak id & BIGINT & NOT NULL（主键） & — & PK & 用户 ID \\
-reference\_\allowbreak key & VARCHAR(\allowbreak 150) & NOT NULL（主键） & — & PK & 订单抵扣业务键（ORDER\_\allowbreak SPEND:\allowbreak <order\allowbreak Id>） \\
-batch\_\allowbreak id & BIGINT & NOT NULL（主键） & — & PK/\allowbreak FK & 被扣减的来源积分批次 ID（外键关联 points\_\allowbreak batch.\allowbreak id） \\
-amount & INT & NOT NULL & — & — & 从该批次扣减的积分数，用于取消订单时原批次有效期精准退回 \\
+\code{user\_\allowbreak id} & \code{BIGINT} & PK & 用户 ID \\
+\code{reference\_\allowbreak key} & \code{VARCHAR(\allowbreak 150)} & PK & 订单抵扣业务键（ORDER\_\allowbreak DEDUCT:\allowbreak <order\allowbreak Id>） \\
+\code{batch\_\allowbreak id} & \code{BIGINT} & PK/\allowbreak FK & 被扣减的来源积分批次 ID（外键关联 points\_\allowbreak batch.\allowbreak id） \\
+\code{amount} & \code{INT} & NOT NULL & 从该批次扣减的积分数，用于取消订单时原批次有效期精准退回 \\
 \end{longtable}
 }
 
-索引与外键约束：PRIMARY KEY (user\_id,reference\_key,batch\_id)；FOREIGN KEY (batch\_id) REFERENCES points\_batch(id)。
+\textbf{演进数据表} \code{points\_\allowbreak rule}（来源脚本：\code{007\_\allowbreak platform\_\allowbreak evolution.\allowbreak sql}；约束：\code{主键单列约束}）
 
-
-\subsection*{A.\allowbreak 8 表 \code{points\_\allowbreak rule}（来自 007\_\allowbreak platform\_\allowbreak evolution.\allowbreak sql）}
 
 {
 \footnotesize
 \setlength{\tabcolsep}{2.8pt}
-\renewcommand{\arraystretch}{1.22}
-\begin{longtable}{L{0.17\linewidth}L{0.14\linewidth}L{0.11\linewidth}L{0.13\linewidth}L{0.09\linewidth}L{0.28\linewidth}}
+\renewcommand{\arraystretch}{1.15}
+\begin{longtable}{L{0.17\linewidth}L{0.19\linewidth}L{0.20\linewidth}L{0.38\linewidth}}
 \toprule
-\textbf{字段名} & \textbf{数据类型} & \textbf{非空约束} & \textbf{默认值 /\allowbreak  自增} & \textbf{键标识} & \textbf{业务语义说明} \\
+\textbf{字段名} & \textbf{数据类型} & \textbf{键与约束} & \textbf{业务语义说明} \\
 \midrule
 \endfirsthead
 \toprule
-\textbf{字段名} & \textbf{数据类型} & \textbf{非空约束} & \textbf{默认值 /\allowbreak  自增} & \textbf{键标识} & \textbf{业务语义说明} \\
+\textbf{字段名} & \textbf{数据类型} & \textbf{键与约束} & \textbf{业务语义说明} \\
 \midrule
 \endhead
 \bottomrule
 \endfoot
-id & BIGINT & NOT NULL（主键） & AUTO\_\allowbreak INCREMENT & PK & 积分规则自增主键 \\
-name & VARCHAR(\allowbreak 100) & NOT NULL & — & — & 规则名称（如“完成订单奖励”“订单评价奖励”“每日签到”） \\
-source & VARCHAR(\allowbreak 30) & NOT NULL & — & — & 触发来源：ORDER /\allowbreak  REVIEW /\allowbreak  ACTIVITY /\allowbreak  REPAY \\
-points\_\allowbreak per\_\allowbreak yuan & DECIMAL(\allowbreak 10,\allowbreak 4) & NOT NULL & 0 & — & 按实付金额每元折算积分数（支持 4 位小数） \\
-fixed\_\allowbreak points & INT & NOT NULL & 0 & — & 单次固定奖励积分（如评价固定 +10 分、签到 +5 分） \\
-minimum\_\allowbreak amount & DECIMAL(\allowbreak 18,\allowbreak 2) & NOT NULL & 0 & — & 触发规则所需的最低消费金额门槛 \\
-validity\_\allowbreak days & INT & NOT NULL & — & — & 所获积分的有效天数（用于计算 expires\_\allowbreak at） \\
-priority & INT & NOT NULL & 0 & — & 同来源多规则存在时的优先级（高优先级优先匹配） \\
-starts\_\allowbreak at & TIMESTAMP & NULL 允许 & — & — & 规则生效起始时间（NULL 表示立即生效） \\
-ends\_\allowbreak at & TIMESTAMP & NULL 允许 & — & — & 规则失效结束时间（NULL 表示长期有效） \\
-enabled & BOOLEAN & NOT NULL & TRUE & — & 规则启用开关（TRUE 启用 /\allowbreak  FALSE 停用） \\
+\code{id} & \code{BIGINT} & PK,\allowbreak  默认 AUTO\_\allowbreak INCREMENT & 积分规则自增主键 \\
+\code{name} & \code{VARCHAR(\allowbreak 100)} & NOT NULL & 规则名称（如“完成订单奖励”“订单评价奖励”“每日签到”） \\
+\code{source} & \code{VARCHAR(\allowbreak 30)} & NOT NULL & 触发来源：ORDER /\allowbreak  REVIEW /\allowbreak  ACTIVITY /\allowbreak  REPAY \\
+\code{points\_\allowbreak per\_\allowbreak yuan} & \code{DECIMAL(\allowbreak 10,\allowbreak 4)} & NOT NULL,\allowbreak  默认 0 & 按实付金额每元折算积分数（支持 4 位小数） \\
+\code{fixed\_\allowbreak points} & \code{INT} & NOT NULL,\allowbreak  默认 0 & 单次固定奖励积分（如评价固定 +10 分、签到 +5 分） \\
+\code{minimum\_\allowbreak amount} & \code{DECIMAL(\allowbreak 18,\allowbreak 2)} & NOT NULL,\allowbreak  默认 0 & 触发规则所需的最低消费金额门槛 \\
+\code{validity\_\allowbreak days} & \code{INT} & NOT NULL & 所获积分的有效天数（用于计算 expires\_\allowbreak at） \\
+\code{priority} & \code{INT} & NOT NULL,\allowbreak  默认 0 & 同来源多规则存在时的优先级（高优先级优先匹配） \\
+\code{starts\_\allowbreak at} & \code{TIMESTAMP} & NULL 允许 & 规则生效起始时间（NULL 表示立即生效） \\
+\code{ends\_\allowbreak at} & \code{TIMESTAMP} & NULL 允许 & 规则失效结束时间（NULL 表示长期有效） \\
+\code{enabled} & \code{BOOLEAN} & NOT NULL,\allowbreak  默认 TRUE & 规则启用开关（TRUE 启用 /\allowbreak  FALSE 停用） \\
 \end{longtable}
 }
 
-\subsection*{A.\allowbreak 9 表 \code{points\_\allowbreak event}（来自 007\_\allowbreak platform\_\allowbreak evolution.\allowbreak sql）}
+\textbf{演进数据表} \code{points\_\allowbreak event}（来源脚本：\code{007\_\allowbreak platform\_\allowbreak evolution.\allowbreak sql}；约束：\code{KEY idx\_\allowbreak event\_\allowbreak pending (\allowbreak status,\allowbreak id)}）
+
 
 {
 \footnotesize
 \setlength{\tabcolsep}{2.8pt}
-\renewcommand{\arraystretch}{1.22}
-\begin{longtable}{L{0.17\linewidth}L{0.14\linewidth}L{0.11\linewidth}L{0.13\linewidth}L{0.09\linewidth}L{0.28\linewidth}}
+\renewcommand{\arraystretch}{1.15}
+\begin{longtable}{L{0.17\linewidth}L{0.19\linewidth}L{0.20\linewidth}L{0.38\linewidth}}
 \toprule
-\textbf{字段名} & \textbf{数据类型} & \textbf{非空约束} & \textbf{默认值 /\allowbreak  自增} & \textbf{键标识} & \textbf{业务语义说明} \\
+\textbf{字段名} & \textbf{数据类型} & \textbf{键与约束} & \textbf{业务语义说明} \\
 \midrule
 \endfirsthead
 \toprule
-\textbf{字段名} & \textbf{数据类型} & \textbf{非空约束} & \textbf{默认值 /\allowbreak  自增} & \textbf{键标识} & \textbf{业务语义说明} \\
+\textbf{字段名} & \textbf{数据类型} & \textbf{键与约束} & \textbf{业务语义说明} \\
 \midrule
 \endhead
 \bottomrule
 \endfoot
-id & BIGINT & NOT NULL（主键） & AUTO\_\allowbreak INCREMENT & PK/\allowbreak INDEX & Outbox 事件自增主键 \\
-event\_\allowbreak key & VARCHAR(\allowbreak 150) & NOT NULL & — & UNIQUE & 全局唯一事件键（如 ORDER\_\allowbreak REWARD:\allowbreak 1035、CHECKIN:\allowbreak 3:\allowbreak 2026-\allowbreak 11-\allowbreak 17） \\
-user\_\allowbreak id & BIGINT & NOT NULL & — & — & 目标用户 ID \\
-source & VARCHAR(\allowbreak 30) & NOT NULL & — & — & 事件来源类型：ORDER /\allowbreak  REVIEW /\allowbreak  ACTIVITY /\allowbreak  REPAY \\
-amount & DECIMAL(\allowbreak 18,\allowbreak 2) & NOT NULL & — & — & 关联订单或还款金额（用于按规则计算奖励分值） \\
-status & VARCHAR(\allowbreak 20) & NOT NULL & 'PENDING' & INDEX & 事件状态：PENDING /\allowbreak  DONE /\allowbreak  FAILED \\
-attempts & INT & NOT NULL & 0 & — & 已重试投递或处理次数 \\
-next\_\allowbreak attempt\_\allowbreak at & TIMESTAMP & NOT NULL & CURRENT\_\allowbreak TIMESTAMP & — & 固定五秒退避下一次允许重试的时间戳 \\
-last\_\allowbreak error & VARCHAR(\allowbreak 300) & NULL 允许 & — & — & 最近一次处理异常堆栈摘要（便于管理端排查） \\
-created\_\allowbreak at & TIMESTAMP & NOT NULL & CURRENT\_\allowbreak TIMESTAMP & — & 事件入库时间戳 \\
+\code{id} & \code{BIGINT} & PK/\allowbreak INDEX,\allowbreak  默认 AUTO\_\allowbreak INCREMENT & Outbox 事件自增主键 \\
+\code{event\_\allowbreak key} & \code{VARCHAR(\allowbreak 150)} & UNIQUE & 全局唯一事件键（如 ORDER\_\allowbreak REWARD:\allowbreak 1035、CHECKIN:\allowbreak 3:\allowbreak 2026-\allowbreak 11-\allowbreak 17） \\
+\code{user\_\allowbreak id} & \code{BIGINT} & NOT NULL & 目标用户 ID \\
+\code{source} & \code{VARCHAR(\allowbreak 30)} & NOT NULL & 事件来源类型：ORDER /\allowbreak  REVIEW /\allowbreak  ACTIVITY /\allowbreak  REPAY \\
+\code{amount} & \code{DECIMAL(\allowbreak 18,\allowbreak 2)} & NOT NULL & 关联订单或还款金额（用于按规则计算奖励分值） \\
+\code{status} & \code{VARCHAR(\allowbreak 20)} & INDEX,\allowbreak  默认 'PENDING' & 事件状态：PENDING /\allowbreak  RETRYING /\allowbreak  DONE /\allowbreak  FAILED \\
+\code{attempts} & \code{INT} & NOT NULL,\allowbreak  默认 0 & 已重试投递或处理次数 \\
+\code{next\_\allowbreak attempt\_\allowbreak at} & \code{TIMESTAMP} & NOT NULL,\allowbreak  默认 CURRENT\_\allowbreak TIMESTAMP & 指数退避下一次允许重试的时间戳 \\
+\code{last\_\allowbreak error} & \code{VARCHAR(\allowbreak 300)} & NULL 允许 & 最近一次处理异常堆栈摘要（便于管理端排查） \\
+\code{created\_\allowbreak at} & \code{TIMESTAMP} & NOT NULL,\allowbreak  默认 CURRENT\_\allowbreak TIMESTAMP & 事件入库时间戳 \\
 \end{longtable}
 }
 
-索引与外键约束：KEY idx\_event\_pending (status,id)。
+\textbf{演进数据表} \code{points\_\allowbreak product}（来源脚本：\code{007\_\allowbreak platform\_\allowbreak evolution.\allowbreak sql}；约束：\code{主键单列约束}）
 
-
-\subsection*{A.\allowbreak 10 表 \code{points\_\allowbreak product}（来自 007\_\allowbreak platform\_\allowbreak evolution.\allowbreak sql）}
 
 {
 \footnotesize
 \setlength{\tabcolsep}{2.8pt}
-\renewcommand{\arraystretch}{1.22}
-\begin{longtable}{L{0.17\linewidth}L{0.14\linewidth}L{0.11\linewidth}L{0.13\linewidth}L{0.09\linewidth}L{0.28\linewidth}}
+\renewcommand{\arraystretch}{1.15}
+\begin{longtable}{L{0.17\linewidth}L{0.19\linewidth}L{0.20\linewidth}L{0.38\linewidth}}
 \toprule
-\textbf{字段名} & \textbf{数据类型} & \textbf{非空约束} & \textbf{默认值 /\allowbreak  自增} & \textbf{键标识} & \textbf{业务语义说明} \\
+\textbf{字段名} & \textbf{数据类型} & \textbf{键与约束} & \textbf{业务语义说明} \\
 \midrule
 \endfirsthead
 \toprule
-\textbf{字段名} & \textbf{数据类型} & \textbf{非空约束} & \textbf{默认值 /\allowbreak  自增} & \textbf{键标识} & \textbf{业务语义说明} \\
+\textbf{字段名} & \textbf{数据类型} & \textbf{键与约束} & \textbf{业务语义说明} \\
 \midrule
 \endhead
 \bottomrule
 \endfoot
-id & BIGINT & NOT NULL（主键） & AUTO\_\allowbreak INCREMENT & PK & 积分商城商品自增主键 \\
-name & VARCHAR(\allowbreak 100) & NOT NULL & — & — & 兑换商品名称 \\
-points\_\allowbreak cost & INT & NOT NULL & — & — & 兑换单件商品所需可用积分 \\
-stock & INT & NOT NULL & — & — & 剩余可兑换库存（使用条件更新 stock >=\allowbreak  1 防超卖） \\
-enabled & BOOLEAN & NOT NULL & TRUE & — & 商品上架状态 \\
+\code{id} & \code{BIGINT} & PK,\allowbreak  默认 AUTO\_\allowbreak INCREMENT & 积分商城商品自增主键 \\
+\code{name} & \code{VARCHAR(\allowbreak 100)} & NOT NULL & 兑换商品名称 \\
+\code{points\_\allowbreak cost} & \code{INT} & NOT NULL & 兑换单件商品所需可用积分 \\
+\code{stock} & \code{INT} & NOT NULL & 剩余可兑换库存（使用条件更新 stock >=\allowbreak  1 防超卖） \\
+\code{enabled} & \code{BOOLEAN} & NOT NULL,\allowbreak  默认 TRUE & 商品上架状态 \\
 \end{longtable}
 }
 
-\subsection*{A.\allowbreak 11 表 \code{points\_\allowbreak redemption}（来自 007\_\allowbreak platform\_\allowbreak evolution.\allowbreak sql）}
+\textbf{演进数据表} \code{points\_\allowbreak redemption}（来源脚本：\code{007\_\allowbreak platform\_\allowbreak evolution.\allowbreak sql}；约束：\code{UNIQUE KEY uk\_\allowbreak redemption\_\allowbreak request (\allowbreak user\_\allowbreak id,\allowbreak request\_\allowbreak key)}）
+
 
 {
 \footnotesize
 \setlength{\tabcolsep}{2.8pt}
-\renewcommand{\arraystretch}{1.22}
-\begin{longtable}{L{0.17\linewidth}L{0.14\linewidth}L{0.11\linewidth}L{0.13\linewidth}L{0.09\linewidth}L{0.28\linewidth}}
+\renewcommand{\arraystretch}{1.15}
+\begin{longtable}{L{0.17\linewidth}L{0.19\linewidth}L{0.20\linewidth}L{0.38\linewidth}}
 \toprule
-\textbf{字段名} & \textbf{数据类型} & \textbf{非空约束} & \textbf{默认值 /\allowbreak  自增} & \textbf{键标识} & \textbf{业务语义说明} \\
+\textbf{字段名} & \textbf{数据类型} & \textbf{键与约束} & \textbf{业务语义说明} \\
 \midrule
 \endfirsthead
 \toprule
-\textbf{字段名} & \textbf{数据类型} & \textbf{非空约束} & \textbf{默认值 /\allowbreak  自增} & \textbf{键标识} & \textbf{业务语义说明} \\
+\textbf{字段名} & \textbf{数据类型} & \textbf{键与约束} & \textbf{业务语义说明} \\
 \midrule
 \endhead
 \bottomrule
 \endfoot
-id & BIGINT & NOT NULL（主键） & AUTO\_\allowbreak INCREMENT & PK & 兑换订单自增主键 \\
-user\_\allowbreak id & BIGINT & NOT NULL & — & UK & 兑换顾客 ID \\
-product\_\allowbreak id & BIGINT & NOT NULL & — & — & 兑换商品 ID \\
-address\_\allowbreak id & BIGINT & NOT NULL & — & — & 选择的收货地址 ID（强制校验归属当前用户且未删除） \\
-product\_\allowbreak name & VARCHAR(\allowbreak 100) & NOT NULL & — & — & 兑换瞬间商品名称快照 \\
-points\_\allowbreak cost & INT & NOT NULL & — & — & 兑换瞬间消耗积分快照 \\
-request\_\allowbreak key & VARCHAR(\allowbreak 80) & NOT NULL & — & UK & 前端幂等请求键（uk\_\allowbreak redemption\_\allowbreak request 防连击重复兑换） \\
-address\_\allowbreak snapshot & VARCHAR(\allowbreak 600) & NOT NULL & — & — & 兑换瞬间联系人、电话与详细收货地址文本快照 \\
-created\_\allowbreak at & TIMESTAMP & NOT NULL & CURRENT\_\allowbreak TIMESTAMP & — & 兑换时间戳 \\
+\code{id} & \code{BIGINT} & PK,\allowbreak  默认 AUTO\_\allowbreak INCREMENT & 兑换订单自增主键 \\
+\code{user\_\allowbreak id} & \code{BIGINT} & UK & 兑换顾客 ID \\
+\code{product\_\allowbreak id} & \code{BIGINT} & NOT NULL & 兑换商品 ID \\
+\code{address\_\allowbreak id} & \code{BIGINT} & NOT NULL & 选择的收货地址 ID（强制校验归属当前用户且未删除） \\
+\code{product\_\allowbreak name} & \code{VARCHAR(\allowbreak 100)} & NOT NULL & 兑换瞬间商品名称快照 \\
+\code{points\_\allowbreak cost} & \code{INT} & NOT NULL & 兑换瞬间消耗积分快照 \\
+\code{request\_\allowbreak key} & \code{VARCHAR(\allowbreak 80)} & UK & 前端幂等请求键（uk\_\allowbreak redemption\_\allowbreak request 防连击重复兑换） \\
+\code{address\_\allowbreak snapshot} & \code{VARCHAR(\allowbreak 600)} & NOT NULL & 兑换瞬间联系人、电话与详细收货地址文本快照 \\
+\code{created\_\allowbreak at} & \code{TIMESTAMP} & NOT NULL,\allowbreak  默认 CURRENT\_\allowbreak TIMESTAMP & 兑换时间戳 \\
 \end{longtable}
 }
 
-索引与外键约束：UNIQUE KEY uk\_redemption\_request (user\_id,request\_key)。
+\textbf{演进数据表} \code{loyalty\_\allowbreak profile}（来源脚本：\code{008\_\allowbreak optional\_\allowbreak features.\allowbreak sql}；约束：\code{FOREIGN KEY (\allowbreak user\_\allowbreak id) REFERENCES users(\allowbreak id)}）
 
-
-\subsection*{A.\allowbreak 12 表 \code{loyalty\_\allowbreak profile}（来自 008\_\allowbreak optional\_\allowbreak features.\allowbreak sql）}
 
 {
 \footnotesize
 \setlength{\tabcolsep}{2.8pt}
-\renewcommand{\arraystretch}{1.22}
-\begin{longtable}{L{0.17\linewidth}L{0.14\linewidth}L{0.11\linewidth}L{0.13\linewidth}L{0.09\linewidth}L{0.28\linewidth}}
+\renewcommand{\arraystretch}{1.15}
+\begin{longtable}{L{0.17\linewidth}L{0.19\linewidth}L{0.20\linewidth}L{0.38\linewidth}}
 \toprule
-\textbf{字段名} & \textbf{数据类型} & \textbf{非空约束} & \textbf{默认值 /\allowbreak  自增} & \textbf{键标识} & \textbf{业务语义说明} \\
+\textbf{字段名} & \textbf{数据类型} & \textbf{键与约束} & \textbf{业务语义说明} \\
 \midrule
 \endfirsthead
 \toprule
-\textbf{字段名} & \textbf{数据类型} & \textbf{非空约束} & \textbf{默认值 /\allowbreak  自增} & \textbf{键标识} & \textbf{业务语义说明} \\
+\textbf{字段名} & \textbf{数据类型} & \textbf{键与约束} & \textbf{业务语义说明} \\
 \midrule
 \endhead
 \bottomrule
 \endfoot
-user\_\allowbreak id & BIGINT & NOT NULL（主键） & — & PK/\allowbreak FK & 用户 ID（外键关联 users.\allowbreak id） \\
-membership\_\allowbreak level & VARCHAR(\allowbreak 20) & NOT NULL & 'NORMAL' & — & 会员等级：NORMAL /\allowbreak  SILVER /\allowbreak  GOLD /\allowbreak  DIAMOND \\
-birthday & DATE & NULL 允许 & — & — & 用户绑定的生日日期（用于自然年生日赠分与校验） \\
+\code{user\_\allowbreak id} & \code{BIGINT} & PK/\allowbreak FK & 用户 ID（外键关联 users.\allowbreak id） \\
+\code{membership\_\allowbreak level} & \code{VARCHAR(\allowbreak 20)} & NOT NULL,\allowbreak  默认 'NORMAL' & 会员等级：NORMAL /\allowbreak  SILVER /\allowbreak  GOLD /\allowbreak  DIAMOND \\
+\code{birthday} & \code{DATE} & NULL 允许 & 用户绑定的生日日期（用于自然年生日赠分与校验） \\
 \end{longtable}
 }
 
-索引与外键约束：FOREIGN KEY (user\_id) REFERENCES users(id)。
+\textbf{演进数据表} \code{loyalty\_\allowbreak reward\_\allowbreak claim}（来源脚本：\code{008\_\allowbreak optional\_\allowbreak features.\allowbreak sql}；约束：\code{PRIMARY KEY(\allowbreak user\_\allowbreak id,\allowbreak source,\allowbreak reference\_\allowbreak key)}）
 
-
-\subsection*{A.\allowbreak 13 表 \code{loyalty\_\allowbreak reward\_\allowbreak claim}（来自 008\_\allowbreak optional\_\allowbreak features.\allowbreak sql）}
 
 {
 \footnotesize
 \setlength{\tabcolsep}{2.8pt}
-\renewcommand{\arraystretch}{1.22}
-\begin{longtable}{L{0.17\linewidth}L{0.14\linewidth}L{0.11\linewidth}L{0.13\linewidth}L{0.09\linewidth}L{0.28\linewidth}}
+\renewcommand{\arraystretch}{1.15}
+\begin{longtable}{L{0.17\linewidth}L{0.19\linewidth}L{0.20\linewidth}L{0.38\linewidth}}
 \toprule
-\textbf{字段名} & \textbf{数据类型} & \textbf{非空约束} & \textbf{默认值 /\allowbreak  自增} & \textbf{键标识} & \textbf{业务语义说明} \\
+\textbf{字段名} & \textbf{数据类型} & \textbf{键与约束} & \textbf{业务语义说明} \\
 \midrule
 \endfirsthead
 \toprule
-\textbf{字段名} & \textbf{数据类型} & \textbf{非空约束} & \textbf{默认值 /\allowbreak  自增} & \textbf{键标识} & \textbf{业务语义说明} \\
+\textbf{字段名} & \textbf{数据类型} & \textbf{键与约束} & \textbf{业务语义说明} \\
 \midrule
 \endhead
 \bottomrule
 \endfoot
-user\_\allowbreak id & BIGINT & NOT NULL（主键） & — & PK & 用户 ID \\
-source & VARCHAR(\allowbreak 30) & NOT NULL（主键） & — & PK & 会员去重来源，如 MEMBERSHIP、BIRTHDAY 与 LIKE/\allowbreak COLLECT/\allowbreak REPAY 行为来源。 \\
-reference\_\allowbreak key & VARCHAR(\allowbreak 150) & NOT NULL（主键） & — & PK & 去重凭证键（如等级名 GOLD 或年份 2026） \\
+\code{user\_\allowbreak id} & \code{BIGINT} & PK & 用户 ID \\
+\code{source} & \code{VARCHAR(\allowbreak 30)} & PK & 一次性/\allowbreak 周期奖励类型：TIER\_\allowbreak BONUS /\allowbreak  BIRTHDAY \\
+\code{reference\_\allowbreak key} & \code{VARCHAR(\allowbreak 150)} & PK & 去重凭证键（如等级名 GOLD 或年份 2026） \\
 \end{longtable}
 }
 
-索引与外键约束：PRIMARY KEY(user\_id,source,reference\_key)。
+\textbf{演进数据表} \code{membership\_\allowbreak purchase}（来源脚本：\code{008\_\allowbreak optional\_\allowbreak features.\allowbreak sql}；约束：\code{PRIMARY KEY(\allowbreak user\_\allowbreak id,\allowbreak request\_\allowbreak key)}）
 
-
-\subsection*{A.\allowbreak 14 表 \code{membership\_\allowbreak purchase}（来自 008\_\allowbreak optional\_\allowbreak features.\allowbreak sql）}
 
 {
 \footnotesize
 \setlength{\tabcolsep}{2.8pt}
-\renewcommand{\arraystretch}{1.22}
-\begin{longtable}{L{0.17\linewidth}L{0.14\linewidth}L{0.11\linewidth}L{0.13\linewidth}L{0.09\linewidth}L{0.28\linewidth}}
+\renewcommand{\arraystretch}{1.15}
+\begin{longtable}{L{0.17\linewidth}L{0.19\linewidth}L{0.20\linewidth}L{0.38\linewidth}}
 \toprule
-\textbf{字段名} & \textbf{数据类型} & \textbf{非空约束} & \textbf{默认值 /\allowbreak  自增} & \textbf{键标识} & \textbf{业务语义说明} \\
+\textbf{字段名} & \textbf{数据类型} & \textbf{键与约束} & \textbf{业务语义说明} \\
 \midrule
 \endfirsthead
 \toprule
-\textbf{字段名} & \textbf{数据类型} & \textbf{非空约束} & \textbf{默认值 /\allowbreak  自增} & \textbf{键标识} & \textbf{业务语义说明} \\
+\textbf{字段名} & \textbf{数据类型} & \textbf{键与约束} & \textbf{业务语义说明} \\
 \midrule
 \endhead
 \bottomrule
 \endfoot
-user\_\allowbreak id & BIGINT & NOT NULL（主键） & — & PK & 购买会员的顾客 ID \\
-request\_\allowbreak key & VARCHAR(\allowbreak 80) & NOT NULL（主键） & — & PK & 购买/\allowbreak 续费幂等请求键 \\
-membership\_\allowbreak level & VARCHAR(\allowbreak 20) & NOT NULL & — & — & 本次购入的目标会员等级 \\
-amount & DECIMAL(\allowbreak 18,\allowbreak 2) & NOT NULL & — & — & 实付钱包购买费用 \\
-expires\_\allowbreak at & TIMESTAMP & NOT NULL & — & — & 本次购入后的目标会员有效期截止时间 \\
+\code{user\_\allowbreak id} & \code{BIGINT} & PK & 购买会员的顾客 ID \\
+\code{request\_\allowbreak key} & \code{VARCHAR(\allowbreak 80)} & PK & 购买/\allowbreak 续费幂等请求键 \\
+\code{membership\_\allowbreak level} & \code{VARCHAR(\allowbreak 20)} & NOT NULL & 本次购入的目标会员等级 \\
+\code{amount} & \code{DECIMAL(\allowbreak 18,\allowbreak 2)} & NOT NULL & 实付钱包购买费用 \\
+\code{expires\_\allowbreak at} & \code{TIMESTAMP} & NOT NULL & 本次购入后的目标会员有效期截止时间 \\
 \end{longtable}
 }
 
-索引与外键约束：PRIMARY KEY(user\_id,request\_key)。
+\textbf{演进数据表} \code{points\_\allowbreak frozen\_\allowbreak reward}（来源脚本：\code{008\_\allowbreak optional\_\allowbreak features.\allowbreak sql}；约束：\code{FOREIGN KEY (\allowbreak user\_\allowbreak id) REFERENCES points\_\allowbreak account(\allowbreak user\_\allowbreak id)；KEY idx\_\allowbreak frozen\_\allowbreak user(\allowbreak user\_\allowbreak id,\allowbreak expires\_\allowbreak at)}）
 
-
-\subsection*{A.\allowbreak 15 表 \code{points\_\allowbreak frozen\_\allowbreak reward}（来自 008\_\allowbreak optional\_\allowbreak features.\allowbreak sql）}
 
 {
 \footnotesize
 \setlength{\tabcolsep}{2.8pt}
-\renewcommand{\arraystretch}{1.22}
-\begin{longtable}{L{0.17\linewidth}L{0.14\linewidth}L{0.11\linewidth}L{0.13\linewidth}L{0.09\linewidth}L{0.28\linewidth}}
+\renewcommand{\arraystretch}{1.15}
+\begin{longtable}{L{0.17\linewidth}L{0.19\linewidth}L{0.20\linewidth}L{0.38\linewidth}}
 \toprule
-\textbf{字段名} & \textbf{数据类型} & \textbf{非空约束} & \textbf{默认值 /\allowbreak  自增} & \textbf{键标识} & \textbf{业务语义说明} \\
+\textbf{字段名} & \textbf{数据类型} & \textbf{键与约束} & \textbf{业务语义说明} \\
 \midrule
 \endfirsthead
 \toprule
-\textbf{字段名} & \textbf{数据类型} & \textbf{非空约束} & \textbf{默认值 /\allowbreak  自增} & \textbf{键标识} & \textbf{业务语义说明} \\
+\textbf{字段名} & \textbf{数据类型} & \textbf{键与约束} & \textbf{业务语义说明} \\
 \midrule
 \endhead
 \bottomrule
 \endfoot
-id & BIGINT & NOT NULL（主键） & AUTO\_\allowbreak INCREMENT & PK & 冻结奖励记录主键 \\
-user\_\allowbreak id & BIGINT & NOT NULL & — & FK/\allowbreak INDEX & 受益用户 ID \\
-amount & INT & NOT NULL & — & — & 待收货解冻的奖励积分数 \\
-source & VARCHAR(\allowbreak 30) & NOT NULL & — & — & 来源（通常为 ORDER） \\
-reference\_\allowbreak key & VARCHAR(\allowbreak 150) & NOT NULL & — & UNIQUE & 唯一关联业务键（ORDER:\allowbreak <order\allowbreak Id>） \\
-expires\_\allowbreak at & TIMESTAMP & NOT NULL & — & INDEX & 解冻后将继承的目标积分有效期 \\
+\code{id} & \code{BIGINT} & PK,\allowbreak  默认 AUTO\_\allowbreak INCREMENT & 冻结奖励记录主键 \\
+\code{user\_\allowbreak id} & \code{BIGINT} & FK/\allowbreak INDEX & 受益用户 ID \\
+\code{amount} & \code{INT} & NOT NULL & 待收货解冻的奖励积分数 \\
+\code{source} & \code{VARCHAR(\allowbreak 30)} & NOT NULL & 来源（通常为 ORDER） \\
+\code{reference\_\allowbreak key} & \code{VARCHAR(\allowbreak 150)} & UNIQUE & 唯一关联业务键（ORDER:\allowbreak <order\allowbreak Id>） \\
+\code{expires\_\allowbreak at} & \code{TIMESTAMP} & INDEX & 解冻后将继承的目标积分有效期 \\
 \end{longtable}
 }
 
-索引与外键约束：FOREIGN KEY (user\_id) REFERENCES points\_account(user\_id)；KEY idx\_frozen\_user(user\_id,expires\_at)。
+\textbf{演进数据表} \code{points\_\allowbreak expiry\_\allowbreak notice}（来源脚本：\code{008\_\allowbreak optional\_\allowbreak features.\allowbreak sql}；约束：\code{PRIMARY KEY(\allowbreak user\_\allowbreak id,\allowbreak batch\_\allowbreak id)}）
 
-
-\subsection*{A.\allowbreak 16 表 \code{points\_\allowbreak expiry\_\allowbreak notice}（来自 008\_\allowbreak optional\_\allowbreak features.\allowbreak sql）}
 
 {
 \footnotesize
 \setlength{\tabcolsep}{2.8pt}
-\renewcommand{\arraystretch}{1.22}
-\begin{longtable}{L{0.17\linewidth}L{0.14\linewidth}L{0.11\linewidth}L{0.13\linewidth}L{0.09\linewidth}L{0.28\linewidth}}
+\renewcommand{\arraystretch}{1.15}
+\begin{longtable}{L{0.17\linewidth}L{0.19\linewidth}L{0.20\linewidth}L{0.38\linewidth}}
 \toprule
-\textbf{字段名} & \textbf{数据类型} & \textbf{非空约束} & \textbf{默认值 /\allowbreak  自增} & \textbf{键标识} & \textbf{业务语义说明} \\
+\textbf{字段名} & \textbf{数据类型} & \textbf{键与约束} & \textbf{业务语义说明} \\
 \midrule
 \endfirsthead
 \toprule
-\textbf{字段名} & \textbf{数据类型} & \textbf{非空约束} & \textbf{默认值 /\allowbreak  自增} & \textbf{键标识} & \textbf{业务语义说明} \\
+\textbf{字段名} & \textbf{数据类型} & \textbf{键与约束} & \textbf{业务语义说明} \\
 \midrule
 \endhead
 \bottomrule
 \endfoot
-user\_\allowbreak id & BIGINT & NOT NULL（主键） & — & PK & 已预警用户 ID \\
-batch\_\allowbreak id & BIGINT & NOT NULL（主键） & — & PK & 已发送预警通知的批次 ID（联合主键防止同一批次重复告警） \\
+\code{user\_\allowbreak id} & \code{BIGINT} & PK & 已预警用户 ID \\
+\code{batch\_\allowbreak id} & \code{BIGINT} & PK & 已发送预警通知的批次 ID（联合主键防止同一批次重复告警） \\
 \end{longtable}
 }
 
-索引与外键约束：PRIMARY KEY(user\_id,batch\_id)。
+\textbf{演进数据表} \code{wallet\_\allowbreak loan}（来源脚本：\code{008\_\allowbreak optional\_\allowbreak features.\allowbreak sql}；约束：\code{KEY idx\_\allowbreak loan\_\allowbreak wallet(\allowbreak wallet\_\allowbreak id,\allowbreak id)；FOREIGN KEY(\allowbreak wallet\_\allowbreak id) REFERENCES virtual\_\allowbreak wallet(\allowbreak id)}）
 
-
-\subsection*{A.\allowbreak 17 表 \code{wallet\_\allowbreak loan}（来自 008\_\allowbreak optional\_\allowbreak features.\allowbreak sql）}
 
 {
 \footnotesize
 \setlength{\tabcolsep}{2.8pt}
-\renewcommand{\arraystretch}{1.22}
-\begin{longtable}{L{0.17\linewidth}L{0.14\linewidth}L{0.11\linewidth}L{0.13\linewidth}L{0.09\linewidth}L{0.28\linewidth}}
+\renewcommand{\arraystretch}{1.15}
+\begin{longtable}{L{0.17\linewidth}L{0.19\linewidth}L{0.20\linewidth}L{0.38\linewidth}}
 \toprule
-\textbf{字段名} & \textbf{数据类型} & \textbf{非空约束} & \textbf{默认值 /\allowbreak  自增} & \textbf{键标识} & \textbf{业务语义说明} \\
+\textbf{字段名} & \textbf{数据类型} & \textbf{键与约束} & \textbf{业务语义说明} \\
 \midrule
 \endfirsthead
 \toprule
-\textbf{字段名} & \textbf{数据类型} & \textbf{非空约束} & \textbf{默认值 /\allowbreak  自增} & \textbf{键标识} & \textbf{业务语义说明} \\
+\textbf{字段名} & \textbf{数据类型} & \textbf{键与约束} & \textbf{业务语义说明} \\
 \midrule
 \endhead
 \bottomrule
 \endfoot
-id & BIGINT & NOT NULL（主键） & AUTO\_\allowbreak INCREMENT & PK/\allowbreak INDEX/\allowbreak FK & 透支借款单自增主键 \\
-wallet\_\allowbreak id & BIGINT & NOT NULL & — & INDEX/\allowbreak FK & 借款所属用户钱包 ID \\
-payment\_\allowbreak key & VARCHAR(\allowbreak 150) & NOT NULL & — & UNIQUE & 触发本次透支的支付业务键（ORDER:\allowbreak <order\allowbreak Id>） \\
-principal & DECIMAL(\allowbreak 18,\allowbreak 2) & NOT NULL & — & — & 该笔借款原始本金 \\
-outstanding & DECIMAL(\allowbreak 18,\allowbreak 2) & NOT NULL & — & — & 该笔借款当前尚未归还的剩余本金 \\
-borrowed\_\allowbreak on & DATE & NOT NULL & — & — & 借款发生日期 \\
-due\_\allowbreak date & DATE & NOT NULL & — & — & 免息期截止日期（borrowed\_\allowbreak on + grace\allowbreak Days） \\
-daily\_\allowbreak rate & DECIMAL(\allowbreak 10,\allowbreak 8) & NOT NULL & — & — & 借款生效时锁定的逾期日利率（8 位小数） \\
-status & VARCHAR(\allowbreak 20) & NOT NULL & 'PENDING' & — & PENDING 或 REPAID；页面按到期日推导逾期标签，退款核销通过未还本金变化表示。 \\
+\code{id} & \code{BIGINT} & PK/\allowbreak INDEX/\allowbreak FK,\allowbreak  默认 AUTO\_\allowbreak INCREMENT & 透支借款单自增主键 \\
+\code{wallet\_\allowbreak id} & \code{BIGINT} & INDEX/\allowbreak FK & 借款所属用户钱包 ID \\
+\code{payment\_\allowbreak key} & \code{VARCHAR(\allowbreak 150)} & UNIQUE & 触发本次透支的支付业务键（ORDER:\allowbreak <order\allowbreak Id>） \\
+\code{principal} & \code{DECIMAL(\allowbreak 18,\allowbreak 2)} & NOT NULL & 该笔借款原始本金 \\
+\code{outstanding} & \code{DECIMAL(\allowbreak 18,\allowbreak 2)} & NOT NULL & 该笔借款当前尚未归还的剩余本金 \\
+\code{borrowed\_\allowbreak on} & \code{DATE} & NOT NULL & 借款发生日期 \\
+\code{due\_\allowbreak date} & \code{DATE} & NOT NULL & 免息期截止日期（borrowed\_\allowbreak on + grace\allowbreak Days） \\
+\code{daily\_\allowbreak rate} & \code{DECIMAL(\allowbreak 10,\allowbreak 8)} & NOT NULL & 借款生效时锁定的逾期日利率（8 位小数） \\
+\code{status} & \code{VARCHAR(\allowbreak 20)} & NOT NULL,\allowbreak  默认 'PENDING' & 借款单状态：PENDING /\allowbreak  PARTIAL /\allowbreak  REPAID /\allowbreak  REFUNDED \\
 \end{longtable}
 }
 
-索引与外键约束：KEY idx\_loan\_wallet(wallet\_id,id)；FOREIGN KEY(wallet\_id) REFERENCES virtual\_wallet(id)。
+\textbf{演进数据表} \code{points\_\allowbreak lottery\_\allowbreak draw}（来源脚本：\code{008\_\allowbreak optional\_\allowbreak features.\allowbreak sql}；约束：\code{UNIQUE KEY uk\_\allowbreak lottery\_\allowbreak request(\allowbreak user\_\allowbreak id,\allowbreak request\_\allowbreak key)；KEY idx\_\allowbreak lottery\_\allowbreak quota(\allowbreak user\_\allowbreak id,\allowbreak month\_\allowbreak key)}）
 
-
-\subsection*{A.\allowbreak 18 表 \code{points\_\allowbreak lottery\_\allowbreak draw}（来自 008\_\allowbreak optional\_\allowbreak features.\allowbreak sql）}
 
 {
 \footnotesize
 \setlength{\tabcolsep}{2.8pt}
-\renewcommand{\arraystretch}{1.22}
-\begin{longtable}{L{0.17\linewidth}L{0.14\linewidth}L{0.11\linewidth}L{0.13\linewidth}L{0.09\linewidth}L{0.28\linewidth}}
+\renewcommand{\arraystretch}{1.15}
+\begin{longtable}{L{0.17\linewidth}L{0.19\linewidth}L{0.20\linewidth}L{0.38\linewidth}}
 \toprule
-\textbf{字段名} & \textbf{数据类型} & \textbf{非空约束} & \textbf{默认值 /\allowbreak  自增} & \textbf{键标识} & \textbf{业务语义说明} \\
+\textbf{字段名} & \textbf{数据类型} & \textbf{键与约束} & \textbf{业务语义说明} \\
 \midrule
 \endfirsthead
 \toprule
-\textbf{字段名} & \textbf{数据类型} & \textbf{非空约束} & \textbf{默认值 /\allowbreak  自增} & \textbf{键标识} & \textbf{业务语义说明} \\
+\textbf{字段名} & \textbf{数据类型} & \textbf{键与约束} & \textbf{业务语义说明} \\
 \midrule
 \endhead
 \bottomrule
 \endfoot
-id & BIGINT & NOT NULL（主键） & AUTO\_\allowbreak INCREMENT & PK & 抽奖记录主键 \\
-user\_\allowbreak id & BIGINT & NOT NULL & — & UK/\allowbreak INDEX & 抽奖用户 ID \\
-month\_\allowbreak key & VARCHAR(\allowbreak 7) & NOT NULL & — & INDEX & 自然月标识（yyyy-\allowbreak MM，用于按月统计已抽次数） \\
-request\_\allowbreak key & VARCHAR(\allowbreak 80) & NOT NULL & — & UK & 幂等抽奖请求键（防止重复扣减月度配额） \\
-membership\_\allowbreak level & VARCHAR(\allowbreak 20) & NOT NULL & — & — & 抽奖当时用户有效会员等级 \\
-prize\_\allowbreak name & VARCHAR(\allowbreak 100) & NOT NULL & — & — & 抽中奖品名称（支持配置“谢谢参与”与各档积分奖） \\
-points\_\allowbreak awarded & INT & NOT NULL & — & — & 本次抽奖实际发放的积分数 \\
-created\_\allowbreak at & TIMESTAMP & NOT NULL & CURRENT\_\allowbreak TIMESTAMP & — & 抽奖时间戳 \\
+\code{id} & \code{BIGINT} & PK,\allowbreak  默认 AUTO\_\allowbreak INCREMENT & 抽奖记录主键 \\
+\code{user\_\allowbreak id} & \code{BIGINT} & UK/\allowbreak INDEX & 抽奖用户 ID \\
+\code{month\_\allowbreak key} & \code{VARCHAR(\allowbreak 7)} & INDEX & 自然月标识（yyyy-\allowbreak MM，用于按月统计已抽次数） \\
+\code{request\_\allowbreak key} & \code{VARCHAR(\allowbreak 80)} & UK & 幂等抽奖请求键（防止重复扣减月度配额） \\
+\code{membership\_\allowbreak level} & \code{VARCHAR(\allowbreak 20)} & NOT NULL & 抽奖当时用户有效会员等级 \\
+\code{prize\_\allowbreak name} & \code{VARCHAR(\allowbreak 100)} & NOT NULL & 抽中奖品名称（支持配置“谢谢参与”与各档积分奖） \\
+\code{points\_\allowbreak awarded} & \code{INT} & NOT NULL & 本次抽奖实际发放的积分数 \\
+\code{created\_\allowbreak at} & \code{TIMESTAMP} & NOT NULL,\allowbreak  默认 CURRENT\_\allowbreak TIMESTAMP & 抽奖时间戳 \\
 \end{longtable}
 }
 
-索引与外键约束：UNIQUE KEY uk\_lottery\_request(user\_id,request\_key)；KEY idx\_lottery\_quota(user\_id,month\_key)。
+\textbf{演进数据表} \code{points\_\allowbreak promotion}（来源脚本：\code{008\_\allowbreak optional\_\allowbreak features.\allowbreak sql}；约束：\code{主键单列约束}）
 
-
-\subsection*{A.\allowbreak 19 表 \code{points\_\allowbreak promotion}（来自 008\_\allowbreak optional\_\allowbreak features.\allowbreak sql）}
 
 {
 \footnotesize
 \setlength{\tabcolsep}{2.8pt}
-\renewcommand{\arraystretch}{1.22}
-\begin{longtable}{L{0.17\linewidth}L{0.14\linewidth}L{0.11\linewidth}L{0.13\linewidth}L{0.09\linewidth}L{0.28\linewidth}}
+\renewcommand{\arraystretch}{1.15}
+\begin{longtable}{L{0.17\linewidth}L{0.19\linewidth}L{0.20\linewidth}L{0.38\linewidth}}
 \toprule
-\textbf{字段名} & \textbf{数据类型} & \textbf{非空约束} & \textbf{默认值 /\allowbreak  自增} & \textbf{键标识} & \textbf{业务语义说明} \\
+\textbf{字段名} & \textbf{数据类型} & \textbf{键与约束} & \textbf{业务语义说明} \\
 \midrule
 \endfirsthead
 \toprule
-\textbf{字段名} & \textbf{数据类型} & \textbf{非空约束} & \textbf{默认值 /\allowbreak  自增} & \textbf{键标识} & \textbf{业务语义说明} \\
+\textbf{字段名} & \textbf{数据类型} & \textbf{键与约束} & \textbf{业务语义说明} \\
 \midrule
 \endhead
 \bottomrule
 \endfoot
-id & BIGINT & NOT NULL（主键） & AUTO\_\allowbreak INCREMENT & PK & 组合促销活动自增主键 \\
-name & VARCHAR(\allowbreak 100) & NOT NULL & — & — & 活动名称（如“钻石会员满200双倍积分”） \\
-description & VARCHAR(\allowbreak 500) & NOT NULL & — & — & 首页卡片与活动页展示的规则说明文案 \\
-minimum\_\allowbreak level & VARCHAR(\allowbreak 20) & NOT NULL & — & — & 参与活动的最低会员等级要求（NORMAL \textasciitilde{} DIAMOND） \\
-minimum\_\allowbreak amount & DECIMAL(\allowbreak 18,\allowbreak 2) & NOT NULL & — & — & 订单实付最小金额门槛 \\
-maximum\_\allowbreak amount & DECIMAL(\allowbreak 18,\allowbreak 2) & NULL 允许 & — & — & 订单实付最大金额上限（NULL 表示不封顶） \\
-food\_\allowbreak ids & TEXT & NOT NULL & — & — & JSON 数组形式的指定参与菜品 ID 列表（[] 表示全场商品） \\
-multiplier & DECIMAL(\allowbreak 8,\allowbreak 3) & NOT NULL & — & — & 命中活动后赋予的积分倍率（支持 3 位小数） \\
-priority & INT & NOT NULL & — & — & 活动匹配优先级（同订单命中多个活动时取最高优先级） \\
-starts\_\allowbreak at & TIMESTAMP & NULL 允许 & — & — & 活动开始时间 \\
-ends\_\allowbreak at & TIMESTAMP & NULL 允许 & — & — & 活动结束时间 \\
-enabled & BOOLEAN & NOT NULL & TRUE & — & 活动上下线状态开关 \\
+\code{id} & \code{BIGINT} & PK,\allowbreak  默认 AUTO\_\allowbreak INCREMENT & 组合促销活动自增主键 \\
+\code{name} & \code{VARCHAR(\allowbreak 100)} & NOT NULL & 活动名称（如“钻石会员满200双倍积分”） \\
+\code{description} & \code{VARCHAR(\allowbreak 500)} & NOT NULL & 首页卡片与活动页展示的规则说明文案 \\
+\code{minimum\_\allowbreak level} & \code{VARCHAR(\allowbreak 20)} & NOT NULL & 参与活动的最低会员等级要求（NORMAL \textasciitilde{} DIAMOND） \\
+\code{minimum\_\allowbreak amount} & \code{DECIMAL(\allowbreak 18,\allowbreak 2)} & NOT NULL & 订单实付最小金额门槛 \\
+\code{maximum\_\allowbreak amount} & \code{DECIMAL(\allowbreak 18,\allowbreak 2)} & NULL 允许 & 订单实付最大金额上限（NULL 表示不封顶） \\
+\code{food\_\allowbreak ids} & \code{TEXT} & NOT NULL & JSON 数组形式的指定参与菜品 ID 列表（[] 表示全场商品） \\
+\code{multiplier} & \code{DECIMAL(\allowbreak 8,\allowbreak 3)} & NOT NULL & 命中活动后赋予的积分倍率（支持 3 位小数） \\
+\code{priority} & \code{INT} & NOT NULL & 活动匹配优先级（同订单命中多个活动时取最高优先级） \\
+\code{starts\_\allowbreak at} & \code{TIMESTAMP} & NULL 允许 & 活动开始时间 \\
+\code{ends\_\allowbreak at} & \code{TIMESTAMP} & NULL 允许 & 活动结束时间 \\
+\code{enabled} & \code{BOOLEAN} & NOT NULL,\allowbreak  默认 TRUE & 活动上下线状态开关 \\
 \end{longtable}
 }

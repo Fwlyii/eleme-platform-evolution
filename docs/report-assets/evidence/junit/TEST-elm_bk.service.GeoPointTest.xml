@@ -3,5 +3,5 @@
   <testcase name="openingAShopRequiresMapCoordinatesAndAddress" classname="elm_bk.service.GeoPointTest" time="0.001" />
   <testcase name="validatesPairsAndBounds" classname="elm_bk.service.GeoPointTest" time="0.001" />
   <testcase name="unknownNeverBecomesInventedDistance" classname="elm_bk.service.GeoPointTest" time="0.001" />
-  <testcase name="navigationUsesGcjCoordinatesAndEncodesAddress" classname="elm_bk.service.GeoPointTest" time="0.002" />
+  <testcase name="navigationUsesGcjCoordinatesAndEncodesAddress" classname="elm_bk.service.GeoPointTest" time="0.001" />
 </testsuite>

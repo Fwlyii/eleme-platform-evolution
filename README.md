@@ -4,7 +4,7 @@
 
 技术栈：Vue 3、Java 17、Spring Boot 3、MyBatis / Spring JDBC、MySQL 8、Redis、RabbitMQ、SMTP。新增代码位于当前仓库 `main` 分支，`guide/` 保留原始任务书与参考材料，实验报告已生成于 [实验报告 (DOCX)](docs/软件工程中级实践-饿了吧平台演进实验报告.docx) 与 [实验报告 (PDF)](docs/软件工程中级实践-饿了吧平台演进实验报告.pdf)。
 
-报告按方案 A 整理为一份总报告，附完整字段字典、47 个演进端点、58 个真实测试方法索引及四端图片。篇幅与图数对比、证据日期、再生成方式和待填信息见 [报告核验说明](docs/REPORT.md)。
+实验报告包含七章正文与四个精简附录（单页一级目录，正文 72 页、附录 22 页），涵盖需求分析、代码重构与设计模式、系统总体设计、核心模块实现、分层测试验证、部署指南与问题反思，构建与核验说明见 [实验报告说明](docs/REPORT.md)。
 
 ## 运行
 
@@ -67,7 +67,7 @@ npm --prefix frontend ci
 npm --prefix frontend test
 npm --prefix frontend run build
 cd backend
-./mvnw test -Dapp.monitoring.server.enabled=false -Dapp.points.worker.enabled=false
+./mvnw test
 cd ..
 node scripts/check-repository.mjs
 bash scripts/check-architecture.sh

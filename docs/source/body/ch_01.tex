@@ -1,79 +1,117 @@
 \chapter{引言与需求分析}
 
-\section{小组与仓库信息}
+\section{项目背景与演进目标}
 
-本实践由天津大学软件学院 2024 级软件工程专业第十组完成，严格依据《26271-软件工程中级实践-任务书》要求，在前期《软件工程综合实践》既有成果“轻量外卖平台（饿了吧 1.0）”（上游基线仓库 \code{https:\allowbreak /\allowbreak /\allowbreak github.\allowbreak com/\allowbreak Fwlyii/\allowbreak lightweight-\allowbreak takeout-\allowbreak platform.\allowbreak git}，commit \code{6ddb2199}）的基础上开展全栈平台演进开发。系统在完整保留顾客、商家、骑手与管理员四端原有订餐、配送、评价、AI 客服与基础治理能力的同时，于演进主仓库 \code{main} 分支完成代码架构重构、基于 \textbf{DDD 充血模型}的虚拟钱包系统、批次有效期的积分与忠诚度营销系统、高可用异步缓存基础设施（Redis + RabbitMQ）以及可扩展的 API 运行监控告警与独立 HTTP 看板服务。
+这学期的《软件工程中级实践》紧接着上一阶段的《软件工程综合实践》展开。上一门课结束时，我们小组搭起了“饿了吧 1.0”轻量外卖平台，把顾客浏览点餐、商家接单出餐、骑手抢单配送、管理员后台审核以及 AI 点餐助手这几条基础业务线跑通了。但回过头翻看当时的代码和数据库表，其实能明显感觉到它还停留在“主流程能演示”的课程原型阶段：订单支付只是改个状态位，平台内部根本没有自己的资金账本，充值返利、退款暂存、商家货款担保冻结、会员信用透支这些真实外卖平台离不开的资金流转全都没法做；积分也只是 \code{user\_\allowbreak asset} 表里的一个孤零零的整数字段，既没有获取规则配置，也没有有效期和过期清理，更谈不上和优惠活动联动；至于线上接口跑得快不快、有没有突然报错飙升，除了出了问题去翻控制台日志之外没有任何监控手段。
 
 
-下表所列成员姓名、学号与 Git 标识引自上游第十组结题报告（\code{docs/\allowbreak final.\allowbreak pdf}）与 Git 提交历史，并按各成员既定主责方向承接本次平台演进协同（演进主仓库当前已记录 \code{Fwlyii} 的基线导入提交 \code{f00f7e7}，后续演进代码与完整实验报告在统一工作区与 \code{main} 分支持续推进集成）。
+对照《26271-软件工程中级实践-任务书》的要求，这门课的核心训练点不再是从零画几个增删改查页面，而是在已有项目代码上做一次“带着历史包袱的架构演进”。我们需要在不破坏原有四端订餐、配送、评价主流程的前提下，完成四件彼此咬合的工作：第一，参照面向对象设计原则（SOLID、合成复用、最少知识原则）和《阿里巴巴 Java 开发手册》重构原有代码，把散落在业务脚本里的结算和权限逻辑收拢干净；第二，基于领域驱动设计（DDD）的充血模型实现一套支持充值返利、提现防套利、货款担保冻结以及 VIP 透支计息的虚拟钱包；第三，设计一套按批次管理有效期、遵循“最早到期优先（FIFO）”扣减规则、结合 Redis 缓存与 RabbitMQ 异步消息解耦的积分与会员营销系统；第四，参考《设计模式之美》中的监控框架思想，落地一套可扩展监控指标与告警通道的 API 运行监控模块，并通过内嵌的 \code{Simple\allowbreak Http\allowbreak Server} 在独立端口提供可视化监控面板。
+
+
+为了把这四块工作稳稳当当地塞进原有工程而不把旧功能改崩，我们在动手写业务表之前先统一了目录边界与分层约定：后端保持 Spring Boot 3 + Java 17 单体分层结构，在 \code{elm\_\allowbreak bk} 根包下按业务域拆出 \code{wallet}、\code{points}、\code{loyalty}、\code{monitoring}、\code{evolution} 五个平级演进包；数据库不动老表的核心主键结构，全部通过 \code{007\_\allowbreak platform\_\allowbreak evolution.\allowbreak sql} 与 \code{008\_\allowbreak optional\_\allowbreak features.\allowbreak sql} 两个增量迁移脚本扩展出 19 张新表；前端继续沿用 Vue 3 单页应用，在保留原有页面体验的基础上补齐钱包、积分商城、会员抽奖、促销专区、运营配置中心以及独立监控页。改造后的仓库工程结构如图 1-1 所示。
+
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.91\linewidth,height=0.40\textheight,keepaspectratio]{../report-assets/diagrams/ev-git-repo-structure.png}
+\caption{演进后的仓库目录结构与前后端模块划分}
+\end{figure}
+
+\section{小组成员与任务分工}
+
+我们小组延续了《软件工程综合实践》第十组的四位成员。因为上学期大家就在同一个仓库里配合过，彼此熟悉前后端代码习惯，这次演进一开始就定下了“先锁表结构和接口契约，再分头写实现，最后交叉跑回归测试”的节奏。演进项目的完整代码与实验报告均托管在 GitHub 仓库 \code{https:\allowbreak /\allowbreak /\allowbreak github.\allowbreak com/\allowbreak Fwlyii/\allowbreak eleme-\allowbreak platform-\allowbreak evolution.\allowbreak git}（上游 1.0 基线仓库为 \code{https:\allowbreak /\allowbreak /\allowbreak github.\allowbreak com/\allowbreak Fwlyii/\allowbreak lightweight-\allowbreak takeout-\allowbreak platform.\allowbreak git}），小组成员账号及各自承担的核心工作见表 1-1。
 
 
 \begin{table}[htbp]
 \centering
-\caption{小组成员、仓库溯源与演进分工概要}
-\small
+\caption{小组成员、Git 仓库地址与分工明细}
+\footnotesize
 \setlength{\tabcolsep}{3pt}
-\renewcommand{\arraystretch}{1.22}
-\begin{tabular}{L{0.23\linewidth}L{0.27\linewidth}L{0.44\linewidth}}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{L{0.14\linewidth}L{0.15\linewidth}L{0.25\linewidth}L{0.34\linewidth}}
 \toprule
-\textbf{项目 /\allowbreak  成员} & \textbf{学号 /\allowbreak  Git\allowbreak Hub 与 Git 标识} & \textbf{仓库与演进分工概要} \\
+\textbf{成员姓名} & \textbf{学号} & \textbf{Git\allowbreak Hub 账号与仓库} & \textbf{承担模块与具体工作内容} \\
 \midrule
-演进主仓库 /\allowbreak  基线 & 第十组主仓库（Fwlyii 托管） & 主仓库 \code{eleme-\allowbreak platform-\allowbreak evolution}（\code{main} 分支）；上游基线 \code{lightweight-\allowbreak takeout-\allowbreak platform}（\code{6ddb2199}） \\
-范文丽（组长） & 3024244438 · \code{Fwlyii} & 统筹架构演进、前端四端页面与路由守卫改造、数据看板展示、代码整合与报告汇总 \\
-李承文 & 3024232129 · \code{apolloil} & 负责后端分层重构、DDD 虚拟钱包领域模型、唯一结算门面与积分营销规则协同 \\
-赵紫怡 & 3024244137 · \code{i\allowbreak Starry\allowbreak Summer} & 负责 19 张增量数据表结构与迁移脚本核对、字段字典、API 契约整理与文档校对 \\
-仲禹潼 & 3024244140 · \code{Zhong Yutong} & 负责前后端自动化测试矩阵组织、边界条件与回归验证、四端联调验收与评审核查 \\
+范文丽（组长） & 3024244438 & \code{Fwlyii}\newline \code{https:\allowbreak /\allowbreak /\allowbreak github.\allowbreak com/\allowbreak Fwlyii/\allowbreak eleme-\allowbreak platform-\allowbreak evolution.\allowbreak git} & 负责整体演进方案协调、前端四端演进页面（钱包、积分、会员抽奖、运营配置台）开发、路由权限守卫清理、部署脚本与实验报告统稿 \\
+李承文 & 3024232129 & \code{apolloil} & 负责后端代码重构、\code{Order\allowbreak Settlement\allowbreak Service} 统一结算门面、虚拟钱包 DDD 充血模型 \code{Virtual\allowbreak Wallet}、双钱包行锁防死锁及会员透支计息实现 \\
+赵紫怡 & 3024244137 & \code{i\allowbreak Starry\allowbreak Summer} & 负责 19 张增量数据库表结构与迁移脚本编写、积分批次 FIFO 扣减与原效期退款、积分商城兑换、组合促销规则及接口文档核对 \\
+仲禹潼 & 3024244140 & \code{Zhong Yutong} & 负责 Redis 版本化缓存、Rabbit\allowbreak MQ + Outbox 异步事件投递、API 监控告警与 \code{Simple\allowbreak Http\allowbreak Server} 看板，以及前后端自动化测试与联调排查 \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-\section{项目背景、基线诊断与演进目标}
-
-\paragraph{基线系统工程痛点诊断}
-
-饿了吧 1.0 基线虽已打通四端基本业务闭环，但对照《设计模式之美》提出的高质量代码标准（\emph{可读、可维护、可扩展、可测试、可复用}）以及任务书要求的金融化、营销化、可观测化演进目标，原有代码暴露出四个突出痛点：
+实际协作过程中，几个模块在订单结算点上咬得很紧——比如一笔订单点下“确认支付”，既要核销红包、按整百步长扣积分抵扣，又要从买家钱包转账并冻结到商家钱包，还要往发件箱塞一条待解冻的消费积分事件。如果各写各的 Service 再往 \code{Order\allowbreak Service\allowbreak Impl} 里硬塞，很容易出现事务回滚漏半截或者参数名对不上的问题。所以我们前期花了两天时间先把核心账务术语口径（表 1-2）、\code{Order\allowbreak Settlement\allowbreak Service} 的三个入口签名、19 张新表的主外键以及前端 \code{request\allowbreak Key} 幂等格式敲定下来，后面分头开发时返工少了很多。
 
 
-\begin{itemize}
-\item \textbf{资产结算逻辑散落耦合}：原 \code{Order\allowbreak Service\allowbreak Impl} 同时内联下单计算、优惠券核销与简单积分增减，而人工取消、超时关闭、确认收货分别维护独立资产回滚分支，多路径状态极易失步。
-\item \textbf{缺少资金担保与信用模型}：基线仅有简单数字余额，缺乏独立双钱包流水、充值返利与提现按比例回收防“薅羊毛”机制，也不具备支付货款冻结（担保交易）、会员透支额度与逾期日息模型。
-\item \textbf{积分缺乏生命周期追踪}：原积分仅为单表整型增减，既无法实现临近过期优先抵扣（FIFO）与退款不延寿防护，也缺乏待收货冻结奖励、DB Outbox 异步发奖与 Redis 缓存优化。
-\item \textbf{缺乏运行期 API 可观测性}：原有服务无法按路由模板实时统计 60 秒窗口内的 TPS、平均延迟与错误率，也缺少动态阈值评估、防风暴冷却、多通道告警与独立隔离端口看板。
-\end{itemize}
+{
+\footnotesize
+\setlength{\tabcolsep}{2.8pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{longtable}{L{0.20\linewidth}L{0.26\linewidth}L{0.48\linewidth}}
+\caption{平台演进核心账务与监控术语界定}\\
+\toprule
+\textbf{核心领域术语} & \textbf{代码对应字段 /\allowbreak  实体} & \textbf{业务含义与核算口径约定} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{核心领域术语} & \textbf{代码对应字段 /\allowbreak  实体} & \textbf{业务含义与核算口径约定} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+可提现本金 & \code{balance -\allowbreak  bonus}（\code{Virtual\allowbreak Wallet}） & 账户可用总余额扣除未消费充值奖励金后的真实本金；只有这部分资金允许发起提现或用于归还透支欠款 \\
+充值奖励金 & \code{virtual\_\allowbreak wallet.\allowbreak bonus} & 单笔充值达标时平台按比例赠送的激励金额；点餐与购卡时优先消耗，提现时按本次提现占可提本金的比例同步回收 \\
+担保冻结货款 & \code{virtual\_\allowbreak wallet.\allowbreak frozen} & 顾客用钱包支付订单后暂存在商家账户下的在途餐费；不可提现，待确认收货后转入商家 \code{balance}，取消订单则原路退回 \\
+透支本金与日息 & \code{debt} /\allowbreak  \code{interest} /\allowbreak  \code{wallet\_\allowbreak loan} & 有效期内 VIP 会员余额不足时启用的信用借款；享默认 30 天免息期，超期后按 8 位小数中间精度逐日计息，还款遵循先息后本 \\
+可用与冻结积分批次 & \code{points\_\allowbreak batch} /\allowbreak  \code{points\_\allowbreak frozen\_\allowbreak reward} & 每笔积分独立记录到期时间 \code{expires\_\allowbreak at}；下单奖励积分在收货前暂存冻结表，收货后转入可用批次，取消则直接撤销 \\
+批次消费溯源 & \code{points\_\allowbreak allocation} & 记录单次消费从哪些 \code{batch\_\allowbreak id} 各扣了多少分；订单取消退款时按原批次原到期日退回，已过有效期的批次自动作废不复活 \\
+路由模板滑窗 TPS & \code{Api\allowbreak Metrics.\allowbreak Window}（60 个已完成秒） & 按 Spring MVC 匹配模板归并路径参数；瞬时 TPS 取上一完整自然秒请求量，均值与峰值基于最近 60 个已结束自然秒计算 \\
+\end{longtable}
+}
 
-\paragraph{平台演进总体目标与规范化改造}
+\section{演进业务需求分析}
 
-\needspace{11\baselineskip}
-\begin{wrapfigure}{r}{0.46\linewidth}
-\vspace{-6pt}
-\centering
-\includegraphics[width=\linewidth,height=0.32\textheight,keepaspectratio]{../report-assets/diagrams/ev-git-repo-structure.png}
-\caption{规范化工程仓库目录结构与前后端模块职责对照}
-\vspace{-8pt}
-\end{wrapfigure}
-本次演进确立\textbf{“唯一结算门面 + 充血模型 + 批次账务 + 异步保底 + 扩展监控”}五大原则，将代码规整为 \code{backend/\allowbreak }、\code{frontend/\allowbreak }、\code{docs/\allowbreak }、\code{scripts/\allowbreak } 四大标准根区，并以自动化扫描脚本固化十八条架构防退化检查规则，保障持续演进质量。
-
-演进改造坚持\emph{兼容性优先与增量可控}：对于外部客户端仍依赖的旧个人资产入口，通过适配器模式委托至新域服务以保证存量测试零中断；对于所有涉及资金与积分状态变更的新增能力，则严格收口至领域模型与统一事务门面，确保核心账务不变量在并发与异常故障场景下始终成立。
-\par\medskip
-
-\section{核心领域概念与演进术语界定}
-
-为保证架构设计、代码实现与测试验收口径完全统一，下文在正文及附录中统一采用以下核心概念与技术边界：
-
-
-\paragraph{资金账务与充血领域概念}
-
-\textbf{DDD 充血模型（Rich Domain Model）}以 \code{Virtual\allowbreak Wallet} 聚合根为载体，将资金算术与状态校验内聚于实体方法，服务层仅编排锁序与仓储落库；\textbf{担保冻结结算（Escrow Frozen Settlement）}指顾客支付后货款暂存商家 \code{frozen} 字段，确认收货释放至可用 \code{balance}，取消则从 \code{frozen} 扣回；\textbf{按比例回收奖励（Proportional Bonus Reclaim）}限定提现仅能提取可提现本金 \code{principal =\allowbreak  balance -\allowbreak  bonus}，并按 \code{ceil(\allowbreak bonus * amount /\allowbreak  principal)} 同步回收关联奖励，彻底封堵充值套利漏洞。
-
-
-\paragraph{积分账务与高可用基础设施概念}
-
-\textbf{FIFO 批次扣减}严格按 \code{points\_\allowbreak batch.\allowbreak expires\_\allowbreak at ASC,\allowbreak  id ASC} 优先消耗临近过期积分，并通过 \code{points\_\allowbreak allocation} 记录来源实现\emph{退款原效期回退}（已过期批次不复活）；\textbf{事务型发件箱（DB Outbox）}将积分事件与订单主事务同库提交，随后借助 RabbitMQ Direct 持久队列异步投递并配合 30 秒熔断与调度兜底；\textbf{版本化 Cache-Aside} 在读时记录版本号、写时于 \code{Transaction\allowbreak Synchronization.\allowbreak after\allowbreak Commit(\allowbreak )} 递增版本，杜绝脏缓存回填；\textbf{路由模板滑动窗口}利用 \code{BEST\_\allowbreak MATCHING\_\allowbreak PATTERN} 去参归并路径，以 60 秒 \code{Navigable\allowbreak Map} 时间桶实时刻画接口吞吐与异常态势。
+按照任务书的说明，本报告只聚焦本学期演进新增与重构的四大核心模块，不再重复展开“饿了吧 1.0”原有的基础点餐、菜品管理与骑手配送需求。结合外卖平台的实际交易场景，我们将四项任务逐一拆解为明确的功能规则与异常边界约束。
 
 
-\section{演进需求分析与四端业务闭环}
+\subsection{代码重构与质量治理需求}
 
-依据任务书要求，我们将平台演进需求划分为代码重构治理、虚拟钱包资金、积分与忠诚度营销、API 运行监控四大纵向业务域（共 15 项可追踪需求项 \code{RF-\allowbreak 01..MN-\allowbreak 01}，完整编号追踪矩阵见 \textbf{附录 F.1}）。系统在全角色维度形成完整的价值闭环：顾客端打通“充值返利—下单积分抵扣/\allowbreak 透支支付—收货解锁积分—评价异步获分—商城兑换/\allowbreak 会员抽奖”；商家端聚焦“待收货冻款监管—出餐履约—经营款提现”；管理端统筹全局策略、规则、促销与告警治理；运维视角则通过独立回环看板实时观测系统健康度。
+原有 1.0 代码在快速赶工期里留下了不少工程隐患：一是资产扣减与退回逻辑分散在 \code{Order\allowbreak Service\allowbreak Impl}、\code{Delivery\allowbreak Order\allowbreak Service\allowbreak Impl} 和超时关单定时任务 \code{Order\allowbreak Timeout\allowbreak Scheduler} 里，改一处漏一处；二是旧版 \code{Asset\allowbreak Service} 把余额、积分和优惠券揉成一张宽表，所有判断都写成冗长的过程式 \code{if-\allowbreak else}；三是前端部分旧组件存在直接拼接 \code{user\allowbreak Id} 调接口、拿魔法数字比对订单状态、甚至退出登录时误删本地主题偏好的问题。本次重构要求在不破坏存量自动化测试和老页面调用的前提下，按职责边界拆分领域包，引入适配器兼容旧版 \code{/\allowbreak api/\allowbreak assets/\allowbreak *} 契约，提取统一订单结算门面，并用自动化静态扫描脚本把清理掉的历史坏味道固化成提交准入红线。
+
+
+\subsection{虚拟钱包资金闭环需求}
+
+虚拟钱包要把原本散在平台外部的模拟支付收拢成平台内部的资金闭环，涉及顾客（\code{USER}）、商家（\code{BUSINESS}）和平台（\code{PLATFORM}）三类账户主体，核心业务规则包括三个层面：
+
+
+第一是\textbf{充值激励与提现防套利}。为了鼓励顾客往钱包里沉淀资金，当单笔充值达到设定门槛（默认满 1000 元）时，平台按比例（默认 10\%）额外赠送奖励金。但有赠送就必须防“薅羊毛”——如果用户充 1000 元拿到 100 元奖励金后立刻把钱全提走，平台就会被空手套白狼。因此我们在需求上严格区分本金与奖励金：奖励金只能用于站内消费，不可直接提现；用户发起提现时，一方面从提现本金中按费率（默认 10\%）扣除手续费，另一方面按“本次提现额 /\allowbreak  当前可提本金”的比例同步回收账户里尚未花掉的奖励金。后台管理员可以随时在线调整充值门槛、赠送比例和提现手续费率。
+
+
+第二是\textbf{双钱包原子支付与商家货款担保冻结}。顾客用钱包支付订单时，资金从顾客钱包转往对应商家钱包，整个扣款与入账过程必须在同一个数据库事务里同成同败，并采用任务书推荐的第一种流水方案——单条记录同时保存出账钱包 \code{from\_\allowbreak wallet\_\allowbreak id} 与入账钱包 \code{to\_\allowbreak wallet\_\allowbreak id}。考虑到外卖履约存在商家未接单取消或协商退款的情况，买家付出去的货款不能立刻变成商家的可提现余额，而要先记入商家钱包的冻结金额（\code{frozen}），流水状态标为 \code{FROZEN}；只有等顾客确认收货（或骑手送达满 24 小时系统自动完成）后，这笔钱才正式解冻转入商家可用余额；若订单在接单前取消，则从商家冻结款中扣回并原路退还买家。
+
+
+第三是\textbf{VIP 会员信用透支、免息期与逾期日息}。有效期内的高等级会员在钱包余额不够付餐费时，可以动用会员等级赋予的透支额度（白银 1000 元、黄金 5000 元、钻石 10000 元）先吃后还，并按单生成 \code{wallet\_\allowbreak loan} 借款记录。透支自首笔欠款日起享有固定免息期（默认 30 天）；一旦超过免息期仍未还清，系统按日利率（默认万分之五 \code{0.0005}）对未还本金逐日累加利息。顾客主动还款时，必须使用非奖励金的真实余额，且遵循“先息后本”顺序核销；若使用透支支付的订单发生退款，退款优先冲抵该笔订单产生的未还本金，剩余部分再退回可用余额。
+
+
+\subsection{积分管理与会员忠诚度营销需求}
+
+积分系统的目标是把原本静态的数字改造成有完整生命周期的营销账本。在\textbf{获取端}，系统需要支持订单消费、订单评价、每日签到、付费会员开通礼、月度转盘抽奖、年度生日礼包以及店铺点赞、收藏、透支按时还款等多元获分渠道，且后台能动态增删改查积分规则（配置每元折算积分、固定奖励分、最低实付门槛、有效天数、起止时间和优先级）。为了防止“下单刷分后再取消订单白拿积分”，订单实付奖励积分在支付成功时先进入冻结表 \code{points\_\allowbreak frozen\_\allowbreak reward}，待确认收货后才解冻入账，中途取消则直接撤销冻结记录。
+
+
+在\textbf{消费与过期端}，每一笔入账积分都带有独立到期时间 \code{expires\_\allowbreak at}。顾客既可以在积分商城兑换实物商品（需校验实时库存并保存收货地址快照），也可以在订单结算页按整步长（默认 100 积分抵 1 元，单笔最高抵扣应付额的 20\%，进入结算页默认勾选最大可用整百积分并支持手动切回 0 分纯现金）抵扣餐费。无论哪种消费方式，扣减时都必须严格优先消耗最先到期的积分批次（FIFO）；如果订单随后取消退款，系统需要顺着当初记录的批次分配明细把积分退回原批次并保留原到期日——倘若原批次在退款时已经过了有效期，这部分积分就自然作废，绝不能因为一次下单退款而变相延长有效期。同时，后台定时任务需要自动清理到期批次，并在积分临近过期前（默认提前 3 天）自动向顾客推送站内信提醒通知。
+
+
+在此基础上，我们还把积分体系与\textbf{四级付费会员及多条件组合促销}打通：不同会员等级享有差异化的消费积分倍率、透支额度与月度抽奖次数；管理员可以配置融合“有效时间窗 + 最低会员等级 + 订单实付区间 + 指定菜品集合”的组合促销活动（如“钻石会员满 200 元双倍积分”），并在顾客端首页横幅与活动专区实时展示可参与菜品。
+
+
+\subsection{接口 API 运行监控与告警需求}
+
+针对前后端分离架构下的 \code{/\allowbreak api/\allowbreak *} 业务接口，系统需要无侵入地采集每个路由模板的请求量、响应耗时与 HTTP 错误状态，实时计算上一完整自然秒的瞬时 TPS、最近 60 秒窗口峰值 TPS、窗口平均 TPS、平均响应延迟与错误率。当某个接口（或通配符 \code{*} 全局规则）的指标超过管理员设定的阈值时，自动触发告警并受冷却时间约束避免重复轰炸。告警触发条件与通知发送方式必须面向接口解耦，默认提供日志告警、管理员站内信告警与 SMTP 邮件告警三种通道，为后续新增其他监控维度和推送渠道留好扩展口。此外，项目需内嵌一个独立的 \code{Simple\allowbreak Http\allowbreak Server}，在固定地址（默认 \code{http:\allowbreak /\allowbreak /\allowbreak 127.0.0.1:\allowbreak 8888/\allowbreak apistat}）直接输出带趋势柱状图和表格的可视化监控页。
+
+
+\section{角色用例与核心业务流转分析}
+
+围绕上述需求，演进后的平台在顾客、商家、骑手和管理员四类角色之间形成了清晰的交互边界。全系统角色用例与虚拟钱包、积分营销、API 监控三个子系统的细分用例如图 1-2 至图 1-5 所示，四条最具代表性的核心用例规约汇总见表 1-3。
 
 
 \begin{figure}[htbp]
@@ -84,34 +122,54 @@
 
 \begin{figure}[htbp]
 \centering
-\begin{minipage}[t]{0.48\linewidth}
+\begin{minipage}[t]{0.315\linewidth}
 \centering
-\includegraphics[width=\linewidth,height=0.33\textheight,keepaspectratio]{../report-assets/diagrams/diag-wallet-usecase.png}
-\caption{虚拟钱包子系统 UML 用例图}
+\includegraphics[width=\linewidth,height=0.25\textheight,keepaspectratio]{../report-assets/diagrams/diag-wallet-usecase.png}
+\caption{虚拟钱包子系统用例图}
 \end{minipage}\hfill
-\begin{minipage}[t]{0.48\linewidth}
+\begin{minipage}[t]{0.315\linewidth}
 \centering
-\includegraphics[width=\linewidth,height=0.33\textheight,keepaspectratio]{../report-assets/diagrams/diag-points-usecase.png}
-\caption{积分与忠诚度营销子系统 UML 用例图}
+\includegraphics[width=\linewidth,height=0.25\textheight,keepaspectratio]{../report-assets/diagrams/diag-points-usecase.png}
+\caption{积分与会员营销子系统用例图}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.315\linewidth}
+\centering
+\includegraphics[width=\linewidth,height=0.25\textheight,keepaspectratio]{../report-assets/diagrams/diag-monitoring-usecase.png}
+\caption{API 监控告警子系统用例图}
 \end{minipage}
 \end{figure}
 
+\begin{table}[htbp]
+\centering
+\caption{四大核心演进业务用例规约与异常边界汇总}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{L{0.19\linewidth}L{0.23\linewidth}L{0.26\linewidth}L{0.26\linewidth}}
+\toprule
+\textbf{用例名称（执行者）} & \textbf{前置条件与触发入口} & \textbf{主成功场景关键步骤} & \textbf{异常与边界分支处理} \\
+\midrule
+钱包充值与提现（顾客 /\allowbreak  商家） & 已登录对应角色端；充值需开启课程演示开关并携带 \code{request\allowbreak Key} & 1. 锁定钱包并结清截至当日的逾期利息；\newline 2. 充值达门槛按比例写入 \code{bonus}；提现按本金比例回收 \code{bonus} 并扣手续费；\newline 3. 落盘 \code{wallet\_\allowbreak transaction} 并返回最新快照 & • 同一 \code{request\allowbreak Key} 重复提交：金额一致幂等返回，不一致报 409；\newline • 提现额超过 \code{balance -\allowbreak  bonus}：拒绝并提示奖励金与冻结款不可提现 \\
+订单混合支付与履约解冻（顾客 /\allowbreak  骑手） & 订单处于待支付状态；顾客选定优惠券、抵扣积分与钱包支付方式 & 1. 核销优惠券并按 FIFO 扣减临期积分记录 \code{points\_\allowbreak allocation}；\newline 2. 双钱包按 \code{id} 升序加锁，买家扣款（不足部分在有效会员额度内转 \code{debt}），商家记入 \code{frozen}；\newline 3. 同事务写 \code{points\_\allowbreak event} 冻结奖励积分，确认收货后同步解冻货款与积分 & • 余额加剩余透支额度仍不足：整单事务回滚，已扣积分与优惠券原样恢复；\newline • 接单前取消订单：解冻扣回商家 \code{frozen}、优先冲抵借款并退回未过期原批次积分 \\
+积分商城兑换（顾客） & 已登录顾客端，账户可用积分充足且存在本人有效收货地址 & 1. 校验 \code{(\allowbreak user\_\allowbreak id,\allowbreak  request\_\allowbreak key)} 未兑换过且 \code{address\allowbreak Id} 归属本人；\newline 2. 条件更新扣减 \code{stock > 0} 商品库存；\newline 3. 调用 FIFO 扣分并固化商品名与收货地址快照 & • 高并发下最后一件商品库存归零：条件更新返回 0 行，立即抛异常回滚，不扣一分钱；\newline • 传入他人或已删地址：拒绝兑换 \\
+API 阈值告警与看板巡检（管理员 /\allowbreak  运维） & 后端服务运行中，\code{Api\allowbreak Metrics\allowbreak Filter} 与 \code{Simple\allowbreak Http\allowbreak Server} 已挂载 & 1. 过滤器按路由模板归并每次 \code{/\allowbreak api/\allowbreak *} 请求状态与耗时；\newline 2. 每秒评估 60 秒滑窗指标，超阈值且过冷却期后写告警队列并分发日志/\allowbreak 站内信/\allowbreak 邮件；\newline 3. 浏览器访问 \code{/\allowbreak apistat} 每秒刷新柱状趋势图 & • 未匹配路由请求：统一折入 \code{/\allowbreak api/\allowbreak UNMATCHED} 防内存膨胀；\newline • 单个告警通道（如外部 SMTP）超时失败：捕获日志隔离，不阻塞其余通道与业务请求 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+在所有业务链路里，状态耦合最紧密的是“订单从下单支付到确认收货或中途取消”的完整生命周期。为了把优惠券核销、积分 FIFO 抵扣、买家钱包扣款（含会员透支）、商家货款冻结以及消费奖励积分异步发放串成一条不丢账的流水线，我们先画清了跨角色泳道活动图（图 1-6）和订单状态联动图（图 1-7）：只要订单还处在待接单或配送途中，商家的货款和买家的消费奖励积分就双双处于冻结态；一旦买家点击确认收货（或送达满 24 小时系统自动完成），两边同步解冻落袋；反过来如果在接单前取消订单，冻结货款、已抵扣的未过期积分、优惠券和菜品库存会在同一个事务里整齐回退。
+
+
 \begin{figure}[htbp]
 \centering
-\begin{minipage}[t]{0.48\linewidth}
-\centering
-\includegraphics[width=\linewidth,height=0.33\textheight,keepaspectratio]{../report-assets/diagrams/diag-monitoring-usecase.png}
-\caption{API 运行监控告警子系统 UML 用例图}
-\end{minipage}\hfill
 \begin{minipage}[t]{0.48\linewidth}
 \centering
 \includegraphics[width=\linewidth,height=0.33\textheight,keepaspectratio]{../report-assets/diagrams/diag-order-activity.png}
-\caption{订单支付、货款与积分冻结、确认收货与取消退款 UML 活动图}
-\end{minipage}
-\end{figure}
-
-\begin{figure}[htbp]
+\caption{订单混合支付、资金积分双冻结与收货/\allowbreak 退款活动图}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.48\linewidth}
 \centering
-\includegraphics[width=0.91\linewidth,height=0.40\textheight,keepaspectratio]{../report-assets/diagrams/diag-order-state-machine.png}
-\caption{订单生命周期状态机与资金/\allowbreak 积分联动流转图}
+\includegraphics[width=\linewidth,height=0.33\textheight,keepaspectratio]{../report-assets/diagrams/diag-order-state-machine.png}
+\caption{订单生命周期状态机与钱包/\allowbreak 积分联动关系}
+\end{minipage}
 \end{figure}

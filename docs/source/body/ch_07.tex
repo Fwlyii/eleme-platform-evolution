@@ -1,56 +1,57 @@
 \chapter{问题排查、实践反思与总结}
 
-\section{联调中定位并解决的关键工程问题}
+\section{开发与联调中定位解决的典型问题}
 
-从单元测试向真实 MySQL 8、Redis、RabbitMQ 与浏览器全链路推进的过程中，团队定位并从根因上修复了 6 项具有典型工程代表性的并发与一致性隐患：
-
-
-\paragraph{并发隔离级别与缓存脏写治理（PR-\allowbreak 01 \textasciitilde{} PR-\allowbreak 03）}
-
-\textbf{PR-01 MySQL REPEATABLE READ 快照重读}：先读后锁易导致并发重复解冻，我们在 \code{Wallet\allowbreak Service.\allowbreak complete\allowbreak Order} 与 \code{refund\allowbreak Order} 获取商家行锁后强制二次 \code{find\allowbreak Locked(\allowbreak )} 重读。\textbf{PR-02 提现回收边界}在 \code{Virtual\allowbreak Wallet.\allowbreak withdraw(\allowbreak )} 严格以 \code{principal =\allowbreak  balance -\allowbreak  bonus} 作分母向上取整并末尾 \code{verify(\allowbreak )}。\textbf{PR-03 Redis 脏回填}通过在 \code{Points\allowbreak Cache} 注册 \code{after\allowbreak Commit(\allowbreak )} 递增版本并写前校验予以根治。
+从最初对着任务书拆表结构，到中期四端接口联调，再到提交前逐行复查测试日志，中间踩过不少光看理论书根本意识不到的细节坑。这里把六个最有代表性的真实问题和排查修复过程记录下来：
 
 
-\paragraph{中间件阻塞、监控内存膨胀与历史测试兼容（PR-\allowbreak 04 \textasciitilde{} PR-\allowbreak 06）}
-
-\textbf{PR-04 RabbitMQ 断连拖慢下单响应}：在 \code{Points\allowbreak Message\allowbreak Bridge} 引入 \textbf{30 秒投递熔断窗口}，发生投递异常后立即回退至已落库的 \code{points\_\allowbreak event} 发件箱由调度器接管补偿，避免阻塞前端请求。\textbf{PR-05 路由模板聚合缺失导致监控内存膨胀}：强制优先读取 Spring \code{BEST\_\allowbreak MATCHING\_\allowbreak PATTERN\_\allowbreak ATTRIBUTE} 归并路径参数，并将未匹配探测统一收敛至 \code{/\allowbreak api/\allowbreak UNMATCHED}。\textbf{PR-06 旧测试迁移缺口}：补全测试环境增量迁移清单与前端支付桩，使全量回归测试达成 0 失败。
+\textbf{1. 提现规则只扣手续费挡不住高返利套利的问题}。第一版写钱包提现时，我们只简单算了 \code{fee =\allowbreak  amount * withdrawal\allowbreak Fee\allowbreak Rate}，连 \code{bonus} 字段都没单独拆出来。组里交叉看代码时算了一笔账：要是后台配了“满 500 送 100（20\% 返利）”，而提现手续费设成 5\%，用户充 500 账面变 600，转头全提走扣 30 元手续费还能净赚 70 元。后来我们推翻了单余额字段方案，在 \code{virtual\_\allowbreak wallet} 表里单独拆出 \code{bonus}，规定奖励金只能站内消费、不可提现，并且在提现本金时按 \code{amount /\allowbreak  (\allowbreak balance -\allowbreak  bonus)} 的比例同步收回未消费的奖励金，这才把返利激励和防薅羊毛同时算平。
 
 
-\begin{table}[htbp]
-\centering
-\caption{关键工程根因问题排查与修复汇总}
-\small
-\setlength{\tabcolsep}{3pt}
-\renewcommand{\arraystretch}{1.22}
-\begin{tabular}{L{0.11\linewidth}L{0.40\linewidth}L{0.43\linewidth}}
-\toprule
-\textbf{问题编号} & \textbf{故障现象与真实根因} & \textbf{根因级修复方案与回归验证} \\
-\midrule
-PR-\allowbreak 01 & REPEATABLE READ 隔离级别先读后锁导致并发重复结算 & 获取商家行锁后强制二次 \code{find\allowbreak Locked(\allowbreak )} 重读流水，经并发集成测试回归通过 \\
-PR-\allowbreak 02 & 极端部分提现下奖励金回收分母偏差风险 & 领域方法强制以 \code{principal =\allowbreak  balance -\allowbreak  bonus} 向上取整回收并末尾 \code{verify(\allowbreak )} \\
-PR-\allowbreak 03 & 事务内部删缓存引起并发读线程将旧库值回填 Redis & \code{Points\allowbreak Cache} 改为 \code{after\allowbreak Commit(\allowbreak )} 递增版本号 + 回填前版本一致复检 \\
-PR-\allowbreak 04 & Rabbit\allowbreak MQ Broker 宕机时同步 Confirm 阻塞下单接口 & \code{Points\allowbreak Message\allowbreak Bridge} 引入 30s 熔断窗口，兜底交由本地 DB Outbox 调度补偿 \\
-PR-\allowbreak 05 & 原始带参 URI 导致监控窗口指标碎片膨胀 & 按 Spring 路由模板归并指标，未知路径收敛至 \code{/\allowbreak api/\allowbreak UNMATCHED} \\
-PR-\allowbreak 06 & 1.0 历史测试基线缺少新表与新积分步长适配 & 补齐测试迁移脚本并同步更新前端支付测试桩，后端 394 + 前端 243 全绿 \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-\section{实践反思与系统能力边界}
-
-\paragraph{真实中间件与充血领域模型的工程启示}
-
-\textbf{真实中间件联调不可替代}：虽然 H2 + MockMvc 能以极高速度反馈业务逻辑错误，但 InnoDB 行锁与快照读交互、JDBC 时间字段截断、AMQP 断连重连退避以及浏览器响应式布局裁切，唯有依托真实 MySQL + Redis + RabbitMQ + Playwright 全链路才能充分暴露。另一方面，让 \code{Virtual\allowbreak Wallet} 充血聚合承载所有资金算术与不变量校验、而 \code{Wallet\allowbreak Service} 专注锁序与持久化，使领域单测编写成本显著下降，也从代码结构上有效防范了跨模块直接改写数据库表所引发的账务状态撕裂隐患。
+\textbf{2. 订单支付立发积分导致“秒退刷分”与并发乱序到达的问题}。最开始订单一付完钱，异步事件消费就直接把奖励积分塞进了可用表 \code{points\_\allowbreak batch}。结果联调测试时一试：付完款拿到积分，马上去积分商城把礼品兑掉，再回来把刚付的订单取消退款，等于一分钱没花白拿了商品！发现这个漏洞后，我们在 \code{008} 迁移里补上了 \code{points\_\allowbreak frozen\_\allowbreak reward} 冻结表：支付时如果订单还没收货完成（\code{order\_\allowbreak state !=\allowbreak  7}），积分只能进冻结表；等确认收货再解冻转入可用批次，中途取消直接 \code{REVOKE} 删掉冻结行。同时在 \code{Points\allowbreak Event\allowbreak Service.\allowbreak process} 里对 \code{orders} 行加 \code{FOR UPDATE} 读取最新状态，兼容了“异步消息延迟到达时订单其实已经收货或已经退款”的乱序情况。
 
 
-\paragraph{清晰坦诚的系统能力边界}
-
-作为课程演进成果，本系统充值、提现与支付均属于模拟账务，未接入真实银行或微信/\allowbreak 支付宝验签回调；API 监控基于单机 60 秒有序时间桶实现，未来集群化可外置迁移至 Redis 或 Prometheus。
+\textbf{3. 事务内过早删除 Redis 缓存引发脏读回填的问题}。刚接上 Redis 时，我们在 \code{Points\allowbreak Service.\allowbreak award} 和 \code{consume} 改完数据库后直接删缓存键。但在写并发测试 \code{Optional\allowbreak Infrastructure\allowbreak Test} 时发现：写事务还没真正 \code{COMMIT} 之前，另一个读线程进来发现缓存没了，去库里读到的还是未提交前的老积分并重新写回缓存，等写事务提交后缓存反而一直留着脏数据。后来改用 \code{Transaction\allowbreak Synchronization\allowbreak Manager} 把缓存失效推迟到 \code{after\allowbreak Commit(\allowbreak )} 阶段，并把“删固定 Key”升级成“自增用户版本号与策略版本号 + 按最近到期批次剩余秒数封顶 TTL”，再也没出现过账面和缓存对不上的情况。
 
 
-\section{总结与未来展望}
-
-本次实践围绕“饿了吧 1.0”完成了任务书要求的四大核心任务及全部选做扩展能力：落地前后端分层边界重构与 18 条架构防退化守卫、DDD 虚拟钱包与透支计息、FIFO 批次积分与忠诚度营销、Redis/\allowbreak RabbitMQ 高可用异步机制及独立监控告警看板。
+\textbf{4. API 监控滑窗被“当前未走完的一秒”带偏与未知路由撑内存的问题}。写 \code{Api\allowbreak Metrics} 时，第一版直接把 \code{Instant.\allowbreak now(\allowbreak ).get\allowbreak Epoch\allowbreak Second(\allowbreak )} 当前秒的数据当成瞬时 TPS 返回，结果打开 \code{/\allowbreak apistat} 页面一看，每秒刚开头那几十毫秒数字总是掉到 0 或 1，柱状图跳得厉害；而且拿随机 404 路径压测时，Map 里的 Key 越积越多。改成只统计 \code{[now -\allowbreak  60,\allowbreak  now)} 共 60 个\textbf{已完整结束}的自然秒、瞬时 TPS 取 \code{now -\allowbreak  1} 桶，并在过滤器里通过 \code{BEST\_\allowbreak MATCHING\_\allowbreak PATTERN\_\allowbreak ATTRIBUTE} 归并路径参数、把未匹配路径统一折入 \code{/\allowbreak api/\allowbreak UNMATCHED} 之后，曲线和内存占用一下子稳住了。
 
 
-未来可进一步接入 OpenTelemetry 链路追踪、持久化时序监控指标与第三方支付沙箱验签。
+\textbf{5. `@EnableScheduling` 写死在主启动类导致测试后台乱刷连接报错的问题}。在做全量 \code{./\allowbreak mvnw test} 日志复查时，我们发现控制台虽然最后显示 \code{BUILD SUCCESS}，中间却冒出了后台线程 \code{scheduling-\allowbreak 1} 抛出的 \code{Cannot\allowbreak Get\allowbreak Jdbc\allowbreak Connection\allowbreak Exception}。顺着堆栈定位发现，\code{Elm\allowbreak Bk\allowbreak Application\allowbreak Tests} 虽然写了 \code{app.\allowbreak scheduling.\allowbreak enabled=\allowbreak false}，但 \code{@\allowbreak Enable\allowbreak Scheduling} 被直接挂在了 \code{Elm\allowbreak Bk\allowbreak Application} 主类上根本不受该属性控制，导致缓存的测试上下文在后台每秒唤醒 \code{Points\allowbreak Scheduler.\allowbreak consume(\allowbreak )} 去连本地未启动的 3306 端口。我们将 \code{@\allowbreak Enable\allowbreak Scheduling} 抽到带 \code{@\allowbreak Conditional\allowbreak On\allowbreak Property} 的 \code{Scheduling\allowbreak Config} 配置类，并在 \code{Elm\allowbreak Bk\allowbreak Application\allowbreak Tests} 里同时关闭独立监控端口、加上容器内不注册调度后置处理器的断言，整套测试日志彻底干净了。
+
+
+\textbf{6. 部署脚本依赖 `zsh` 专有语法导致 Linux 下单测报错与假阳性的问题}。在 Ubuntu 环境下执行 \code{node -\allowbreak -\allowbreak test scripts/\allowbreak tests/\allowbreak cloud-\allowbreak deployment.\allowbreak test.\allowbreak mjs} 时，第一条正向用例报 \code{null !=\allowbreak =\allowbreak  0} 失败，而后两条异常阻断用例居然“通过”了。排查发现 \code{deploy-\allowbreak cloudflare-\allowbreak pages.\allowbreak sh} 使用了 \code{\#\allowbreak !/\allowbreak bin/\allowbreak zsh}、\code{\$\{0:\allowbreak A:\allowbreak h\}} 和 \code{print -\allowbreak u2} 等 zsh 专有语法，在没装 \code{zsh} 的 Linux 机器上 \code{spawn\allowbreak Sync} 直接返回 \code{status:\allowbreak  null}，而反向用例只写了 \code{assert.\allowbreak not\allowbreak Equal(\allowbreak result.\allowbreak status,\allowbreak  0)}，让 \code{null !=\allowbreak =\allowbreak  0} 混过了检查！我们把脚本改写成了跨平台通用的 \code{\#\allowbreak !/\allowbreak usr/\allowbreak bin/\allowbreak env bash}（同时把 bash \code{[[ =\allowbreak \textasciitilde{} ]]} 的正则赋给变量避免引号字面量陷阱），并在测试里补齐 \code{result.\allowbreak error =\allowbreak =\allowbreak =\allowbreak  undefined} 与 \code{result.\allowbreak status !=\allowbreak =\allowbreak  null} 断言，从根源上消除了跨操作系统执行脚本的兼容性隐患。
+
+
+\section{架构演进与设计模式的工程体会}
+
+做完这次“饿了吧”平台演进，我们组对课堂上讲的面向对象设计原则和领域建模有了比背概念深刻得多的体会。
+
+
+最深的感触是\textbf{充血模型与贫血模型要看业务复杂度按需选用，不能一刀切}。刚开始看任务书要求虚拟钱包用 DDD 充血模型，组里一度讨论要不要把积分商城、会员配置甚至监控规则全都包成重型充血聚合根。真正写完 \code{Virtual\allowbreak Wallet} 之后才想明白：钱包之所以特别适合充血模型，是因为同一个账户里的 \code{balance}、\code{bonus}、\code{frozen}、\code{debt}、\code{interest} 五个数字彼此死死咬合——提现要看 \code{balance -\allowbreak  bonus}，扣款要先花 \code{bonus} 不够再借 \code{debt}，还款要先销 \code{interest} 再减 \code{debt}。把这些规矩全部关进 \code{Virtual\allowbreak Wallet} 内部并在每次变更末尾调 \code{verify(\allowbreak )} 自检，外部任何 Service 都无法绕过业务规则把账改坏。反观运营后台拉取事件列表、查询兑换记录这类偏数据展示的接口，用简洁的 Service + Repository + 不可变 \code{record} 反而最直观好维护，没必要为了凑形式多套两层转换。
+
+
+另一个切身体会是\textbf{在老系统上做演进，防腐边界和自动化测试就是底气来源}。在几百个原有接口和组件上嫁接新账本，最怕“按下葫芦浮起瓢”。这次通过 \code{Asset\allowbreak Service\allowbreak Impl} 保住旧接口契约、用 \code{Order\allowbreak Settlement\allowbreak Service} 把四处分散的结算出口收成唯一门面，再加上每次提交前跑一遍 398 个后端测试、243 个前端测试和 18 条静态架构检查脚本，让我们在重构老代码时心里特别有底。
+
+
+在\textbf{四人并行开发与交叉代码走查}方面，我们也摸索出了一套比上学期顺手得多的配合习惯。以前各写各的分支，快到截止日往一起合代码时经常因为字段名差一个字母或者接口包装层多套了一层 \code{data} 折腾半宿。这次我们规定每动一张表就同步写进编号迁移脚本，每加一组接口先定好 Java \code{record} 入参与 \code{Http\allowbreak Result} 返回体，再配一条 \code{Evolution\allowbreak Journey\allowbreak Test} 或前端单测锁住契约；合入主干前互相看一眼对方的锁顺序和异常提示语。像前面提到的提现高返利套利漏洞和调度器测试开关失效，都是在组内交叉走查时提前揪出来的，省掉了后面大量的联调返工时间。
+
+
+\section{实践总结与未来展望}
+
+回顾整个实践过程，我们在完整保留“饿了吧 1.0”顾客、商家、骑手、管理员四端点餐配送主流程的基础上，全面完成了任务书要求的四项演进任务：重构清理了原有工程的耦合坏味道并建立起静态架构守卫；基于 DDD 充血模型落地了支持充值返利、按比例回收防套利、货款担保冻结与会员透支计息的虚拟钱包；构建了支持多渠道获分、支付冻结、FIFO 临期优先抵扣、退款不延寿、商城防超卖兑换以及会员抽奖与组合促销的积分体系；引入了事务后递增版本的 Redis 缓存与事务发件箱 + RabbitMQ 异步解耦机制；并实现了监控条件与告警通道可插拔扩展的 API 监控模块及独立端口 \code{/\allowbreak apistat} 可视化看板。
+
+
+当然，对标真实大型电商外卖平台，当前系统还有不少可以继续打磨演进的空间：一是钱包充值与提现目前属于课程模拟账务，后续可接入微信支付或支付宝沙箱异步回调验签、日终渠道对账单核销与大额提现风控审核；二是 \code{Api\allowbreak Metrics} 的 60 秒滑动时间桶目前驻留在单实例 JVM 内存中，若后端水平扩展为多副本集群，可将窗口指标汇总至 Redis 或接入 Micrometer + Prometheus 做多实例聚合告警；三是针对长期增长的 \code{wallet\_\allowbreak transaction}、\code{points\_\allowbreak operation} 与 \code{points\_\allowbreak allocation} 账务流水表，后续可引入按月归档与历史冷数据分表策略，进一步保障高并发大表查询性能。
+
+
+\section{致谢}
+
+从最开始围着任务书一页页圈重点、在白板上推算提现奖励金回收比例，到联调时盯着 MySQL 里的冻结流水和小数点后第 8 位逾期利息逐笔核账，再到最后把测试日志里一闪而过的调度连接异常和跨平台脚本问题彻底修干净，这门课让我们四个人真刀真枪地走完了一遍软件系统演进的完整闭环。看着七个容器全部亮起 \code{healthy}，顾客下单抵扣积分、骑手送达确认、商家冻款解冻入账、\code{/\allowbreak apistat} 上的柱状趋势条随着每一次请求平稳跳动，那种亲手把复杂账本理得清清楚楚的踏实感让人印象深刻。
+
+
+感谢任课老师在课堂上对重构原则、DDD 充血模型以及监控告警框架的细致剖析，任务书里关于模块纵向切分和单流水双钱包的提示帮我们在起步阶段少走了很多弯路，也让我们养成了“先定边界和不变量、再动手写实现”的习惯。
+
+
+也要感谢小组里的每一位队友。从上一门《软件工程综合实践》搭起“饿了吧 1.0”的架子，到这学期把钱包、积分、缓存队列和监控看板一块块接进来，无论是默默啃下 19 张增量表约束与迁移兼容，还是熬夜造并发用例抓死锁、打磨四端页面细节与核对报告图表，四个人一直互相托底、没有一个人掉链子。把最后一组测试日志和数据库流水核对无误，才觉得这学期的演进实践真正画上了一个踏实的句号。
 

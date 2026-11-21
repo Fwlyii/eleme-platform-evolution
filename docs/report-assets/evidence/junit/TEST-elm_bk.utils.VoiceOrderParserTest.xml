@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="elm_bk.utils.VoiceOrderParserTest" time="0.005" tests="5" errors="0" skipped="0" failures="0">
   <testcase name="shouldExtractArabicQuantity" classname="elm_bk.utils.VoiceOrderParserTest" time="0.001" />
-  <testcase name="shouldExtractSpeechNormalizedCurrencyBudget" classname="elm_bk.utils.VoiceOrderParserTest" time="0.0" />
+  <testcase name="shouldExtractSpeechNormalizedCurrencyBudget" classname="elm_bk.utils.VoiceOrderParserTest" time="0.001" />
   <testcase name="shouldUseOneWhenQuantityIsMissing" classname="elm_bk.utils.VoiceOrderParserTest" time="0.0" />
   <testcase name="shouldExtractSpecificationsAndBudget" classname="elm_bk.utils.VoiceOrderParserTest" time="0.001" />
   <testcase name="shouldExtractChineseQuantityAndFoodQuery" classname="elm_bk.utils.VoiceOrderParserTest" time="0.001" />

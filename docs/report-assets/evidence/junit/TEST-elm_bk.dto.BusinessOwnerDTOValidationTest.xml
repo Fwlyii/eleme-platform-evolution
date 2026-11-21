@@ -1,10 +1,10 @@
 <?xml version='1.0' encoding='utf-8'?>
-<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="elm_bk.dto.BusinessOwnerDTOValidationTest" time="0.038" tests="7" errors="0" skipped="0" failures="0">
-  <testcase name="testEmptyUsername" classname="elm_bk.dto.BusinessOwnerDTOValidationTest" time="0.007" />
-  <testcase name="testUsernameTooLong" classname="elm_bk.dto.BusinessOwnerDTOValidationTest" time="0.005" />
-  <testcase name="testUsernameWithSpaces" classname="elm_bk.dto.BusinessOwnerDTOValidationTest" time="0.004" />
-  <testcase name="testNullUsername" classname="elm_bk.dto.BusinessOwnerDTOValidationTest" time="0.005" />
-  <testcase name="testUsernameMaxLength" classname="elm_bk.dto.BusinessOwnerDTOValidationTest" time="0.004" />
-  <testcase name="testValidUsername" classname="elm_bk.dto.BusinessOwnerDTOValidationTest" time="0.006" />
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="elm_bk.dto.BusinessOwnerDTOValidationTest" time="0.048" tests="7" errors="0" skipped="0" failures="0">
+  <testcase name="testEmptyUsername" classname="elm_bk.dto.BusinessOwnerDTOValidationTest" time="0.009" />
+  <testcase name="testUsernameTooLong" classname="elm_bk.dto.BusinessOwnerDTOValidationTest" time="0.006" />
+  <testcase name="testUsernameWithSpaces" classname="elm_bk.dto.BusinessOwnerDTOValidationTest" time="0.006" />
+  <testcase name="testNullUsername" classname="elm_bk.dto.BusinessOwnerDTOValidationTest" time="0.007" />
+  <testcase name="testUsernameMaxLength" classname="elm_bk.dto.BusinessOwnerDTOValidationTest" time="0.006" />
+  <testcase name="testValidUsername" classname="elm_bk.dto.BusinessOwnerDTOValidationTest" time="0.005" />
   <testcase name="testUsernameMinLength" classname="elm_bk.dto.BusinessOwnerDTOValidationTest" time="0.004" />
 </testsuite>

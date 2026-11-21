@@ -1,21 +1,24 @@
-\chapter{核心模块设计与实现}
+\chapter{核心模块详细实现}
 
-\section{虚拟钱包 DDD 充血模型与并发防死锁}
+\section{虚拟钱包模块：DDD 充血模型与并发账务实现}
 
-\paragraph{领域金额精度与强不变量防线}
+\subsection{充血领域模型 Virtual\allowbreak Wallet 的封装}
 
-虚拟钱包领域聚合根位于 \code{elm\_\allowbreak bk.\allowbreak wallet.\allowbreak domain.\allowbreak Virtual\allowbreak Wallet}。全部资金计算统一采用 \code{Big\allowbreak Decimal}：可用余额 \code{balance}、待收货冻款 \code{frozen}、不可提现奖励 \code{bonus} 与未还本金 \code{debt} 严格保持 \textbf{2 位小数}，而逾期累计利息 \code{interest} 保留 \textbf{8 位小数}中间精度，仅在展示或还款冲抵瞬间按 \code{Rounding\allowbreak Mode.\allowbreak HALF\_\allowbreak UP} 结算至分。每次领域状态变更末尾均执行 \code{verify(\allowbreak )} 强不变量自检（确保各资金字段非负且 \code{bonus <=\allowbreak  balance}），从领域模型根部杜绝异常负值或奖励金越界。
+按照任务书的设计要求，虚拟钱包在 Service 层采用基于 DDD 的充血模型开发：\code{Wallet\allowbreak Controller} 继续负责暴露 REST 接口与角色归属校验，\code{Wallet\allowbreak Repository} 负责带悲观锁的 SQL 读写与流水持久化，而原本在传统贫血开发模式里散落在 Service 层的充值返利、提现回收、消费透支、冻款解冻、逾期计息和先息后本还款逻辑，全部内聚到领域类 \code{Virtual\allowbreak Wallet} 内部（核心类结构见图 4-1）。
 
 
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=0.91\linewidth,height=0.40\textheight,keepaspectratio]{../report-assets/diagrams/diag-wallet-class.png}
-\caption{虚拟钱包 DDD 充血模型核心类图}
+\caption{虚拟钱包模块 DDD 充血模型类结构图}
 \end{figure}
 
-\paragraph{充值返利、提现按比例回收与双向锁序防死锁}
+\code{Virtual\allowbreak Wallet} 内部维护了八个核心状态字段：钱包主键 \code{id}、可用总余额 \code{balance}（含尚未消费的奖励金）、商家待结算冻结货款 \code{frozen}、充值获赠的不可提现奖励金 \code{bonus}、当前未还透支本金 \code{debt}、按 8 位小数精度累积的逾期利息 \code{interest}，以及首次欠款日 \code{debt\allowbreak Since} 和最近计息日 \code{interest\allowbreak Date}。每次调用领域方法改变金额后，末尾都会强制调用私有的 \code{verify(\allowbreak )} 自检方法，校验所有金额非负且恒满足 \code{bonus <=\allowbreak  balance}。一旦哪一步算式写漏了导致奖励金大于总余额或者扣成了负数，领域对象当场就会抛出 \code{Illegal\allowbreak State\allowbreak Exception} 触发事务回滚，从领域层内部锁死了坏账落库的可能。
 
-充值达到 \code{recharge\allowbreak Threshold} 后按 \code{reward\allowbreak Rate} 向下取整赠送 \code{bonus}；提现时先核算可提现本金 \code{principal =\allowbreak  balance -\allowbreak  bonus}，超额即抛业务异常，合法则按 \code{ceil(\allowbreak bonus * amount /\allowbreak  principal)} 向上取整回收对应比例奖励金再扣减提现手续费。在订单双钱包流转中，\code{Wallet\allowbreak Service.\allowbreak pay\allowbreak Order(\allowbreak )} 与 \code{refund\allowbreak Order(\allowbreak )} 严格对买卖双方钱包 ID 取 \code{Math.\allowbreak min} 与 \code{Math.\allowbreak max} 按升序执行 \code{SELECT ... FOR UPDATE} 行锁；\emph{在 MySQL 默认 REPEATABLE READ 隔离级别下，拿到商家锁后强制二次调用 `findLocked()` 重读交易状态}，既规避相反锁序死锁，又彻底阻断并发重复解冻或退款。
+
+\subsection{充值返利与提现按比例回收防套利算式}
+
+在推敲充值与提现规则时，我们一开始试过最简单的写法：充满 1000 元送 100 元，提现统一扣 10\% 手续费。但拿纸笔推演了一组数字就发现了漏洞——假如管理员在节假日把充值赠送调成 20\%（充 1000 送 200，账面 1200），而提现手续费只有 5\%，那用户充进来立刻全额提走就能净赚 140 元。为了从机制上堵死“即充即提”的套利空间，我们在 \code{Virtual\allowbreak Wallet} 里把规则拆成了两条硬约束（活动流程与透支状态机见图 4-2、图 4-3）：
 
 
 \begin{figure}[htbp]
@@ -23,65 +26,48 @@
 \begin{minipage}[t]{0.48\linewidth}
 \centering
 \includegraphics[width=\linewidth,height=0.33\textheight,keepaspectratio]{../report-assets/diagrams/diag-wallet-recharge-withdraw-activity.png}
-\caption{虚拟钱包充值返利与提现按比例回收奖励 UML 活动图}
+\caption{充值返利与提现按本金比例回收奖励活动图}
 \end{minipage}\hfill
 \begin{minipage}[t]{0.48\linewidth}
 \centering
 \includegraphics[width=\linewidth,height=0.33\textheight,keepaspectratio]{../report-assets/diagrams/diag-wallet-overdraft-state.png}
-\caption{会员透支借款状态机与 8 位小数计息/\allowbreak 还款流转图}
+\caption{会员透支免息期、8 位精度计息与先息后本状态流转}
 \end{minipage}
 \end{figure}
 
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=0.91\linewidth,height=0.40\textheight,keepaspectratio]{../report-assets/diagrams/diag-wallet-sequence.png}
-\caption{订单双钱包原子支付、冻结解冻与取消退款时序图}
-\end{figure}
-
-顾客与商家端钱包前端界面与领域状态实时联动：\textbf{图 4-5 至图 4-7} 展示了顾客从资产聚合中心进入我的钱包并执行满千元充值触发 10\% 返利的即时变化；\textbf{图 4-8 至图 4-10} 则依次呈现提现实时预估手续费与奖励回收、透支借款明细与先息后本还款，以及商家端对“待收货冻结货款”与“可提现经营余额”的清晰隔离展示。
+第一，账户的可提现本金严格定义为 \code{principal =\allowbreak  balance -\allowbreak  bonus}，冻结货款 \code{frozen} 和奖励金 \code{bonus} 一律不允许直接提现或拿来还债。第二，当用户从可提现本金里提走 \code{amount} 元时，除了按费率向上取整扣除手续费 \code{fee =\allowbreak  ceil(\allowbreak amount * withdrawal\allowbreak Fee\allowbreak Rate)}（实际到账 \code{received =\allowbreak  amount -\allowbreak  fee}）之外，系统还会按本次提现占可提本金的比例，把还没花掉的奖励金同步收回：\code{reclaimed =\allowbreak  min(\allowbreak bonus,\allowbreak  ceil(\allowbreak bonus * amount /\allowbreak  principal))}；而在点餐消费 \code{pay} 时，则优先消耗 \code{bonus}（\code{used\allowbreak Bonus =\allowbreak  min(\allowbreak amount,\allowbreak  bonus)}），引导用户把奖励金真正花在平台订单上。表 4-1 用一组连续六步的真实账务演练（默认参数：满 \code{1000} 赠 \code{10\%}、提现费率 \code{10\%}、白银会员额度 \code{1000} 元、免息期 \code{30} 天、逾期日利率 \code{0.0005}）完整展示了各字段的联动变化。
 
 
-\begin{figure}[htbp]
-\centering
-\begin{minipage}[t]{0.315\linewidth}
-\centering
-\includegraphics[width=\linewidth,height=0.25\textheight,keepaspectratio]{../report-assets/screens/ui-assets-hub.png}
-\caption{顾客端“钱包与优惠”资产聚合入口}
-\end{minipage}\hfill
-\begin{minipage}[t]{0.315\linewidth}
-\centering
-\includegraphics[width=\linewidth,height=0.25\textheight,keepaspectratio]{../report-assets/screens/ui-wallet-customer.png}
-\caption{顾客端“我的钱包”初始状态与透支面板}
-\end{minipage}\hfill
-\begin{minipage}[t]{0.315\linewidth}
-\centering
-\includegraphics[width=\linewidth,height=0.25\textheight,keepaspectratio]{../report-assets/screens/ui-wallet-recharge-done.png}
-\caption{顾客端满 1000 元充值返利 100 元实景}
-\end{minipage}
-\end{figure}
-
-\begin{figure}[htbp]
-\centering
-\begin{minipage}[t]{0.315\linewidth}
-\centering
-\includegraphics[width=\linewidth,height=0.25\textheight,keepaspectratio]{../report-assets/screens/ui-wallet-withdraw-preview.png}
-\caption{提现实时预估手续费与奖励回收提示}
-\end{minipage}\hfill
-\begin{minipage}[t]{0.315\linewidth}
-\centering
-\includegraphics[width=\linewidth,height=0.25\textheight,keepaspectratio]{../report-assets/screens/ui-wallet-overdraft-repay.png}
-\caption{顾客端透支归还交互与借款筛选实景}
-\end{minipage}\hfill
-\begin{minipage}[t]{0.315\linewidth}
-\centering
-\includegraphics[width=\linewidth,height=0.25\textheight,keepaspectratio]{../report-assets/screens/ui-wallet-merchant.png}
-\caption{商家端“店铺资金账户”冻款与余额实景}
-\end{minipage}
-\end{figure}
+{
+\footnotesize
+\setlength{\tabcolsep}{2.8pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{longtable}{L{0.18\linewidth}L{0.16\linewidth}L{0.15\linewidth}L{0.17\linewidth}L{0.26\linewidth}}
+\caption{虚拟钱包充值返利、按比例回收、担保冻结与透支计息六步对账演练}\\
+\toprule
+\textbf{步骤与业务动作} & \textbf{买家 \code{balance} /\allowbreak  \code{bonus}} & \textbf{可提本金 \code{principal}} & \textbf{买家 \code{debt} /\allowbreak  \code{interest}} & \textbf{商家 \code{frozen} /\allowbreak  \code{balance} 与说明} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{步骤与业务动作} & \textbf{买家 \code{balance} /\allowbreak  \code{bonus}} & \textbf{可提本金 \code{principal}} & \textbf{买家 \code{debt} /\allowbreak  \code{interest}} & \textbf{商家 \code{frozen} /\allowbreak  \code{balance} 与说明} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+1. 初始充值 \code{1000.00} 元 & \code{1100.00} /\allowbreak  \code{100.00} & \code{1000.00} & \code{0.00} /\allowbreak  \code{0} & 达门槛获赠 \code{100.00} 元奖励金，可提本金仍为 \code{1000.00} 元 \\
+2. 下单消费 \code{60.00} 元并收货 & \code{1040.00} /\allowbreak  \code{40.00} & \code{1000.00} & \code{0.00} /\allowbreak  \code{0} & 优先消耗 \code{60.00} 元 \code{bonus}；支付时入商家 \code{frozen}，收货后转商家 \code{balance} \\
+3. 申请提现 \code{500.00} 元 & \code{520.00} /\allowbreak  \code{20.00} & \code{500.00} & \code{0.00} /\allowbreak  \code{0} & 提走一半本金，按 \code{50\%} 比例回收 \code{20.00} 元 \code{bonus}；扣手续费 \code{50.00}，实到 \code{450.00} \\
+4. 白银会员下单 \code{720.00} 元 & \code{0.00} /\allowbreak  \code{0.00} & \code{0.00} & \code{200.00} /\allowbreak  \code{0} & 先扣完剩余 \code{520.00}（含 \code{20.00} 奖励金），不足 \code{200.00} 启用会员透支并记借单，商家 \code{frozen +720.00} \\
+5. 满 30 天免息期后逾期 10 天 & \code{0.00} /\allowbreak  \code{0.00} & \code{0.00} & \code{200.00} /\allowbreak  \code{1.00000000} & 第 31\textasciitilde{}40 天按 \code{200 * 0.0005 * 10 =\allowbreak  1.00} 元累加逾期利息，\code{interest\allowbreak Date} 推进至当日 \\
+6. 充值 \code{300.00} 后还款 \code{201.00} & \code{99.00} /\allowbreak  \code{0.00} & \code{99.00} & \code{0.00} /\allowbreak  \code{0} & 未满 1000 无赠金；先核销 \code{1.00} 利息再清偿 \code{200.00} 本金，清空 \code{debt\allowbreak Since} 重置免息周期 \\
+\end{longtable}
+}
 
 \needspace{6\baselineskip}
-\begin{lstlisting}[caption={Virtual\allowbreak Wallet 充血领域方法与 Wallet\allowbreak Service 防死锁核心源码（原文）}]
-public BigDecimal recharge(BigDecimal amount, WalletPolicy policy) {
+\begin{lstlisting}[caption={Virtual\allowbreak Wallet.\allowbreak java — 充值返利、提现回收、透支支付与逾期计息核心领域方法}]
+
+
+    public BigDecimal recharge(BigDecimal amount, WalletPolicy policy) {
         amount = positiveMoney(amount);
         BigDecimal reward = amount.compareTo(policy.rechargeThreshold()) >= 0
                 ? amount.multiply(policy.rewardRate()).setScale(2, RoundingMode.DOWN) : money(BigDecimal.ZERO);
@@ -91,7 +77,9 @@ public BigDecimal recharge(BigDecimal amount, WalletPolicy policy) {
         return reward;
     }
 
-public Withdrawal withdraw(BigDecimal amount, WalletPolicy policy) {
+
+
+    public Withdrawal withdraw(BigDecimal amount, WalletPolicy policy) {
         amount = positiveMoney(amount);
         BigDecimal principal = balance.subtract(bonus);
         if (amount.compareTo(principal) > 0) throw new APIException("可提现本金不足，奖励金和冻结资金不可提现");
@@ -104,7 +92,9 @@ public Withdrawal withdraw(BigDecimal amount, WalletPolicy policy) {
         return new Withdrawal(amount.subtract(fee), fee, reclaimed);
     }
 
-public Debit pay(BigDecimal amount, BigDecimal creditLimit, LocalDate today) {
+
+
+    public Debit pay(BigDecimal amount, BigDecimal creditLimit, LocalDate today) {
         amount = positiveMoney(amount);
         BigDecimal borrowed = amount.subtract(balance).max(BigDecimal.ZERO);
         if (debt.add(borrowed).compareTo(creditLimit.max(debt)) > 0) throw new APIException("钱包余额与可用透支额度不足");
@@ -120,7 +110,9 @@ public Debit pay(BigDecimal amount, BigDecimal creditLimit, LocalDate today) {
         return new Debit(borrowed, usedBonus);
     }
 
-public void accrueInterest(WalletPolicy policy, LocalDate today) {
+
+
+    public void accrueInterest(WalletPolicy policy, LocalDate today) {
         if (debt.signum() == 0) return;
         LocalDate from = debtSince.plusDays(policy.graceDays());
         if (interestDate != null && interestDate.isAfter(from)) from = interestDate;
@@ -132,155 +124,214 @@ public void accrueInterest(WalletPolicy policy, LocalDate today) {
         interestDate = today;
         verify();
     }
+
+
+
+    public void repay(BigDecimal amount) {
+        amount = positiveMoney(amount);
+        if (amount.compareTo(balance.subtract(bonus)) > 0) throw new APIException("还款需要足够的非奖励余额");
+        if (amount.compareTo(debt.add(getInterest())) > 0) throw new APIException("还款金额超过待还本息");
+        BigDecimal interestPaid = amount.min(getInterest());
+        interest = interest.subtract(interestPaid);
+        debt = debt.subtract(amount.subtract(interestPaid));
+        balance = balance.subtract(amount);
+        if (debt.signum() == 0 && getInterest().signum() == 0) interest = BigDecimal.ZERO;
+        clearDebtDate();
+        verify();
+    }
 \end{lstlisting}
 
-\section{积分批次账务、商城兑换与忠诚度营销}
+\subsection{双钱包固定锁序转账、货款冻结与透支计息}
 
-\paragraph{FIFO 批次消耗、退款原效期回滚与冻结解锁}
+订单支付需要把资金从顾客钱包转入商家钱包，这里最容易踩的并发坑是\textbf{死锁}与\textbf{重复扣款}。如果在高并发下两个请求以相反顺序去锁两个钱包行，MySQL InnoDB 就会报死锁回滚。为此，\code{Wallet\allowbreak Repository.\allowbreak lock\allowbreak Pair(\allowbreak first,\allowbreak  second)} 专门使用了一条带主键排序的悲观锁查询：\code{SELECT * FROM virtual\_\allowbreak wallet WHERE id IN (\allowbreak ?,\allowbreak ?) ORDER BY id FOR UPDATE}。不管谁是付款方、谁是收款方，数据库永远先锁 \code{id} 小的那一行、再锁 \code{id} 大的那一行，从底层数据库加锁次序上把并发互转的环形等待彻底消除。
 
-积分系统由 \code{Points\allowbreak Service}、\code{Points\allowbreak Query\allowbreak Service}、\code{Points\allowbreak Mall\allowbreak Service}、\code{Points\allowbreak Event\allowbreak Service} 与 \code{Points\allowbreak Scheduler} 协同构成。订单抵扣时校验抵扣积分为 \code{points\allowbreak Per\allowbreak Yuan} 整数倍且不超过 \code{max\allowbreak Discount\allowbreak Rate} 上限，随后按 \code{expires\_\allowbreak at ASC,\allowbreak  id ASC} 逐批消耗未过期批次并记录 \code{points\_\allowbreak allocation}；订单取消退款时回溯分配记录恢复尚未过期的原批次（\textbf{已过期批次不再复活延寿}）。订单支付产生的消费奖励暂存于 \code{points\_\allowbreak frozen\_\allowbreak reward}，待确认收货通过 \code{UNFREEZE} 转正，取消订单则写入 \code{REVOKE} 撤销。
+
+拿到双账户行锁之后，\code{Wallet\allowbreak Service.\allowbreak pay\allowbreak Order} 先按 \code{business\_\allowbreak key =\allowbreak  "ORDER:\allowbreak " + order\allowbreak Id} 锁查交易流水表：如果已经存在金额和收付方一致的流水，说明是前端网络重试，直接幂等返回；否则先触发买家钱包 \code{accrue\allowbreak Interest} 结清截至当日的应付利息，再调用 \code{buyer.\allowbreak pay(\allowbreak amount,\allowbreak  credit\allowbreak Limit,\allowbreak  today)} 扣款（余额不足的部分在有效会员额度内自动转为透支本金 \code{borrowed}，并在 \code{wallet\_\allowbreak loan} 表登记一笔带免息截止日的借款单），同时调用 \code{seller.\allowbreak receive\allowbreak Frozen(\allowbreak amount)} 把餐费记入商家钱包的 \code{frozen} 字段，最后插入一条状态为 \code{FROZEN} 的单行双账户流水（完整时序见图 4-4，服务编排源码见代码 4-2）。
+
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.92\linewidth,height=0.40\textheight,keepaspectratio]{../report-assets/diagrams/diag-wallet-sequence.png}
+\caption{订单双钱包原子支付、商家货款冻结、收货解冻与取消退款时序图}
+\end{figure}
+
+\needspace{6\baselineskip}
+\begin{lstlisting}[caption={Wallet\allowbreak Service.\allowbreak java — 双账户有序加锁支付、收货解冻与取消退款实现}]
+Transactional
+    public void payOrder(long userId, long businessId, long orderId, BigDecimal amount) {
+        if (amount.signum() == 0) return;
+        long buyerId = wallets.ensure("USER", userId);
+        long sellerId = wallets.ensure("BUSINESS", businessId);
+        var pair = wallets.lockPair(buyerId, sellerId);
+        var buyer = pair.stream().filter(wallet -> wallet.getId() == buyerId).findFirst().orElseThrow();
+        var seller = pair.stream().filter(wallet -> wallet.getId() == sellerId).findFirst().orElseThrow();
+        String key = "ORDER:" + orderId;
+        var previous = wallets.findLocked(key);
+        if (previous != null) {
+            if (previous.amount().compareTo(amount) != 0 || !previous.fromWalletId().equals(buyerId)
+                    || !previous.toWalletId().equals(sellerId)) throw new APIException("订单支付信息不一致");
+            return;
+        }
+        buyer.accrueInterest(policy(), LocalDate.now());
+        var debit = buyer.pay(amount, creditLimit(userId), LocalDate.now());
+        if(debit.borrowed().signum()>0)wallets.openLoan(buyerId,key,debit.borrowed(),buyer.getDebtSince().plusDays(policy().graceDays()),policy().dailyInterestRate());
+        seller.receiveFrozen(amount);
+        wallets.save(buyer);
+        wallets.save(seller);
+        wallets.record(key, "PAYMENT", buyerId, sellerId, amount, BigDecimal.ZERO,
+                debit.bonus(), debit.borrowed(), orderId, "FROZEN");
+    }
+
+Transactional
+    public void completeOrder(long orderId) {
+        var payment = wallets.find("ORDER:" + orderId);
+        if (payment == null) return;
+        var seller = wallets.lock(payment.toWalletId());
+        payment = wallets.findLocked("ORDER:" + orderId);
+        if (!"FROZEN".equals(payment.status())) return;
+        seller.release(payment.amount());
+        wallets.save(seller);
+        wallets.mark(payment.businessKey(), "COMPLETED");
+    }
+
+Transactional
+    public void refundOrder(long userId, long orderId, BigDecimal legacyAmount) {
+        var payment = wallets.find("ORDER:" + orderId);
+        if (payment == null) {
+            if (legacyAmount.signum() <= 0) return;
+            var buyer = wallets.lock(wallets.ensure("USER", userId));
+            String key = "LEGACY_REFUND:" + orderId;
+            if (wallets.findLocked(key) != null) return;
+            buyer.refund(legacyAmount, BigDecimal.ZERO, BigDecimal.ZERO);
+            wallets.save(buyer);
+            wallets.record(key, "REFUND", null, buyer.getId(), legacyAmount, BigDecimal.ZERO,
+                    BigDecimal.ZERO, BigDecimal.ZERO, orderId, "COMPLETED");
+            return;
+        }
+        var pair = wallets.lockPair(payment.fromWalletId(), payment.toWalletId());
+        payment = wallets.findLocked("ORDER:" + orderId);
+        if ("REFUNDED".equals(payment.status())) return;
+        if (!"FROZEN".equals(payment.status())) throw new APIException("已结算货款不能重复取消");
+        var buyer = byId(pair, payment.fromWalletId());
+        var seller = byId(pair, payment.toWalletId());
+        seller.removeFrozen(payment.amount());
+        buyer.accrueInterest(policy(), LocalDate.now());
+        BigDecimal previousDebt=buyer.getDebt();
+        buyer.refund(payment.amount(), payment.borrowed(), payment.bonus());
+        wallets.reduceLoans(buyer.getId(),previousDebt.subtract(buyer.getDebt()),"ORDER:"+orderId);
+        wallets.save(buyer);
+        wallets.save(seller);
+        wallets.mark(payment.businessKey(), "REFUNDED");
+        wallets.record("REFUND:" + orderId, "REFUND", seller.getId(), buyer.getId(), payment.amount(),
+                BigDecimal.ZERO, payment.bonus(), payment.borrowed(), orderId, "COMPLETED");
+    }
+\end{lstlisting}
+
+在透支计息细节上，我们特意把 \code{virtual\_\allowbreak wallet.\allowbreak interest} 字段定为 \code{DECIMAL(\allowbreak 18,\allowbreak 8)}（8 位小数中间精度）。原因很实际：假如用户透支 \code{15.00} 元，逾期日利率 \code{0.0005}，每天产生的利息是 \code{0.0075} 元；要是每次查询快照做日结时都直接四舍五入到分，要么多收用户的钱，要么不到一分钱被抹零（我们在 \code{Virtual\allowbreak Wallet\allowbreak Test.\allowbreak frequent\allowbreak Queries\allowbreak Do\allowbreak Not\allowbreak Erase\allowbreak Fractional\allowbreak Accrued\allowbreak Interest} 中专门写了单测防这个坑）。现在内部用 8 位小数逐日精确累加，对外展示和 \code{repay} 还款时通过 \code{get\allowbreak Interest(\allowbreak )} 按 \code{Rounding\allowbreak Mode.\allowbreak DOWN} 截取到分；当订单发生取消退款时，\code{buyer.\allowbreak refund} 也会优先冲减该笔订单借出的未还本金 \code{borrowed}，并同步核减 \code{wallet\_\allowbreak loan.\allowbreak outstanding}，不会让用户“退了订单却还背着透支债”。
+
+
+顾客端与商家端钱包的真实运行效果如图 4-5 至图 4-10 所示：顾客可以从“钱包与优惠”总入口进入钱包主页，查看实时余额、奖励金占比、会员可用透支额度及逾期利息，在线完成满额返利充值、带手续费与奖励回收实时预估的提现、以及透支借款单筛选与还款；商家登录店铺后台则能清晰区分“可提现营业余额”与“待顾客收货解冻货款”，并在订单完成后发起经营款提现。
+
+
+\begin{figure}[htbp]
+\centering
+\begin{minipage}[t]{0.315\linewidth}
+\centering
+\includegraphics[width=\linewidth,height=0.25\textheight,keepaspectratio]{../report-assets/screens/ui-assets-hub.png}
+\caption{顾客端“钱包与优惠”聚合入口}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.315\linewidth}
+\centering
+\includegraphics[width=\linewidth,height=0.25\textheight,keepaspectratio]{../report-assets/screens/ui-wallet-customer.png}
+\caption{顾客端钱包首页余额与透支额度面板}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.315\linewidth}
+\centering
+\includegraphics[width=\linewidth,height=0.25\textheight,keepaspectratio]{../report-assets/screens/ui-wallet-recharge-done.png}
+\caption{充值满 1000 元自动获赠 100 元奖励金}
+\end{minipage}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\begin{minipage}[t]{0.315\linewidth}
+\centering
+\includegraphics[width=\linewidth,height=0.25\textheight,keepaspectratio]{../report-assets/screens/ui-wallet-withdraw-preview.png}
+\caption{提现页面实时提示手续费与回收奖励金}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.315\linewidth}
+\centering
+\includegraphics[width=\linewidth,height=0.25\textheight,keepaspectratio]{../report-assets/screens/ui-wallet-overdraft-repay.png}
+\caption{会员透支借款明细与先息后本还款交互}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.315\linewidth}
+\centering
+\includegraphics[width=\linewidth,height=0.25\textheight,keepaspectratio]{../report-assets/screens/ui-wallet-merchant.png}
+\caption{商家端店铺钱包冻结货款与可提余额页}
+\end{minipage}
+\end{figure}
+
+\section{积分账务与积分商城：FIFO 批次有效期管理}
+
+\subsection{账户行锁、存量迁入与双重过期清理}
+
+积分模块比普通余额难写的地方在于“同一用户的积分是由很多笔不同时间到期的批次拼起来的”。如果只维护一个总分，根本算不清哪几分该在今天半夜作废。为此我们在 \code{points} 模块里建立了以 \code{points\_\allowbreak account} 为锁锚点、\code{points\_\allowbreak batch} 为可用批次、\code{points\_\allowbreak frozen\_\allowbreak reward} 为待收货冻结批次、\code{points\_\allowbreak allocation} 为消费溯源明细的四表账务结构（核心类图见图 4-11）。
 
 
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=0.91\linewidth,height=0.40\textheight,keepaspectratio]{../report-assets/diagrams/diag-points-class.png}
-\caption{积分管理、会员营销与异步缓存协同核心类图}
+\caption{积分账务、积分商城与会员营销协同类图}
 \end{figure}
+
+\code{Points\allowbreak Service} 里所有读写积分的入口第一行都会先调 \code{lock\allowbreak And\allowbreak Expire(\allowbreak user\allowbreak Id)}。这个方法一口气干了三件事：第一，通过 \code{INSERT ... ON DUPLICATE KEY UPDATE} 确保 \code{points\_\allowbreak account} 行存在并执行 \code{SELECT ... FOR UPDATE} 拿到该用户的排他锁，顺手把 1.0 老表 \code{user\_\allowbreak asset.\allowbreak points} 里残留的历史积分一次性迁入为有效期 30 天的 \code{LEGACY} 批次（同时用条件更新把旧字段清零，高并发下也绝不会重复迁入）；第二，扫描该用户所有 \code{remaining > 0} 的批次，凡是 \code{expires\_\allowbreak at <=\allowbreak  now} 的当场扣减清零并记一条 \code{EXPIRE} 流水；第三，同样检查 \code{points\_\allowbreak frozen\_\allowbreak reward} 里超期的冻结批次并予以作废。除了读写时懒清理之外，后台 \code{Points\allowbreak Scheduler.\allowbreak expire(\allowbreak )} 还会每 60 秒主动扫描一次存在到期批次的用户做兜底清理（图 4-13），确保哪怕用户长期不打开积分页，过期积分也能准时出账。
+
+
+\subsection{订单奖励冻结、FIFO 临期优先抵扣与退款不延寿}
+
+针对任务书特别强调的“优先选择临近过期的积分使用”，我们在 \code{Points\allowbreak Repository.\allowbreak batches(\allowbreak user\allowbreak Id)} 查询中固定按 \code{WHERE user\_\allowbreak id=\allowbreak ? AND remaining>0 ORDER BY expires\_\allowbreak at,\allowbreak  id FOR UPDATE} 排序返回批次列表。当顾客在结算页选择使用积分抵扣餐费时（活动流程见图 4-12），\code{Points\allowbreak Service.\allowbreak use\allowbreak For\allowbreak Order} 先校验积分数量是否为兑换比例 \code{points\allowbreak Per\allowbreak Yuan}（默认 100）的整数倍，且折算金额不超过实付额的 \code{max\allowbreak Discount\allowbreak Rate}（默认 20\%）；通过后进入 \code{consume} 循环，从到期时间最早的批次开始逐批扣减 \code{remaining}，每扣一批就往 \code{points\_\allowbreak allocation} 写一条 \code{(\allowbreak user\_\allowbreak id,\allowbreak  reference\_\allowbreak key,\allowbreak  batch\_\allowbreak id,\allowbreak  points)} 溯源记录。
+
 
 \begin{figure}[htbp]
 \centering
 \begin{minipage}[t]{0.48\linewidth}
 \centering
 \includegraphics[width=\linewidth,height=0.33\textheight,keepaspectratio]{../report-assets/diagrams/diag-points-fifo-activity.png}
-\caption{积分批次 FIFO 临近过期优先抵扣与退款回滚 UML 活动图}
+\caption{积分批次 FIFO 临近过期优先扣减与原效期回退活动图}
 \end{minipage}\hfill
 \begin{minipage}[t]{0.48\linewidth}
 \centering
 \includegraphics[width=\linewidth,height=0.33\textheight,keepaspectratio]{../report-assets/diagrams/diag-points-expiry-activity.png}
-\caption{积分定时过期清理与临近到期预警活动图}
+\caption{积分懒过期清理、定时扫描与临期预警活动图}
 \end{minipage}
 \end{figure}
 
-\paragraph{积分商城原子兑换、三级会员、并发抽奖与组合促销}
-
-积分商城 \code{Points\allowbreak Mall\allowbreak Service.\allowbreak redeem(\allowbreak )} 在单事务内校验收货地址归属、以 \code{WHERE id =\allowbreak  ? AND enabled =\allowbreak  TRUE AND stock >=\allowbreak  1} 原子扣减库存，并固化不可变收货地址快照，同时依靠 \code{(\allowbreak user\_\allowbreak id,\allowbreak  request\_\allowbreak key)} 唯一索引阻断并发重复扣分。忠诚度营销模块实现白银/\allowbreak 黄金/\allowbreak 钻石三级付费开通与续费（\emph{拒绝有效高阶会员低价降级购买}），利用 \code{loyalty\_\allowbreak reward\_\allowbreak claim} 保证一次性等级赠分（100/\allowbreak 200/\allowbreak 300 分）与年度生日当天奖励不重复发放；月度抽奖通过行锁串行校验自然月配额杜绝超发，组合促销则按 \code{priority DESC} 查询匹配首个生效高优活动并实时渲染于首页横幅。
+这套 \code{points\_\allowbreak allocation} 溯源表在订单取消退款时发挥了关键作用。如果退款时偷懒直接给用户新发一批 30 天有效期的积分，用户只要在积分快过期的最后一天随便下一单再秒退，就能把快作废的积分白白续命 30 天。而在我们的 \code{refund\allowbreak Order} 实现里（代码 4-3），系统顺着 \code{ORDER:\allowbreak \{order\allowbreak Id\}} 查出当初扣减过的每一个 \code{batch\_\allowbreak id} 及其原 \code{expires\_\allowbreak at}：只有当 \code{batch.\allowbreak expires\allowbreak At(\allowbreak ).is\allowbreak After(\allowbreak Local\allowbreak Date\allowbreak Time.\allowbreak now(\allowbreak ))} 时才把分数加回原批次，原到期日一秒不变；如果退款那一刻原批次已经过了有效期，这部分积分就不再恢复，同时在 \code{REFUND} 审计流水里如实记录实际退回分值。表 4-2 演示了跨两个不同到期日批次扣减并在其中一个批次过期后发生退款的精确账务过程。
 
 
-\begin{figure}[htbp]
+\begin{table}[htbp]
 \centering
-\begin{minipage}[t]{0.48\linewidth}
-\centering
-\includegraphics[width=\linewidth,height=0.33\textheight,keepaspectratio]{../report-assets/diagrams/diag-points-mall-sequence.png}
-\caption{积分商城原子兑换与地址快照时序图}
-\end{minipage}\hfill
-\begin{minipage}[t]{0.48\linewidth}
-\centering
-\includegraphics[width=\linewidth,height=0.33\textheight,keepaspectratio]{../report-assets/diagrams/diag-loyalty-promotion-activity.png}
-\caption{付费会员续费、月度抽奖防超发与组合促销活动图}
-\end{minipage}
-\end{figure}
-
-以下 5 组紧凑三联屏依次呈现了顾客从积分查询、每日签到、商城礼品兑换、浏览首页促销与参与会员抽奖，到加购下单、历史订单跟踪与个人生态中心的全流程实机交互界面：
-
-
-\begin{figure}[htbp]
-\centering
-\begin{minipage}[t]{0.315\linewidth}
-\centering
-\includegraphics[width=\linewidth,height=0.25\textheight,keepaspectratio]{../report-assets/screens/ui-points-center.png}
-\caption{顾客端“我的积分”中心实景}
-\end{minipage}\hfill
-\begin{minipage}[t]{0.315\linewidth}
-\centering
-\includegraphics[width=\linewidth,height=0.25\textheight,keepaspectratio]{../report-assets/screens/ui-points-checkin-batches.png}
-\caption{每日签到入账与多批次有效期列表}
-\end{minipage}\hfill
-\begin{minipage}[t]{0.315\linewidth}
-\centering
-\includegraphics[width=\linewidth,height=0.25\textheight,keepaspectratio]{../report-assets/screens/ui-points-redeem-done.png}
-\caption{积分商城兑换与地址选择入口实景}
-\end{minipage}
-\end{figure}
-
-\begin{figure}[htbp]
-\centering
-\begin{minipage}[t]{0.315\linewidth}
-\centering
-\includegraphics[width=\linewidth,height=0.25\textheight,keepaspectratio]{../report-assets/screens/ui-home-promotions.png}
-\caption{首页顶部积分促销活动实时横幅}
-\end{minipage}\hfill
-\begin{minipage}[t]{0.315\linewidth}
-\centering
-\includegraphics[width=\linewidth,height=0.25\textheight,keepaspectratio]{../report-assets/screens/ui-promotions-catalog.png}
-\caption{积分促销活动中心与限定商品直购}
-\end{minipage}\hfill
-\begin{minipage}[t]{0.315\linewidth}
-\centering
-\includegraphics[width=\linewidth,height=0.25\textheight,keepaspectratio]{../report-assets/screens/ui-membership-lottery.png}
-\caption{会员中心付费续费与月度概率抽奖}
-\end{minipage}
-\end{figure}
-
-\begin{figure}[htbp]
-\centering
-\begin{minipage}[t]{0.315\linewidth}
-\centering
-\includegraphics[width=\linewidth,height=0.25\textheight,keepaspectratio]{../report-assets/screens/ui-membership-birthday.png}
-\caption{会员中心个人生日首次绑定与年度当日领分}
-\end{minipage}\hfill
-\begin{minipage}[t]{0.315\linewidth}
-\centering
-\includegraphics[width=\linewidth,height=0.25\textheight,keepaspectratio]{../report-assets/screens/ui-business-detail-cart.png}
-\caption{顾客端店铺菜品浏览与购物车加购}
-\end{minipage}\hfill
-\begin{minipage}[t]{0.315\linewidth}
-\centering
-\includegraphics[width=\linewidth,height=0.25\textheight,keepaspectratio]{../report-assets/screens/ui-customer-cart.png}
-\caption{顾客端独立购物车与多商家分单结算}
-\end{minipage}
-\end{figure}
-
-\begin{figure}[htbp]
-\centering
-\begin{minipage}[t]{0.315\linewidth}
-\centering
-\includegraphics[width=\linewidth,height=0.25\textheight,keepaspectratio]{../report-assets/screens/ui-order-list-customer.png}
-\caption{顾客端历史订单列表与多状态标签}
-\end{minipage}\hfill
-\begin{minipage}[t]{0.315\linewidth}
-\centering
-\includegraphics[width=\linewidth,height=0.25\textheight,keepaspectratio]{../report-assets/screens/ui-order-detail-customer.png}
-\caption{顾客端待支付订单详情与收货信息}
-\end{minipage}\hfill
-\begin{minipage}[t]{0.315\linewidth}
-\centering
-\includegraphics[width=\linewidth,height=0.25\textheight,keepaspectratio]{../report-assets/screens/ui-customer-favorites.png}
-\caption{顾客端我的收藏列表（JWT 确定归属）}
-\end{minipage}
-\end{figure}
-
-\begin{figure}[htbp]
-\centering
-\begin{minipage}[t]{0.315\linewidth}
-\centering
-\includegraphics[width=\linewidth,height=0.25\textheight,keepaspectratio]{../report-assets/screens/ui-customer-profile.png}
-\caption{顾客端个人中心与钱包优惠/\allowbreak 主题入口}
-\end{minipage}\hfill
-\begin{minipage}[t]{0.315\linewidth}
-\centering
-\includegraphics[width=\linewidth,height=0.25\textheight,keepaspectratio]{../report-assets/screens/ui-customer-preferences.png}
-\caption{顾客端多套主题皮肤与消费偏好设置}
-\end{minipage}\hfill
-\begin{minipage}[t]{0.315\linewidth}
-\centering
-\includegraphics[width=\linewidth,height=0.25\textheight,keepaspectratio]{../report-assets/screens/ui-customer-aichat.png}
-\caption{顾客端 AI 智能客服与菜品推荐助手}
-\end{minipage}
-\end{figure}
+\caption{多批次积分 FIFO 临期优先抵扣、支付奖励冻结与退款不延寿账务推演}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{L{0.18\linewidth}L{0.16\linewidth}L{0.15\linewidth}L{0.17\linewidth}L{0.26\linewidth}}
+\toprule
+\textbf{时序阶段} & \textbf{批次 B1（明日到期）} & \textbf{批次 B2（30 天后到期）} & \textbf{冻结表 \code{points\_\allowbreak frozen\_\allowbreak reward}} & \textbf{操作溯源与账面可用总分} \\
+\midrule
+1. 初始入账（签到 + 历史） & \code{remaining =\allowbreak  40} & \code{remaining =\allowbreak  160} & \code{0} & 两笔可用批次共 \code{200} 分，B1 临近过期排在最前 \\
+2. 下单支付抵扣 \code{100} 分（实付 \code{35} 元） & \code{remaining =\allowbreak  0}（扣 40） & \code{remaining =\allowbreak  100}（扣 60） & 新增 \code{ORDER\_\allowbreak REWARD:\allowbreak 9}（\code{35} 分） & \code{points\_\allowbreak allocation} 记 \code{(\allowbreak B1,\allowbreak 40)} 与 \code{(\allowbreak B2,\allowbreak 60)}；可用 \code{100} 分、冻结 \code{35} 分 \\
+3. 分支 A：次日 B1 未过期时取消订单 & \code{remaining =\allowbreak  40}（原效期恢复） & \code{remaining =\allowbreak  160}（原效期恢复） & \code{ORDER\_\allowbreak REWARD:\allowbreak 9} 被 \code{REVOKE} 删除 & 两批次均未超期，完整退回 \code{100} 分且原 \code{expires\_\allowbreak at} 不变；可用回到 \code{200} 分 \\
+4. 分支 B：次日 B1 已过期后取消订单 & \code{remaining =\allowbreak  0}（已过效期不复活） & \code{remaining =\allowbreak  160}（恢复 60 分） & \code{ORDER\_\allowbreak REWARD:\allowbreak 9} 被 \code{REVOKE} 删除 & B1 的 \code{40} 分因超期自然作废，仅退回 B2 的 \code{60} 分；可用变为 \code{160} 分 \\
+5. 分支 C：正常配送并确认收货 & \code{remaining =\allowbreak  0} & \code{remaining =\allowbreak  100} & 解冻转入新批次 B3（\code{+35} 分） & \code{UNFREEZE} 将冻结奖励正式迁入 \code{points\_\allowbreak batch}；可用变为 \code{135} 分 \\
+\bottomrule
+\end{tabular}
+\end{table}
 
 \needspace{6\baselineskip}
-\begin{lstlisting}[caption={积分 FIFO 扣减、退款按原效期回滚与冻结奖励解冻源码（Points\allowbreak Service.\allowbreak java 节选）（原文）}]
-public BigDecimal useForOrder(long userId, long orderId, int amount, BigDecimal payable) {
+\begin{lstlisting}[caption={Points\allowbreak Service.\allowbreak java — 订单积分整步长抵扣、FIFO 批次扣减与原效期退款实现}]
+Transactional
+    public BigDecimal useForOrder(long userId, long orderId, int amount, BigDecimal payable) {
         var policy = policy();
         if (amount < 0 || amount % policy.pointsPerYuan() != 0) throw new APIException("抵扣积分必须是兑换比例的整数倍");
         BigDecimal discount = BigDecimal.valueOf(amount).divide(BigDecimal.valueOf(policy.pointsPerYuan()), 2, RoundingMode.DOWN);
@@ -289,7 +340,35 @@ public BigDecimal useForOrder(long userId, long orderId, int amount, BigDecimal 
         return discount;
     }
 
-public void refundOrder(long userId, long orderId, int legacyPoints) {
+ consume(userId, amount, "ORDER:" + orderId, "订单支付积分抵扣");
+        return discount;
+    }
+
+    @Transactional
+    public void consume(long userId, int amount, String reference, String description) {
+        if (amount <= 0) throw new APIException("使用积分必须大于0");
+        lockAndExpire(userId);
+        Integer previous = points.operation(userId, "SPEND", reference);
+        if (previous != null) {
+            if (previous != -amount) throw new APIException("同一请求编号的积分数量不一致");
+            return;
+        }
+        var batches = points.batches(userId);
+        if (batches.stream().mapToLong(PointsRepository.Batch::remaining).sum() < amount) throw new APIException("积分余额不足");
+        int pending = amount;
+        for (var batch : batches) {
+            int consumed = Math.min(pending, batch.remaining());
+            points.change(batch.id(), -consumed);
+            points.allocate(userId, reference, batch.id(), consumed);
+            pending -= consumed;
+            if (pending == 0) break;
+        }
+        points.log(userId, "SPEND", reference, -amount, description);
+        cache.evict(userId);
+    }
+
+Transactional
+    public void refundOrder(long userId, long orderId, int legacyPoints) {
         lockAndExpire(userId);
         String reference = "ORDER:" + orderId;
         if (points.operation(userId, "REFUND", reference) != null) return;
@@ -308,23 +387,216 @@ public void refundOrder(long userId, long orderId, int legacyPoints) {
         points.log(userId, "REFUND", reference, restored, "订单退款；已过有效期的抵扣积分不恢复");
         cache.evict(userId);
     }
+
+Transactional
+    public void settleReward(long userId,long orderId,boolean completed) {
+        lockAndExpire(userId);
+        String reference="ORDER_REWARD:"+orderId;
+        String kind=completed?"UNFREEZE":"REVOKE";
+        if(points.operation(userId,kind,reference)!=null)return;
+        int amount=0;
+        for(var batch:points.frozen(userId))if(batch.referenceKey().equals(reference)) {
+            if(completed)points.add(userId,batch.amount(),batch.expiresAt(),batch.source(),reference);
+            points.deleteFrozen(batch.id());amount+=batch.amount();
+        }
+        if(amount>0)points.log(userId,kind,reference,completed?0:-amount,completed?"确认收货，积分解冻":"取消订单，撤销冻结奖励");
+        cache.evict(userId);
+    }
 \end{lstlisting}
 
-\section{高可用中间件：Redis Cache-\allowbreak Aside 与 Rabbit\allowbreak MQ Outbox}
+\subsection{积分商城防超卖兑换与收货地址快照}
 
-\paragraph{事务提交后版本化缓存失效机制}
-
-开启 Redis 缓存（\code{app.\allowbreak integrations.\allowbreak redis.\allowbreak enabled=\allowbreak true}）后，\code{Points\allowbreak Cache} 为用户积分账户维护 \code{points:\allowbreak account:\allowbreak \{user\allowbreak Id\}:\allowbreak \{user\allowbreak Ver\}:\allowbreak \{policy\allowbreak Ver\}} 版本化快照，TTL 上限 30 秒且不晚于最早批次失效时间。写事务通过 \code{Transaction\allowbreak Synchronization\allowbreak Manager.\allowbreak after\allowbreak Commit(\allowbreak )} 在数据库真正提交后才递增版本号，读路径回填缓存前复检版本号是否仍与读取初期一致，从而在并发读写场景下彻底拦截旧快照回填。
+除订单抵扣外，顾客还可以在积分商城消耗积分兑换实物礼品。为了防止热门商品在最后一件库存时被并发请求超卖，\code{Points\allowbreak Mall\allowbreak Service.\allowbreak redeem}（时序见图 4-14，源码见代码 4-4）把幂等检查、地址归属核验、条件扣库存与 FIFO 扣积分放进了同一个本地事务：先校验 \code{(\allowbreak user\_\allowbreak id,\allowbreak  request\_\allowbreak key)} 是否已兑换过；再核对所选 \code{address\allowbreak Id} 确实属于当前登录顾客且未被软删除；随后执行条件更新 \code{UPDATE points\_\allowbreak product SET stock =\allowbreak  stock -\allowbreak  1 WHERE id =\allowbreak  ? AND enabled =\allowbreak  TRUE AND stock > 0}——利用 MySQL 行级写锁保证库存归零时更新行数为 \code{0} 并立即抛异常回滚；扣减库存成功后调用 \code{points.\allowbreak consume} 扣除对应积分，并将商品名称与“姓名 + 电话 + 详细地址”拼接成不可变文本快照写入 \code{points\_\allowbreak redemption}，避免日后用户修改或删除地址簿导致历史兑换记录失真。
 
 
-\paragraph{持久化 Direct 队列、死信隔离与 30 秒熔断保底}
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.91\linewidth,height=0.40\textheight,keepaspectratio]{../report-assets/diagrams/diag-points-mall-sequence.png}
+\caption{积分商城并发防超卖扣库存与地址快照兑换时序图}
+\end{figure}
 
-\code{Points\allowbreak Message\allowbreak Configuration} 声明持久化 Direct 交换机 \code{eleme.\allowbreak points.\allowbreak events}、主队列 \code{eleme.\allowbreak points.\allowbreak awards}（开启 Publisher Confirms 与 \code{mandatory=\allowbreak true}）及死信队列 \code{eleme.\allowbreak points.\allowbreak failed}。当 RabbitMQ Broker 断连或确认超时时，\code{Points\allowbreak Message\allowbreak Bridge} 立即触发 \textbf{30 秒投递熔断窗口}跳过阻塞等待，依托本地同事务落库的 \code{points\_\allowbreak event} 发件箱由 \code{Points\allowbreak Scheduler}（每轮 5 秒退避重试、上限 10 次）完成兜底发奖，并在消费者入口以 \code{FOR UPDATE} 锁定事件行复查订单状态，杜绝重复入账或取消后补分。
+\needspace{6\baselineskip}
+\begin{lstlisting}[caption={Points\allowbreak Mall\allowbreak Service.\allowbreak java — 积分商城原子扣库存、地址归属校验与快照兑换}]
+Transactional
+    public PointsMallRepository.Redemption redeem(long userId, long productId, long addressId, String requestKey) {
+        String key = RequestKeys.require(requestKey);
+        points.snapshot(userId);
+        var previous = mall.previous(userId, key);
+        if (previous != null) {
+            if (previous.productId() != productId || previous.addressId() != addressId) throw new APIException("同一请求编号不能兑换不同商品");
+            return previous;
+        }
+        var product = mall.lock(productId);
+        String address = mall.address(userId, addressId);
+        mall.takeStock(productId);
+        points.consume(userId, product.pointsCost(), "MALL:" + userId + ":" + key, "兑换商品：" + product.name());
+        mall.redeem(userId, product, addressId, key, address);
+        return mall.previous(userId, key);
+    }
+\end{lstlisting}
+
+顾客端积分中心、每日签到批次列表、积分商城兑换以及订单结算页默认最大可用积分抵扣与切换纯现金支付的对比运行界面如图 4-15 至图 4-19 所示。
+
+
+\begin{figure}[htbp]
+\centering
+\begin{minipage}[t]{0.315\linewidth}
+\centering
+\includegraphics[width=\linewidth,height=0.25\textheight,keepaspectratio]{../report-assets/screens/ui-points-center.png}
+\caption{顾客端积分中心（可用/\allowbreak 冻结/\allowbreak 临期概览）}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.315\linewidth}
+\centering
+\includegraphics[width=\linewidth,height=0.25\textheight,keepaspectratio]{../report-assets/screens/ui-points-checkin-batches.png}
+\caption{每日签到入账与各批次到期时间明细}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.315\linewidth}
+\centering
+\includegraphics[width=\linewidth,height=0.25\textheight,keepaspectratio]{../report-assets/screens/ui-points-redeem-done.png}
+\caption{积分商城礼品列表与收货地址选择界面}
+\end{minipage}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\begin{minipage}[t]{0.48\linewidth}
+\centering
+\includegraphics[width=\linewidth,height=0.33\textheight,keepaspectratio]{../report-assets/screens/ui-checkout-points-wallet.png}
+\caption{结算页默认按整步长启用最高可用积分抵扣}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.48\linewidth}
+\centering
+\includegraphics[width=\linewidth,height=0.33\textheight,keepaspectratio]{../report-assets/screens/ui-checkout-cash-only.png}
+\caption{结算页手动关闭积分抵扣切换纯钱包/\allowbreak 现金支付}
+\end{minipage}
+\end{figure}
+
+\section{会员权益、月度抽奖与多条件组合促销实现}
+
+为了让虚拟钱包透支额度和积分获取规则形成有机联动，我们在 \code{loyalty} 包里实现了四级会员体系（\code{NORMAL}、\code{SILVER}、\code{GOLD}、\code{DIAMOND}）、月度概率转盘抽奖、多条件组合积分促销以及生日与临期提醒功能（核心流程见图 4-20，默认四级会员参数对比见表 4-3）。
+
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.91\linewidth,height=0.40\textheight,keepaspectratio]{../report-assets/diagrams/diag-loyalty-promotion-activity.png}
+\caption{付费会员购卡续费、月度配额抽奖与组合促销匹配活动图}
+\end{figure}
+
+\begin{table}[htbp]
+\centering
+\caption{四级会员默认价格、透支额度、消费积分倍率与专属权益参数表（支持后台在线调整）}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{L{0.18\linewidth}L{0.16\linewidth}L{0.15\linewidth}L{0.17\linewidth}L{0.26\linewidth}}
+\toprule
+\textbf{会员等级} & \textbf{购卡价格（30 天）} & \textbf{钱包可透支额度} & \textbf{消费积分倍率} & \textbf{开通礼 /\allowbreak  月度抽奖 /\allowbreak  互动与生日积分} \\
+\midrule
+普通用户（\code{NORMAL}） & 免费默认等级 & \code{0.00} 元 & \code{0.1} 倍 & 开通礼 \code{0} 分 /\allowbreak  月度抽奖 \code{0} 次 /\allowbreak  互动 \code{0} 分 /\allowbreak  生日 \code{20} 分 \\
+白银会员（\code{SILVER}） & \code{9.90} 元 & \code{1000.00} 元 & \code{0.5} 倍 & 首次升级 \code{100} 分 /\allowbreak  每月 \code{1} 次抽奖 /\allowbreak  互动 \code{5} 分 /\allowbreak  生日 \code{50} 分 \\
+黄金会员（\code{GOLD}） & \code{29.90} 元 & \code{5000.00} 元 & \code{1.0} 倍 & 首次升级 \code{200} 分 /\allowbreak  每月 \code{2} 次抽奖 /\allowbreak  互动 \code{10} 分 /\allowbreak  生日 \code{100} 分 \\
+钻石会员（\code{DIAMOND}） & \code{59.90} 元 & \code{10000.00} 元 & \code{1.5} 倍 & 首次升级 \code{300} 分 /\allowbreak  每月 \code{3} 次抽奖 /\allowbreak  互动 \code{15} 分 /\allowbreak  生日 \code{200} 分 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+在会员购买与升级逻辑中（\code{Membership\allowbreak Purchase\allowbreak Service.\allowbreak purchase}），顾客通过钱包余额向平台账户 \code{PLATFORM} 支付对应档位费用（禁止向低等级降购，且购卡不允许动用透支额度，避免“空手借钱买会员再套更大透支额”）。如果用户当前会员尚未到期，续费或升级会在原截止时间基础上顺延 30 天，同步刷新 \code{user\_\allowbreak asset.\allowbreak membership\_\allowbreak expire} 与 \code{loyalty\_\allowbreak profile.\allowbreak membership\_\allowbreak level}；每个高等级首次激活时，通过 \code{loyalty\_\allowbreak reward\_\allowbreak claim} 唯一主键防重发放一次性升级积分礼。
+
+
+月度会员抽奖（\code{Membership\allowbreak Service.\allowbreak draw}）重点防的是并发连点超抽。抽奖开始时先按 \code{user\_\allowbreak id} 悲观锁住 \code{loyalty\_\allowbreak profile} 行，再统计当前自然月 \code{yyyy-\allowbreak MM} 在 \code{points\_\allowbreak lottery\_\allowbreak draw} 表里的已抽次数是否达到当前等级的月度上限。奖池概率采用万分比整数（\code{probability\allowbreak Bps} 总和 \code{10000}）配置，既支持固定积分奖，也支持“当前可用积分翻倍”（仅对当前未冻结的可用积分翻倍，单次封顶 \code{1,\allowbreak 000,\allowbreak 000} 分）。
+
+
+在异步事件消费端，\code{Points\allowbreak Event\allowbreak Service.\allowbreak process}（代码 4-5）与 \code{Marketing\allowbreak Service.\allowbreak order\allowbreak Points} 共同完成了全渠道积分结算：当事件类型为 \code{LIKE}、\code{COLLECT}、\code{REPAY} 时，转交会员服务按店铺/\allowbreak 还款单去重发放会员行为积分；当事件为订单奖励 \code{ORDER\_\allowbreak REWARD:\allowbreak \{order\allowbreak Id\}} 时，先加锁回查 \code{orders} 当前状态——若订单已取消或已退款则直接结案不发分，若正常有效则匹配最高优先级的 \code{Points\allowbreak Rule} 并结合 \code{Marketing\allowbreak Service.\allowbreak order\allowbreak Points} 叠加上会员等级倍率与多条件组合促销 \code{multiplier} 倍率，最后根据订单是否已确认收货（\code{order\_\allowbreak state =\allowbreak =\allowbreak  7}）决定直接发入可用批次还是先存入 \code{points\_\allowbreak frozen\_\allowbreak reward} 冻结表。
 
 
 \needspace{6\baselineskip}
-\begin{lstlisting}[caption={Redis 版本化 Cache-\allowbreak Aside 与事务提交后失效实现（Points\allowbreak Cache.\allowbreak java 节选）（原文）}]
-public void put(long userId,String version,PointsService.Snapshot snapshot) {
+\begin{lstlisting}[caption={Points\allowbreak Event\allowbreak Service.\allowbreak java \& Marketing\allowbreak Service.\allowbreak java — 异步积分事件状态甄别与组合促销倍率计算}]
+Transactional
+    public void process(long id) {
+        var event = events.lock(id);
+        if (!"PENDING".equals(event.status())) return;
+        if(java.util.Set.of("LIKE","COLLECT","REPAY").contains(event.source())) {
+            memberships.behavior(event.userId(),event.source(),event.eventKey());events.done(id);return;
+        }
+        Long orderId=event.eventKey().matches("ORDER_REWARD:[0-9]+")?Long.valueOf(event.eventKey().substring("ORDER_REWARD:".length())):null;
+        var order=orderId==null?null:events.order(orderId);
+        if(order!=null&&java.util.Set.of("REFUNDED","CANCELLED").contains(String.valueOf(order.get("payment_status")))){events.done(id);return;}
+        LocalDateTime now = event.createdAt();
+        rules.rules().stream().filter(rule -> rule.enabled() && rule.source().equals(event.source()))
+                .filter(rule -> rule.startsAt() == null || !now.isBefore(rule.startsAt()))
+                .filter(rule -> rule.endsAt() == null || now.isBefore(rule.endsAt()))
+                .filter(rule -> event.amount().compareTo(rule.minimumAmount()) >= 0)
+                .findFirst().ifPresent(rule -> {
+                    int reward="ORDER".equals(event.source())?marketing.orderPoints(event.userId(),event.amount(),rule.pointsPerYuan(),rule.fixedPoints(),orderId,now):rule.calculate(event.amount());
+                    boolean frozen=order!=null&&((Number)order.get("order_state")).intValue()!=7;
+                    if(frozen)points.awardFrozen(event.userId(),reward,rule.validityDays(),event.source(),event.eventKey(),rule.name());
+                    else points.award(event.userId(),reward,rule.validityDays(),event.source(),event.eventKey(),rule.name());
+                });
+        events.done(id);
+    }
+
+
+
+    public int orderPoints(long userId,BigDecimal amount,BigDecimal baseRate,int fixedPoints,Long orderId,LocalDateTime occurredAt) {
+        var status=memberships.status(userId);
+        var foods=orderId==null?List.<Long>of():loyalty.orderFoods(orderId);
+        BigDecimal multiplier=loyalty.promotions().stream().filter(promotion->active(promotion,occurredAt))
+                .filter(promotion->status.level().ordinal()>=promotion.minimumLevel().ordinal())
+                .filter(promotion->amount.compareTo(promotion.minimumAmount())>=0)
+                .filter(promotion->promotion.maximumAmount()==null||amount.compareTo(promotion.maximumAmount())<=0)
+                .filter(promotion->promotion.foodIds().isEmpty()||foods.stream().anyMatch(promotion.foodIds()::contains))
+                .findFirst().map(Promotion::multiplier).orElse(BigDecimal.ONE);
+        return amount.multiply(baseRate).multiply(status.tier().pointsPerYuan()).multiply(multiplier)
+                .add(BigDecimal.valueOf(fixedPoints)).min(BigDecimal.valueOf(10000000)).setScale(0,java.math.RoundingMode.DOWN).intValueExact();
+    }
+\end{lstlisting}
+
+此外，顾客可以在会员中心首次绑定个人生日（绑定后锁定不可随意修改刷分），生日当天可手动领取或由 \code{Loyalty\allowbreak Scheduler.\allowbreak birthdays(\allowbreak )} 自动发放年度生日积分；而 \code{Loyalty\allowbreak Notification\allowbreak Service.\allowbreak warn\allowbreak Expiring(\allowbreak )} 则按后台设定的提前天数扫描临近过期批次，通过 \code{points\_\allowbreak expiry\_\allowbreak notice(\allowbreak user\_\allowbreak id,\allowbreak  batch\_\allowbreak id)} 联合主键去重，给顾客推送一次性 \code{type =\allowbreak  6} 站内提醒消息。相关前端运行实景见图 4-21 至图 4-25。
+
+
+\begin{figure}[htbp]
+\centering
+\begin{minipage}[t]{0.315\linewidth}
+\centering
+\includegraphics[width=\linewidth,height=0.25\textheight,keepaspectratio]{../report-assets/screens/ui-membership-lottery.png}
+\caption{会员中心等级权益续费与月度转盘抽奖}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.315\linewidth}
+\centering
+\includegraphics[width=\linewidth,height=0.25\textheight,keepaspectratio]{../report-assets/screens/ui-membership-birthday.png}
+\caption{个人生日首次绑定与年度生日积分领取}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.315\linewidth}
+\centering
+\includegraphics[width=\linewidth,height=0.25\textheight,keepaspectratio]{../report-assets/screens/ui-customer-notifications.png}
+\caption{顾客消息中心收到的积分临近过期站内信}
+\end{minipage}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\begin{minipage}[t]{0.48\linewidth}
+\centering
+\includegraphics[width=\linewidth,height=0.33\textheight,keepaspectratio]{../report-assets/screens/ui-home-promotions.png}
+\caption{首页顶部实时展示进行中的积分促销横幅}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.48\linewidth}
+\centering
+\includegraphics[width=\linewidth,height=0.33\textheight,keepaspectratio]{../report-assets/screens/ui-promotions-catalog.png}
+\caption{促销活动专区规则说明与指定菜品直购入口}
+\end{minipage}
+\end{figure}
+
+\section{版本化 Redis 缓存与 Rabbit\allowbreak MQ 事务发件箱实现}
+
+顾客每打开一次个人中心、积分页或结算页，前端都会高频请求 \code{/\allowbreak api/\allowbreak v1/\allowbreak points/\allowbreak me} 查询积分余额与抵扣规则。为了减轻 MySQL 行锁与聚合查询压力，同时绝不让缓存返回“已经过期或刚刚花掉的假积分”，我们在 \code{Points\allowbreak Cache} 与 \code{Points\allowbreak Query\allowbreak Service} 中实现了一套\textbf{双版本号键 + 事务提交后递增 + 最早到期短 TTL 封顶}的 Cache-Aside 机制（代码 4-6）。
+
+
+\needspace{6\baselineskip}
+\begin{lstlisting}[caption={Points\allowbreak Cache.\allowbreak java — 基于事务提交后回调与最短批次寿命封顶的版本化缓存}]
+
+
+    public void put(long userId,String version,PointsService.Snapshot snapshot) {
         if(version==null)return;
         try {
             long ttl=30;
@@ -335,35 +607,399 @@ public void put(long userId,String version,PointsService.Snapshot snapshot) {
         }catch(Exception exception){log.debug("积分缓存写入失败",exception);}
     }
 
-public void evict(long userId) {afterCommit(()->increment("points:version:"+userId));}
 
-private void afterCommit(Runnable action) {
+
+    public void evict(long userId) {afterCommit(()->increment("points:version:"+userId));}
+
+
+    public void evictPolicy() {afterCommit(()->increment("points:policy:version"));}
+
+
+
+    private void afterCommit(Runnable action) {
         if(TransactionSynchronizationManager.isSynchronizationActive())TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization(){@Override public void afterCommit(){action.run();}});
         else action.run();
     }
 \end{lstlisting}
 
-\section{运营配置中心与四端协同管理后台}
+这套缓存有三个非常关键的一致性细节：第一，缓存 Key 不是写死的 \code{points:\allowbreak account:\allowbreak \{user\allowbreak Id\}}，而是拼上了用户账务版本号与全局策略版本号：\code{points:\allowbreak account:\allowbreak \{user\allowbreak Id\}:\allowbreak \{user\allowbreak Ver\}:\allowbreak \{policy\allowbreak Ver\}}。当管理员在后台修改积分抵扣比例时，只需调 \code{evict\allowbreak Policy(\allowbreak )} 把 \code{points:\allowbreak policy:\allowbreak version} 自增 1，全站所有用户的旧缓存键立刻集体失效，连全库 \code{SCAN} 删 Key 都省了。第二，所有写积分操作调用 \code{cache.\allowbreak evict(\allowbreak user\allowbreak Id)} 时，并不在未提交的事务中途去改 Redis，而是通过 \code{Transaction\allowbreak Synchronization\allowbreak Manager.\allowbreak register\allowbreak Synchronization} 把 \code{INCR} 动作挂到 \code{after\allowbreak Commit(\allowbreak )} 阶段执行；并且读请求 \code{put} 回填缓存前还会复核一遍当前版本号未发生变化，彻底挡住了“旧读晚于新写提交回填脏数据”的并发竞态。第三，写入缓存时的 TTL 取 \code{30 秒} 与“名下所有未过期批次距离 \code{expires\allowbreak At} 剩余秒数最小值”中的较小者——哪怕某个批次只剩 4 秒就要过期，缓存也最多存活 4 秒就会自然消失，绝不会替临期积分多续一秒钟命。
 
-针对任务书“规则非固定、需具备在线动态治理能力”的要求，管理端打造了 \code{/\allowbreak admin/\allowbreak evolution}（钱包策略、积分规则与商城、API 监控阈值）与 \code{/\allowbreak admin/\allowbreak loyalty}（会员权益、万分比抽奖奖池、组合促销、预警策略）两大运营台，所有配置动态持久化至 \code{platform\_\allowbreak policy} 与规则表并主动刷新缓存。同时商家端接单出餐、骑手端抢单配送与全端统一登录页共同构成完整闭环。
+
+在异步消息投递侧，\code{Points\allowbreak Message\allowbreak Bridge}（代码 4-7）将本地事务发件箱 \code{points\_\allowbreak event} 与 RabbitMQ 持久化直连交换机 \code{eleme.\allowbreak points.\allowbreak events}（路由键 \code{award} -> 主队列 \code{eleme.\allowbreak points.\allowbreak awards}，异常拒绝自动转死信队列 \code{eleme.\allowbreak points.\allowbreak failed}）衔接起来。发送端在 \code{rabbit.\allowbreak invoke} 内开启 \code{wait\allowbreak For\allowbreak Confirms\allowbreak Or\allowbreak Die(\allowbreak 3000)} 同步等待 Broker 确认落盘，确认成功后才调 \code{events.\allowbreak published(\allowbreak id)} 将数据库扫描时间推后 30 秒；一旦 Broker 不可达或确认超时，立即设置 \code{retry\allowbreak After =\allowbreak  now + 30000} 打开 30 秒轻量熔断窗，期间 \code{Points\allowbreak Scheduler} 不再阻塞等待超时连接，直接走本地事务调 \code{processor.\allowbreak process(\allowbreak id)} 把积分算完入账。
+
+
+\needspace{6\baselineskip}
+\begin{lstlisting}[caption={Points\allowbreak Message\allowbreak Bridge.\allowbreak java — 带发布确认、30 秒断连熔断与死信拒绝的消息桥接器}]
+
+
+    public boolean publish(long id) {
+        if(System.currentTimeMillis()<retryAfter)return false;
+        try {
+            rabbit.invoke(operations->{
+                operations.convertAndSend(PointsMessageConfiguration.EXCHANGE,"award",Long.toString(id));
+                operations.waitForConfirmsOrDie(3000);
+                return true;
+            });
+            events.published(id);
+            return true;
+        }catch(RuntimeException exception){
+            retryAfter=System.currentTimeMillis()+30000;
+            log.warn("RabbitMQ不可用，积分事件降级至数据库消费者；30秒后重新连接");
+            return false;
+        }
+    }
+
+
+    public void consume(String payload) {
+        long id;
+        try{id=Long.parseLong(payload);}catch(NumberFormatException exception){throw new AmqpRejectAndDontRequeueException("非法积分事件编号",exception);}
+        try{processor.process(id);}
+        catch(RuntimeException exception){
+            events.failed(id,exception.getClass().getSimpleName()+": "+exception.getMessage());
+            throw new AmqpRejectAndDontRequeueException("积分事件处理失败，将通过事件表重试",exception);
+        }
+    }
+\end{lstlisting}
+
+\section{可扩展 API 监控告警与独立 Simple\allowbreak Http\allowbreak Server 实现}
+
+第四项任务参照《设计模式之美》为前后端 \code{/\allowbreak api/\allowbreak *} 接口构建监控告警体系，并内嵌独立的 \code{Simple\allowbreak Http\allowbreak Server}（默认 \code{http:\allowbreak /\allowbreak /\allowbreak 127.0.0.1:\allowbreak 8888/\allowbreak apistat}）。我们将整条监控链路切分为“路由归一化采集 — 60 秒已完成自然秒滑窗聚合 — 开闭原则规则评估与多通道分发 — 独立双守护线程 HTTP 看板”四个层次（类结构与流水线见图 4-26、图 4-27，各指标与组件边界见表 4-4）。
+
+
+\begin{figure}[htbp]
+\centering
+\begin{minipage}[t]{0.48\linewidth}
+\centering
+\includegraphics[width=\linewidth,height=0.33\textheight,keepaspectratio]{../report-assets/diagrams/diag-monitoring-class.png}
+\caption{API 监控指标、评估条件、通知通道与 HTTP 服务类图}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.48\linewidth}
+\centering
+\includegraphics[width=\linewidth,height=0.33\textheight,keepaspectratio]{../report-assets/diagrams/diag-monitoring-pipeline.png}
+\caption{请求采集、60 秒时间桶聚合、多通道告警与独立看板架构}
+\end{minipage}
+\end{figure}
+
+\begin{table}[htbp]
+\centering
+\caption{API 监控采集、60 秒滑窗统计口径、告警防风暴与独立 HTTP 服务设计汇总}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{L{0.20\linewidth}L{0.26\linewidth}L{0.48\linewidth}}
+\toprule
+\textbf{监控环节 /\allowbreak  指标} & \textbf{代码实现结构与计算口径} & \textbf{工程防护与扩展性设计} \\
+\midrule
+路由模板归一化采集 & \code{Api\allowbreak Metrics\allowbreak Filter} 读取 \code{BEST\_\allowbreak MATCHING\_\allowbreak PATTERN\_\allowbreak ATTRIBUTE}，拼合 HTTP 方法与路由模板 & 将 \code{/\allowbreak business/\allowbreak 10}、\code{/\allowbreak 11} 合并统计；未匹配 404 路径统一折入 \code{/\allowbreak api/\allowbreak UNMATCHED}，防止随机路径打爆内存 \\
+瞬时 /\allowbreak  峰值 /\allowbreak  平均 TPS & \code{Navigable\allowbreak Map<Long,\allowbreak  Bucket>} 保留 \code{[now-\allowbreak 60,\allowbreak  now)} 共 60 个已完成自然秒；瞬时取 \code{now-\allowbreak 1} 桶 & 剔除正在进行中的半秒钟，避免每秒初数字归零抖动；过期桶自动清理但保留全局累计总请求与总错误数 \\
+错误率与平均延迟 & 错误率 =\allowbreak  窗口内 \code{status >=\allowbreak  400} 次数 /\allowbreak  窗口总次数；延迟 =\allowbreak  窗口总纳秒 /\allowbreak  \code{1e6} /\allowbreak  窗口总次数 & 无流量时安全归零防除零 \code{Na\allowbreak N}；耗时采用单调时钟 \code{System.\allowbreak nano\allowbreak Time(\allowbreak )} 不受系统墙上时钟回拨干扰 \\
+阈值评估与冷却防风暴 & \code{Monitoring\allowbreak Service.\allowbreak evaluate(\allowbreak )} 每秒扫描 \code{List<Alert\allowbreak Condition>}，严格大于阈值触发 & 支持单接口精确规则与 \code{*} 全局规则；用 \code{Concurrent\allowbreak Hash\allowbreak Map} CAS 控制 \code{cooldown\allowbreak Seconds} 冷却期，各 \code{Alert\allowbreak Channel} 异常独立捕获 \\
+独立 \code{Simple\allowbreak Http\allowbreak Server} & JDK \code{Http\allowbreak Server} 绑定 \code{127.0.0.1:\allowbreak 8888}，2 个守护线程暴露 \code{/\allowbreak apistat} 与 \code{/\allowbreak apistat/\allowbreak data} & 与 Spring MVC /\allowbreak  Tomcat 业务线程池隔离；仅放行 \code{GET} 请求并附带 \code{Cache-\allowbreak Control:\allowbreak  no-\allowbreak store} 与 \code{nosniff} 响应头 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\needspace{6\baselineskip}
+\begin{lstlisting}[caption={Api\allowbreak Metrics.\allowbreak java \& Monitoring\allowbreak Service.\allowbreak java — 60 秒已完成自然秒滑窗聚合与可扩展告警评估}]
+    public void record(String endpoint, int status, long durationNanos) {
+        windows.computeIfAbsent(endpoint, key -> new Window()).record(clock.instant().getEpochSecond(), status, durationNanos);
+    }
+
+    public List<Snapshot> snapshots() {
+        long second = clock.instant().getEpochSecond();
+        return windows.entrySet().stream().map(entry -> entry.getValue().snapshot(entry.getKey(), second))
+                .sorted(Comparator.comparing(Snapshot::endpoint)).toList();
+    }
+
+    private static class Window {
+        private final NavigableMap<Long, Bucket> buckets = new TreeMap<>();
+        private long total;
+        private long errors;
+
+        synchronized void record(long second, int status, long nanos) {
+            var bucket = buckets.computeIfAbsent(second, ignored -> new Bucket());
+            bucket.count++;
+            total++;
+            if (status >= 400) {
+                bucket.errors++;
+                errors++;
+            }
+            bucket.nanos += Math.max(0, nanos);
+            buckets.headMap(second - 60, false).clear();
+        }
+
+        synchronized Snapshot snapshot(String endpoint, long second) {
+            buckets.headMap(second - 60, false).clear();
+            long count = 0;
+            long failed = 0;
+            long nanos = 0;
+            long peak = 0;
+            List<Long> history = new ArrayList<>();
+            for (long tick = second - 60; tick < second; tick++) {
+                var bucket = buckets.get(tick);
+                long value = bucket == null ? 0 : bucket.count;
+                history.add(value);
+                count += value;
+                if (bucket != null) {
+                    failed += bucket.errors;
+                    nanos += bucket.nanos;
+                }
+                peak = Math.max(peak, value);
+            }
+            var previous = buckets.get(second - 1);
+            return new Snapshot(endpoint, total, errors, previous == null ? 0 : previous.count, peak,
+                    count / 60.0, count == 0 ? 0 : failed / (double) count,
+                    count == 0 ? 0 : nanos / 1000000.0 / count, history);
+        }
+    }
+
+    private static class Bucket {
+        long count;
+        long errors;
+        long nanos;
+    }
+
+
+    public void evaluate() {
+        long now = Instant.now().getEpochSecond();
+        for (var snapshot : metrics.snapshots()) {
+            for (Rule rule : rules) {
+                if (!rule.enabled() || !("*".equals(rule.endpoint()) || rule.endpoint().equals(snapshot.endpoint()))) continue;
+                var condition = conditions.stream().filter(candidate -> candidate.metric().equals(rule.metric())).findFirst().orElse(null);
+                if (condition == null) continue;
+                double actual = condition.value(snapshot);
+                if (actual <= rule.threshold()) continue;
+                String key = snapshot.endpoint() + ":" + rule.metric();
+                Long previous = lastSent.putIfAbsent(key, now);
+                if (previous != null) {
+                    if (now - previous < rule.cooldownSeconds() || !lastSent.replace(key, previous, now)) continue;
+                }
+                var alert = new Alert(Instant.now(), snapshot.endpoint(), rule.metric(), actual, rule.threshold());
+                synchronized (alerts) {
+                    alerts.addFirst(alert);
+                    while (alerts.size() > 200) alerts.removeLast();
+                }
+                for (var channel : channels) {
+                    try { channel.send(alert); }
+                    catch (RuntimeException exception) { log.error("API告警通道失败", exception); }
+                }
+            }
+        }
+    }
+\end{lstlisting}
+
+展示端 \code{Simple\allowbreak Http\allowbreak Server}（代码 4-9）在 \code{@\allowbreak Post\allowbreak Construct} 启动时一次性将类路径下的 \code{monitoring/\allowbreak apistat.\allowbreak html} 读入字节数组缓存，注册 \code{/\allowbreak apistat} 上下文并交由 2 个守护线程（\code{apistat-\allowbreak http}）处理，在 \code{@\allowbreak Pre\allowbreak Destroy} 容器关闭时平滑停机释放端口。浏览器打开 \code{http:\allowbreak /\allowbreak /\allowbreak 127.0.0.1:\allowbreak 8888/\allowbreak apistat} 即可每秒拉取 \code{/\allowbreak apistat/\allowbreak data} 实时渲染顶部累计请求/\allowbreak 瞬时 TPS/\allowbreak 累计错误三张卡片、各路由 60 秒柱状趋势条以及最新 200 条告警历史（运行实景与 Mailpit 捕获的真实 SMTP 告警邮件见图 4-28 至图 4-31）。
+
+
+\needspace{6\baselineskip}
+\begin{lstlisting}[caption={Simple\allowbreak Http\allowbreak Server.\allowbreak java — 内嵌独立端口监控 HTTP 服务生命周期实现}]
+PostConstruct
+    public void start() throws IOException {
+        byte[] page;
+        try (var input = new ClassPathResource("monitoring/apistat.html").getInputStream()) {
+            page = input.readAllBytes();
+        }
+        server = HttpServer.create(new InetSocketAddress(host, port), 32);
+        executor = Executors.newFixedThreadPool(2, runnable -> {
+            var thread = new Thread(runnable, "apistat-http");
+            thread.setDaemon(true);
+            return thread;
+        });
+        server.setExecutor(executor);
+        server.createContext("/apistat", exchange -> {
+            try {
+                if (!"GET".equals(exchange.getRequestMethod())) {
+                    respond(exchange, 405, "text/plain", "Method not allowed".getBytes(StandardCharsets.UTF_8));
+                } else if ("/apistat/data".equals(exchange.getRequestURI().getPath())) {
+                    respond(exchange, 200, "application/json", json.writeValueAsBytes(monitoring.dashboard()));
+                } else if ("/apistat".equals(exchange.getRequestURI().getPath())) {
+                    respond(exchange, 200, "text/html", page);
+                } else {
+                    respond(exchange, 404, "text/plain", new byte[0]);
+                }
+            } finally { exchange.close(); }
+        });
+        server.start();
+    }
+
+PreDestroy
+    public void stop() {
+        if (server != null) server.stop(0);
+        if (executor != null) executor.shutdownNow();
+    }
+\end{lstlisting}
+
+\begin{figure}[htbp]
+\centering
+\begin{minipage}[t]{0.48\linewidth}
+\centering
+\includegraphics[width=\linewidth,height=0.33\textheight,keepaspectratio]{../report-assets/screens/ui-apistat-overview.png}
+\caption{独立监控页 /\allowbreak apistat 顶部汇总卡片与接口流量表}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.48\linewidth}
+\centering
+\includegraphics[width=\linewidth,height=0.33\textheight,keepaspectratio]{../report-assets/screens/ui-apistat-chart.png}
+\caption{/\allowbreak apistat 按路由模板聚合的最近 60 秒 TPS 柱状趋势与延迟}
+\end{minipage}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\begin{minipage}[t]{0.48\linewidth}
+\centering
+\includegraphics[width=\linewidth,height=0.33\textheight,keepaspectratio]{../report-assets/screens/ui-apistat-alerts.png}
+\caption{/\allowbreak apistat 底部告警触发记录与阈值对比面板}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.48\linewidth}
+\centering
+\includegraphics[width=\linewidth,height=0.33\textheight,keepaspectratio]{../report-assets/diagrams/ev-smtp-alert-mail.png}
+\caption{压测触发阈值后 Mailpit 捕获的真实 SMTP 告警邮件}
+\end{minipage}
+\end{figure}
+
+\section{四端业务协同与后台运营配置中心实现}
+
+为了让新增的钱包、积分、会员与监控模块自然融入原有外卖业务，我们对顾客端、商家端、骑手端和管理员端做了完整的入口串联。前端所有演进接口请求统一经由 \code{frontend/\allowbreak src/\allowbreak services/\allowbreak evolution\allowbreak Service.\allowbreak js}（代码 4-10）：\code{api\allowbreak Data} 统一拆封 \code{Http\allowbreak Result} 并在业务失败时抛出清晰提示，\code{request\allowbreak Key(\allowbreak )} 则利用 Web Crypto API 生成 16 字节（32 位十六进制）高强度随机串作为每次写操作的幂等请求键。
+
+
+\needspace{6\baselineskip}
+\begin{lstlisting}[caption={frontend/\allowbreak src/\allowbreak services/\allowbreak evolution\allowbreak Service.\allowbreak js — 前端统一响应拆封与随机幂等键生成}]
+import request from '../utils/request';
+
+export async function apiData(method, url, data) {
+  const result = await request({ method, url, data });
+  if (!result?.success) throw new Error(result?.message || '操作失败，请重试');
+  return result.data;
+}
+
+export function requestKey() {
+  const bytes = new Uint8Array(16);
+  globalThis.crypto.getRandomValues(bytes);
+  return Array.from(bytes, value => value.toString(16).padStart(2, '0')).join('');
+}
+
+export function errorMessage(error) {
+  return error?.response?.data?.message || error?.message || '请求失败，请重试';
+}
+\end{lstlisting}
+
+在\textbf{顾客端、商家端与骑手端}主履约链路上（图 4-32 至图 4-43），顾客在店铺点餐加购、核对订单详情并用“积分抵扣 + 钱包/\allowbreak 透支”完成付款后，商家在经营中心接单出餐，骑手在配送工作台抢单、取餐并送达，最后顾客确认收货并发表评价，整条链路把原有履约模块与新演进账本严丝合缝地扣在了一起；顾客端的店铺收藏（按登录态绑定）、个人中心、多套主题皮肤与 AI 智能点餐助手也全部保持顺畅可用。
 
 
 \begin{figure}[htbp]
 \centering
 \begin{minipage}[t]{0.315\linewidth}
 \centering
+\includegraphics[width=\linewidth,height=0.25\textheight,keepaspectratio]{../report-assets/screens/ui-business-detail-cart.png}
+\caption{顾客端店铺菜单浏览与加购}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.315\linewidth}
+\centering
+\includegraphics[width=\linewidth,height=0.25\textheight,keepaspectratio]{../report-assets/screens/ui-customer-cart.png}
+\caption{顾客端多店铺独立购物车结算}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.315\linewidth}
+\centering
+\includegraphics[width=\linewidth,height=0.25\textheight,keepaspectratio]{../report-assets/screens/ui-order-detail-customer.png}
+\caption{顾客端待支付订单详情与配送地址信息}
+\end{minipage}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\begin{minipage}[t]{0.315\linewidth}
+\centering
+\includegraphics[width=\linewidth,height=0.25\textheight,keepaspectratio]{../report-assets/screens/ui-order-list-customer.png}
+\caption{顾客端历史订单列表与多状态流转标签}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.315\linewidth}
+\centering
+\includegraphics[width=\linewidth,height=0.25\textheight,keepaspectratio]{../report-assets/screens/ui-merchant-business.png}
+\caption{商家端店铺经营中心与店铺钱包入口}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.315\linewidth}
+\centering
+\includegraphics[width=\linewidth,height=0.25\textheight,keepaspectratio]{../report-assets/screens/ui-merchant-orders.png}
+\caption{商家端接单制作与出餐管理}
+\end{minipage}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\begin{minipage}[t]{0.315\linewidth}
+\centering
+\includegraphics[width=\linewidth,height=0.25\textheight,keepaspectratio]{../report-assets/screens/ui-rider-dashboard.png}
+\caption{骑手端待抢单与配送任务实时工作台}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.315\linewidth}
+\centering
+\includegraphics[width=\linewidth,height=0.25\textheight,keepaspectratio]{../report-assets/screens/ui-merchant-reviews.png}
+\caption{商家端顾客订单评价查看与互动}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.315\linewidth}
+\centering
+\includegraphics[width=\linewidth,height=0.25\textheight,keepaspectratio]{../report-assets/screens/ui-customer-favorites.png}
+\caption{顾客端收藏店铺列表（服务端登录态鉴权）}
+\end{minipage}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\begin{minipage}[t]{0.315\linewidth}
+\centering
+\includegraphics[width=\linewidth,height=0.25\textheight,keepaspectratio]{../report-assets/screens/ui-customer-profile.png}
+\caption{顾客端个人中心与钱包优惠/\allowbreak 主题入口}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.315\linewidth}
+\centering
+\includegraphics[width=\linewidth,height=0.25\textheight,keepaspectratio]{../report-assets/screens/ui-customer-preferences.png}
+\caption{顾客端主题皮肤切换与饮食偏好设置}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.315\linewidth}
+\centering
+\includegraphics[width=\linewidth,height=0.25\textheight,keepaspectratio]{../report-assets/screens/ui-customer-aichat.png}
+\caption{顾客端 AI 智能点餐推荐对话页}
+\end{minipage}
+\end{figure}
+
+在\textbf{管理员端}，除原有的用户账号启停、入驻商家管理、骑手资质审核与站内告警中心外，新增的“平台运营中心（\code{Admin\allowbreak Evolution.\allowbreak vue}）”与“会员与营销扩展台（\code{Admin\allowbreak Loyalty.\allowbreak vue}）”覆盖了全部策略热更新入口（图 4-44 至图 4-55）：管理员可以在网页上实时调整钱包返利门槛与逾期日息、修改积分抵扣比例、增删获分规则与积分商城商品、查看 Outbox 异步事件列表并一键重试失败事件、在线配置 API 告警阈值与邮件策略、以及调整四级会员权益、万分比抽奖奖池、临期预警天数与多条件组合促销活动。
+
+
+\begin{figure}[htbp]
+\centering
+\begin{minipage}[t]{0.315\linewidth}
+\centering
+\includegraphics[width=\linewidth,height=0.25\textheight,keepaspectratio]{../report-assets/screens/ui-admin-home.png}
+\caption{管理员后台总览与运营中心导航}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.315\linewidth}
+\centering
 \includegraphics[width=\linewidth,height=0.25\textheight,keepaspectratio]{../report-assets/screens/ui-admin-evolution-wallet.png}
-\caption{演进后台：虚拟钱包返利/\allowbreak 费率/\allowbreak 透支治理}
+\caption{运营中心：钱包返利、手续费与透支参数配置}
 \end{minipage}\hfill
 \begin{minipage}[t]{0.315\linewidth}
 \centering
 \includegraphics[width=\linewidth,height=0.25\textheight,keepaspectratio]{../report-assets/screens/ui-admin-evolution-points.png}
-\caption{演进后台：积分规则、兑换比例与商品}
+\caption{运营中心：积分抵扣比例、获分规则与商城管理}
+\end{minipage}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\begin{minipage}[t]{0.315\linewidth}
+\centering
+\includegraphics[width=\linewidth,height=0.25\textheight,keepaspectratio]{../report-assets/screens/ui-admin-evolution-events.png}
+\caption{运营中心：积分规则与兑换商品列表管理运行页}
 \end{minipage}\hfill
 \begin{minipage}[t]{0.315\linewidth}
 \centering
 \includegraphics[width=\linewidth,height=0.25\textheight,keepaspectratio]{../report-assets/screens/ui-admin-evolution-monitor.png}
-\caption{演进后台：API 监控阈值与告警面板}
+\caption{运营中心：API 告警规则在线配置与监控快照}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.315\linewidth}
+\centering
+\includegraphics[width=\linewidth,height=0.25\textheight,keepaspectratio]{../report-assets/screens/ui-admin-notifications.png}
+\caption{管理员通知中心接收到的 API 超阈值站内信告警}
 \end{minipage}
 \end{figure}
 
@@ -372,59 +1008,17 @@ private void afterCommit(Runnable action) {
 \begin{minipage}[t]{0.315\linewidth}
 \centering
 \includegraphics[width=\linewidth,height=0.25\textheight,keepaspectratio]{../report-assets/screens/ui-admin-loyalty-membership.png}
-\caption{忠诚度后台：分级会员价格/\allowbreak 额度/\allowbreak 倍率}
+\caption{营销后台：四级会员价格、透支额度与积分倍率}
 \end{minipage}\hfill
 \begin{minipage}[t]{0.315\linewidth}
 \centering
 \includegraphics[width=\linewidth,height=0.25\textheight,keepaspectratio]{../report-assets/screens/ui-admin-loyalty-lottery.png}
-\caption{忠诚度后台：月度抽奖万分比奖池配置}
+\caption{营销后台：会员月度抽奖万分比奖池配置}
 \end{minipage}\hfill
 \begin{minipage}[t]{0.315\linewidth}
 \centering
 \includegraphics[width=\linewidth,height=0.25\textheight,keepaspectratio]{../report-assets/screens/ui-admin-loyalty-promo.png}
-\caption{忠诚度后台：多条件组合促销活动管理}
-\end{minipage}
-\end{figure}
-
-\begin{figure}[htbp]
-\centering
-\begin{minipage}[t]{0.48\linewidth}
-\centering
-\includegraphics[width=\linewidth,height=0.33\textheight,keepaspectratio]{../report-assets/screens/ui-admin-home.png}
-\caption{管理员工作台首页与全站治理导航实景}
-\end{minipage}\hfill
-\begin{minipage}[t]{0.48\linewidth}
-\centering
-\includegraphics[width=\linewidth,height=0.33\textheight,keepaspectratio]{../report-assets/screens/ui-admin-evolution-events.png}
-\caption{管理员：积分规则与商品管理运行态（事件重试见接口测试）}
-\end{minipage}
-\end{figure}
-
-\begin{figure}[htbp]
-\centering
-\begin{minipage}[t]{0.48\linewidth}
-\centering
-\includegraphics[width=\linewidth,height=0.33\textheight,keepaspectratio]{../report-assets/screens/ui-admin-loyalty-warnings.png}
-\caption{管理员：会员权益与抽奖配置运行态（预警参数见源码测试）}
-\end{minipage}\hfill
-\begin{minipage}[t]{0.48\linewidth}
-\centering
-\includegraphics[width=\linewidth,height=0.33\textheight,keepaspectratio]{../report-assets/screens/ui-admin-users.png}
-\caption{管理员账号权限与启用状态治理实景}
-\end{minipage}
-\end{figure}
-
-\begin{figure}[htbp]
-\centering
-\begin{minipage}[t]{0.48\linewidth}
-\centering
-\includegraphics[width=\linewidth,height=0.33\textheight,keepaspectratio]{../report-assets/screens/ui-admin-businesses.png}
-\caption{管理员入驻商家信息管理实景}
-\end{minipage}\hfill
-\begin{minipage}[t]{0.48\linewidth}
-\centering
-\includegraphics[width=\linewidth,height=0.33\textheight,keepaspectratio]{../report-assets/screens/ui-admin-riders.png}
-\caption{管理员骑手资质审核与运力管理实景}
+\caption{营销后台：多条件组合积分促销活动管理}
 \end{minipage}
 \end{figure}
 
@@ -432,87 +1026,23 @@ private void afterCommit(Runnable action) {
 \centering
 \begin{minipage}[t]{0.315\linewidth}
 \centering
-\includegraphics[width=\linewidth,height=0.25\textheight,keepaspectratio]{../report-assets/screens/ui-merchant-business.png}
-\caption{商家端店铺经营中心入口}
+\includegraphics[width=\linewidth,height=0.25\textheight,keepaspectratio]{../report-assets/screens/ui-admin-loyalty-warnings.png}
+\caption{营销后台：会员与通知策略配置面板}
 \end{minipage}\hfill
 \begin{minipage}[t]{0.315\linewidth}
 \centering
-\includegraphics[width=\linewidth,height=0.25\textheight,keepaspectratio]{../report-assets/screens/ui-merchant-orders.png}
-\caption{商家端接单制作与出餐流转}
+\includegraphics[width=\linewidth,height=0.25\textheight,keepaspectratio]{../report-assets/screens/ui-admin-users.png}
+\caption{管理员端：全站用户账号与权限治理页}
 \end{minipage}\hfill
 \begin{minipage}[t]{0.315\linewidth}
 \centering
-\includegraphics[width=\linewidth,height=0.25\textheight,keepaspectratio]{../report-assets/screens/ui-merchant-reviews.png}
-\caption{商家端顾客评价查看与互动}
+\includegraphics[width=\linewidth,height=0.25\textheight,keepaspectratio]{../report-assets/screens/ui-admin-businesses.png}
+\caption{管理员端：入驻商家审核与经营状态管理页}
 \end{minipage}
 \end{figure}
 
 \begin{figure}[htbp]
 \centering
-\begin{minipage}[t]{0.48\linewidth}
-\centering
-\includegraphics[width=\linewidth,height=0.33\textheight,keepaspectratio]{../report-assets/screens/ui-rider-dashboard.png}
-\caption{骑手端待抢单与配送任务实时工作台实景}
-\end{minipage}\hfill
-\begin{minipage}[t]{0.48\linewidth}
-\centering
-\includegraphics[width=\linewidth,height=0.33\textheight,keepaspectratio]{../report-assets/screens/ui-login-page.png}
-\caption{全端统一登录页（含角色选择与后端端校验）实景}
-\end{minipage}
-\end{figure}
-
-\section{可扩展 API 监控告警与独立 Simple\allowbreak Http\allowbreak Server}
-
-\paragraph{路径模板收敛、60 秒有序时间桶与多通道告警隔离}
-
-参考《设计模式之美》的经典监控设计，\code{Api\allowbreak Metrics\allowbreak Filter} 拦截全站 \code{/\allowbreak api/\allowbreak **} 请求并优先读取 Spring \code{BEST\_\allowbreak MATCHING\_\allowbreak PATTERN\_\allowbreak ATTRIBUTE} 将路径参数归并为接口模板（未命中路由统一归至 \code{/\allowbreak api/\allowbreak UNMATCHED}），防止恶意探测撑爆内存。\code{Api\allowbreak Metrics} 为各模板维护 60 秒 \code{Navigable\allowbreak Map<Long,\allowbreak  Bucket>} 有序时间桶，精确统计瞬时 TPS、60 秒平均 TPS、峰值 TPS、平均延迟与 \code{>=\allowbreak 400} 错误率；\code{Monitoring\allowbreak Service} 在启动延迟 5 秒后每轮间隔 1 秒评估启用规则，采用严格大于判定与 CAS 原子冷却戳防告警风暴，并逐一调用日志、管理员 \code{type=\allowbreak 7} 站内信与 \code{Email\allowbreak Alert\allowbreak Channel}（单通道异常独立隔离）。
-
-
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=0.91\linewidth,height=0.40\textheight,keepaspectratio]{../report-assets/diagrams/diag-monitoring-class.png}
-\caption{API 运行监控与可扩展告警模块核心类图}
-\end{figure}
-
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=0.91\linewidth,height=0.40\textheight,keepaspectratio]{../report-assets/diagrams/diag-monitoring-pipeline.png}
-\caption{API 监控采集、告警评估与独立 HTTP 服务架构图}
-\end{figure}
-
-\paragraph{独立守护线程 Simple\allowbreak Http\allowbreak Server 与多通道实测凭证}
-
-当 \code{app.\allowbreak monitoring.\allowbreak server.\allowbreak enabled=\allowbreak true} 时，系统使用 JDK 内置 \code{Http\allowbreak Server} 在 \code{127.0.0.1:\allowbreak 8888}（2 守护线程隔离）提供只读 GET 端点 \code{/\allowbreak apistat} 与 \code{/\allowbreak apistat/\allowbreak data}，内嵌自动轮询与 SVG 可视化图表，即便在业务 Tomcat 线程池高负载饱和时，监控看板仍可保持独立、低延迟的实时响应。
-
-
-\needspace{11\baselineskip}
-\begin{wrapfigure}{r}{0.50\linewidth}
-\vspace{-6pt}
-\centering
-\includegraphics[width=\linewidth,height=0.32\textheight,keepaspectratio]{../report-assets/diagrams/ev-smtp-alert-mail.png}
-\caption{真实捕获的 SMTP API 告警邮件渲染凭证（mailbox.jsonl 解码）}
-\vspace{-8pt}
-\end{wrapfigure}
-如 \textbf{图 4-50} 所示，当管理员在后台开启运行时邮件开关并将某接口 TPS 或错误率阈值调低后，短时间并发压测会触发 \code{Email\allowbreak Alert\allowbreak Channel} 向指定运维收件箱投递中文告警邮件（包含触发接口模板、当前观测值、设定阈值与时间戳），同时站内信与监控页面底部记录同步刷新。
-
-需要说明的是，该邮件能力受\emph{应用环境变量开关}与\emph{后台运行时策略}双重约束，专用于 API 异常态势通知，不与积分临近到期站内信预警混用；\textbf{图 4-51 至图 4-53} 进一步展示了独立监控页面指标汇总、底部告警记录与管理员站内信实景。
-\par\medskip
-
-\begin{figure}[htbp]
-\centering
-\begin{minipage}[t]{0.315\linewidth}
-\centering
-\includegraphics[width=\linewidth,height=0.25\textheight,keepaspectratio]{../report-assets/screens/ui-apistat-overview.png}
-\caption{独立看板 /\allowbreak apistat 指标汇总表}
-\end{minipage}\hfill
-\begin{minipage}[t]{0.315\linewidth}
-\centering
-\includegraphics[width=\linewidth,height=0.25\textheight,keepaspectratio]{../report-assets/screens/ui-apistat-alerts.png}
-\caption{/\allowbreak apistat 底部告警触发记录面板}
-\end{minipage}\hfill
-\begin{minipage}[t]{0.315\linewidth}
-\centering
-\includegraphics[width=\linewidth,height=0.25\textheight,keepaspectratio]{../report-assets/screens/ui-admin-notifications.png}
-\caption{管理员站内信 API 告警 (type=7)}
-\end{minipage}
+\includegraphics[width=0.75\linewidth,height=0.40\textheight,keepaspectratio]{../report-assets/screens/ui-admin-riders.png}
+\caption{管理员端：骑手实名资质审核与配送运力管理页}
 \end{figure}

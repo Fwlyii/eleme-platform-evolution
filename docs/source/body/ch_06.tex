@@ -1,59 +1,123 @@
-\chapter{部署与运维指南}
+\chapter{系统部署与运行说明}
 
-\section{Docker Compose 一键演示部署与原生拓扑对照}
+\section{Docker Compose 一键演示环境部署}
 
-项目根目录提供完整的 \code{docker-\allowbreak compose.\allowbreak demo.\allowbreak yml} 七容器编排文件（\code{mysql}、\code{migrate}、\code{redis}、\code{rabbitmq}、\code{mailpit}、\code{backend}、\code{frontend}）。在安全设计上，所有宿主机暴露端口默认绑定本地回环 \code{127.0.0.1}，且由 \code{ensure-\allowbreak demo-\allowbreak env.\allowbreak sh} 强制生成 64 位随机 \code{JWT\_\allowbreak SECRET}，杜绝弱默认密钥或端口公网裸露风险。
+为了让老师和交叉评审的同学拿到仓库后不用在本地逐个安装配置 MySQL、Redis、RabbitMQ 和邮件服务就能一键跑起整套系统，我们在仓库根目录提供了完整的 \code{docker-\allowbreak compose.\allowbreak demo.\allowbreak yml} 编排文件。整套七容器拓扑与启动依赖顺序如图 6-1、图 6-2 所示。
 
 
 \begin{figure}[htbp]
 \centering
-\begin{minipage}[c]{0.54\linewidth}
+\begin{minipage}[t]{0.48\linewidth}
 \centering
-\includegraphics[width=\linewidth,height=0.25\textheight,keepaspectratio]{../report-assets/diagrams/diag-deploy-topology.png}
-\caption{Docker Compose 七容器编排与宿主机原生等价联调部署拓扑图}
+\includegraphics[width=\linewidth,height=0.33\textheight,keepaspectratio]{../report-assets/diagrams/diag-deploy-topology.png}
+\caption{Docker Compose 七容器编排与端口映射拓扑图}
 \end{minipage}\hfill
-\begin{minipage}[c]{0.42\linewidth}
-{\setlength{\fboxsep}{7pt}%
-\fcolorbox{tjublue!45}{lightblue}{%
-\parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}{\raggedright%
-\wuhao\textbf{\color{tjublue}核心服务端口与回环安全对照}\par\smallskip \begin{itemize}[leftmargin=1.4em,itemsep=2pt,topsep=2pt]
-\item \textbf{前端入口}：Compose \code{18081} /\allowbreak  原生 \code{28081}（同源反代 \code{/\allowbreak api} 与 \code{/\allowbreak ws}）。
-\item \textbf{后端 \& Swagger}：Compose \code{18080} /\allowbreak  原生 \code{28080}。
-\item \textbf{独立监控看板}：\code{127.0.0.1:\allowbreak 8888/\allowbreak apistat} /\allowbreak  原生 \code{28888/\allowbreak apistat}。
-\item \textbf{Mailpit \& RabbitMQ}：邮件收件箱 \code{18025}（原生 SMTP \code{21025}）；MQ 控制台 \code{15672}（原生 \code{25679}）。
-\item \textbf{MySQL \& Redis}：内部容器网络 \code{3306 /\allowbreak  6379}（原生 \code{23306 /\allowbreak  26379}）。
-\end{itemize}
-}}
-}
+\begin{minipage}[t]{0.48\linewidth}
+\centering
+\includegraphics[width=\linewidth,height=0.33\textheight,keepaspectratio]{../report-assets/diagrams/ev-compose-yaml-overview.png}
+\caption{容器健康检查与 migrate 增量迁移依赖链}
 \end{minipage}
 \end{figure}
 
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=0.91\linewidth,height=0.40\textheight,keepaspectratio]{../report-assets/diagrams/ev-compose-yaml-overview.png}
-\caption{docker-compose.demo.yml 七容器健康探测与启动依赖链路}
-\end{figure}
-
-\section{环境配置治理与存量数据库平滑升级}
-
-\paragraph{分层配置开关与演示隔离}
-
-系统通过环境变量精细控制外部集成能力与演示边界：例如 \code{APP\_\allowbreak DEMO\_\allowbreak ENABLED} 控制是否开放模拟充值与宽松兜底支付（生产环境强制关闭）；\code{POINTS\_\allowbreak REDIS\_\allowbreak ENABLED} 与 \code{POINTS\_\allowbreak RABBITMQ\_\allowbreak ENABLED} 允许在轻量部署时独立降级为纯数据库模式；\code{API\_\allowbreak MONITOR\_\allowbreak ENABLED} 与 \code{API\_\allowbreak ALERT\_\allowbreak EMAIL\_\allowbreak ENABLED} 则结合后台运行时策略共同控制独立看板与 SMTP 告警邮件通道。完整环境变量字典与默认值说明见 \textbf{附录 F.3}。
+编排里最关键的一环是数据库初始化与增量迁移的衔接：\code{mysql} 容器首次启动时会挂载 \code{backend/\allowbreak db/\allowbreak schema/\allowbreak elm\_\allowbreak v2.sql} 及三份演示种子数据建立 1.0 基线库；紧接着专门设置了一个一次性的 \code{migrate} 容器，等 \code{mysql} 通过 \code{mysqladmin ping} 健康检查后，按顺序导入 \code{003\_\allowbreak order\_\allowbreak name\_\allowbreak snapshot.\allowbreak sql}、\code{005\_\allowbreak cart\_\allowbreak order\_\allowbreak remarks.\allowbreak sql}、\code{007\_\allowbreak platform\_\allowbreak evolution.\allowbreak sql} 与 \code{008\_\allowbreak optional\_\allowbreak features.\allowbreak sql} 四个增量脚本；而 \code{backend} 容器同时配置了 \code{mysql:\allowbreak  service\_\allowbreak healthy}、\code{migrate:\allowbreak  service\_\allowbreak completed\_\allowbreak successfully}、\code{redis:\allowbreak  service\_\allowbreak healthy} 与 \code{rabbitmq:\allowbreak  service\_\allowbreak healthy} 四个前置条件，确保 Spring Boot 启动加载监控规则和积分任务时，19 张新表和中间件都已经准备就绪。
 
 
-\paragraph{基于既有 1.0 数据库的幂等增量升级}
-
-在已有饿了吧 1.0 存量 MySQL 数据库上升级部署时，切忌直接覆盖数据目录，而应按序执行 \code{003}、\code{005}、\code{007}、\code{008} 增量迁移脚本（Compose \code{migrate} 容器已预置该顺序，应用首次访问也会完成基础初始化校验），即可在完整保留历史用户、店铺、菜品与订单档案的同时无缝启用全部平台演进能力。
+在装有 Docker 的机器上，只需在仓库根目录执行以下命令即可拉起完整演示环境（首次执行 \code{ensure-\allowbreak demo-\allowbreak env.\allowbreak sh} 会在本地 \code{.env} 自动生成 64 字节随机 \code{JWT\_\allowbreak SECRET} 并设为 \code{600} 权限）：
 
 
 \needspace{6\baselineskip}
-\begin{lstlisting}[caption={标准一键演示部署与健康核验命令}]
-# 1. 拉取演进主分支代码并生成本地随机密钥（写入 .env，已配置 .gitignore 忽略）
-git clone --branch main https://github.com/Fwlyii/eleme-platform-evolution.git
-cd eleme-platform-evolution
+\begin{lstlisting}[caption={一键拉起完整 Docker Compose 演示环境与停止清理命令}]
+# 生成本地随机 JWT 签名密钥并后台构建启动全部容器
 bash scripts/ensure-demo-env.sh
-
-# 2. 编排启动完整七容器演示环境（migrate 完成增量迁移后退出）
 docker compose -f docker-compose.demo.yml up -d --build
-docker compose -f docker-compose.demo.yml ps -a
+docker compose -f docker-compose.demo.yml ps
+
+# 查看后端日志或停止环境（保留数据卷）
+docker compose -f docker-compose.demo.yml logs -f backend
+docker compose -f docker-compose.demo.yml down
 \end{lstlisting}
+
+容器全部变为 \code{healthy} 后，可通过表 6-1 所列的本机入口分别访问前端四端页面、后端接口文档、独立 API 监控看板以及邮件与消息队列管理台。
+
+
+{
+\footnotesize
+\setlength{\tabcolsep}{2.8pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{longtable}{L{0.25\linewidth}L{0.28\linewidth}L{0.41\linewidth}}
+\caption{Docker Compose 演示环境各服务端口与四端验收路径}\\
+\toprule
+\textbf{服务入口} & \textbf{默认访问地址} & \textbf{用途与四端功能验收路径} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{服务入口} & \textbf{默认访问地址} & \textbf{用途与四端功能验收路径} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+前端主应用（四端统一入口） & \code{http:\allowbreak /\allowbreak /\allowbreak localhost:\allowbreak 18081/\allowbreak index} & 顾客端：我的 -\allowbreak > 钱包与优惠 -\allowbreak > 钱包管理 /\allowbreak  积分中心 /\allowbreak  开通与续费；首页横幅 -\allowbreak > 促销专区 \\
+商家端与管理员端入口 & \code{http:\allowbreak /\allowbreak /\allowbreak localhost:\allowbreak 18081/\allowbreak login} & 商家登录 -\allowbreak > 店铺详情 -\allowbreak > 店铺钱包；管理员登录 -\allowbreak > 底部“运营中心”与“会员营销设置” \\
+后端 API 与在线文档 & \code{http:\allowbreak /\allowbreak /\allowbreak localhost:\allowbreak 18080/\allowbreak swagger-\allowbreak ui} & Spring Boot 3 主服务 RESTful 接口与 Open\allowbreak API 3 在线调试面板 \\
+独立 API 运行监控看板 & \code{http:\allowbreak /\allowbreak /\allowbreak 127.0.0.1:\allowbreak 8888/\allowbreak apistat} & 内嵌 \code{Simple\allowbreak Http\allowbreak Server} 输出的各路由实时 TPS、峰值、延迟、错误率与告警历史 \\
+Mailpit 演示邮件收件箱 & \code{http:\allowbreak /\allowbreak /\allowbreak localhost:\allowbreak 18025} & 在线查看 API 超阈值触发后由 \code{Email\allowbreak Alert\allowbreak Channel} 发出的真实 SMTP 告警邮件 \\
+Rabbit\allowbreak MQ 管理控制台 & \code{http:\allowbreak /\allowbreak /\allowbreak 127.0.0.1:\allowbreak 15672} & 用户名 \code{eleme}，查看 \code{eleme.\allowbreak points.\allowbreak events} 交换机、\code{eleme.\allowbreak points.\allowbreak awards} 与死信队列 \\
+\end{longtable}
+}
+
+\section{本地分离开发、环境变量与存量库升级}
+
+日常开发改代码时若在宿主机直接启动前后端（要求 \textbf{JDK 17+}、\textbf{Node.js 20+} 与 \textbf{MySQL 8.0}），后端通过环境变量控制各可选能力与中间件开关，无需改动 \code{application.\allowbreak yml} 源码。主要环境变量及其缺省回退行为见表 6-2（完整配置清单见附录 C）。
+
+
+{
+\footnotesize
+\setlength{\tabcolsep}{2.8pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{longtable}{L{0.25\linewidth}L{0.28\linewidth}L{0.41\linewidth}}
+\caption{后端核心运行环境变量与可选中间件降级策略}\\
+\toprule
+\textbf{环境变量名称} & \textbf{默认值 /\allowbreak  示例} & \textbf{作用与缺省降级行为说明} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{环境变量名称} & \textbf{默认值 /\allowbreak  示例} & \textbf{作用与缺省降级行为说明} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\code{SPRING\_\allowbreak DATASOURCE\_\allowbreak URL} & \code{jdbc:\allowbreak mysql:\allowbreak /\allowbreak /\allowbreak localhost:\allowbreak 3306/\allowbreak elm\_\allowbreak v2} & 主业务与演进 19 张表所在的 My\allowbreak SQL 8.0 连接串 \\
+\code{JWT\_\allowbreak SECRET} & 必填（不少于 64 位十六进制） & JWT 令牌签名密钥，可由 \code{scripts/\allowbreak ensure-\allowbreak demo-\allowbreak env.\allowbreak sh} 自动生成 \\
+\code{APP\_\allowbreak DEMO\_\allowbreak ENABLED} & \code{false}（演示编排设为 \code{true}） & 课程模拟充值、模拟支付开关；关闭时禁止无真实回调的模拟入账 \\
+\code{POINTS\_\allowbreak REDIS\_\allowbreak ENABLED} & \code{false}（演示编排设为 \code{true}） & 积分快照与策略 Redis 缓存开关；关闭或连接失败时自动直查 My\allowbreak SQL \\
+\code{POINTS\_\allowbreak RABBITMQ\_\allowbreak ENABLED} & \code{false}（演示编排设为 \code{true}） & 积分事件 Rabbit\allowbreak MQ 投递开关；关闭或断连时由本地 \code{Points\allowbreak Scheduler} 轮询发件箱兜底 \\
+\code{API\_\allowbreak MONITOR\_\allowbreak ENABLED} /\allowbreak  \code{PORT} & \code{true} /\allowbreak  \code{8888}（绑定 \code{127.0.0.1}） & 内嵌 \code{Simple\allowbreak Http\allowbreak Server} 开关与监听端口，默认仅对本机回环开放保证安全 \\
+\code{API\_\allowbreak ALERT\_\allowbreak EMAIL\_\allowbreak ENABLED} & \code{false}（演示编排连 Mailpit \code{1025}） & API 告警真实 SMTP 邮件通道默认开关，亦可在运营后台热更新收件人与启停状态 \\
+\end{longtable}
+}
+
+如果手头已有上一阶段跑起来的 \code{elm\_\allowbreak v2} 存量数据库，不需要删库重建，只需按顺序导入 \code{007} 与 \code{008} 两个幂等增量迁移脚本即可完成平滑升级：
+
+
+\needspace{6\baselineskip}
+\begin{lstlisting}[caption={存量 My\allowbreak SQL 数据库增量升级与前后端本地启动命令}]
+# 1. 对已有 elm_v2 数据库执行演进增量迁移（幂等可重复执行）
+mysql -h 127.0.0.1 -u root -p elm_v2 < backend/db/migrations/007_platform_evolution.sql
+mysql -h 127.0.0.1 -u root -p elm_v2 < backend/db/migrations/008_optional_features.sql
+
+# 2. 启动后端（开启课程模拟充值开关，默认监听 8080 与监控端口 8888）
+cd backend
+export JWT_SECRET=$(openssl rand -hex 64) APP_DEMO_ENABLED=true
+export SPRING_DATASOURCE_URL='jdbc:mysql://127.0.0.1:3306/elm_v2?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai'
+export SPRING_DATASOURCE_USERNAME=root SPRING_DATASOURCE_PASSWORD=你的密码
+./mvnw spring-boot:run
+
+# 3. 另开终端安装依赖并启动前端热重载开发服务
+cd frontend && npm ci && npm run serve
+\end{lstlisting}
+
+环境启动就绪后，推荐按以下顺序在浏览器中快速走查四端核心演进能力：第一步，使用演示顾客账号登录 \code{http:\allowbreak /\allowbreak /\allowbreak localhost:\allowbreak 18081/\allowbreak login}，进入“我的 -> 钱包与优惠 -> 钱包管理”体验满 1000 元获赠 100 元奖励金充值与提现比例回收预估，随后在“开通与续费”中升级白银或黄金会员并参与一次月度转盘抽奖；第二步，返回首页点击顶部促销横幅选购活动菜品，在结算页核对默认勾选的整百积分抵扣后使用钱包（或会员透支额度）完成付款，此时切换商家账号进入“店铺详情 -> 店铺钱包”即可看到该笔餐费处于担保冻结状态；第三步，切回骑手端接单送达并在顾客端点击“确认收货”，再次查看商家钱包与顾客积分中心，验证货款已解冻转入可提现余额、消费奖励积分已同步解冻入账；第四步，打开 \code{http:\allowbreak /\allowbreak /\allowbreak 127.0.0.1:\allowbreak 8888/\allowbreak apistat} 观察刚才整串操作产生的路由 TPS 柱状图，并在管理员端“运营中心”将某接口 TPS 阈值临时调低至 \code{1} 刷新几次页面，即可在 \code{/\allowbreak apistat} 告警栏、管理员站内信与 \code{http:\allowbreak /\allowbreak /\allowbreak localhost:\allowbreak 18025} Mailpit 收件箱中同时看到实时告警记录。
+
+
+此外，仓库还提供了跨平台兼容的 \code{scripts/\allowbreak deploy-\allowbreak cloudflare-\allowbreak pages.\allowbreak sh}，用于把前端静态包与反向代理 \code{\_\allowbreak worker.\allowbreak js} 发布到 Cloudflare Pages 进行远程演示分享。脚本在构建前强制核验 \code{BACKEND\_\allowbreak ORIGIN} 必须为合法 HTTPS 源站且探测接口正常响应，一旦远端不可达便立即终止发布流程，绝不会静默回退连接开发机本地容器。
+
