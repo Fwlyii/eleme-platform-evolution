@@ -1,12 +1,12 @@
 <?xml version='1.0' encoding='utf-8'?>
-<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="elm_bk.service.AssetServiceTest" time="0.033" tests="9" errors="0" skipped="0" failures="0">
-  <testcase name="simulatedBenefitsAreDisabledByDefault" classname="elm_bk.service.AssetServiceTest" time="0.003" />
-  <testcase name="rechargeDelegatesToWalletWithoutChangingLegacyBalance" classname="elm_bk.service.AssetServiceTest" time="0.004" />
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="elm_bk.service.AssetServiceTest" time="0.035" tests="9" errors="0" skipped="0" failures="0">
+  <testcase name="simulatedBenefitsAreDisabledByDefault" classname="elm_bk.service.AssetServiceTest" time="0.002" />
+  <testcase name="rechargeDelegatesToWalletWithoutChangingLegacyBalance" classname="elm_bk.service.AssetServiceTest" time="0.002" />
   <testcase name="rechargePropagatesDomainValidationFailure" classname="elm_bk.service.AssetServiceTest" time="0.002" />
   <testcase name="activeMembershipIsNotExtendedByRepeatedRequests" classname="elm_bk.service.AssetServiceTest" time="0.002" />
-  <testcase name="failedCouponWriteCannotProduceSuccessfulLedger" classname="elm_bk.service.AssetServiceTest" time="0.002" />
-  <testcase name="previouslyClaimedCouponCannotBeGrantedAgain" classname="elm_bk.service.AssetServiceTest" time="0.002" />
-  <testcase name="couponGrantLocksAccountBeforeCheckingAndWritesLedger" classname="elm_bk.service.AssetServiceTest" time="0.003" />
-  <testcase name="refundPreservesOrderReferenceForBothWalletAndPoints" classname="elm_bk.service.AssetServiceTest" time="0.002" />
+  <testcase name="failedCouponWriteCannotProduceSuccessfulLedger" classname="elm_bk.service.AssetServiceTest" time="0.008" />
+  <testcase name="previouslyClaimedCouponCannotBeGrantedAgain" classname="elm_bk.service.AssetServiceTest" time="0.0" />
+  <testcase name="couponGrantLocksAccountBeforeCheckingAndWritesLedger" classname="elm_bk.service.AssetServiceTest" time="0.0" />
+  <testcase name="refundPreservesOrderReferenceForBothWalletAndPoints" classname="elm_bk.service.AssetServiceTest" time="0.006" />
   <testcase name="ledgerAndCouponsUseCurrentAccountAndBoundedLimit" classname="elm_bk.service.AssetServiceTest" time="0.002" />
 </testsuite>

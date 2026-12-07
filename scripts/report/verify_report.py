@@ -225,6 +225,8 @@ def verify():
         'frontend': validation['frontend'],
         'scripts': validation['scripts'],
         'new_browser_captures': len(json.loads((ASSETS / 'live-capture.json').read_text())),
+        'local_browser_captures': len(json.loads((ASSETS / 'local-capture.json').read_text()))
+        if (ASSETS / 'local-capture.json').exists() else 0,
         'text_only_runs_of_three_pages': text_only_runs,
         'short_prose_lines': short_prose_lines,
         'underfilled_pages': underfilled_pages,
@@ -236,7 +238,7 @@ def verify():
         f'正文 {main_body_pages} 页，A–G 查阅附录 {appendix_pages} 页',
         '19 张增量表字段字典完整归档于附录 A',
         '47 个演进控制器接口与 2 个监控看板端点完整覆盖',
-        f"{len(figure_hashes)} 张去重图像按素材清单完整嵌入；{summary['new_browser_captures']} 张本轮 H2 浏览器截图有独立来源记录",
+        f"{len(figure_hashes)} 张去重图像按素材清单完整嵌入；{summary['local_browser_captures']} 张本机真实环境截图与 {summary['new_browser_captures']} 张 H2 截图各有独立来源记录",
         '正文没有连续 3 页缺少图表；本轮测试数量与保存的 JUnit XML 一致',
         'PDF 全篇零空白页、零越界文字、零 <=3 字短孤行、零 <40% 低填充页',
     ]

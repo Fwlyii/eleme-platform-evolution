@@ -1,6 +1,6 @@
 {
   "date": "2026-12-07",
-  "business_source_commit": "cd9fbe9886e17f8e76eaa6fd7106fedbf886d873",
+  "business_source_commit": "3e2374b089f8c311c937790aa19f7d64a48cd4d8",
   "backend": {
     "tests": 398,
     "failures": 0,
@@ -26,13 +26,18 @@
     "warnings": "bundle size and entrypoint size"
   },
   "native_infrastructure": {
-    "executed": false,
-    "reason": "真实中间件测试尚未补测"
+    "tests": 4,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "passed": 4,
+    "executed": true,
+    "date": "2026-12-07"
   },
   "input_sha256": {
-    "backend": "8c240118f0ed5b5ff32abef9dbedd08f30e3e968cd4d0b30fede9d5489db1729",
-    "frontend": "8d15bdd2e91d04f31f0768cd1f1423acb57340cc2aabcf0e00ca9ea4d89b73c2",
-    "build": "48a8a94f01de9ed8aa745cd8d6f8505b857aca9e09e991e32e5b90dc5e81fde1",
-    "checks": "fb4f064e07837dfcd1076ae8ce31e216620940d24aa31ec46b7b0fe113fbbbd1"
+    "backend": "4861d471012d84f6c47a9d615efd5022e48e681286170996112fdacb41d9b8bb",
+    "frontend": "2536bc5b166891297673b1634b4924c06026c50f3c1c5226eded7c04c6abb915",
+    "build": "965909cecfc417edc923f4b8479aaabe3a7d0b63ad35a74e392e131b9cd63074",
+    "checks": "a7853a7260628b0142844f64fa95e6278a9a3482fc3213de88d5f4d145886ed4"
   }
 }

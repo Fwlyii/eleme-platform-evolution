@@ -1,0 +1,8 @@
+# 权限与身份边界检查（2026-12-07T14:07:09.755981+08:00）
+
+- 顾客访问管理员接口: GET /api/v1/admin/evolution/points-rules -> HTTP 403 {"success":false,"code":"UNAUTHORIZED","data":null,"message":"无权限"}
+- 顾客访问商家钱包: GET /api/v1/wallet/business/1 -> HTTP 403 {"success":false,"code":"UNAUTHORIZED","data":null,"message":"无权限"}
+- 商家读取非本人店铺钱包: GET /api/v1/wallet/business/999 -> HTTP 403 {"success":false,"code":"UNAUTHORIZED","data":null,"message":"无权限"}
+- 未登录读取钱包: GET /api/v1/wallet/me -> HTTP 401 {"success":false,"code":"AUTHENTICATION_REQUIRED","data":null,"message":"请先登录"}
+- 未登录发起充值: POST /api/v1/wallet/recharge -> HTTP 401 {"success":false,"code":"AUTHENTICATION_REQUIRED","data":null,"message":"请先登录"}
+- 管理员访问运营配置接口（应允许）: GET /api/v1/admin/evolution/points-rules -> HTTP 200 {"success":true,"code":"OK","data":[{"id":1,"name":"完成订单奖励","source":"ORDER","pointsPerYuan":1.0000,"fixedPoints":0,"min

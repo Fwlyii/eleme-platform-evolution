@@ -1,4 +1,4 @@
-import hashlib
+﻿import hashlib
 import json
 import os
 from pathlib import Path
@@ -15,6 +15,16 @@ CROPS = [
     ('ui-live-redemption.png', 'ui-detail-redemption.png', (20, 65, 808, 200)),
     ('ui-live-outbox.png', 'ui-detail-outbox.png', (22, 155, 805, 390)),
     ('ui-apistat-alerts.png', 'ui-detail-monitor-alert.png', (50, 880, 1860, 1430)),
+    ('ui-local-wallet-recharge.png', 'ui-detail-wallet-recharge.png', (0, 1380, 1072, 2120)),
+    ('ui-local-wallet-withdraw-result.png', 'ui-detail-wallet-withdraw-result.png', (0, 1380, 1072, 2120)),
+    ('ui-local-merchant-frozen.png', 'ui-detail-merchant-frozen.png', (0, 0, 1200, 820)),
+    ('ui-local-merchant-unfrozen.png', 'ui-detail-merchant-unfrozen.png', (0, 0, 1200, 820)),
+    ('ui-local-cancel-frozen.png', 'ui-detail-cancel-frozen.png', (0, 0, 1200, 820)),
+    ('ui-local-cancel-merchant.png', 'ui-detail-cancel-merchant.png', (0, 1120, 1200, 1920)),
+    ('ui-local-payment-points.png', 'ui-detail-payment-points.png', (60, 560, 1140, 1300)),
+    ('ui-local-payment-cash.png', 'ui-detail-payment-cash.png', (60, 560, 1140, 1300)),
+    ('ui-local-membership-purchase.png', 'ui-detail-membership-purchase.png', (0, 0, 1120, 470)),
+    ('ui-local-payment-success.png', 'ui-detail-payment-success.png', (0, 0, 840, 580)),
 ]
 
 
@@ -67,7 +77,9 @@ def main():
                            'source_sha256': sha256(SCREENS / source),
                            'sha256': sha256(SCREENS / target),
                            'operation': 'crop only',
-                           'source_kind': '2026-12-07 isolated H2 browser capture' if source.startswith('ui-live-') else 'historical browser screenshot'})
+                           'source_kind': '2026-12-07 local Docker Compose browser capture' if source.startswith('ui-local-')
+                           else '2026-12-07 isolated H2 browser capture' if source.startswith('ui-live-')
+                           else 'historical browser screenshot'})
     (ASSETS / 'figure-provenance.json').write_text(json.dumps(provenance, ensure_ascii=False, indent=2) + '\n')
     cards = json.loads((ASSETS / 'evidence-cards.json').read_text())
     validation = json.loads((ASSETS / 'evidence/validation-summary.json').read_text())
@@ -96,3 +108,6 @@ def main():
 
 if __name__ == '__main__':
     main()
+
+
+

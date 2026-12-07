@@ -1,4 +1,4 @@
-历史来源：2026-11-16 native-final-tests.log。此文件采用静默 Maven 日志，未保留完整 Surefire 总结；不据此声称本次重跑 79 项。
-13:40:00.239 [main] INFO org.springframework.boot.test.context.SpringBootTestContextBootstrapper -- Found @SpringBootConfiguration elm_bk.ElmBkApplication for test class elm_bk.order.OrderNameSnapshotJourneyTest
-2026-11-16T13:40:17.078Z  INFO 2118840 --- [elm] [           main] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration elm_bk.ElmBkApplication for test class elm_bk.evolution.EvolutionJourneyTest
-2026-11-16T13:40:28.124Z  INFO 2118840 --- [elm] [           main] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration elm_bk.ElmBkApplication for test class elm_bk.evolution.NativeInfrastructureJourneyTest
+[INFO] Tests run: 79, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+[INFO] Total time:  01:05 min
+[INFO] Finished at: 2026-12-07T13:42:58+08:00

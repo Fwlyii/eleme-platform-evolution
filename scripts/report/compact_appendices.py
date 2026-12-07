@@ -271,12 +271,26 @@ def build_compact_appendices(ROOT: Path, tables):
         ["积分参考报告", "guide/程序设计中级实践-积分系统实验报告-04.pdf / docx", "2025 年第 04 小组报告；参考规则与流程分述、边界测试组织"],
         ["项目实现", "backend、frontend 与迁移 SQL", "用于核对模块职责、业务规则和数据库约束"],
         ["本轮复测", "evidence/validation-summary.json 与 junit/", f"{validation['date']}：后端 {validation['backend']['passed']} 通过 / {validation['backend']['skipped']} 跳过，前端 {validation['frontend']['passed']}，脚本 {validation['scripts']['passed']}"],
-        ["历史运行图与日志", "`screens/ui-*.png`、evidence 中的历史记录", "来自已有报告素材；没有证明本轮重新操作完整业务链"],
-        ["本轮浏览器截图", "live-capture.json 与 `screens/ui-live-*.png`", "2026-12-07；当前代码、独立 H2 与合成数据，不连接真实中间件"],
+        ["本轮浏览器截图", "local-capture.json 与 `screens/ui-local-*.png`", "2026-12-07；Docker Compose 真实 MySQL/Redis/RabbitMQ/Mailpit，按角色分别登录操作"],
+        ["H2 演示截图", "live-capture.json 与 `screens/ui-live-*.png`", "同一日期、独立 H2 与合成数据；仅用于运营配置页与对照，不证明真实中间件"],
         ["截图局部与本轮记录图", "figure-provenance.json、evidence-cards.json", "局部图仅裁切；执行记录图由真实日志排版"],
+        ["本机补测记录", "evidence/local/ 与 evidence/native-junit/", "权限边界、Redis/RabbitMQ 故障、订单账本查询与原生 4 项 JUnit"],
     ]))
-    add(("p", "我们分批检查截图，将账户总览与关键操作局部配合展示。原图、裁切坐标与 SHA-256 分别保存在素材目录及清单中，便于后续替换和复现。结构图的可编辑源码保存在 diagram-sources，统一使用黑白线条和清晰标注。"))
-    add(("p", "我们在 `docs/LOCAL_VALIDATION_PROMPT.md` 整理本机补测步骤与取图要求。补测沿同一订单核对页面、资金流水、积分批次和异步事件，再同步更新测试结果与报告。"))
+    add(("p", "原图、裁切坐标与 SHA-256 保存在素材目录及清单中。结构图的可编辑源码保存在 diagram-sources，统一使用黑白线条和清晰标注。"))
+    add(("p", "本机补测步骤与取图要求整理在 `docs/LOCAL_VALIDATION_PROMPT.md`；本轮按该清单完成真实中间件回归与四端取证，截图均为浏览器原生或元素截图，移出鼠标、关闭控制层并确认无指针叠层。"))
+    add(("p", "复现真实中间件回归时，先用示例配置生成本地密钥与口令，再启动七项服务；迁移退出码为 0 后，为三个测试库导入结构但不导入演示种子，最后执行原生套件并把默认套件与本次原生套件的 JUnit 分别归档。密码只通过环境变量传入，不写入报告或截图。"))
+    add(("code", "本机真实服务回归与证据归档顺序", "\n".join([
+        "bash scripts/ensure-demo-env.sh",
+        "docker compose -f docker-compose.demo.yml up -d --build",
+        "docker compose -f docker-compose.demo.yml ps -a",
+        "NATIVE_DB_PASSWORD=... NATIVE_RABBIT_PASSWORD=... \\",
+        "  bash scripts/test-native-services.sh",
+        "python scripts/report/capture_validation.py \\",
+        "  --junit-dir <默认套件 XML> --native-junit-dir <本次原生 XML> \\",
+        "  --native-log <原生日志> --backend-log <后端日志> \\",
+        "  --frontend-log <前端日志> --build-log <构建日志> --checks-log <检查日志>",
+    ])))
+    add(("p", "归档后再执行 prepare_visuals、finalize_report 与 verify_report，依次生成裁切图、Word、LaTeX PDF 和一致性检查。任何一步失败都保留原日志，不能用上一次的 target 结果冒充新运行；截图清单中的 SHA-256 由脚本重新计算，人工只负责确认画面中没有指针叠层和遮挡。"))
 
     tests = scan_tests(ROOT)
     return blocks, endpoints, tests

@@ -31,8 +31,8 @@
 
 \begin{figure}[htbp]
 \centering
-\includegraphics[width=0.91\linewidth,height=0.40\textheight,keepaspectratio]{../report-assets/screens/ui-wallet-recharge-done.png}
-\caption{充值完成后余额与奖励记录}
+\includegraphics[width=0.91\linewidth,height=0.40\textheight,keepaspectratio]{../report-assets/screens/ui-detail-wallet-recharge.png}
+\caption{本机真实环境：充值 1000 元后余额与奖励流水}
 \end{figure}
 
 \begin{figure}[htbp]
@@ -40,7 +40,7 @@
 \begin{minipage}[c]{0.47\linewidth}
 \centering
 \includegraphics[width=\linewidth,height=0.25\textheight,keepaspectratio]{../report-assets/screens/ui-detail-wallet-withdraw.png}
-\caption{提现预估区域的局部放大（源自历史运行截图）}
+\caption{提现预估区域的局部放大（源自历史运行截图，金额字段已由本轮流水核对）}
 \end{minipage}\hfill
 \begin{minipage}[c]{0.49\linewidth}
 {\setlength{\fboxsep}{7pt}%
@@ -92,13 +92,13 @@ WalletService.payOrder 在事务内取得买卖双方钱包，按编号排序加
 \centering
 \begin{minipage}[t]{0.48\linewidth}
 \centering
-\includegraphics[width=\linewidth,height=0.33\textheight,keepaspectratio]{../report-assets/screens/ui-live-wallet.png}
-\caption{本轮 H2 演示：顾客余额、透支与流水}
+\includegraphics[width=\linewidth,height=0.33\textheight,keepaspectratio]{../report-assets/screens/ui-detail-merchant-frozen.png}
+\caption{本机真实环境：支付后商家冻结货款 54.59 元}
 \end{minipage}\hfill
 \begin{minipage}[t]{0.48\linewidth}
 \centering
-\includegraphics[width=\linewidth,height=0.33\textheight,keepaspectratio]{../report-assets/screens/ui-wallet-merchant.png}
-\caption{历史截图：商家经营钱包与冻结货款}
+\includegraphics[width=\linewidth,height=0.33\textheight,keepaspectratio]{../report-assets/screens/ui-detail-merchant-unfrozen.png}
+\caption{本机真实环境：确认收货后冻结解除、余额入账}
 \end{minipage}
 \end{figure}
 
@@ -150,13 +150,13 @@ WalletService.payOrder 在事务内取得买卖双方钱包，按编号排序加
 \centering
 \begin{minipage}[t]{0.48\linewidth}
 \centering
-\includegraphics[width=\linewidth,height=0.33\textheight,keepaspectratio]{../report-assets/screens/ui-live-points-account.png}
-\caption{本轮 H2 演示：可用与冻结积分分账}
+\includegraphics[width=\linewidth,height=0.33\textheight,keepaspectratio]{../report-assets/screens/ui-local-points-unfrozen.png}
+\caption{本机真实环境：确认收货后订单奖励由冻结转为可用}
 \end{minipage}\hfill
 \begin{minipage}[t]{0.48\linewidth}
 \centering
-\includegraphics[width=\linewidth,height=0.33\textheight,keepaspectratio]{../report-assets/screens/ui-live-points-batches.png}
-\caption{本轮 H2 演示：批次与到期时间}
+\includegraphics[width=\linewidth,height=0.33\textheight,keepaspectratio]{../report-assets/screens/ui-local-birthday-dedup.png}
+\caption{本机真实环境：会员、抽奖、生日与订单四类批次}
 \end{minipage}
 \end{figure}
 
@@ -246,16 +246,8 @@ WalletService.payOrder 在事务内取得买卖双方钱包，按编号排序加
 
 \begin{figure}[htbp]
 \centering
-\begin{minipage}[t]{0.48\linewidth}
-\centering
-\includegraphics[width=\linewidth,height=0.33\textheight,keepaspectratio]{../report-assets/screens/ui-live-redemption.png}
-\caption{本轮 H2 演示：实际生成的兑换记录}
-\end{minipage}\hfill
-\begin{minipage}[t]{0.48\linewidth}
-\centering
-\includegraphics[width=\linewidth,height=0.33\textheight,keepaspectratio]{../report-assets/screens/ui-detail-redemption.png}
-\caption{兑换结果和收货信息局部放大}
-\end{minipage}
+\includegraphics[width=0.91\linewidth,height=0.40\textheight,keepaspectratio]{../report-assets/screens/ui-local-mall-redemption.png}
+\caption{本机真实环境：兑换记录含商品、扣除积分与地址快照}
 \end{figure}
 
 \section{会员、生日奖励与组合促销}
@@ -278,13 +270,13 @@ WalletService.payOrder 在事务内取得买卖双方钱包，按编号排序加
 \centering
 \begin{minipage}[t]{0.48\linewidth}
 \centering
-\includegraphics[width=\linewidth,height=0.33\textheight,keepaspectratio]{../report-assets/screens/ui-live-membership-lottery.png}
-\caption{本轮 H2 演示：月度抽奖配额与入口}
+\includegraphics[width=\linewidth,height=0.33\textheight,keepaspectratio]{../report-assets/screens/ui-detail-membership-purchase.png}
+\caption{本机真实环境：升级黄金会员后的等级与到期时间}
 \end{minipage}\hfill
 \begin{minipage}[t]{0.48\linewidth}
 \centering
-\includegraphics[width=\linewidth,height=0.33\textheight,keepaspectratio]{../report-assets/screens/ui-live-membership-birthday.png}
-\caption{本轮 H2 演示：生日绑定与年度奖励入口}
+\includegraphics[width=\linewidth,height=0.33\textheight,keepaspectratio]{../report-assets/screens/ui-local-membership-lottery.png}
+\caption{本机真实环境：第二次抽奖命中 100 积分}
 \end{minipage}
 \end{figure}
 
@@ -412,16 +404,14 @@ SimpleHttpServer 使用 JDK HttpServer，默认绑定回环地址的 8888 端口
 
 \begin{figure}[htbp]
 \centering
-\begin{minipage}[t]{0.48\linewidth}
+\includegraphics[width=0.91\linewidth,height=0.40\textheight,keepaspectratio]{../report-assets/screens/ui-local-apistat-alert.png}
+\caption{本机真实环境：/\allowbreak apistat 告警记录}
+\end{figure}
+
+\begin{figure}[htbp]
 \centering
-\includegraphics[width=\linewidth,height=0.33\textheight,keepaspectratio]{../report-assets/screens/ui-live-apistat.png}
-\caption{本轮 H2 演示：独立看板实际采集请求}
-\end{minipage}\hfill
-\begin{minipage}[t]{0.48\linewidth}
-\centering
-\includegraphics[width=\linewidth,height=0.33\textheight,keepaspectratio]{../report-assets/screens/ui-apistat-alerts.png}
-\caption{历史截图：阈值告警与指标对比}
-\end{minipage}
+\includegraphics[width=0.91\linewidth,height=0.40\textheight,keepaspectratio]{../report-assets/screens/ui-local-monitor-alerts.png}
+\caption{本机真实环境：运营中心告警规则与最近告警}
 \end{figure}
 
 \begin{figure}[htbp]
@@ -491,4 +481,4 @@ SimpleHttpServer 使用 JDK HttpServer，默认绑定回环地址的 8888 端口
 \end{minipage}
 \end{figure}
 
-本轮新增 11 张浏览器截图，使用当前编译代码、独立 H2 内存库和合成演示数据，覆盖冻结积分、完整批次、兑换、透支、会员、运营配置与独立看板；Redis 与 RabbitMQ 关闭。另保留历史运行图，局部图仅裁切，不修改金额和记录。两类图的来源及校验值分别记录在 live-capture.json 和 figure-provenance.json，不能据 H2 截图声称真实中间件已经复测。
+本轮正文优先使用本机真实环境的 33 张浏览器截图，覆盖充值返利与提现回收、两种结算状态、同订单冻结与解冻、取消退款、积分商城兑换、会员购卡抽奖与生日去重、监控告警三通道；这些截图来自 Docker Compose 中的 MySQL、Redis、RabbitMQ 与 Mailpit。运营配置页仍保留 H2 演示图，并在图题中注明环境；两类图分别记录在 local-capture.json、live-capture.json 与 figure-provenance.json，不能用其中一类替代另一类结论。

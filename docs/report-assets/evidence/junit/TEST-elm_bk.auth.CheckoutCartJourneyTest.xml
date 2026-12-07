@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
-<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="elm_bk.auth.CheckoutCartJourneyTest" time="0.613" tests="3" errors="0" skipped="0" failures="0">
-  <testcase name="guestCannotReadGlobalCart" classname="elm_bk.auth.CheckoutCartJourneyTest" time="0.006">
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="elm_bk.auth.CheckoutCartJourneyTest" time="2.117" tests="3" errors="0" skipped="0" failures="0">
+  <testcase name="guestCannotReadGlobalCart" classname="elm_bk.auth.CheckoutCartJourneyTest" time="0.011">
     </testcase>
-  <testcase name="globalCartReadsOnlyCurrentUsersActiveRowsAcrossMerchants" classname="elm_bk.auth.CheckoutCartJourneyTest" time="0.017" />
-  <testcase name="requestCannotOverrideCartOwner" classname="elm_bk.auth.CheckoutCartJourneyTest" time="0.007" />
+  <testcase name="globalCartReadsOnlyCurrentUsersActiveRowsAcrossMerchants" classname="elm_bk.auth.CheckoutCartJourneyTest" time="0.024" />
+  <testcase name="requestCannotOverrideCartOwner" classname="elm_bk.auth.CheckoutCartJourneyTest" time="0.009" />
 </testsuite>

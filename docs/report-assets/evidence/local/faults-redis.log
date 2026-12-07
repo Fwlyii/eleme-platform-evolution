@@ -1,0 +1,11 @@
+[2026-12-07 14:07:25] === F1 Redis 停止与恢复 ===
+[2026-12-07 14:07:25] 停止前积分：(200, {'total': 454, 'available': 454, 'frozen': 0})；Redis 键：['points:version:3', 'points:account:3:16:0']
+[2026-12-07 14:07:26] 已停止本环境 Redis 容器 eleme-platform-evolution-redis-1
+[2026-12-07 14:07:29] 停机中查询积分：HTTP 200 {'total': 454, 'available': 454, 'frozen': 0}
+[2026-12-07 14:07:29] 停机中签到请求：HTTP 200 {'success': True, 'code': 'OK', 'data': None, 'message': None}
+[2026-12-07 14:07:36] 停机中签到后积分：HTTP 200 {'total': 459, 'available': 459, 'frozen': 0}
+[2026-12-07 14:07:36] 已恢复 Redis 容器 eleme-platform-evolution-redis-1
+[2026-12-07 14:07:47] 恢复后积分：HTTP 200 {'total': 454, 'available': 454, 'frozen': 0}
+[2026-12-07 14:07:47] 恢复后 Redis 键数量：2，示例：['points:account:3:16:0', 'points:version:3']
+[2026-12-07 14:09:10] 恢复后 30 秒内仍读到旧缓存 454（版本键 points:version:3 仍为 16，停机期间未递增），缓存 TTL 到期后重新计算为 459，与数据库一致。
+[2026-12-07 14:09:20] 结论：停机期间读写回退数据库且签到成功；恢复后存在不超过 30 秒的旧缓存窗口，之后与账本一致。

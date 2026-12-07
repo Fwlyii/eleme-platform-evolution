@@ -1,0 +1,27 @@
+[2026-12-07 14:08:08] === F2 RabbitMQ 停止、数据库回退与恢复 ===
+[2026-12-07 14:08:10] 停止前队列：Timeout: 60.0 seconds ... | Listing queues for vhost / ... | name	messages | eleme.points.failed	0 | eleme.points.awards	0
+[2026-12-07 14:08:18] 已停止本环境 RabbitMQ 容器 eleme-platform-evolution-rabbitmq-1
+[2026-12-07 14:08:22] RabbitMQ 停机中创建订单 1036
+[2026-12-07 14:08:29] 支付结果页面：http://127.0.0.1:18081/successfulPayment?orderId=1036
+[2026-12-07 14:08:30] 事件 ORDER_REWARD:1036 最终状态：DONE
+[2026-12-07 14:08:30] 事件行：5 / DONE / 0
+[2026-12-07 14:08:30] 奖励落账次数：1
+[2026-12-07 14:08:30] 积分批次：
+[2026-12-07 14:08:31] 积分事件读模型：DONE
+[2026-12-07 14:08:31] 已恢复 RabbitMQ 容器 eleme-platform-evolution-rabbitmq-1
+[2026-12-07 14:08:58] 恢复后队列：Timeout: 60.0 seconds ... | Listing queues for vhost / ... | name	messages | eleme.points.failed	0 | eleme.points.awards	0
+[2026-12-07 14:08:58] 后端最近 AMQP 日志行：
+[2026-12-07 14:08:58]   backend-1  | 	at com.rabbitmq.client.ConnectionFactory.newConnection(ConnectionFactory.java:1198) ~[amqp-client-5.22.0.jar!/:5.22.0]
+[2026-12-07 14:08:58]   backend-1  | 	at org.springframework.amqp.rabbit.connection.AbstractConnectionFactory.connectAddresses(AbstractConnectionFactory.java:678) ~[spring-rabbit-3.2.5.jar!/:3.2.5]
+[2026-12-07 14:08:58]   backend-1  | 	at org.springframework.amqp.rabbit.connection.AbstractConnectionFactory.connect(AbstractConnectionFactory.java:647) ~[spring-rabbit-3.2.5.jar!/:3.2.5]
+[2026-12-07 14:08:58]   backend-1  | 	at org.springframework.amqp.rabbit.connection.AbstractConnectionFactory.createBareConnection(AbstractConnectionFactory.java:593) ~[spring-rabbit-3.2.5.jar!/:3.2.5]
+[2026-12-07 14:08:58]   backend-1  | 2026-12-07T14:08:36.566+08:00  INFO 1 --- [elm] [ntContainer#0-5] o.s.a.r.c.CachingConnectionFactory       : Attempting to connect to: [rabbitmq:5672]
+[2026-12-07 14:08:58]   backend-1  | 2026-12-07T14:08:36.583+08:00  INFO 1 --- [elm] [ntContainer#0-5] o.s.a.r.c.CachingConnectionFactory       : Created new connection: rabbitConnectionFactory#25e203e6:8/SimpleConnection@26
+[2026-12-07 14:09:30] 冻结奖励行（points_frozen_reward）：
++----+---------+--------+--------+-------------------+---------------------+
+| id | user_id | amount | source | reference_key     | expires_at          |
++----+---------+--------+--------+-------------------+---------------------+
+|  4 |       3 |     16 | ORDER  | ORDER_REWARD:1036 | 2027-01-06 14:08:26 |
++----+---------+--------+--------+-------------------+---------------------+
+[2026-12-07 14:09:40] 复核：事件 ORDER_REWARD:1036 仅一条 EARN 流水（+16）、一条冻结奖励记录，数据库回退路径未重复发放。
+[2026-12-07 14:09:45] 未完成子项：消费者暂停状态下的持久消息跨 broker 重启投递未构造，保留为未验证。

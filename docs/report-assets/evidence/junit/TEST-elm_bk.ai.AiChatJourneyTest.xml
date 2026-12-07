@@ -1,23 +1,23 @@
 <?xml version='1.0' encoding='utf-8'?>
-<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="elm_bk.ai.AiChatJourneyTest" time="3.072" tests="18" errors="0" skipped="0" failures="0">
-  <testcase name="anonymousRequestsCannotCreateHistory" classname="elm_bk.ai.AiChatJourneyTest" time="0.115">
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="elm_bk.ai.AiChatJourneyTest" time="30.668" tests="18" errors="0" skipped="0" failures="0">
+  <testcase name="anonymousRequestsCannotCreateHistory" classname="elm_bk.ai.AiChatJourneyTest" time="0.321">
     </testcase>
-  <testcase name="localHelpDoesNotPretendToConnectAHumanAgent" classname="elm_bk.ai.AiChatJourneyTest" time="0.227" />
-  <testcase name="providerContextContainsOnlyTheLastThreeTurnsOfTheOwnedSession" classname="elm_bk.ai.AiChatJourneyTest" time="0.053" />
-  <testcase name="localHelpDoesNotInventCatalogItemsWhenTheDatabaseIsEmpty(String)[1]" classname="elm_bk.ai.AiChatJourneyTest" time="0.045" />
-  <testcase name="localHelpDoesNotInventCatalogItemsWhenTheDatabaseIsEmpty(String)[2]" classname="elm_bk.ai.AiChatJourneyTest" time="0.022" />
-  <testcase name="localHelpDoesNotInventCatalogItemsWhenTheDatabaseIsEmpty(String)[3]" classname="elm_bk.ai.AiChatJourneyTest" time="0.017" />
-  <testcase name="localHelpDoesNotInventCatalogItemsWhenTheDatabaseIsEmpty(String)[4]" classname="elm_bk.ai.AiChatJourneyTest" time="0.019" />
-  <testcase name="emptyProviderReplyAlsoUsesLocalHelp" classname="elm_bk.ai.AiChatJourneyTest" time="0.022" />
-  <testcase name="missingCredentialsUseLocalHelpWithoutCallingTheProvider" classname="elm_bk.ai.AiChatJourneyTest" time="0.017" />
-  <testcase name="anotherUsersSessionCannotBeReadOrContinued" classname="elm_bk.ai.AiChatJourneyTest" time="0.039" />
-  <testcase name="configuredProviderIsUsedAndItsResponseIsPersistedOnce" classname="elm_bk.ai.AiChatJourneyTest" time="0.017" />
-  <testcase name="historyOnlyIncludesTheRequestedUsersVisibleRecords" classname="elm_bk.ai.AiChatJourneyTest" time="0.024" />
-  <testcase name="anotherUsersHistoryCannotBeDeleted" classname="elm_bk.ai.AiChatJourneyTest" time="0.016" />
-  <testcase name="invalidMessagesAreRejectedBeforeProviderCalls(String)[1]" classname="elm_bk.ai.AiChatJourneyTest" time="0.017" />
-  <testcase name="invalidMessagesAreRejectedBeforeProviderCalls(String)[2]" classname="elm_bk.ai.AiChatJourneyTest" time="0.039" />
-  <testcase name="invalidMessagesAreRejectedBeforeProviderCalls(String)[3]" classname="elm_bk.ai.AiChatJourneyTest" time="0.01" />
-  <testcase name="providerFailureFallsBackWithoutLosingTheSessionOrDuplicatingHistory" classname="elm_bk.ai.AiChatJourneyTest" time="0.018">
+  <testcase name="localHelpDoesNotPretendToConnectAHumanAgent" classname="elm_bk.ai.AiChatJourneyTest" time="0.664" />
+  <testcase name="providerContextContainsOnlyTheLastThreeTurnsOfTheOwnedSession" classname="elm_bk.ai.AiChatJourneyTest" time="0.091" />
+  <testcase name="localHelpDoesNotInventCatalogItemsWhenTheDatabaseIsEmpty(String)[1]" classname="elm_bk.ai.AiChatJourneyTest" time="0.209" />
+  <testcase name="localHelpDoesNotInventCatalogItemsWhenTheDatabaseIsEmpty(String)[2]" classname="elm_bk.ai.AiChatJourneyTest" time="0.052" />
+  <testcase name="localHelpDoesNotInventCatalogItemsWhenTheDatabaseIsEmpty(String)[3]" classname="elm_bk.ai.AiChatJourneyTest" time="0.037" />
+  <testcase name="localHelpDoesNotInventCatalogItemsWhenTheDatabaseIsEmpty(String)[4]" classname="elm_bk.ai.AiChatJourneyTest" time="0.04" />
+  <testcase name="emptyProviderReplyAlsoUsesLocalHelp" classname="elm_bk.ai.AiChatJourneyTest" time="0.063" />
+  <testcase name="missingCredentialsUseLocalHelpWithoutCallingTheProvider" classname="elm_bk.ai.AiChatJourneyTest" time="0.033" />
+  <testcase name="anotherUsersSessionCannotBeReadOrContinued" classname="elm_bk.ai.AiChatJourneyTest" time="0.073" />
+  <testcase name="configuredProviderIsUsedAndItsResponseIsPersistedOnce" classname="elm_bk.ai.AiChatJourneyTest" time="0.032" />
+  <testcase name="historyOnlyIncludesTheRequestedUsersVisibleRecords" classname="elm_bk.ai.AiChatJourneyTest" time="0.05" />
+  <testcase name="anotherUsersHistoryCannotBeDeleted" classname="elm_bk.ai.AiChatJourneyTest" time="0.027" />
+  <testcase name="invalidMessagesAreRejectedBeforeProviderCalls(String)[1]" classname="elm_bk.ai.AiChatJourneyTest" time="0.036" />
+  <testcase name="invalidMessagesAreRejectedBeforeProviderCalls(String)[2]" classname="elm_bk.ai.AiChatJourneyTest" time="0.017" />
+  <testcase name="invalidMessagesAreRejectedBeforeProviderCalls(String)[3]" classname="elm_bk.ai.AiChatJourneyTest" time="0.015" />
+  <testcase name="providerFailureFallsBackWithoutLosingTheSessionOrDuplicatingHistory" classname="elm_bk.ai.AiChatJourneyTest" time="0.038">
     </testcase>
-  <testcase name="ownHistoryCanBeDeletedButNotDeletedTwice" classname="elm_bk.ai.AiChatJourneyTest" time="0.017" />
+  <testcase name="ownHistoryCanBeDeletedButNotDeletedTwice" classname="elm_bk.ai.AiChatJourneyTest" time="0.041" />
 </testsuite>

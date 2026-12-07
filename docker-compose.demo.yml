@@ -60,7 +60,7 @@ services:
       - ./backend/db/migrations/005_cart_order_remarks.sql:/migrations/005_cart_order_remarks.sql:ro
       - ./backend/db/migrations/007_platform_evolution.sql:/migrations/007_platform_evolution.sql:ro
       - ./backend/db/migrations/008_optional_features.sql:/migrations/008_optional_features.sql:ro
-    command: ["sh", "-c", "mysql -hmysql -uroot elm_v2 < /migrations/003_order_name_snapshot.sql && mysql -hmysql -uroot elm_v2 < /migrations/005_cart_order_remarks.sql && mysql -hmysql -uroot elm_v2 < /migrations/007_platform_evolution.sql && mysql -hmysql -uroot elm_v2 < /migrations/008_optional_features.sql"]
+    command: ["sh", "-c", "mysql -hmysql -uroot --default-character-set=utf8mb4 elm_v2 < /migrations/003_order_name_snapshot.sql && mysql -hmysql -uroot --default-character-set=utf8mb4 elm_v2 < /migrations/005_cart_order_remarks.sql && mysql -hmysql -uroot --default-character-set=utf8mb4 elm_v2 < /migrations/007_platform_evolution.sql && mysql -hmysql -uroot --default-character-set=utf8mb4 elm_v2 < /migrations/008_optional_features.sql"]
     depends_on:
       mysql:
         condition: service_healthy

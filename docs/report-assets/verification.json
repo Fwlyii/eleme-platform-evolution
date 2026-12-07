@@ -1,14 +1,14 @@
 {
   "date": "2026-12-07",
   "current": {
-    "paragraph_characters": 18787,
-    "table_characters": 22759,
-    "comparable_characters": 41546,
-    "xml_unique_characters": 41389,
-    "chinese_characters": 17476,
-    "illustrations": 82,
-    "unique_image_relationships": 64,
-    "tables_including_layout": 64,
+    "paragraph_characters": 21101,
+    "table_characters": 23279,
+    "comparable_characters": 44380,
+    "xml_unique_characters": 44215,
+    "chinese_characters": 18866,
+    "illustrations": 83,
+    "unique_image_relationships": 70,
+    "tables_including_layout": 62,
     "heading_styles": {
       "Heading 1": 14,
       "Heading 2": 34,
@@ -47,11 +47,11 @@
       }
     }
   },
-  "pdf_pages": 78,
+  "pdf_pages": 79,
   "toc_pages": 1,
   "main_body_pages": 50,
-  "appendix_pages": 26,
-  "unique_embedded_images_by_sha256": 64,
+  "appendix_pages": 27,
+  "unique_embedded_images_by_sha256": 70,
   "api_endpoints": 47,
   "test_methods": 299,
   "junit_cases": {
@@ -74,6 +74,7 @@
     "skipped": 0
   },
   "new_browser_captures": 11,
+  "local_browser_captures": 33,
   "text_only_runs_of_three_pages": [],
   "short_prose_lines": [],
   "underfilled_pages": [],
@@ -195,32 +196,32 @@
     },
     {
       "page": 24,
-      "text_characters": 200,
+      "text_characters": 604,
       "images": 2
     },
     {
       "page": 25,
-      "text_characters": 774,
-      "images": 0
+      "text_characters": 486,
+      "images": 2
     },
     {
       "page": 26,
-      "text_characters": 488,
-      "images": 3
+      "text_characters": 785,
+      "images": 1
     },
     {
       "page": 27,
-      "text_characters": 655,
+      "text_characters": 1250,
       "images": 2
     },
     {
       "page": 28,
-      "text_characters": 963,
+      "text_characters": 519,
       "images": 0
     },
     {
       "page": 29,
-      "text_characters": 599,
+      "text_characters": 556,
       "images": 1
     },
     {
@@ -230,73 +231,73 @@
     },
     {
       "page": 31,
-      "text_characters": 456,
-      "images": 2
+      "text_characters": 208,
+      "images": 3
     },
     {
       "page": 32,
-      "text_characters": 364,
-      "images": 4
+      "text_characters": 697,
+      "images": 2
     },
     {
       "page": 33,
-      "text_characters": 653,
+      "text_characters": 529,
       "images": 0
     },
     {
       "page": 34,
-      "text_characters": 569,
+      "text_characters": 319,
       "images": 1
     },
     {
       "page": 35,
-      "text_characters": 334,
+      "text_characters": 840,
       "images": 0
     },
     {
       "page": 36,
-      "text_characters": 834,
-      "images": 1
+      "text_characters": 575,
+      "images": 3
     },
     {
       "page": 37,
-      "text_characters": 543,
+      "text_characters": 375,
       "images": 3
     },
     {
       "page": 38,
-      "text_characters": 130,
+      "text_characters": 126,
       "images": 4
     },
     {
       "page": 39,
-      "text_characters": 230,
-      "images": 2
-    },
-    {
-      "page": 40,
-      "text_characters": 666,
+      "text_characters": 734,
       "images": 0
     },
     {
+      "page": 40,
+      "text_characters": 556,
+      "images": 3
+    },
+    {
       "page": 41,
-      "text_characters": 609,
-      "images": 1
+      "text_characters": 1506,
+      "images": 0
     },
     {
       "page": 42,
-      "text_characters": 1147,
-      "images": 1
+      "text_characters": 570,
+      "images": 3
     },
     {
       "page": 43,
-      "text_characters": 665,
-      "images": 2
+      "text_characters": 334,
+      "images": 4
     },
     {
       "page": 44,
-      "text_characters": 94,
-      "images": 3
+      "text_characters": 687,
+      "images": 0
     },
     {
       "page": 45,
@@ -305,17 +306,17 @@
     },
     {
       "page": 46,
-      "text_characters": 1145,
+      "text_characters": 1117,
       "images": 0
     },
     {
       "page": 47,
-      "text_characters": 166,
+      "text_characters": 442,
       "images": 2
     },
     {
       "page": 48,
-      "text_characters": 68,
+      "text_characters": 417,
       "images": 2
     },
     {
@@ -450,7 +451,7 @@
     },
     {
       "page": 75,
-      "text_characters": 762,
+      "text_characters": 769,
       "images": 0
     },
     {
@@ -465,16 +466,21 @@
     },
     {
       "page": 78,
-      "text_characters": 889,
+      "text_characters": 950,
+      "images": 0
+    },
+    {
+      "page": 79,
+      "text_characters": 818,
       "images": 0
     }
   ],
   "checks": [
     "单页精简目录（仅保留章与附录一级大标题）",
-    "正文 50 页，A–G 查阅附录 26 页",
+    "正文 50 页，A–G 查阅附录 27 页",
     "19 张增量表字段字典完整归档于附录 A",
     "47 个演进控制器接口与 2 个监控看板端点完整覆盖",
-    "64 张去重图像按素材清单完整嵌入；11 张本轮 H2 浏览器截图有独立来源记录",
+    "70 张去重图像按素材清单完整嵌入；33 张本机真实环境截图与 11 张 H2 截图各有独立来源记录",
     "正文没有连续 3 页缺少图表；本轮测试数量与保存的 JUnit XML 一致",
     "PDF 全篇零空白页、零越界文字、零 <=3 字短孤行、零 <40% 低填充页",
     "28 张黑白结构图有 SVG / 矢量 PDF / 高分辨率 PNG；独立图最小标注字号至少 8.5 pt"

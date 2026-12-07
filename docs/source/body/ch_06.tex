@@ -28,6 +28,9 @@ docker compose -f docker-compose.demo.yml logs backend
 ensure-demo-env.sh 生成本地随机 JWT\_SECRET 并限制配置文件权限。默认前端入口为 localhost:18081，业务 API 为 localhost:18080，监控页为 127.0.0.1:8888/\allowbreak apistat，演示邮件箱为 localhost:18025。具体端口、环境变量和队列命名整理于附录 C，避免把查阅表占据部署正文。
 
 
+本机首次启动时，migrate 在 MySQL 初始化脚本结束前就尝试连接，退出码 1；数据库就绪后重新执行 compose up，migrate 退出码 0，其余六项服务保持运行。这个问题说明一次性迁移的依赖条件仍需加强，我们在报告中保留了两次退出码，没有只记录成功的一次。迁移脚本当时未指定客户端字符集，007 写入的中文规则与商品名被二次编码，页面显示为乱码；我们在 Compose 的迁移命令中补上 --default-character-set=utf8mb4，并把已写入的三张表按原始字节还原，之后页面与账本中的名称一致。
+
+
 \section{分离开发与已有数据库升级}
 
 分离开发时，我们先配置 Java 17、Node、MySQL 和环境变量，再启动前后端。数据源、JWT\_SECRET 和 APP\_DEMO\_ENABLED 按 backend/\allowbreak .env.example 设置；前端根据锁文件安装依赖。Redis 或 RabbitMQ 未启用时，查询和事件处理可以回退数据库，完整联调则需要同时启用对应服务。
@@ -63,15 +66,18 @@ npm run serve
 \centering
 \begin{minipage}[t]{0.48\linewidth}
 \centering
-\includegraphics[width=\linewidth,height=0.33\textheight,keepaspectratio]{../report-assets/screens/ui-wallet-merchant.png}
-\caption{商家钱包的验收观察入口}
+\includegraphics[width=\linewidth,height=0.33\textheight,keepaspectratio]{../report-assets/screens/ui-local-order-delivered.png}
+\caption{本机真实环境：骑手送达后待顾客确认}
 \end{minipage}\hfill
 \begin{minipage}[t]{0.48\linewidth}
 \centering
-\includegraphics[width=\linewidth,height=0.33\textheight,keepaspectratio]{../report-assets/screens/ui-order-detail-customer.png}
-\caption{顾客订单详情与履约状态}
+\includegraphics[width=\linewidth,height=0.33\textheight,keepaspectratio]{../report-assets/screens/ui-local-order-completed.png}
+\caption{本机真实环境：确认收货后订单完成}
 \end{minipage}
 \end{figure}
+
+本轮用订单 1034 走完这条链路：顾客钱包支付后商家冻结 54.59 元，商家接单并确认出餐，骑手到店取餐后页面进入配送中，顾客确认收货后订单完成、商家冻结归零并入账，积分的 EARN 批次从冻结转为可用。四端截图与 MySQL 查询来自同一订单号和同一业务键。
+
 
 \paragraph{运营与异常恢复}
 
@@ -82,12 +88,14 @@ npm run serve
 \centering
 \begin{minipage}[t]{0.48\linewidth}
 \centering
-\includegraphics[width=\linewidth,height=0.33\textheight,keepaspectratio]{../report-assets/screens/ui-live-outbox.png}
-\caption{本轮 H2 演示：管理员事件检查入口}
+\includegraphics[width=\linewidth,height=0.33\textheight,keepaspectratio]{../report-assets/screens/ui-local-cancel-after.png}
+\caption{本机真实环境：取消后订单显示已取消}
 \end{minipage}\hfill
 \begin{minipage}[t]{0.48\linewidth}
 \centering
-\includegraphics[width=\linewidth,height=0.33\textheight,keepaspectratio]{../report-assets/screens/ui-apistat-alerts.png}
-\caption{历史截图：监控告警观察入口}
+\includegraphics[width=\linewidth,height=0.33\textheight,keepaspectratio]{../report-assets/screens/ui-detail-cancel-merchant.png}
+\caption{本机真实环境：取消后冻结归零并出现退款流水}
 \end{minipage}
 \end{figure}
+
+订单 1035 演示了接单前取消：支付后商家冻结 16.86 元，取消后冻结归零，流水新增一条 4 $\rightarrow$ 1 的订单退款并把原支付标记为已退款，抵扣的 300 积分退回、冻结奖励撤销。顾客端页面只在待付款状态提供取消按钮，本轮取消复用页面相同的订单状态接口发起，接口返回后页面才显示结果；再次提交同一请求返回“无法取消已被接收的订单”，账本没有第二次变更。

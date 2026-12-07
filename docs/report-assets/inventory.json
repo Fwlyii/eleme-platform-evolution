@@ -333,1691 +333,1697 @@
   ],
   "tests": [
     {
-      "file": "backend/src/test/java/elm_bk/ElmBkApplicationTests.java",
-      "method": "contextLoadsWithoutBackgroundSchedulersWhenDisabled"
-    },
-    {
-      "file": "backend/src/test/java/elm_bk/adapter/impl/AmapUriMapAdapterTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\adapter\\impl\\AmapUriMapAdapterTest.java",
       "method": "shouldEncodeAddressAndUseFixedAmapHost"
     },
     {
-      "file": "backend/src/test/java/elm_bk/adapter/impl/DashScopeImageRecognitionAdapterTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\adapter\\impl\\DashScopeImageRecognitionAdapterTest.java",
       "method": "shouldParseJsonInsideMarkdownFence"
     },
     {
-      "file": "backend/src/test/java/elm_bk/adapter/impl/DashScopeSpeechAdapterTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\adapter\\impl\\DashScopeSpeechAdapterTest.java",
       "method": "shouldUseOpenAiCompatibleInputAudioObject"
     },
     {
-      "file": "backend/src/test/java/elm_bk/adapter/impl/RuleBasedRecommendationAdapterTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\adapter\\impl\\RuleBasedRecommendationAdapterTest.java",
       "method": "shouldUseCompletedSalesForColdStart"
     },
     {
-      "file": "backend/src/test/java/elm_bk/adapter/impl/RuleBasedRecommendationAdapterTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\adapter\\impl\\RuleBasedRecommendationAdapterTest.java",
       "method": "shouldApplyQueryBudgetAvoidTagsAndPurchaseHistory"
     },
     {
-      "file": "backend/src/test/java/elm_bk/adapter/impl/RuleBasedRecommendationAdapterTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\adapter\\impl\\RuleBasedRecommendationAdapterTest.java",
       "method": "shouldRejectQuantityWhenCheckoutTotalExceedsBudget"
     },
     {
-      "file": "backend/src/test/java/elm_bk/adapter/impl/RuleBasedRecommendationAdapterTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\adapter\\impl\\RuleBasedRecommendationAdapterTest.java",
       "method": "budgetOnlyQuickQuestionDoesNotTreatQuestionWordsAsFoodNames"
     },
     {
-      "file": "backend/src/test/java/elm_bk/adapter/impl/RuleBasedRecommendationAdapterTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\adapter\\impl\\RuleBasedRecommendationAdapterTest.java",
       "method": "shouldCalculateStartPriceDeliveryAndPromotion"
     },
     {
-      "file": "backend/src/test/java/elm_bk/ai/AiChatJourneyTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\ai\\AiChatJourneyTest.java",
       "method": "configuredProviderIsUsedAndItsResponseIsPersistedOnce"
     },
     {
-      "file": "backend/src/test/java/elm_bk/ai/AiChatJourneyTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\ai\\AiChatJourneyTest.java",
       "method": "missingCredentialsUseLocalHelpWithoutCallingTheProvider"
     },
     {
-      "file": "backend/src/test/java/elm_bk/ai/AiChatJourneyTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\ai\\AiChatJourneyTest.java",
       "method": "providerFailureFallsBackWithoutLosingTheSessionOrDuplicatingHistory"
     },
     {
-      "file": "backend/src/test/java/elm_bk/ai/AiChatJourneyTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\ai\\AiChatJourneyTest.java",
       "method": "emptyProviderReplyAlsoUsesLocalHelp"
     },
     {
-      "file": "backend/src/test/java/elm_bk/ai/AiChatJourneyTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\ai\\AiChatJourneyTest.java",
       "method": "anotherUsersHistoryCannotBeDeleted"
     },
     {
-      "file": "backend/src/test/java/elm_bk/ai/AiChatJourneyTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\ai\\AiChatJourneyTest.java",
       "method": "ownHistoryCanBeDeletedButNotDeletedTwice"
     },
     {
-      "file": "backend/src/test/java/elm_bk/ai/AiChatJourneyTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\ai\\AiChatJourneyTest.java",
       "method": "anotherUsersSessionCannotBeReadOrContinued"
     },
     {
-      "file": "backend/src/test/java/elm_bk/ai/AiChatJourneyTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\ai\\AiChatJourneyTest.java",
       "method": "anonymousRequestsCannotCreateHistory"
     },
     {
-      "file": "backend/src/test/java/elm_bk/ai/AiChatJourneyTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\ai\\AiChatJourneyTest.java",
       "method": "historyOnlyIncludesTheRequestedUsersVisibleRecords"
     },
     {
-      "file": "backend/src/test/java/elm_bk/ai/AiChatJourneyTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\ai\\AiChatJourneyTest.java",
       "method": "providerContextContainsOnlyTheLastThreeTurnsOfTheOwnedSession"
     },
     {
-      "file": "backend/src/test/java/elm_bk/ai/AiChatJourneyTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\ai\\AiChatJourneyTest.java",
       "method": "localHelpDoesNotPretendToConnectAHumanAgent"
     },
     {
-      "file": "backend/src/test/java/elm_bk/ai/AssistantIntegrationTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\ai\\AssistantIntegrationTest.java",
       "method": "structuredRecommendationsUseRealAvailableInventoryAndPersistOnce"
     },
     {
-      "file": "backend/src/test/java/elm_bk/ai/AssistantIntegrationTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\ai\\AssistantIntegrationTest.java",
       "method": "recommendationQuantityParticipatesInBudgetFiltering"
     },
     {
-      "file": "backend/src/test/java/elm_bk/ai/AssistantIntegrationTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\ai\\AssistantIntegrationTest.java",
       "method": "anotherUsersStructuredSessionIsRejectedBeforeGeneration"
     },
     {
-      "file": "backend/src/test/java/elm_bk/ai/AssistantIntegrationTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\ai\\AssistantIntegrationTest.java",
       "method": "storageFailureCannotBeReportedAsASuccessfulConversation"
     },
     {
-      "file": "backend/src/test/java/elm_bk/ai/AssistantIntegrationTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\ai\\AssistantIntegrationTest.java",
       "method": "allLocalStructuredRepliesUseTheSharedHistorySource"
     },
     {
-      "file": "backend/src/test/java/elm_bk/ai/AssistantIntegrationTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\ai\\AssistantIntegrationTest.java",
       "method": "anonymousStructuredRequestsCannotReadPreferencesOrWriteHistory"
     },
     {
-      "file": "backend/src/test/java/elm_bk/ai/AssistantIntegrationTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\ai\\AssistantIntegrationTest.java",
       "method": "blankMessagesAndInvalidQuantitiesAreRejected"
     },
     {
-      "file": "backend/src/test/java/elm_bk/ai/AssistantIntegrationTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\ai\\AssistantIntegrationTest.java",
       "method": "unconfiguredMediaCapabilitiesAreNotPresentedAsAvailable"
     },
     {
-      "file": "backend/src/test/java/elm_bk/ai/DeepSeekDeadlineTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\ai\\DeepSeekDeadlineTest.java",
       "method": "retryBudgetCannotExtendTheOverallDeadline"
     },
     {
-      "file": "backend/src/test/java/elm_bk/auth/AdminUserJourneyTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\auth\\AdminUserJourneyTest.java",
       "method": "listSearchAndStatusFilterExcludeCredentials"
     },
     {
-      "file": "backend/src/test/java/elm_bk/auth/AdminUserJourneyTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\auth\\AdminUserJourneyTest.java",
       "method": "canToggleCustomerButNotAdmin"
     },
     {
-      "file": "backend/src/test/java/elm_bk/auth/AdminUserJourneyTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\auth\\AdminUserJourneyTest.java",
       "method": "customerCannotListOrChangeAccounts"
     },
     {
-      "file": "backend/src/test/java/elm_bk/auth/AdminUserJourneyTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\auth\\AdminUserJourneyTest.java",
       "method": "guestCannotListAccounts"
     },
     {
-      "file": "backend/src/test/java/elm_bk/auth/ApiContractCleanupTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\auth\\ApiContractCleanupTest.java",
       "method": "merchantCanReadAggregateStatsButCannotUseCustomerInteractions"
     },
     {
-      "file": "backend/src/test/java/elm_bk/auth/ApiContractCleanupTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\auth\\ApiContractCleanupTest.java",
       "method": "unrelatedPortalCannotReadStoreManagementCounters"
     },
     {
-      "file": "backend/src/test/java/elm_bk/auth/ApiContractCleanupTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\auth\\ApiContractCleanupTest.java",
       "method": "merchandiseMutationsUseWriteMethods"
     },
     {
-      "file": "backend/src/test/java/elm_bk/auth/ApiContractCleanupTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\auth\\ApiContractCleanupTest.java",
       "method": "customerCannotModifyMerchandise"
     },
     {
-      "file": "backend/src/test/java/elm_bk/auth/ApiContractCleanupTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\auth\\ApiContractCleanupTest.java",
       "method": "retiredCartGetRequestsCannotMutateData"
     },
     {
-      "file": "backend/src/test/java/elm_bk/auth/ApiContractCleanupTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\auth\\ApiContractCleanupTest.java",
       "method": "retiredFoodGetRequestsCannotMutateData"
     },
     {
-      "file": "backend/src/test/java/elm_bk/auth/ApiContractCleanupTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\auth\\ApiContractCleanupTest.java",
       "method": "cartCanBeClearedOnlyByDelete"
     },
     {
-      "file": "backend/src/test/java/elm_bk/auth/ApiContractCleanupTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\auth\\ApiContractCleanupTest.java",
       "method": "missingRoutesAndRemovedDemoEndpointsAre404Not500"
     },
     {
-      "file": "backend/src/test/java/elm_bk/auth/ApiContractCleanupTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\auth\\ApiContractCleanupTest.java",
       "method": "malformedOrUnsupportedBodyKeepsClientErrorStatus"
     },
     {
-      "file": "backend/src/test/java/elm_bk/auth/AuthenticationHardeningTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\auth\\AuthenticationHardeningTest.java",
       "method": "databaseItselfRejectsDuplicateUsername"
     },
     {
-      "file": "backend/src/test/java/elm_bk/auth/AuthenticationHardeningTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\auth\\AuthenticationHardeningTest.java",
       "method": "databaseItselfRejectsDuplicatePhone"
     },
     {
-      "file": "backend/src/test/java/elm_bk/auth/AuthenticationHardeningTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\auth\\AuthenticationHardeningTest.java",
       "method": "concurrentRegistrationsOfOneUsernameHaveExactlyOneWinner"
     },
     {
-      "file": "backend/src/test/java/elm_bk/auth/AuthenticationHardeningTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\auth\\AuthenticationHardeningTest.java",
       "method": "concurrentRegistrationsOfOnePhoneHaveExactlyOneWinner"
     },
     {
-      "file": "backend/src/test/java/elm_bk/auth/AuthenticationHardeningTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\auth\\AuthenticationHardeningTest.java",
       "method": "uploadedAvatarIsStoredAndCanBeReadBack"
     },
     {
-      "file": "backend/src/test/java/elm_bk/auth/AuthenticationHardeningTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\auth\\AuthenticationHardeningTest.java",
       "method": "fakeImageCannotCreateAnAccountOrAFile"
     },
     {
-      "file": "backend/src/test/java/elm_bk/auth/AuthenticationHardeningTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\auth\\AuthenticationHardeningTest.java",
       "method": "oversizedImageCannotCreateAnAccountOrAFile"
     },
     {
-      "file": "backend/src/test/java/elm_bk/auth/AuthenticationHardeningTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\auth\\AuthenticationHardeningTest.java",
       "method": "missingMultipartUserIsAClientError"
     },
     {
-      "file": "backend/src/test/java/elm_bk/auth/AuthenticationHardeningTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\auth\\AuthenticationHardeningTest.java",
       "method": "rollbackAlsoRemovesUploadedAvatar"
     },
     {
-      "file": "backend/src/test/java/elm_bk/auth/AuthenticationHardeningTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\auth\\AuthenticationHardeningTest.java",
       "method": "currentProfileUsesAuthenticatedIdentityNotQueryUserId"
     },
     {
-      "file": "backend/src/test/java/elm_bk/auth/AuthenticationHardeningTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\auth\\AuthenticationHardeningTest.java",
       "method": "anonymousUserCannotReadCurrentProfile"
     },
     {
-      "file": "backend/src/test/java/elm_bk/auth/AuthenticationHardeningTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\auth\\AuthenticationHardeningTest.java",
       "method": "applicantTokenCannotBeReusedAfterApproval"
     },
     {
-      "file": "backend/src/test/java/elm_bk/auth/AuthenticationHardeningTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\auth\\AuthenticationHardeningTest.java",
       "method": "deletedAccountCannotKeepUsingItsToken"
     },
     {
-      "file": "backend/src/test/java/elm_bk/auth/AuthenticationHardeningTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\auth\\AuthenticationHardeningTest.java",
       "method": "accountUpdateInvalidatesOlderToken"
     },
     {
-      "file": "backend/src/test/java/elm_bk/auth/AuthenticationJourneyTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\auth\\AuthenticationJourneyTest.java",
       "method": "registrationWithoutAvatarStoresDefaultAvatarAndHashedPassword"
     },
     {
-      "file": "backend/src/test/java/elm_bk/auth/AuthenticationJourneyTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\auth\\AuthenticationJourneyTest.java",
       "method": "multipartRegistrationAlsoAllowsOmittingTheAvatar"
     },
     {
-      "file": "backend/src/test/java/elm_bk/auth/AuthenticationJourneyTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\auth\\AuthenticationJourneyTest.java",
       "method": "clientCannotAssignAdministrativeAuthorityOrAnArbitraryAvatarUrl"
     },
     {
-      "file": "backend/src/test/java/elm_bk/auth/AuthenticationJourneyTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\auth\\AuthenticationJourneyTest.java",
       "method": "registrationCanBeFollowedByARealLoginAndAuthenticatedRequest"
     },
     {
-      "file": "backend/src/test/java/elm_bk/auth/AuthenticationJourneyTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\auth\\AuthenticationJourneyTest.java",
       "method": "registeredPhoneCanAlsoBeUsedToLogInAsRequiredByTheSrs"
     },
     {
-      "file": "backend/src/test/java/elm_bk/auth/AuthenticationJourneyTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\auth\\AuthenticationJourneyTest.java",
       "method": "duplicateUsernameIsRejectedWithoutCreatingAnotherAccount"
     },
     {
-      "file": "backend/src/test/java/elm_bk/auth/AuthenticationJourneyTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\auth\\AuthenticationJourneyTest.java",
       "method": "duplicatePhoneIsRejectedWithoutCreatingAnOrphanAccount"
     },
     {
-      "file": "backend/src/test/java/elm_bk/auth/AuthenticationJourneyTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\auth\\AuthenticationJourneyTest.java",
       "method": "registrationTrimsUsernameBeforeCheckingUniqueness"
     },
     {
-      "file": "backend/src/test/java/elm_bk/auth/AuthenticationJourneyTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\auth\\AuthenticationJourneyTest.java",
       "method": "failureToAssignBaseAuthorityRollsBackTheWholeRegistration"
     },
     {
-      "file": "backend/src/test/java/elm_bk/auth/AuthenticationJourneyTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\auth\\AuthenticationJourneyTest.java",
       "method": "riderWithLegacyBaseUserAuthorityStillCannotEnterCustomerPortal"
     },
     {
-      "file": "backend/src/test/java/elm_bk/auth/AuthenticationJourneyTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\auth\\AuthenticationJourneyTest.java",
       "method": "wrongPasswordAndUnknownAccountReturnTheSameAuthenticationFailure"
     },
     {
-      "file": "backend/src/test/java/elm_bk/auth/AuthenticationJourneyTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\auth\\AuthenticationJourneyTest.java",
       "method": "disabledAccountCannotReceiveAToken"
     },
     {
-      "file": "backend/src/test/java/elm_bk/auth/AuthenticationJourneyTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\auth\\AuthenticationJourneyTest.java",
       "method": "changingTheAccountStatusInvalidatesAnAlreadyIssuedToken"
     },
     {
-      "file": "backend/src/test/java/elm_bk/auth/AuthenticationJourneyTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\auth\\AuthenticationJourneyTest.java",
       "method": "expiredTokensAreRejectedEvenWhenTheirSignatureIsCorrect"
     },
     {
-      "file": "backend/src/test/java/elm_bk/auth/AuthenticationTestEnvironmentTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\auth\\AuthenticationTestEnvironmentTest.java",
       "method": "applicationAndRealMybatisMappingsWorkAgainstAnIsolatedDatabase"
     },
     {
-      "file": "backend/src/test/java/elm_bk/auth/CheckoutCartJourneyTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\auth\\CheckoutCartJourneyTest.java",
       "method": "globalCartReadsOnlyCurrentUsersActiveRowsAcrossMerchants"
     },
     {
-      "file": "backend/src/test/java/elm_bk/auth/CheckoutCartJourneyTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\auth\\CheckoutCartJourneyTest.java",
       "method": "requestCannotOverrideCartOwner"
     },
     {
-      "file": "backend/src/test/java/elm_bk/auth/CheckoutCartJourneyTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\auth\\CheckoutCartJourneyTest.java",
       "method": "guestCannotReadGlobalCart"
     },
     {
-      "file": "backend/src/test/java/elm_bk/auth/GuestCatalogTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\auth\\GuestCatalogTest.java",
       "method": "guestsCanReadCatalogButNotPrivateOrManagementEndpoints"
     },
     {
-      "file": "backend/src/test/java/elm_bk/auth/GuestCatalogTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\auth\\GuestCatalogTest.java",
       "method": "categoryUsesHomepagePresentationAndFiltersRequestedType"
     },
     {
-      "file": "backend/src/test/java/elm_bk/auth/GuestCatalogTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\auth\\GuestCatalogTest.java",
       "method": "publicReviewsOmitPrivateIdentifiersAndHiddenContent"
     },
     {
-      "file": "backend/src/test/java/elm_bk/auth/GuestCatalogTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\auth\\GuestCatalogTest.java",
       "method": "storefrontOmitsOwnerAndAuditFields"
     },
     {
-      "file": "backend/src/test/java/elm_bk/auth/GuestCatalogTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\auth\\GuestCatalogTest.java",
       "method": "invalidTokenDoesNotPreventPublicBrowsingOrAuthorizePrivateAccess"
     },
     {
-      "file": "backend/src/test/java/elm_bk/auth/MainlineApprovalIntegrationTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\auth\\MainlineApprovalIntegrationTest.java",
       "method": "successfulApprovalCommitsRoleStatusAndMessageTogether"
     },
     {
-      "file": "backend/src/test/java/elm_bk/auth/MainlineApprovalIntegrationTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\auth\\MainlineApprovalIntegrationTest.java",
       "method": "missingRoleConfigurationRollsBackPreviouslyUpdatedAuditRow"
     },
     {
-      "file": "backend/src/test/java/elm_bk/auth/MainlineApprovalIntegrationTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\auth\\MainlineApprovalIntegrationTest.java",
       "method": "nonAdminCannotBypassControllerAndInvokeAuditService"
     },
     {
-      "file": "backend/src/test/java/elm_bk/auth/MainlineApprovalIntegrationTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\auth\\MainlineApprovalIntegrationTest.java",
       "method": "adminCanReachInstalledDeliveryModule"
     },
     {
-      "file": "backend/src/test/java/elm_bk/auth/MainlineApprovalIntegrationTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\auth\\MainlineApprovalIntegrationTest.java",
       "method": "deliveryEndpointStillEnforcesAdminPermission"
     },
     {
-      "file": "backend/src/test/java/elm_bk/constant/DeliveryTaskStatusTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\constant\\DeliveryTaskStatusTest.java",
       "method": "shouldAllowHappyPathTransitions"
     },
     {
-      "file": "backend/src/test/java/elm_bk/constant/DeliveryTaskStatusTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\constant\\DeliveryTaskStatusTest.java",
       "method": "shouldRejectSkippedOrTerminalTransitions"
     },
     {
-      "file": "backend/src/test/java/elm_bk/constant/DeliveryTaskStatusTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\constant\\DeliveryTaskStatusTest.java",
       "method": "shouldAllowExceptionRecovery"
     },
     {
-      "file": "backend/src/test/java/elm_bk/controller/NotificationControllerTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\controller\\NotificationControllerTest.java",
       "method": "historyIgnoresCallerSuppliedOwnerAndNeedsNoRealtimeTransport"
     },
     {
-      "file": "backend/src/test/java/elm_bk/controller/NotificationControllerTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\controller\\NotificationControllerTest.java",
       "method": "readUpdateAlwaysIncludesAuthenticatedOwner"
     },
     {
-      "file": "backend/src/test/java/elm_bk/controller/NotificationControllerTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\controller\\NotificationControllerTest.java",
       "method": "missingIdentityCannotQueryOrUpdateNotifications"
     },
     {
-      "file": "backend/src/test/java/elm_bk/controller/PreferenceControllerTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\controller\\PreferenceControllerTest.java",
       "method": "rejectsUnknownThemeInsteadOfSilentlyPersistingIt"
     },
     {
-      "file": "backend/src/test/java/elm_bk/controller/PreferenceControllerTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\controller\\PreferenceControllerTest.java",
       "method": "missingPreferenceReturnsDefaultsAndClearUsesCurrentAccount"
     },
     {
-      "file": "backend/src/test/java/elm_bk/controller/PreferenceControllerTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\controller\\PreferenceControllerTest.java",
       "method": "rejectsMissingPayloadInvalidSpiceAndOversizedTags"
     },
     {
-      "file": "backend/src/test/java/elm_bk/dto/BusinessOwnerDTOValidationTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\dto\\BusinessOwnerDTOValidationTest.java",
       "method": "testValidUsername"
     },
     {
-      "file": "backend/src/test/java/elm_bk/dto/BusinessOwnerDTOValidationTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\dto\\BusinessOwnerDTOValidationTest.java",
       "method": "testEmptyUsername"
     },
     {
-      "file": "backend/src/test/java/elm_bk/dto/BusinessOwnerDTOValidationTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\dto\\BusinessOwnerDTOValidationTest.java",
       "method": "testNullUsername"
     },
     {
-      "file": "backend/src/test/java/elm_bk/dto/BusinessOwnerDTOValidationTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\dto\\BusinessOwnerDTOValidationTest.java",
       "method": "testUsernameTooLong"
     },
     {
-      "file": "backend/src/test/java/elm_bk/dto/BusinessOwnerDTOValidationTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\dto\\BusinessOwnerDTOValidationTest.java",
       "method": "testUsernameMinLength"
     },
     {
-      "file": "backend/src/test/java/elm_bk/dto/BusinessOwnerDTOValidationTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\dto\\BusinessOwnerDTOValidationTest.java",
       "method": "testUsernameMaxLength"
     },
     {
-      "file": "backend/src/test/java/elm_bk/dto/BusinessOwnerDTOValidationTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\dto\\BusinessOwnerDTOValidationTest.java",
       "method": "testUsernameWithSpaces"
     },
     {
-      "file": "backend/src/test/java/elm_bk/evolution/EvolutionJourneyTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\ElmBkApplicationTests.java",
+      "method": "contextLoadsWithoutBackgroundSchedulersWhenDisabled"
+    },
+    {
+      "file": "backend\\src\\test\\java\\elm_bk\\evolution\\EvolutionJourneyTest.java",
       "method": "rechargeAndWithdrawalAreIdempotentAndDoNotPermitRewardArbitrage"
     },
     {
-      "file": "backend/src/test/java/elm_bk/evolution/EvolutionJourneyTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\evolution\\EvolutionJourneyTest.java",
       "method": "paymentTransfersToFrozenMerchantFundsAndConfirmationSettlesOnce"
     },
     {
-      "file": "backend/src/test/java/elm_bk/evolution/EvolutionJourneyTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\evolution\\EvolutionJourneyTest.java",
       "method": "refundReversesBothFrozenPaymentAndBorrowedPrincipalExactlyOnce"
     },
     {
-      "file": "backend/src/test/java/elm_bk/evolution/EvolutionJourneyTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\evolution\\EvolutionJourneyTest.java",
       "method": "expiredMemberCannotBorrowAndFailedTransferWritesNeitherSide"
     },
     {
-      "file": "backend/src/test/java/elm_bk/evolution/EvolutionJourneyTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\evolution\\EvolutionJourneyTest.java",
       "method": "pointsUseEarliestExpiryAndRefundPreservesOriginalExpiry"
     },
     {
-      "file": "backend/src/test/java/elm_bk/evolution/EvolutionJourneyTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\evolution\\EvolutionJourneyTest.java",
       "method": "expiredBatchesCannotBeSpentAndProduceOneExpiryLedger"
     },
     {
-      "file": "backend/src/test/java/elm_bk/evolution/EvolutionJourneyTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\evolution\\EvolutionJourneyTest.java",
       "method": "legacyBalanceAndPointsImportOnlyOnce"
     },
     {
-      "file": "backend/src/test/java/elm_bk/evolution/EvolutionJourneyTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\evolution\\EvolutionJourneyTest.java",
       "method": "highestPriorityTimedRuleWinsAndOutboxIsIdempotent"
     },
     {
-      "file": "backend/src/test/java/elm_bk/evolution/EvolutionJourneyTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\evolution\\EvolutionJourneyTest.java",
       "method": "failedCashPaymentRollsBackPreviouslyDeductedPoints"
     },
     {
-      "file": "backend/src/test/java/elm_bk/evolution/EvolutionJourneyTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\evolution\\EvolutionJourneyTest.java",
       "method": "mallRedemptionDeductsStockAndPointsOnceAndRejectsWrongOwnerAddress"
     },
     {
-      "file": "backend/src/test/java/elm_bk/evolution/EvolutionJourneyTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\evolution\\EvolutionJourneyTest.java",
       "method": "concurrentPurchasesCannotOverdrawTheSameWallet"
     },
     {
-      "file": "backend/src/test/java/elm_bk/evolution/EvolutionJourneyTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\evolution\\EvolutionJourneyTest.java",
       "method": "httpBoundaryRejectsAdminActionsAndInvalidAmounts"
     },
     {
-      "file": "backend/src/test/java/elm_bk/evolution/EvolutionJourneyTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\evolution\\EvolutionJourneyTest.java",
       "method": "guestsCannotAccessAssetsOrMonitoringAdministration"
     },
     {
-      "file": "backend/src/test/java/elm_bk/evolution/EvolutionJourneyTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\evolution\\EvolutionJourneyTest.java",
       "method": "dailyCheckInApiEnqueuesOneRewardEvent"
     },
     {
-      "file": "backend/src/test/java/elm_bk/evolution/EvolutionJourneyTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\evolution\\EvolutionJourneyTest.java",
       "method": "mallRedemptionIsAtomicIdempotentAndCannotOversell"
     },
     {
-      "file": "backend/src/test/java/elm_bk/evolution/EvolutionJourneyTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\evolution\\EvolutionJourneyTest.java",
       "method": "foreignAddressCannotConsumeStockOrPoints"
     },
     {
-      "file": "backend/src/test/java/elm_bk/evolution/EvolutionJourneyTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\evolution\\EvolutionJourneyTest.java",
       "method": "concurrentPaymentsNeverOverdrawOrInventMerchantCredit"
     },
     {
-      "file": "backend/src/test/java/elm_bk/evolution/EvolutionJourneyTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\evolution\\EvolutionJourneyTest.java",
       "method": "adminCanConfigureRulesAndValidationRejectsInvalidRates"
     },
     {
-      "file": "backend/src/test/java/elm_bk/evolution/EvolutionJourneyTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\evolution\\EvolutionJourneyTest.java",
       "method": "membershipPurchaseChargesOnceAndRenewalDoesNotRepeatSignupReward"
     },
     {
-      "file": "backend/src/test/java/elm_bk/evolution/EvolutionJourneyTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\evolution\\EvolutionJourneyTest.java",
       "method": "failedMembershipPaymentRollsBackAllRightsAndExpiredMembershipLosesCredit"
     },
     {
-      "file": "backend/src/test/java/elm_bk/evolution/EvolutionJourneyTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\evolution\\EvolutionJourneyTest.java",
       "method": "lotteryDoublesOnlyAvailablePointsAndRetryDoesNotSpendAnotherChance"
     },
     {
-      "file": "backend/src/test/java/elm_bk/evolution/EvolutionJourneyTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\evolution\\EvolutionJourneyTest.java",
       "method": "concurrentLotteryCannotExceedMonthlyQuota"
     },
     {
-      "file": "backend/src/test/java/elm_bk/evolution/EvolutionJourneyTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\evolution\\EvolutionJourneyTest.java",
       "method": "birthdayRewardIsAnnualAndBirthdayCannotBeChangedToFarmRewards"
     },
     {
-      "file": "backend/src/test/java/elm_bk/evolution/EvolutionJourneyTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\evolution\\EvolutionJourneyTest.java",
       "method": "behaviorEventsRewardEachShopOnceEvenAfterRepeatedToggleRequests"
     },
     {
-      "file": "backend/src/test/java/elm_bk/evolution/EvolutionJourneyTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\evolution\\EvolutionJourneyTest.java",
       "method": "paymentRewardIsFrozenThenReleasedExactlyOnceOnReceipt"
     },
     {
-      "file": "backend/src/test/java/elm_bk/evolution/EvolutionJourneyTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\evolution\\EvolutionJourneyTest.java",
       "method": "cancellationRevokesFrozenRewardAndLateEventCannotAwardRefundedOrder"
     },
     {
-      "file": "backend/src/test/java/elm_bk/evolution/EvolutionJourneyTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\evolution\\EvolutionJourneyTest.java",
       "method": "receiptBeforeWorkerProcessesEventAwardsAvailablePointsDirectly"
     },
     {
-      "file": "backend/src/test/java/elm_bk/evolution/EvolutionJourneyTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\evolution\\EvolutionJourneyTest.java",
       "method": "receiptAndAnotherPaymentCanShareTheSamePointsAccountAndMerchant"
     },
     {
-      "file": "backend/src/test/java/elm_bk/evolution/EvolutionJourneyTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\evolution\\EvolutionJourneyTest.java",
       "method": "frozenExpiryIsFoundByBackgroundScanAndCannotBeReleasedLater"
     },
     {
-      "file": "backend/src/test/java/elm_bk/evolution/EvolutionJourneyTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\evolution\\EvolutionJourneyTest.java",
       "method": "promotionRequiresAllConditionsAndOnlyHighestPriorityWins"
     },
     {
-      "file": "backend/src/test/java/elm_bk/evolution/EvolutionJourneyTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\evolution\\EvolutionJourneyTest.java",
       "method": "expiryWarningIsConfigurableAndDeduplicatesEachBatch"
     },
     {
-      "file": "backend/src/test/java/elm_bk/evolution/EvolutionJourneyTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\evolution\\EvolutionJourneyTest.java",
       "method": "loanHistoryTracksRefundOfSpecificOrderAndPrincipalRepayment"
     },
     {
-      "file": "backend/src/test/java/elm_bk/evolution/EvolutionJourneyTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\evolution\\EvolutionJourneyTest.java",
       "method": "optionalEndpointsEnforceRoleAndBirthdayValidation"
     },
     {
-      "file": "backend/src/test/java/elm_bk/evolution/EvolutionJourneyTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\evolution\\EvolutionJourneyTest.java",
       "method": "promotionCatalogHasStableFieldsAndHidesUnsellableFoods"
     },
     {
-      "file": "backend/src/test/java/elm_bk/evolution/EvolutionJourneyTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\evolution\\EvolutionJourneyTest.java",
       "method": "optionalMigrationCanBeRepeatedWithoutDuplicatingDefaultPromotion"
     },
     {
-      "file": "backend/src/test/java/elm_bk/evolution/EvolutionJourneyTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\evolution\\EvolutionJourneyTest.java",
       "method": "concurrentFirstPointAwardsImportLegacyBalanceOnlyOnce"
     },
     {
-      "file": "backend/src/test/java/elm_bk/evolution/MonitoringTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\evolution\\MonitoringTest.java",
       "method": "filterGroupsResourceIdsAndBoundsUnknownRoutesAndMethods"
     },
     {
-      "file": "backend/src/test/java/elm_bk/evolution/MonitoringTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\evolution\\MonitoringTest.java",
       "method": "completedSecondTpsAndWindowExpireWithoutLosingCumulativeTotals"
     },
     {
-      "file": "backend/src/test/java/elm_bk/evolution/MonitoringTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\evolution\\MonitoringTest.java",
       "method": "currentTrafficDoesNotRemoveTheOldestOfSixtyCompletedSeconds"
     },
     {
-      "file": "backend/src/test/java/elm_bk/evolution/MonitoringTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\evolution\\MonitoringTest.java",
       "method": "alertUsesStrictThresholdAndCooldownAndAllowsAdditionalChannels"
     },
     {
-      "file": "backend/src/test/java/elm_bk/evolution/MonitoringTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\evolution\\MonitoringTest.java",
       "method": "standaloneServerServesHtmlAndJsonOnItsOwnPort"
     },
     {
-      "file": "backend/src/test/java/elm_bk/evolution/NativeInfrastructureJourneyTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\evolution\\NativeInfrastructureJourneyTest.java",
       "method": "confirmedRabbitPublicationIsConsumedAndDuplicateDeliveryCannotAwardTwice"
     },
     {
-      "file": "backend/src/test/java/elm_bk/evolution/NativeInfrastructureJourneyTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\evolution\\NativeInfrastructureJourneyTest.java",
       "method": "malformedMessageIsRoutedToRealDeadLetterQueue"
     },
     {
-      "file": "backend/src/test/java/elm_bk/evolution/NativeInfrastructureJourneyTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\evolution\\NativeInfrastructureJourneyTest.java",
       "method": "failedConsumerTransactionRollsBackAndCanBeRetriedAfterRepair"
     },
     {
-      "file": "backend/src/test/java/elm_bk/evolution/NativeInfrastructureJourneyTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\evolution\\NativeInfrastructureJourneyTest.java",
       "method": "realRedisCacheInvalidatesAfterPointWritesAndPolicyChanges"
     },
     {
-      "file": "backend/src/test/java/elm_bk/evolution/OptionalInfrastructureTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\evolution\\OptionalInfrastructureTest.java",
       "method": "redisOutageFallsBackToAuthoritativeDatabase"
     },
     {
-      "file": "backend/src/test/java/elm_bk/evolution/OptionalInfrastructureTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\evolution\\OptionalInfrastructureTest.java",
       "method": "cacheHitAvoidsDatabaseAndWritesInvalidateOnlyAfterCommit"
     },
     {
-      "file": "backend/src/test/java/elm_bk/evolution/OptionalInfrastructureTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\evolution\\OptionalInfrastructureTest.java",
       "method": "staleReadCannotRefillCacheAfterAnotherWriteChangesGeneration"
     },
     {
-      "file": "backend/src/test/java/elm_bk/evolution/OptionalInfrastructureTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\evolution\\OptionalInfrastructureTest.java",
       "method": "cachedAccountNeverOutlivesItsNearestExpiry"
     },
     {
-      "file": "backend/src/test/java/elm_bk/evolution/OptionalInfrastructureTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\evolution\\OptionalInfrastructureTest.java",
       "method": "rabbitPublisherWaitsForConfirmationBeforeDeferringOutbox"
     },
     {
-      "file": "backend/src/test/java/elm_bk/evolution/OptionalInfrastructureTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\evolution\\OptionalInfrastructureTest.java",
       "method": "brokerFailureOpensCircuitAndSchedulerProcessesDatabaseEvent"
     },
     {
-      "file": "backend/src/test/java/elm_bk/evolution/OptionalInfrastructureTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\evolution\\OptionalInfrastructureTest.java",
       "method": "consumerRejectsMalformedMessageAndRecordsBusinessFailureForOutboxRetry"
     },
     {
-      "file": "backend/src/test/java/elm_bk/evolution/OptionalInfrastructureTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\evolution\\OptionalInfrastructureTest.java",
       "method": "emailChannelUsesConfiguredRecipientsAndCanBeDisabled"
     },
     {
-      "file": "backend/src/test/java/elm_bk/evolution/VirtualWalletTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\evolution\\VirtualWalletTest.java",
       "method": "withdrawingRechargePrincipalRecoversAllAssociatedRewards"
     },
     {
-      "file": "backend/src/test/java/elm_bk/evolution/VirtualWalletTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\evolution\\VirtualWalletTest.java",
       "method": "frozenFundsCannotBeSpentOrWithdrawn"
     },
     {
-      "file": "backend/src/test/java/elm_bk/evolution/VirtualWalletTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\evolution\\VirtualWalletTest.java",
       "method": "revolvingDebtAccruesOnceAfterGracePeriodAndRepaysInterestFirst"
     },
     {
-      "file": "backend/src/test/java/elm_bk/evolution/VirtualWalletTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\evolution\\VirtualWalletTest.java",
       "method": "rejectsFractionalCentsAndOverLimitDebtBeforeMutation"
     },
     {
-      "file": "backend/src/test/java/elm_bk/evolution/VirtualWalletTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\evolution\\VirtualWalletTest.java",
       "method": "frequentQueriesDoNotEraseFractionalAccruedInterest"
     },
     {
-      "file": "backend/src/test/java/elm_bk/mapper/AiChatHistoryMapperAuthorizationTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\mapper\\AiChatHistoryMapperAuthorizationTest.java",
       "method": "deleteMustIncludeOwnerAndSoftDeletePredicates"
     },
     {
-      "file": "backend/src/test/java/elm_bk/order/OrderNameSnapshotJourneyTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\order\\OrderNameSnapshotJourneyTest.java",
       "method": "takeawayOnlyShopSupportsPickupWithoutAddressOrDeliveryFee"
     },
     {
-      "file": "backend/src/test/java/elm_bk/order/OrderNameSnapshotJourneyTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\order\\OrderNameSnapshotJourneyTest.java",
       "method": "completedOrderKeepsItsOriginalName"
     },
     {
-      "file": "backend/src/test/java/elm_bk/order/OrderNameSnapshotJourneyTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\order\\OrderNameSnapshotJourneyTest.java",
       "method": "oldAndNewOrdersKeepTheirOwnNamesAndPrices"
     },
     {
-      "file": "backend/src/test/java/elm_bk/order/OrderNameSnapshotJourneyTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\order\\OrderNameSnapshotJourneyTest.java",
       "method": "multipleItemsAndRepeatedRenamesKeepEachSnapshot"
     },
     {
-      "file": "backend/src/test/java/elm_bk/order/OrderNameSnapshotJourneyTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\order\\OrderNameSnapshotJourneyTest.java",
       "method": "clientCannotSupplyTheSnapshotNameOrPrice"
     },
     {
-      "file": "backend/src/test/java/elm_bk/order/OrderNameSnapshotJourneyTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\order\\OrderNameSnapshotJourneyTest.java",
       "method": "failedSubmissionLeavesNoOrderOrSnapshot"
     },
     {
-      "file": "backend/src/test/java/elm_bk/order/OrderNameSnapshotJourneyTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\order\\OrderNameSnapshotJourneyTest.java",
       "method": "repeatedSubmissionKeepsTheOriginalSnapshot"
     },
     {
-      "file": "backend/src/test/java/elm_bk/order/OrderNameSnapshotJourneyTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\order\\OrderNameSnapshotJourneyTest.java",
       "method": "snapshotNameIsPersistedOnTheOrderLine"
     },
     {
-      "file": "backend/src/test/java/elm_bk/profile/ProfileAddressJourneyTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\profile\\ProfileAddressJourneyTest.java",
       "method": "mapCoordinatesRoundTripAndPartialCoordinatesCannotBeSaved"
     },
     {
-      "file": "backend/src/test/java/elm_bk/profile/ProfileAddressJourneyTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\profile\\ProfileAddressJourneyTest.java",
       "method": "avatarUploadOnlyChangesTheAuthenticatedAccountAndPreservesProfile"
     },
     {
-      "file": "backend/src/test/java/elm_bk/profile/ProfileAddressJourneyTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\profile\\ProfileAddressJourneyTest.java",
       "method": "avatarRejectsExecutableContentDisguisedAsAnImage"
     },
     {
-      "file": "backend/src/test/java/elm_bk/profile/ProfileAddressJourneyTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\profile\\ProfileAddressJourneyTest.java",
       "method": "avatarUploadRequiresLogin"
     },
     {
-      "file": "backend/src/test/java/elm_bk/profile/ProfileAddressJourneyTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\profile\\ProfileAddressJourneyTest.java",
       "method": "parallelFirstAddressesHaveExactlyOneDefault"
     },
     {
-      "file": "backend/src/test/java/elm_bk/profile/ProfileAddressJourneyTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\profile\\ProfileAddressJourneyTest.java",
       "method": "parallelFavoritesKeepOneRelationship"
     },
     {
-      "file": "backend/src/test/java/elm_bk/profile/ProfileAddressJourneyTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\profile\\ProfileAddressJourneyTest.java",
       "method": "anonymousCannotReadPersonalData"
     },
     {
-      "file": "backend/src/test/java/elm_bk/profile/ProfileAddressJourneyTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\profile\\ProfileAddressJourneyTest.java",
       "method": "favoritesReflectNewReviewsWithoutResavingFavorite"
     },
     {
-      "file": "backend/src/test/java/elm_bk/profile/ProfileAddressJourneyTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\profile\\ProfileAddressJourneyTest.java",
       "method": "addressCrudAndFirstDefaultUseServerIdentity"
     },
     {
-      "file": "backend/src/test/java/elm_bk/profile/ProfileAddressJourneyTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\profile\\ProfileAddressJourneyTest.java",
       "method": "switchingAndDeletingDefaultLeavesExactlyOneDefault"
     },
     {
-      "file": "backend/src/test/java/elm_bk/profile/ProfileAddressJourneyTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\profile\\ProfileAddressJourneyTest.java",
       "method": "invalidPhoneSexAndOversizedAddressAreRejected"
     },
     {
-      "file": "backend/src/test/java/elm_bk/profile/ProfileAddressJourneyTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\profile\\ProfileAddressJourneyTest.java",
       "method": "profileUpdateCannotChangeIdentityRolePasswordOrAvatarUrl"
     },
     {
-      "file": "backend/src/test/java/elm_bk/profile/ProfileAddressJourneyTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\profile\\ProfileAddressJourneyTest.java",
       "method": "duplicatePhoneCannotPartiallyUpdateProfile"
     },
     {
-      "file": "backend/src/test/java/elm_bk/profile/ProfileAddressJourneyTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\profile\\ProfileAddressJourneyTest.java",
       "method": "optionalProfileFieldsCanBeCleared"
     },
     {
-      "file": "backend/src/test/java/elm_bk/profile/ProfileAddressJourneyTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\profile\\ProfileAddressJourneyTest.java",
       "method": "profileRejectsInvalidEmailAndPhone"
     },
     {
-      "file": "backend/src/test/java/elm_bk/profile/ProfileAddressJourneyTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\profile\\ProfileAddressJourneyTest.java",
       "method": "favoriteIsIdempotentAndSharesLiveRatingWithSearch"
     },
     {
-      "file": "backend/src/test/java/elm_bk/profile/ProfileAddressJourneyTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\profile\\ProfileAddressJourneyTest.java",
       "method": "cannotFavoriteUnapprovedStore"
     },
     {
-      "file": "backend/src/test/java/elm_bk/profile/ProfileAddressJourneyTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\profile\\ProfileAddressJourneyTest.java",
       "method": "hiddenStoreDisappearsButCanStillBeUnfavorited"
     },
     {
-      "file": "backend/src/test/java/elm_bk/profile/ProfileAddressJourneyTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\profile\\ProfileAddressJourneyTest.java",
       "method": "riderSessionCannotUseCustomerAddressOrFavoriteEndpoints"
     },
     {
-      "file": "backend/src/test/java/elm_bk/profile/ProfileAddressJourneyTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\profile\\ProfileAddressJourneyTest.java",
       "method": "partialInteractionUpdatePreservesTheOtherFlag"
     },
     {
-      "file": "backend/src/test/java/elm_bk/profile/ProfileAddressJourneyTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\profile\\ProfileAddressJourneyTest.java",
       "method": "emptyInteractionUpdateCannotCreateARow"
     },
     {
-      "file": "backend/src/test/java/elm_bk/profile/ProfileAddressJourneyTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\profile\\ProfileAddressJourneyTest.java",
       "method": "cannotLikeUnapprovedStore"
     },
     {
-      "file": "backend/src/test/java/elm_bk/security/LoginRolePolicyTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\security\\LoginRolePolicyTest.java",
       "method": "approvedRiderCannotLoginThroughCustomerPortal"
     },
     {
-      "file": "backend/src/test/java/elm_bk/security/LoginRolePolicyTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\security\\LoginRolePolicyTest.java",
       "method": "approvedMerchantCannotLoginThroughCustomerPortal"
     },
     {
-      "file": "backend/src/test/java/elm_bk/security/LoginRolePolicyTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\security\\LoginRolePolicyTest.java",
       "method": "approvedRiderReceivesOnlyRiderSessionAuthority"
     },
     {
-      "file": "backend/src/test/java/elm_bk/security/LoginRolePolicyTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\security\\LoginRolePolicyTest.java",
       "method": "pureCustomerMayEnterRiderPortalOnlyToApply"
     },
     {
-      "file": "backend/src/test/java/elm_bk/security/LoginRolePolicyTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\security\\LoginRolePolicyTest.java",
       "method": "adminPortalHasHighestPriority"
     },
     {
-      "file": "backend/src/test/java/elm_bk/security/LoginRolePolicyTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\security\\LoginRolePolicyTest.java",
       "method": "sessionBecomesInvalidWhenCandidateIsApproved"
     },
     {
-      "file": "backend/src/test/java/elm_bk/security/OrderPricingTrustBoundaryTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\security\\OrderPricingTrustBoundaryTest.java",
       "method": "legacyOrderRequestCannotOverrideDatabasePriceOrDeliveryFee"
     },
     {
-      "file": "backend/src/test/java/elm_bk/security/RequestIdentityBoundaryTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\security\\RequestIdentityBoundaryTest.java",
       "method": "aiRequestCannotInjectAUserIdThroughJson"
     },
     {
-      "file": "backend/src/test/java/elm_bk/security/RequestIdentityBoundaryTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\security\\RequestIdentityBoundaryTest.java",
       "method": "interactionRequestCannotInjectAUserIdThroughJson"
     },
     {
-      "file": "backend/src/test/java/elm_bk/security/RequestIdentityBoundaryTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\security\\RequestIdentityBoundaryTest.java",
       "method": "shopApplicationCannotInjectAUserIdThroughJson"
     },
     {
-      "file": "backend/src/test/java/elm_bk/security/RequestIdentityBoundaryTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\security\\RequestIdentityBoundaryTest.java",
       "method": "addressWithoutClientIdentityBelongsToAuthenticatedUser"
     },
     {
-      "file": "backend/src/test/java/elm_bk/security/RequestIdentityBoundaryTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\security\\RequestIdentityBoundaryTest.java",
       "method": "addressRequestCannotInjectOwnershipThroughJson"
     },
     {
-      "file": "backend/src/test/java/elm_bk/security/SecurityHardeningTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\security\\SecurityHardeningTest.java",
       "method": "adminAndAccountStatusEndpointsRequireAdminAuthority"
     },
     {
-      "file": "backend/src/test/java/elm_bk/security/SecurityHardeningTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\security\\SecurityHardeningTest.java",
       "method": "portalSpecificEndpointsRequireTheirSessionAuthority"
     },
     {
-      "file": "backend/src/test/java/elm_bk/security/SecurityHardeningTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\security\\SecurityHardeningTest.java",
       "method": "uploadRejectsSpoofedMimeTypeUsingActualFileSignature"
     },
     {
-      "file": "backend/src/test/java/elm_bk/security/SecurityHardeningTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\security\\SecurityHardeningTest.java",
       "method": "websocketRejectsConnectionWithoutAuthenticationToken"
     },
     {
-      "file": "backend/src/test/java/elm_bk/security/SecurityHardeningTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\security\\SecurityHardeningTest.java",
       "method": "demoMoneyCreationIsDisabledByDefault"
     },
     {
-      "file": "backend/src/test/java/elm_bk/security/SecurityHardeningTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\security\\SecurityHardeningTest.java",
       "method": "unreasonableFoodValuesAreRejected"
     },
     {
-      "file": "backend/src/test/java/elm_bk/security/SecurityHardeningTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\security\\SecurityHardeningTest.java",
       "method": "accountChangeInvalidatesPreviouslyIssuedToken"
     },
     {
-      "file": "backend/src/test/java/elm_bk/security/SecurityHardeningTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\security\\SecurityHardeningTest.java",
       "method": "roleBoundTokenCarriesOnlyTheSelectedPortalAuthority"
     },
     {
-      "file": "backend/src/test/java/elm_bk/security/SecurityHardeningTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\security\\SecurityHardeningTest.java",
       "method": "securityHandlersKeepUnauthorizedAndForbiddenDistinct"
     },
     {
-      "file": "backend/src/test/java/elm_bk/security/TokenSessionTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\security\\TokenSessionTest.java",
       "method": "signedSessionCanBeCheckedWithoutRetainingCredentials"
     },
     {
-      "file": "backend/src/test/java/elm_bk/security/TokenSessionTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\security\\TokenSessionTest.java",
       "method": "signedSessionCannotBeAppliedToAnotherAccount"
     },
     {
-      "file": "backend/src/test/java/elm_bk/security/TokenSessionTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\security\\TokenSessionTest.java",
       "method": "signedButNonExpiringTokenIsRejected"
     },
     {
-      "file": "backend/src/test/java/elm_bk/security/TokenSessionTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\security\\TokenSessionTest.java",
       "method": "signedMultiAuthorityTokenIsRejected"
     },
     {
-      "file": "backend/src/test/java/elm_bk/security/TokenSessionTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\security\\TokenSessionTest.java",
       "method": "malformedTokenNeverPassesLegacyCompatibilityMethods"
     },
     {
-      "file": "backend/src/test/java/elm_bk/security/TokenSessionTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\security\\TokenSessionTest.java",
       "method": "revokedRoleInvalidatesBothSessionAndCompatibilityMethod"
     },
     {
-      "file": "backend/src/test/java/elm_bk/security/TokenSessionTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\security\\TokenSessionTest.java",
       "method": "browserWebSocketHandshakeUsesTheSameSignedSessionValidation"
     },
     {
-      "file": "backend/src/test/java/elm_bk/security/TokenSessionTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\security\\TokenSessionTest.java",
       "method": "queryTokenDoesNotAuthenticateOrdinaryHttpRequests"
     },
     {
-      "file": "backend/src/test/java/elm_bk/security/TokenSessionTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\security\\TokenSessionTest.java",
       "method": "invalidOrRevokedQueryTokenCannotAuthenticateWebSocket"
     },
     {
-      "file": "backend/src/test/java/elm_bk/service/AdminDeliveryAvailabilityTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\service\\AdminDeliveryAvailabilityTest.java",
       "method": "absentDeliveryModuleReturnsExplicit503NotEmptySuccess"
     },
     {
-      "file": "backend/src/test/java/elm_bk/service/AdminDeliveryAvailabilityTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\service\\AdminDeliveryAvailabilityTest.java",
       "method": "installedDeliveryModuleIsCalledWithoutChangingController"
     },
     {
-      "file": "backend/src/test/java/elm_bk/service/AdminRefinementTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\service\\AdminRefinementTest.java",
       "method": "trendGroupingUsesTheSelectedDayExpressionForStrictMysql"
     },
     {
-      "file": "backend/src/test/java/elm_bk/service/AdminRefinementTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\service\\AdminRefinementTest.java",
       "method": "dashboardEnrichesExistingTotalsWithoutChangingTheirContract"
     },
     {
-      "file": "backend/src/test/java/elm_bk/service/AdminRefinementTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\service\\AdminRefinementTest.java",
       "method": "newDispatchSummaryRemainsAdminOnly"
     },
     {
-      "file": "backend/src/test/java/elm_bk/service/AssetServiceTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\service\\AssetServiceTest.java",
       "method": "couponGrantLocksAccountBeforeCheckingAndWritesLedger"
     },
     {
-      "file": "backend/src/test/java/elm_bk/service/AssetServiceTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\service\\AssetServiceTest.java",
       "method": "previouslyClaimedCouponCannotBeGrantedAgain"
     },
     {
-      "file": "backend/src/test/java/elm_bk/service/AssetServiceTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\service\\AssetServiceTest.java",
       "method": "failedCouponWriteCannotProduceSuccessfulLedger"
     },
     {
-      "file": "backend/src/test/java/elm_bk/service/AssetServiceTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\service\\AssetServiceTest.java",
       "method": "ledgerAndCouponsUseCurrentAccountAndBoundedLimit"
     },
     {
-      "file": "backend/src/test/java/elm_bk/service/AssetServiceTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\service\\AssetServiceTest.java",
       "method": "simulatedBenefitsAreDisabledByDefault"
     },
     {
-      "file": "backend/src/test/java/elm_bk/service/AssetServiceTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\service\\AssetServiceTest.java",
       "method": "rechargePropagatesDomainValidationFailure"
     },
     {
-      "file": "backend/src/test/java/elm_bk/service/AssetServiceTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\service\\AssetServiceTest.java",
       "method": "rechargeDelegatesToWalletWithoutChangingLegacyBalance"
     },
     {
-      "file": "backend/src/test/java/elm_bk/service/AssetServiceTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\service\\AssetServiceTest.java",
       "method": "activeMembershipIsNotExtendedByRepeatedRequests"
     },
     {
-      "file": "backend/src/test/java/elm_bk/service/AssetServiceTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\service\\AssetServiceTest.java",
       "method": "refundPreservesOrderReferenceForBothWalletAndPoints"
     },
     {
-      "file": "backend/src/test/java/elm_bk/service/AuditRegressionTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\service\\AuditRegressionTest.java",
       "method": "productEditsLockBeforeReadingStock"
     },
     {
-      "file": "backend/src/test/java/elm_bk/service/AuditRegressionTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\service\\AuditRegressionTest.java",
       "method": "deletionMustGuardActiveOrdersAndSerializeWithSubmission"
     },
     {
-      "file": "backend/src/test/java/elm_bk/service/AuditRegressionTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\service\\AuditRegressionTest.java",
       "method": "clearingPromotionExplicitlyWritesBothColumnsToNull"
     },
     {
-      "file": "backend/src/test/java/elm_bk/service/AuditRegressionTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\service\\AuditRegressionTest.java",
       "method": "hiddenReviewRemainsVisibleToOwnerButNotPublic"
     },
     {
-      "file": "backend/src/test/java/elm_bk/service/AuditRegressionTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\service\\AuditRegressionTest.java",
       "method": "monthlySalesExcludeDemoBaselineAndOldOrders"
     },
     {
-      "file": "backend/src/test/java/elm_bk/service/AuditRegressionTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\service\\AuditRegressionTest.java",
       "method": "databaseRefusesDeletionForEveryUnfinishedOrderState"
     },
     {
-      "file": "backend/src/test/java/elm_bk/service/AuditRegressionTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\service\\AuditRegressionTest.java",
       "method": "actualSalesQueryCountsOnlyRecentCompletedOrders"
     },
     {
-      "file": "backend/src/test/java/elm_bk/service/BusinessPricingPolicyTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\service\\BusinessPricingPolicyTest.java",
       "method": "acceptsNoPromotionOrOneCompleteValidPromotion"
     },
     {
-      "file": "backend/src/test/java/elm_bk/service/BusinessPricingPolicyTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\service\\BusinessPricingPolicyTest.java",
       "method": "rejectsPartialOrSelfConsumingPromotionConfiguration"
     },
     {
-      "file": "backend/src/test/java/elm_bk/service/BusinessRecommendationPolicyTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\service\\BusinessRecommendationPolicyTest.java",
       "method": "buildsAtMostThreeTagsWithStablePriority"
     },
     {
-      "file": "backend/src/test/java/elm_bk/service/BusinessRecommendationPolicyTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\service\\BusinessRecommendationPolicyTest.java",
       "method": "reputationLabelsRequireEnoughCompletedSales"
     },
     {
-      "file": "backend/src/test/java/elm_bk/service/BusinessRecommendationPolicyTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\service\\BusinessRecommendationPolicyTest.java",
       "method": "recommendationReasonComesFromRealFields"
     },
     {
-      "file": "backend/src/test/java/elm_bk/service/CartRemarksTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\service\\CartRemarksTest.java",
       "method": "trimsRemarksAndAlwaysScopesUpdatesToAuthenticatedOwner"
     },
     {
-      "file": "backend/src/test/java/elm_bk/service/CartRemarksTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\service\\CartRemarksTest.java",
       "method": "validatesMerchantAndRemarkLengthBeforeWriting"
     },
     {
-      "file": "backend/src/test/java/elm_bk/service/CartRemarksTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\service\\CartRemarksTest.java",
       "method": "newFoodInSameMerchantCartInheritsSavedRemark"
     },
     {
-      "file": "backend/src/test/java/elm_bk/service/CheckoutSelectionTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\service\\CheckoutSelectionTest.java",
       "method": "selectedItemsCannotSilentlyDisappearDuringCheckout"
     },
     {
-      "file": "backend/src/test/java/elm_bk/service/GeoPointTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\service\\GeoPointTest.java",
       "method": "openingAShopRequiresMapCoordinatesAndAddress"
     },
     {
-      "file": "backend/src/test/java/elm_bk/service/GeoPointTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\service\\GeoPointTest.java",
       "method": "validatesPairsAndBounds"
     },
     {
-      "file": "backend/src/test/java/elm_bk/service/GeoPointTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\service\\GeoPointTest.java",
       "method": "unknownNeverBecomesInventedDistance"
     },
     {
-      "file": "backend/src/test/java/elm_bk/service/GeoPointTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\service\\GeoPointTest.java",
       "method": "navigationUsesGcjCoordinatesAndEncodesAddress"
     },
     {
-      "file": "backend/src/test/java/elm_bk/service/GuestMenuTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\service\\GuestMenuTest.java",
       "method": "guestCannotRequestUnpublishedFoodEvenByPassingStatus"
     },
     {
-      "file": "backend/src/test/java/elm_bk/service/GuestMenuTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\service\\GuestMenuTest.java",
       "method": "guestCannotReadMenuOfUnapprovedBusiness"
     },
     {
-      "file": "backend/src/test/java/elm_bk/service/ImageStorageServiceTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\service\\ImageStorageServiceTest.java",
       "method": "storesPngUsingServerGeneratedFilename"
     },
     {
-      "file": "backend/src/test/java/elm_bk/service/ImageStorageServiceTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\service\\ImageStorageServiceTest.java",
       "method": "rejectsContentWhoseDeclaredMimeTypeIsSpoofed"
     },
     {
-      "file": "backend/src/test/java/elm_bk/service/MainlinePolicyCompatibilityTest.java",
-      "method": "adminCheckDoesNotGrantPermissionToMissingOrOrdinaryAccount"
-    },
-    {
-      "file": "backend/src/test/java/elm_bk/service/MainlinePolicyCompatibilityTest.java",
-      "method": "invalidOrderStateProducesBusinessErrorInsteadOfNullPointer"
-    },
-    {
-      "file": "backend/src/test/java/elm_bk/service/MainlinePolicyCompatibilityTest.java",
-      "method": "recommendationPolicyHonorsQualificationAndVisibleTagLimit"
-    },
-    {
-      "file": "backend/src/test/java/elm_bk/service/NotificationDispatcherTest.java",
-      "method": "missingTransportDoesNotBreakBusinessOperation"
-    },
-    {
-      "file": "backend/src/test/java/elm_bk/service/NotificationDispatcherTest.java",
-      "method": "sendsOutsideTransaction"
-    },
-    {
-      "file": "backend/src/test/java/elm_bk/service/NotificationDispatcherTest.java",
-      "method": "sendsOnlyAfterTransactionCommits"
-    },
-    {
-      "file": "backend/src/test/java/elm_bk/service/NotificationDispatcherTest.java",
-      "method": "rollbackDoesNotPushUncommittedResult"
-    },
-    {
-      "file": "backend/src/test/java/elm_bk/service/NotificationDispatcherTest.java",
-      "method": "transportFailureDoesNotTurnCommittedApprovalIntoHttpFailure"
-    },
-    {
-      "file": "backend/src/test/java/elm_bk/service/OrderPricingServiceTest.java",
-      "method": "serverQuoteCombinesMerchantPromotionMembershipAndDelivery"
-    },
-    {
-      "file": "backend/src/test/java/elm_bk/service/OrderPricingServiceTest.java",
-      "method": "pickupNeverChargesDeliveryOrAppliesDeliveryStartPrice"
-    },
-    {
-      "file": "backend/src/test/java/elm_bk/service/OrderPricingServiceTest.java",
-      "method": "deliveryStillEnforcesStartPriceOnServer"
-    },
-    {
-      "file": "backend/src/test/java/elm_bk/service/OrderSettlementServiceTest.java",
-      "method": "paidCancellationRestoresEveryReservedResource"
-    },
-    {
-      "file": "backend/src/test/java/elm_bk/service/OrderSettlementServiceTest.java",
-      "method": "unpaidCancellationDoesNotInventARefund"
-    },
-    {
-      "file": "backend/src/test/java/elm_bk/service/OrderSettlementServiceTest.java",
-      "method": "completionPointsUseTheActuallyPaidAmount"
-    },
-    {
-      "file": "backend/src/test/java/elm_bk/service/ProductPurchasePolicyTest.java",
-      "method": "allowsNormalQuantityWhenNoPurchaseLimitIsConfigured"
-    },
-    {
-      "file": "backend/src/test/java/elm_bk/service/ProductPurchasePolicyTest.java",
-      "method": "explainsPurchaseLimitInsteadOfReturningGenericFailure"
-    },
-    {
-      "file": "backend/src/test/java/elm_bk/service/ProductPurchasePolicyTest.java",
-      "method": "explainsAvailableStockAndRejectsUnshelvedProducts"
-    },
-    {
-      "file": "backend/src/test/java/elm_bk/service/ProductPurchasePolicyTest.java",
-      "method": "reportsTheSmallestEffectiveLimitWhenStockAndPurchaseLimitBothApply"
-    },
-    {
-      "file": "backend/src/test/java/elm_bk/service/RiderAuditCompatibilityTest.java",
-      "method": "approvalGrantsRiderAndPersistsNotification"
-    },
-    {
-      "file": "backend/src/test/java/elm_bk/service/RiderAuditCompatibilityTest.java",
-      "method": "alreadyReviewedApplicationCannotGrantAgain"
-    },
-    {
-      "file": "backend/src/test/java/elm_bk/service/RiderAuditCompatibilityTest.java",
-      "method": "concurrentAuditLoserCannotGrantOrNotify"
-    },
-    {
-      "file": "backend/src/test/java/elm_bk/service/RiderAuditCompatibilityTest.java",
-      "method": "rejectionNeedsReasonAndDoesNotGrantRole"
-    },
-    {
-      "file": "backend/src/test/java/elm_bk/service/RiderAuditCompatibilityTest.java",
-      "method": "missingConfigurationDoesNotSendSuccessNotification"
-    },
-    {
-      "file": "backend/src/test/java/elm_bk/service/RiderAuditCompatibilityTest.java",
-      "method": "invalidInputFailsBeforeDatabaseAccess"
-    },
-    {
-      "file": "backend/src/test/java/elm_bk/service/impl/AiRecommendationServiceImplTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\service\\impl\\AiRecommendationServiceImplTest.java",
       "method": "shouldExtractBudgetFromNaturalLanguage"
     },
     {
-      "file": "backend/src/test/java/elm_bk/service/impl/DeliveryServiceNavigationTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\service\\impl\\DeliveryServiceNavigationTest.java",
       "method": "shouldNavigateOwnedAcceptedTaskToMerchant"
     },
     {
-      "file": "backend/src/test/java/elm_bk/service/impl/DeliveryServiceNavigationTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\service\\impl\\DeliveryServiceNavigationTest.java",
       "method": "shouldRejectTerminalTaskNavigation"
     },
     {
-      "file": "backend/src/test/java/elm_bk/service/impl/MultimodalAssistantServiceImplTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\service\\impl\\MultimodalAssistantServiceImplTest.java",
       "method": "shouldDeduplicateImageCandidates"
     },
     {
-      "file": "backend/src/test/java/elm_bk/service/impl/MultimodalAssistantServiceImplTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\service\\impl\\MultimodalAssistantServiceImplTest.java",
       "method": "shouldCreateEditableVoiceDraft"
     },
     {
-      "file": "backend/src/test/java/elm_bk/service/impl/StructuredAssistantServiceImplTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\service\\impl\\StructuredAssistantServiceImplTest.java",
       "method": "shouldReturnRealCandidatesForRecommendationIntent"
     },
     {
-      "file": "backend/src/test/java/elm_bk/service/impl/StructuredAssistantServiceImplTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\service\\impl\\StructuredAssistantServiceImplTest.java",
       "method": "shouldRejectAnotherUsersSession"
     },
     {
-      "file": "backend/src/test/java/elm_bk/utils/AiCircuitBreakerTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\service\\MainlinePolicyCompatibilityTest.java",
+      "method": "adminCheckDoesNotGrantPermissionToMissingOrOrdinaryAccount"
+    },
+    {
+      "file": "backend\\src\\test\\java\\elm_bk\\service\\MainlinePolicyCompatibilityTest.java",
+      "method": "invalidOrderStateProducesBusinessErrorInsteadOfNullPointer"
+    },
+    {
+      "file": "backend\\src\\test\\java\\elm_bk\\service\\MainlinePolicyCompatibilityTest.java",
+      "method": "recommendationPolicyHonorsQualificationAndVisibleTagLimit"
+    },
+    {
+      "file": "backend\\src\\test\\java\\elm_bk\\service\\NotificationDispatcherTest.java",
+      "method": "missingTransportDoesNotBreakBusinessOperation"
+    },
+    {
+      "file": "backend\\src\\test\\java\\elm_bk\\service\\NotificationDispatcherTest.java",
+      "method": "sendsOutsideTransaction"
+    },
+    {
+      "file": "backend\\src\\test\\java\\elm_bk\\service\\NotificationDispatcherTest.java",
+      "method": "sendsOnlyAfterTransactionCommits"
+    },
+    {
+      "file": "backend\\src\\test\\java\\elm_bk\\service\\NotificationDispatcherTest.java",
+      "method": "rollbackDoesNotPushUncommittedResult"
+    },
+    {
+      "file": "backend\\src\\test\\java\\elm_bk\\service\\NotificationDispatcherTest.java",
+      "method": "transportFailureDoesNotTurnCommittedApprovalIntoHttpFailure"
+    },
+    {
+      "file": "backend\\src\\test\\java\\elm_bk\\service\\OrderPricingServiceTest.java",
+      "method": "serverQuoteCombinesMerchantPromotionMembershipAndDelivery"
+    },
+    {
+      "file": "backend\\src\\test\\java\\elm_bk\\service\\OrderPricingServiceTest.java",
+      "method": "pickupNeverChargesDeliveryOrAppliesDeliveryStartPrice"
+    },
+    {
+      "file": "backend\\src\\test\\java\\elm_bk\\service\\OrderPricingServiceTest.java",
+      "method": "deliveryStillEnforcesStartPriceOnServer"
+    },
+    {
+      "file": "backend\\src\\test\\java\\elm_bk\\service\\OrderSettlementServiceTest.java",
+      "method": "paidCancellationRestoresEveryReservedResource"
+    },
+    {
+      "file": "backend\\src\\test\\java\\elm_bk\\service\\OrderSettlementServiceTest.java",
+      "method": "unpaidCancellationDoesNotInventARefund"
+    },
+    {
+      "file": "backend\\src\\test\\java\\elm_bk\\service\\OrderSettlementServiceTest.java",
+      "method": "completionPointsUseTheActuallyPaidAmount"
+    },
+    {
+      "file": "backend\\src\\test\\java\\elm_bk\\service\\ProductPurchasePolicyTest.java",
+      "method": "allowsNormalQuantityWhenNoPurchaseLimitIsConfigured"
+    },
+    {
+      "file": "backend\\src\\test\\java\\elm_bk\\service\\ProductPurchasePolicyTest.java",
+      "method": "explainsPurchaseLimitInsteadOfReturningGenericFailure"
+    },
+    {
+      "file": "backend\\src\\test\\java\\elm_bk\\service\\ProductPurchasePolicyTest.java",
+      "method": "explainsAvailableStockAndRejectsUnshelvedProducts"
+    },
+    {
+      "file": "backend\\src\\test\\java\\elm_bk\\service\\ProductPurchasePolicyTest.java",
+      "method": "reportsTheSmallestEffectiveLimitWhenStockAndPurchaseLimitBothApply"
+    },
+    {
+      "file": "backend\\src\\test\\java\\elm_bk\\service\\RiderAuditCompatibilityTest.java",
+      "method": "approvalGrantsRiderAndPersistsNotification"
+    },
+    {
+      "file": "backend\\src\\test\\java\\elm_bk\\service\\RiderAuditCompatibilityTest.java",
+      "method": "alreadyReviewedApplicationCannotGrantAgain"
+    },
+    {
+      "file": "backend\\src\\test\\java\\elm_bk\\service\\RiderAuditCompatibilityTest.java",
+      "method": "concurrentAuditLoserCannotGrantOrNotify"
+    },
+    {
+      "file": "backend\\src\\test\\java\\elm_bk\\service\\RiderAuditCompatibilityTest.java",
+      "method": "rejectionNeedsReasonAndDoesNotGrantRole"
+    },
+    {
+      "file": "backend\\src\\test\\java\\elm_bk\\service\\RiderAuditCompatibilityTest.java",
+      "method": "missingConfigurationDoesNotSendSuccessNotification"
+    },
+    {
+      "file": "backend\\src\\test\\java\\elm_bk\\service\\RiderAuditCompatibilityTest.java",
+      "method": "invalidInputFailsBeforeDatabaseAccess"
+    },
+    {
+      "file": "backend\\src\\test\\java\\elm_bk\\utils\\AiCircuitBreakerTest.java",
       "method": "shouldOpenAfterThreeConsecutiveFailures"
     },
     {
-      "file": "backend/src/test/java/elm_bk/utils/MediaFileValidatorTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\utils\\MediaFileValidatorTest.java",
       "method": "shouldAcceptJpegSignature"
     },
     {
-      "file": "backend/src/test/java/elm_bk/utils/MediaFileValidatorTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\utils\\MediaFileValidatorTest.java",
       "method": "shouldRejectSpoofedImage"
     },
     {
-      "file": "backend/src/test/java/elm_bk/utils/MediaFileValidatorTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\utils\\MediaFileValidatorTest.java",
       "method": "shouldRejectOversizedImageBeforeSignatureUse"
     },
     {
-      "file": "backend/src/test/java/elm_bk/utils/MediaFileValidatorTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\utils\\MediaFileValidatorTest.java",
       "method": "shouldAcceptWebmAudioWithCodecContentType"
     },
     {
-      "file": "backend/src/test/java/elm_bk/utils/MediaFileValidatorTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\utils\\MediaFileValidatorTest.java",
       "method": "shouldRejectOversizedAudio"
     },
     {
-      "file": "backend/src/test/java/elm_bk/utils/VoiceOrderParserTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\utils\\VoiceOrderParserTest.java",
       "method": "shouldExtractChineseQuantityAndFoodQuery"
     },
     {
-      "file": "backend/src/test/java/elm_bk/utils/VoiceOrderParserTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\utils\\VoiceOrderParserTest.java",
       "method": "shouldExtractArabicQuantity"
     },
     {
-      "file": "backend/src/test/java/elm_bk/utils/VoiceOrderParserTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\utils\\VoiceOrderParserTest.java",
       "method": "shouldExtractSpecificationsAndBudget"
     },
     {
-      "file": "backend/src/test/java/elm_bk/utils/VoiceOrderParserTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\utils\\VoiceOrderParserTest.java",
       "method": "shouldUseOneWhenQuantityIsMissing"
     },
     {
-      "file": "backend/src/test/java/elm_bk/utils/VoiceOrderParserTest.java",
+      "file": "backend\\src\\test\\java\\elm_bk\\utils\\VoiceOrderParserTest.java",
       "method": "shouldExtractSpeechNormalizedCurrencyBudget"
     }
   ],
   "figures": [
     {
-      "path": "docs/report-assets/diagrams/ev-git-repo-structure.png",
+      "path": "docs\\report-assets\\diagrams\\ev-git-repo-structure.png",
       "caption": "图 1-1 演进模块在完整前后端仓库中的位置",
       "sha256": "cf6f84eb6ffe8defa0beb86e06832beb96b259b9eace1b24db595252d2900de4",
       "kind": "日志与实录图"
     },
     {
-      "path": "docs/report-assets/diagrams/diag-wallet-usecase.png",
+      "path": "docs\\report-assets\\diagrams\\diag-wallet-usecase.png",
       "caption": "图 1-2 钱包业务的角色与操作边界",
       "sha256": "87551c0b9e28c48df53e1d9cf190646646bde5adfe5d674099a837254101fedd",
       "kind": "架构与UML图"
     },
     {
-      "path": "docs/report-assets/diagrams/diag-wallet-overdraft-state.png",
+      "path": "docs\\report-assets\\diagrams\\diag-wallet-overdraft-state.png",
       "caption": "图 1-3 透支、计息与还款状态变化",
       "sha256": "b8104f029efd361c74d718fcd763f2b4aca5b16aa9b57c030fd0f61123de1d72",
       "kind": "架构与UML图"
     },
     {
-      "path": "docs/report-assets/diagrams/diag-points-usecase.png",
+      "path": "docs\\report-assets\\diagrams\\diag-points-usecase.png",
       "caption": "图 1-4 积分获取、消费与规则维护用例",
       "sha256": "d3799dfcdf30927c01a7a02269ac51a8067ea837d8664be65a81764e4cec11af",
       "kind": "架构与UML图"
     },
     {
-      "path": "docs/report-assets/diagrams/diag-points-expiry-activity.png",
+      "path": "docs\\report-assets\\diagrams\\diag-points-expiry-activity.png",
       "caption": "图 1-5 有效期清理与退款恢复边界",
       "sha256": "cc160212882e24107d16b194d44f75ae4034cdbc4c1f38fe5d066d17702e9dbc",
       "kind": "架构与UML图"
     },
     {
-      "path": "docs/report-assets/diagrams/diag-monitoring-usecase.png",
+      "path": "docs\\report-assets\\diagrams\\diag-monitoring-usecase.png",
       "caption": "图 1-6 监控巡检与规则配置用例",
       "sha256": "f4d9580040d655d3a90683e3635dd892be74facab08aea2f4143f94c4d9df92d",
       "kind": "架构与UML图"
     },
     {
-      "path": "docs/report-assets/screens/ui-apistat-overview.png",
+      "path": "docs\\report-assets\\screens\\ui-apistat-overview.png",
       "caption": "图 1-7 独立监控页面的历史运行截图",
       "sha256": "e4e4707b721f18dd5e4cc7640d5049f6f3515fdc20667451286d81680435b5ac",
-      "kind": "运行页面截图"
+      "kind": "架构与UML图"
     },
     {
-      "path": "docs/report-assets/diagrams/diag-order-activity.png",
+      "path": "docs\\report-assets\\diagrams\\diag-order-activity.png",
       "caption": "图 1-8 订单支付、履约与取消的资产联动",
       "sha256": "361c0886a594caac9497673e25d15a46bf9d9f415f22bccad8d7cb378ace49e3",
       "kind": "架构与UML图"
     },
     {
-      "path": "docs/report-assets/diagrams/diag-order-state-machine.png",
+      "path": "docs\\report-assets\\diagrams\\diag-order-state-machine.png",
       "caption": "图 1-9 订单状态与资产结算触发点",
       "sha256": "e0078e3040b9385ababa51f2900f0d024c8cea389dd2ddabfd66fe0ff035ad18",
       "kind": "架构与UML图"
     },
     {
-      "path": "docs/report-assets/diagrams/diag-refactoring-before-after.png",
+      "path": "docs\\report-assets\\diagrams\\diag-refactoring-before-after.png",
       "caption": "图 2-1 本次结算职责与调用入口",
       "sha256": "88ae134a747cc0b6170490e45a9f35f7c51d60d0af95fd9f63d9f463995f70ef",
       "kind": "架构与UML图"
     },
     {
-      "path": "docs/report-assets/diagrams/diag-class-domain-overview.png",
+      "path": "docs\\report-assets\\diagrams\\diag-class-domain-overview.png",
       "caption": "图 2-2 核心模块依赖与协作边界",
       "sha256": "0eaca254a7ba9600c8cdc271c4a850fb22fe988aafcd833a39917ab96d9354d5",
       "kind": "架构与UML图"
     },
     {
-      "path": "docs/report-assets/diagrams/diag-monitoring-class.png",
+      "path": "docs\\report-assets\\diagrams\\diag-monitoring-class.png",
       "caption": "图 2-3 以条件和通道接口隔离监控变化",
       "sha256": "a1fb2f77c122400ce16cfa057df50a913e511ead0df5fe1760399fb67eb69e16",
       "kind": "架构与UML图"
     },
     {
-      "path": "docs/report-assets/diagrams/diag-refactoring-patterns.png",
+      "path": "docs\\report-assets\\diagrams\\diag-refactoring-patterns.png",
       "caption": "图 2-4 领域建模、策略与门面的应用位置",
       "sha256": "d92981c1ffe0af61a8098cada5c144e5c7d9825726bdab40c8ca4b128e192997",
       "kind": "架构与UML图"
     },
     {
-      "path": "docs/report-assets/diagrams/diag-architecture.png",
+      "path": "docs\\report-assets\\diagrams\\diag-architecture.png",
       "caption": "图 2-5 应用服务与领域、持久化对象之间的边界",
       "sha256": "0131466e56c999468267a65542d0cc353a59fdd1eb827b501cb36fee8e4e50e0",
       "kind": "架构与UML图"
     },
     {
-      "path": "docs/report-assets/diagrams/ev-arch-repo-check.png",
+      "path": "docs\\report-assets\\diagrams\\ev-arch-repo-check.png",
       "caption": "图 2-6 我们执行的仓库与架构检查记录",
-      "sha256": "738af1f656ed2b699273ed89e371c34c0ad9858b857af80ffdbafd67bd969dea",
+      "sha256": "190f52d206f0499eb4f5061871519153603c9463d58893621afb81a3110508e0",
       "kind": "日志与实录图"
     },
     {
-      "path": "docs/report-assets/diagrams/diag-architecture.png",
+      "path": "docs\\report-assets\\diagrams\\diag-architecture.png",
       "caption": "图 3-1 前后端、核心账务与中间件总体架构",
       "sha256": "0131466e56c999468267a65542d0cc353a59fdd1eb827b501cb36fee8e4e50e0",
       "kind": "架构与UML图"
     },
     {
-      "path": "docs/report-assets/diagrams/diag-outbox-sequence.png",
+      "path": "docs\\report-assets\\diagrams\\diag-outbox-sequence.png",
       "caption": "图 3-2 数据库事务提交与异步奖励处理的时序",
       "sha256": "1902e4c6fc377e09dbf674f475ed4c9b0e0740805ed8a1ca645d02cb05ad75b6",
       "kind": "架构与UML图"
     },
     {
-      "path": "docs/report-assets/diagrams/diag-rabbitmq-outbox-topology.png",
+      "path": "docs\\report-assets\\diagrams\\diag-rabbitmq-outbox-topology.png",
       "caption": "图 3-3 积分事件交换机、消费队列与死信队列",
       "sha256": "020a3269255867fc211863da6b4d4c335ca2a2e724a4fc7011ad1dae2ca0fd1c",
       "kind": "架构与UML图"
     },
     {
-      "path": "docs/report-assets/diagrams/diag-redis-cache-aside.png",
+      "path": "docs\\report-assets\\diagrams\\diag-redis-cache-aside.png",
       "caption": "图 3-4 用户与策略双版本号缓存设计",
       "sha256": "ddd41e10a24943e6cf7a4f358af54ed3b59c32bb1c7eed76e75a3e66ba75a655",
       "kind": "架构与UML图"
     },
     {
-      "path": "docs/report-assets/diagrams/diag-er-schema.png",
+      "path": "docs\\report-assets\\diagrams\\diag-er-schema.png",
       "caption": "图 3-5 用户钱包与积分核心表关系（虚线为逻辑关联）",
       "sha256": "b50ca2adaaedc426d2a5f2f1cba01d7b55905b16a25b76eed7d88e92292b5050",
       "kind": "架构与UML图"
     },
     {
-      "path": "docs/report-assets/diagrams/diag-api-auth-security.png",
+      "path": "docs\\report-assets\\diagrams\\diag-api-auth-security.png",
       "caption": "图 3-6 认证上下文与资源归属校验",
       "sha256": "a95bc64f8abc44053350e137da5ad4fa3c50bc4cb496f7d86b746590cee26354",
       "kind": "架构与UML图"
     },
     {
-      "path": "docs/report-assets/screens/ui-swagger-evolution.png",
+      "path": "docs\\report-assets\\screens\\ui-swagger-evolution.png",
       "caption": "图 3-7 演进控制器在线接口文档历史截图",
       "sha256": "f41783b072f4f95e02b68a6000f22426e8311881c50874e2848af8ed82316b28",
-      "kind": "运行页面截图"
+      "kind": "架构与UML图"
     },
     {
-      "path": "docs/report-assets/diagrams/diag-frontend-role-guards.png",
+      "path": "docs\\report-assets\\diagrams\\diag-frontend-role-guards.png",
       "caption": "图 3-8 路由守卫与统一接口封装",
       "sha256": "e515cf1deb8551f6c84472b2f84d0496e47f8f84db72d5c0caa613f919d60e4e",
       "kind": "架构与UML图"
     },
     {
-      "path": "docs/report-assets/screens/ui-assets-hub.png",
+      "path": "docs\\report-assets\\screens\\ui-assets-hub.png",
       "caption": "图 3-9 顾客资产中心与新增功能入口",
       "sha256": "4c65ddfa04924a0fe8db8a7a31492eb77505f2ab732e66a5ed6941e762df5779",
-      "kind": "运行页面截图"
+      "kind": "架构与UML图"
     },
     {
-      "path": "docs/report-assets/diagrams/diag-wallet-class.png",
+      "path": "docs\\report-assets\\diagrams\\diag-wallet-class.png",
       "caption": "图 4-1 钱包领域对象、应用服务与持久化协作",
       "sha256": "d921eb61376cf0edd76ff952c3237c516ab965c098ffd65620fe9f1e5e782a26",
       "kind": "架构与UML图"
     },
     {
-      "path": "docs/report-assets/diagrams/diag-wallet-recharge-withdraw-activity.png",
+      "path": "docs\\report-assets\\diagrams\\diag-wallet-recharge-withdraw-activity.png",
       "caption": "图 4-2 充值、提现与奖励回收处理流程",
       "sha256": "f24ae671f33874656ef67a16f01dda8c08fcf5b86a457b40f7420da2031715c7",
       "kind": "架构与UML图"
     },
     {
-      "path": "docs/report-assets/screens/ui-wallet-recharge-done.png",
-      "caption": "图 4-3 充值完成后余额与奖励记录",
-      "sha256": "4fca57330e887258f4e9ed0064298366db76b66e94a639b5ba2c766dae0f302f",
-      "kind": "运行页面截图"
+      "path": "docs\\report-assets\\screens\\ui-detail-wallet-recharge.png",
+      "caption": "图 4-3 本机真实环境：充值 1000 元后余额与奖励流水",
+      "sha256": "9301d091445256d3451b7c833b8b793e0e30a816050f1797da561dd2a08acf67",
+      "kind": "架构与UML图"
     },
     {
-      "path": "docs/report-assets/screens/ui-detail-wallet-withdraw.png",
-      "caption": "图 4-4 提现预估区域的局部放大（源自历史运行截图）",
-      "sha256": "a7349e72bea4ffa737cc6344cf7e4aea2223ea0125d56227ab83f3898e43fdfa",
-      "kind": "运行页面截图"
+      "path": "docs\\report-assets\\screens\\ui-detail-wallet-withdraw.png",
+      "caption": "图 4-4 提现预估区域的局部放大（源自历史运行截图，金额字段已由本轮流水核对）",
+      "sha256": "27795348306d78191931922be806e8e3dc535d5ca720f5be992293392caa06c7",
+      "kind": "架构与UML图"
     },
     {
-      "path": "docs/report-assets/diagrams/diag-wallet-sequence.png",
+      "path": "docs\\report-assets\\diagrams\\diag-wallet-sequence.png",
       "caption": "图 4-5 钱包支付、货款冻结与确认收货时序",
       "sha256": "b81037a4d5ea9980142b6041ed893708b711d7bf5931654372d48f4434b48fea",
       "kind": "架构与UML图"
     },
     {
-      "path": "docs/report-assets/screens/ui-live-wallet.png",
-      "caption": "图 4-6 本轮 H2 演示：顾客余额、透支与流水",
-      "sha256": "aa12fc54877bbab4614cb66638d0bdd5c1767d3f21fc7f4d7dddbb581e6a1602",
-      "kind": "运行页面截图"
+      "path": "docs\\report-assets\\screens\\ui-detail-merchant-frozen.png",
+      "caption": "图 4-6 本机真实环境：支付后商家冻结货款 54.59 元",
+      "sha256": "aab96acc626ff7c54c689bbbd284f10b089998098c764ee2ec78ecc81531f5db",
+      "kind": "架构与UML图"
     },
     {
-      "path": "docs/report-assets/screens/ui-wallet-merchant.png",
-      "caption": "图 4-7 历史截图：商家经营钱包与冻结货款",
-      "sha256": "fbca3a6734dfc955a80ad4e2a83ac3cc96325a22c3611af09d1227030cdfd960",
-      "kind": "运行页面截图"
+      "path": "docs\\report-assets\\screens\\ui-detail-merchant-unfrozen.png",
+      "caption": "图 4-7 本机真实环境：确认收货后冻结解除、余额入账",
+      "sha256": "748c164f535dd50bc456c8bce75f2796815b9fd5eb9fa2c270b319266dfeb28b",
+      "kind": "架构与UML图"
     },
     {
-      "path": "docs/report-assets/screens/ui-detail-wallet-loan.png",
+      "path": "docs\\report-assets\\screens\\ui-detail-wallet-loan.png",
       "caption": "图 4-8 钱包透支与还款区域局部放大",
-      "sha256": "43be1303b57c329994bfbefb57582a2a4a13c5ed2980a802f0e01ff9b8900875",
-      "kind": "运行页面截图"
+      "sha256": "71c1875c4f74262d472383ab6713a8691e8fab72031ba0f7c8395d29dee5e672",
+      "kind": "架构与UML图"
     },
     {
-      "path": "docs/report-assets/diagrams/diag-points-class.png",
+      "path": "docs\\report-assets\\diagrams\\diag-points-class.png",
       "caption": "图 4-9 积分规则、批次、审计与商城的协作关系",
       "sha256": "ebe91877c3e60671c9c8de2d5b9a65d86968a1917160b2941ecb4b5006bda965",
       "kind": "架构与UML图"
     },
     {
-      "path": "docs/report-assets/screens/ui-live-points-account.png",
-      "caption": "图 4-10 本轮 H2 演示：可用与冻结积分分账",
-      "sha256": "c42700bef1fac2dfff00b53a5c58ab804491ccfe15e5614e2de52f59769e7a81",
-      "kind": "运行页面截图"
+      "path": "docs\\report-assets\\screens\\ui-local-points-unfrozen.png",
+      "caption": "图 4-10 本机真实环境：确认收货后订单奖励由冻结转为可用",
+      "sha256": "8182d8b1ca58d95cee0431c78ecf212d9d8143e952423623d507d9c9143e9c20",
+      "kind": "架构与UML图"
     },
     {
-      "path": "docs/report-assets/screens/ui-live-points-batches.png",
-      "caption": "图 4-11 本轮 H2 演示：批次与到期时间",
-      "sha256": "11a3482d45e6ad98a58d2435069e7b773badfd0f9e702b08635b4cbe65fc17b1",
-      "kind": "运行页面截图"
+      "path": "docs\\report-assets\\screens\\ui-local-birthday-dedup.png",
+      "caption": "图 4-11 本机真实环境：会员、抽奖、生日与订单四类批次",
+      "sha256": "2ce26482816cae1858bac184a49dae1d824eddaf12877499b765093bb3ad0a66",
+      "kind": "架构与UML图"
     },
     {
-      "path": "docs/report-assets/diagrams/diag-points-fifo-activity.png",
+      "path": "docs\\report-assets\\diagrams\\diag-points-fifo-activity.png",
       "caption": "图 4-12 临期优先扣分与原批次退款",
       "sha256": "89153cf2c8c10c36a948d5b900181f872b8d19c207348bf1803fcd0d30d01f0c",
       "kind": "架构与UML图"
     },
     {
-      "path": "docs/report-assets/diagrams/diag-points-expiry-activity.png",
+      "path": "docs\\report-assets\\diagrams\\diag-points-expiry-activity.png",
       "caption": "图 4-13 主动清理、定时过期与冻结奖励到期",
       "sha256": "cc160212882e24107d16b194d44f75ae4034cdbc4c1f38fe5d066d17702e9dbc",
       "kind": "架构与UML图"
     },
     {
-      "path": "docs/report-assets/screens/ui-detail-points-batches.png",
+      "path": "docs\\report-assets\\screens\\ui-detail-points-batches.png",
       "caption": "图 4-14 积分批次列表局部放大",
-      "sha256": "599dbd31bfcf5dfa42319162c03482bd186734533681695baabf511a5122454e",
-      "kind": "运行页面截图"
+      "sha256": "7e205c0697614950ed2a9f3b220c10e449c776a616e17a5f3f642c44e53a6dc5",
+      "kind": "架构与UML图"
     },
     {
-      "path": "docs/report-assets/diagrams/diag-order-activity.png",
+      "path": "docs\\report-assets\\diagrams\\diag-order-activity.png",
       "caption": "图 4-15 结算中积分抵扣与钱包扣款的服务端协作",
       "sha256": "361c0886a594caac9497673e25d15a46bf9d9f415f22bccad8d7cb378ace49e3",
       "kind": "架构与UML图"
     },
     {
-      "path": "docs/report-assets/diagrams/diag-points-mall-sequence.png",
+      "path": "docs\\report-assets\\diagrams\\diag-points-mall-sequence.png",
       "caption": "图 4-16 积分商城库存、扣分与地址快照事务",
       "sha256": "afe192b0181f473070eed7030223c8ee665bc231f8787de4bed6186c64851042",
       "kind": "架构与UML图"
     },
     {
-      "path": "docs/report-assets/screens/ui-live-redemption.png",
-      "caption": "图 4-17 本轮 H2 演示：实际生成的兑换记录",
-      "sha256": "941ad89ab7cdb8a9a74415038dedc8d4cf541b5c97785b7d9e89b91f393c7165",
-      "kind": "运行页面截图"
+      "path": "docs\\report-assets\\screens\\ui-local-mall-redemption.png",
+      "caption": "图 4-17 本机真实环境：兑换记录含商品、扣除积分与地址快照",
+      "sha256": "36a1d2a53775776d97f603a71024cb69d73f07f76eff437dee20a8798716d4c5",
+      "kind": "架构与UML图"
     },
     {
-      "path": "docs/report-assets/screens/ui-detail-redemption.png",
-      "caption": "图 4-18 兑换结果和收货信息局部放大",
-      "sha256": "600fbf06cab6b78793bf9bcd87e58d3c83d9fab143e1c60724d06f923779790e",
-      "kind": "运行页面截图"
-    },
-    {
-      "path": "docs/report-assets/diagrams/diag-loyalty-promotion-activity.png",
-      "caption": "图 4-19 购卡续费、抽奖与组合促销流程",
+      "path": "docs\\report-assets\\diagrams\\diag-loyalty-promotion-activity.png",
+      "caption": "图 4-18 购卡续费、抽奖与组合促销流程",
       "sha256": "faac9a3a650b6891ac04d312f35f9dcebd807bcc6d3680922200ef9f77d45e87",
       "kind": "架构与UML图"
     },
     {
-      "path": "docs/report-assets/screens/ui-live-membership-lottery.png",
-      "caption": "图 4-20 本轮 H2 演示：月度抽奖配额与入口",
-      "sha256": "aa45d10b42059ffe6d829719cec81cfa4c26bf23be13ebd771ffbd0fbf9af378",
-      "kind": "运行页面截图"
+      "path": "docs\\report-assets\\screens\\ui-detail-membership-purchase.png",
+      "caption": "图 4-19 本机真实环境：升级黄金会员后的等级与到期时间",
+      "sha256": "a6abf01ce591c8be2b5ff3bd5462e2b7e17c9851c4243f8a4eadcd47e478338c",
+      "kind": "架构与UML图"
     },
     {
-      "path": "docs/report-assets/screens/ui-live-membership-birthday.png",
-      "caption": "图 4-21 本轮 H2 演示：生日绑定与年度奖励入口",
-      "sha256": "46720b322dc952fd78a58010c4e50f4b2e6ad0f5392798025d582092b5042ea0",
-      "kind": "运行页面截图"
+      "path": "docs\\report-assets\\screens\\ui-local-membership-lottery.png",
+      "caption": "图 4-20 本机真实环境：第二次抽奖命中 100 积分",
+      "sha256": "08b2f98a854561bce9b946fbaa45ffee6552ebe936fe83b3fb229f936bab7497",
+      "kind": "架构与UML图"
     },
     {
-      "path": "docs/report-assets/screens/ui-home-promotions.png",
-      "caption": "图 4-22 首页展示本次新增促销入口",
+      "path": "docs\\report-assets\\screens\\ui-home-promotions.png",
+      "caption": "图 4-21 首页展示本次新增促销入口",
       "sha256": "f9ac4542d30a01e72bd77023323dbec09dfb1ca9bd475f05591843fd4107d864",
-      "kind": "运行页面截图"
+      "kind": "架构与UML图"
     },
     {
-      "path": "docs/report-assets/screens/ui-promotions-catalog.png",
-      "caption": "图 4-23 活动规则与可购买商品展示",
+      "path": "docs\\report-assets\\screens\\ui-promotions-catalog.png",
+      "caption": "图 4-22 活动规则与可购买商品展示",
       "sha256": "29de46d3004433c5b132959d2dd65bcf30d0d6d337e370bf4b94a52487a120a5",
-      "kind": "运行页面截图"
+      "kind": "架构与UML图"
     },
     {
-      "path": "docs/report-assets/diagrams/diag-redis-cache-aside.png",
-      "caption": "图 4-24 缓存命中、数据库回退与事务后版本失效",
+      "path": "docs\\report-assets\\diagrams\\diag-redis-cache-aside.png",
+      "caption": "图 4-23 缓存命中、数据库回退与事务后版本失效",
       "sha256": "ddd41e10a24943e6cf7a4f358af54ed3b59c32bb1c7eed76e75a3e66ba75a655",
       "kind": "架构与UML图"
     },
     {
-      "path": "docs/report-assets/diagrams/diag-rabbitmq-outbox-topology.png",
-      "caption": "图 4-25 发布确认、死信与数据库重试协作",
+      "path": "docs\\report-assets\\diagrams\\diag-rabbitmq-outbox-topology.png",
+      "caption": "图 4-24 发布确认、死信与数据库重试协作",
       "sha256": "020a3269255867fc211863da6b4d4c335ca2a2e724a4fc7011ad1dae2ca0fd1c",
       "kind": "架构与UML图"
     },
     {
-      "path": "docs/report-assets/screens/ui-detail-outbox.png",
-      "caption": "图 4-26 运营端积分事件状态局部放大",
-      "sha256": "b076e9620c55b9ff61f3820ea76304715771024b3bf73ca8f95b59b3bd468a6b",
-      "kind": "运行页面截图"
+      "path": "docs\\report-assets\\screens\\ui-detail-outbox.png",
+      "caption": "图 4-25 运营端积分事件状态局部放大",
+      "sha256": "c556908bb666acad1973908e9280611c13d85373e4edff6bc3cb101c2d257d75",
+      "kind": "架构与UML图"
     },
     {
-      "path": "docs/report-assets/diagrams/diag-monitoring-pipeline.png",
-      "caption": "图 4-27 请求采集、窗口统计、告警与看板流水线",
+      "path": "docs\\report-assets\\diagrams\\diag-monitoring-pipeline.png",
+      "caption": "图 4-26 请求采集、窗口统计、告警与看板流水线",
       "sha256": "9fb4f4a34661e4d827235df1bf5bcbf56e384572fd85e5ed9a406df53658dd67",
       "kind": "架构与UML图"
     },
     {
-      "path": "docs/report-assets/diagrams/diag-monitoring-class.png",
-      "caption": "图 4-28 告警条件与通知通道扩展接口",
+      "path": "docs\\report-assets\\diagrams\\diag-monitoring-class.png",
+      "caption": "图 4-27 告警条件与通知通道扩展接口",
       "sha256": "a1fb2f77c122400ce16cfa057df50a913e511ead0df5fe1760399fb67eb69e16",
       "kind": "架构与UML图"
     },
     {
-      "path": "docs/report-assets/diagrams/ev-smtp-alert-mail.png",
-      "caption": "图 4-29 历史 SMTP 告警证据排版图",
+      "path": "docs\\report-assets\\diagrams\\ev-smtp-alert-mail.png",
+      "caption": "图 4-28 历史 SMTP 告警证据排版图",
       "sha256": "1c0c665df5cf551659d2bdf024c8c791ceca0aee3fcf00389dcd06b909cda275",
       "kind": "日志与实录图"
     },
     {
-      "path": "docs/report-assets/screens/ui-live-apistat.png",
-      "caption": "图 4-30 本轮 H2 演示：独立看板实际采集请求",
-      "sha256": "870c9a51104f1e1b42fac1aaf2c9892a0f4dcdcc9362f94127b92996df11b060",
-      "kind": "运行页面截图"
+      "path": "docs\\report-assets\\screens\\ui-local-apistat-alert.png",
+      "caption": "图 4-29 本机真实环境：/apistat 告警记录",
+      "sha256": "e46224c9e351de847ca7f830f0abd66f43693c8f235baadc1214e050b22ca2a5",
+      "kind": "架构与UML图"
     },
     {
-      "path": "docs/report-assets/screens/ui-apistat-alerts.png",
-      "caption": "图 4-31 历史截图：阈值告警与指标对比",
-      "sha256": "cad9a4faf6f92403d846223f436374f47ae4da73e6b1a14388daa95224e5bdc2",
-      "kind": "运行页面截图"
+      "path": "docs\\report-assets\\screens\\ui-local-monitor-alerts.png",
+      "caption": "图 4-30 本机真实环境：运营中心告警规则与最近告警",
+      "sha256": "0313edc1cce47e656b78b5e8fde33761f17921896c826824ccac973e77584d54",
+      "kind": "架构与UML图"
     },
     {
-      "path": "docs/report-assets/screens/ui-detail-monitor-alert.png",
-      "caption": "图 4-32 告警记录局部放大",
-      "sha256": "8c47f6104bace78f6beea2b6c9fa22f01bb264d6ac89c70fb789919d0420aeda",
-      "kind": "运行页面截图"
+      "path": "docs\\report-assets\\screens\\ui-detail-monitor-alert.png",
+      "caption": "图 4-31 告警记录局部放大",
+      "sha256": "74c64cc25368b281e69c2dc28b831ae71e2e531608f69a0bbf9d6e08376b10d3",
+      "kind": "架构与UML图"
     },
     {
-      "path": "docs/report-assets/screens/ui-live-admin-wallet.png",
-      "caption": "图 4-33 本轮 H2 演示：钱包策略完整配置",
+      "path": "docs\\report-assets\\screens\\ui-live-admin-wallet.png",
+      "caption": "图 4-32 本轮 H2 演示：钱包策略完整配置",
       "sha256": "6898841511b2341834865be2161e8675bdfcd347202cd7f49d850550e592edc5",
-      "kind": "运行页面截图"
+      "kind": "架构与UML图"
     },
     {
-      "path": "docs/report-assets/screens/ui-admin-evolution-points.png",
-      "caption": "图 4-34 历史截图：积分抵扣与获分规则配置",
+      "path": "docs\\report-assets\\screens\\ui-admin-evolution-points.png",
+      "caption": "图 4-33 历史截图：积分抵扣与获分规则配置",
       "sha256": "e4deec5a307b6e9314636a3dc8a2bfad1aeb05b69f45ce3637e486049b4b25b3",
-      "kind": "运行页面截图"
+      "kind": "架构与UML图"
     },
     {
-      "path": "docs/report-assets/screens/ui-live-outbox.png",
-      "caption": "图 4-35 本轮 H2 演示：DONE 与 PENDING 事件",
+      "path": "docs\\report-assets\\screens\\ui-live-outbox.png",
+      "caption": "图 4-34 本轮 H2 演示：DONE 与 PENDING 事件",
       "sha256": "826ee11522c3fe5422a73ae3cec24cc87dfa15202c2fee05b431594562372898",
-      "kind": "运行页面截图"
+      "kind": "架构与UML图"
     },
     {
-      "path": "docs/report-assets/screens/ui-live-admin-monitor.png",
-      "caption": "图 4-36 本轮 H2 演示：监控统计与规则配置",
+      "path": "docs\\report-assets\\screens\\ui-live-admin-monitor.png",
+      "caption": "图 4-35 本轮 H2 演示：监控统计与规则配置",
       "sha256": "bc00a9eda45a794543481884ffb12caaeee553e5a34ad8e21beba3aa9fb34b40",
-      "kind": "运行页面截图"
+      "kind": "架构与UML图"
     },
     {
-      "path": "docs/report-assets/screens/ui-admin-loyalty-promo.png",
-      "caption": "图 4-37 历史截图：组合促销维护页面",
+      "path": "docs\\report-assets\\screens\\ui-admin-loyalty-promo.png",
+      "caption": "图 4-36 历史截图：组合促销维护页面",
       "sha256": "8ee916bf894cb0df5790db53abd722f6a7d9b54664e678bb94695de2b50212a5",
-      "kind": "运行页面截图"
+      "kind": "架构与UML图"
     },
     {
-      "path": "docs/report-assets/screens/ui-live-expiry-warning.png",
-      "caption": "图 4-38 本轮 H2 演示：临期积分提醒配置",
+      "path": "docs\\report-assets\\screens\\ui-live-expiry-warning.png",
+      "caption": "图 4-37 本轮 H2 演示：临期积分提醒配置",
       "sha256": "afc1398df504cf241cae7ae8466e2b906b31cdde00587d83aabf0350577b3fe6",
-      "kind": "运行页面截图"
+      "kind": "架构与UML图"
     },
     {
-      "path": "docs/report-assets/diagrams/diag-test-summary.png",
+      "path": "docs\\report-assets\\diagrams\\diag-test-summary.png",
       "caption": "图 5-1 领域、集成、前端与真实基础设施验证层次",
       "sha256": "52224af5b2a441aaa2c2ba311ec6fbc98b967efcc1083026e391800c741953a2",
       "kind": "架构与UML图"
     },
     {
-      "path": "docs/report-assets/diagrams/ev-test-backend-mvn.png",
+      "path": "docs\\report-assets\\diagrams\\ev-test-backend-mvn.png",
       "caption": "图 5-2 本轮 Maven 结果摘要（排版自真实日志，含跳过数）",
-      "sha256": "d5ffd8700ea686905ef8567fe4186a41fc725fa543507cf681c655d8293552ee",
+      "sha256": "7bb9788be8f9e745105cbed2fefb3be81177f86c7f5173b6f07678f047cd313d",
       "kind": "日志与实录图"
     },
     {
-      "path": "docs/report-assets/diagrams/diag-points-expiry-activity.png",
-      "caption": "图 5-3 有效期与冻结奖励测试关注的状态边界",
-      "sha256": "cc160212882e24107d16b194d44f75ae4034cdbc4c1f38fe5d066d17702e9dbc",
+      "path": "docs\\report-assets\\screens\\ui-detail-payment-points.png",
+      "caption": "图 5-3 本机真实环境：默认使用最多积分抵扣",
+      "sha256": "47fd57435ba1c33dda4a74c5a06edc835fe1306000ed0bbf0714290bace52da0",
       "kind": "架构与UML图"
     },
     {
-      "path": "docs/report-assets/screens/ui-live-points-account.png",
-      "caption": "图 5-4 本轮 H2 演示：可用与冻结积分账面结果",
-      "sha256": "c42700bef1fac2dfff00b53a5c58ab804491ccfe15e5614e2de52f59769e7a81",
-      "kind": "运行页面截图"
+      "path": "docs\\report-assets\\screens\\ui-detail-payment-cash.png",
+      "caption": "图 5-4 本机真实环境：切换纯现金后应付金额变化",
+      "sha256": "57b51518cc34d68269bf68c7272025aacc07d9b25969d9843a3749417759d968",
+      "kind": "架构与UML图"
     },
     {
-      "path": "docs/report-assets/screens/ui-live-apistat.png",
-      "caption": "图 5-5 本轮 H2 演示：独立看板真实请求统计",
-      "sha256": "870c9a51104f1e1b42fac1aaf2c9892a0f4dcdcc9362f94127b92996df11b060",
-      "kind": "运行页面截图"
+      "path": "docs\\report-assets\\screens\\ui-local-monitor-alerts.png",
+      "caption": "图 5-5 本机真实环境：阈值降为 1 后触发最近告警",
+      "sha256": "0313edc1cce47e656b78b5e8fde33761f17921896c826824ccac973e77584d54",
+      "kind": "架构与UML图"
     },
     {
-      "path": "docs/report-assets/screens/ui-live-admin-monitor.png",
-      "caption": "图 5-6 本轮 H2 演示：监控配置与边界",
-      "sha256": "bc00a9eda45a794543481884ffb12caaeee553e5a34ad8e21beba3aa9fb34b40",
-      "kind": "运行页面截图"
+      "path": "docs\\report-assets\\screens\\ui-local-apistat-alert.png",
+      "caption": "图 5-6 本机真实环境：独立看板记录同一告警",
+      "sha256": "e46224c9e351de847ca7f830f0abd66f43693c8f235baadc1214e050b22ca2a5",
+      "kind": "架构与UML图"
     },
     {
-      "path": "docs/report-assets/diagrams/ev-test-frontend-node.png",
+      "path": "docs\\report-assets\\diagrams\\ev-test-frontend-node.png",
       "caption": "图 5-7 前端测试与生产构建的本次执行摘要",
-      "sha256": "f3adbeb9131d10ab421b1f977dad0297dfa20833225160c69376079009db8cc6",
+      "sha256": "2f50867acd14f520a4a5a2c99200d3c4deea3b052d0bf027d4dd6e0e3f3e48f9",
       "kind": "日志与实录图"
     },
     {
-      "path": "docs/report-assets/diagrams/ev-test-native-infra.png",
-      "caption": "图 5-8 真实基础设施的历史运行记录（本轮未重跑）",
-      "sha256": "69df6d9c87f821768a767472a7ef6b35d54ea54eb2ce36e9a21cbc8141d69fd9",
+      "path": "docs\\report-assets\\diagrams\\ev-test-native-infra.png",
+      "caption": "图 5-8 真实基础设施补测摘要（2026-12-07，本机 Docker Compose）",
+      "sha256": "9053804844c813f9abd00f72536c30b2b010ab194bf7ac09659e75caba487ebe",
       "kind": "日志与实录图"
     },
     {
-      "path": "docs/report-assets/diagrams/ev-mysql-ledger-audit.png",
+      "path": "docs\\report-assets\\diagrams\\ev-mysql-ledger-audit.png",
       "caption": "图 5-9 历史 MySQL 账本查询记录",
       "sha256": "0e6cd9cefce6f3793cf48f7a609ee616b10624d2c09d260a4a2085e191648b57",
       "kind": "日志与实录图"
     },
     {
-      "path": "docs/report-assets/diagrams/diag-deploy-topology.png",
+      "path": "docs\\report-assets\\screens\\ui-local-admin-notification.png",
+      "caption": "图 5-10 本机真实环境：管理员站内消息收到同类告警",
+      "sha256": "9ab9c2f257818493258222a702ecc08a74320560c6f6ea14fce3515101af2bf4",
+      "kind": "架构与UML图"
+    },
+    {
+      "path": "docs\\report-assets\\screens\\ui-local-mailpit-alert.png",
+      "caption": "图 5-11 本机真实环境：Mailpit 收到同一告警邮件",
+      "sha256": "fdb604c2ef0ea6b0634192e152cd6544c6b3311644fdaf91bf9cb6b1d5bd7c44",
+      "kind": "架构与UML图"
+    },
+    {
+      "path": "docs\\report-assets\\diagrams\\diag-deploy-topology.png",
       "caption": "图 6-1 演示服务、依赖关系与端口映射",
       "sha256": "d11669f8b477f5eca198939bb952f2c7ec5317aeb99a94f725fbe2bf0dded1df",
       "kind": "架构与UML图"
     },
     {
-      "path": "docs/report-assets/diagrams/ev-compose-yaml-overview.png",
+      "path": "docs\\report-assets\\diagrams\\ev-compose-yaml-overview.png",
       "caption": "图 6-2 Compose 健康检查与一次性迁移配置",
       "sha256": "d65227c858dcc997ae0a59b26f780376cb99c46cf16ae0b37518040b1329722a",
       "kind": "日志与实录图"
     },
     {
-      "path": "docs/report-assets/diagrams/diag-order-state-machine.png",
+      "path": "docs\\report-assets\\diagrams\\diag-order-state-machine.png",
       "caption": "图 6-3 升级后走查使用的订单状态与资产触发关系",
       "sha256": "e0078e3040b9385ababa51f2900f0d024c8cea389dd2ddabfd66fe0ff035ad18",
       "kind": "架构与UML图"
     },
     {
-      "path": "docs/report-assets/screens/ui-wallet-merchant.png",
-      "caption": "图 6-4 商家钱包的验收观察入口",
-      "sha256": "fbca3a6734dfc955a80ad4e2a83ac3cc96325a22c3611af09d1227030cdfd960",
-      "kind": "运行页面截图"
+      "path": "docs\\report-assets\\screens\\ui-local-order-delivered.png",
+      "caption": "图 6-4 本机真实环境：骑手送达后待顾客确认",
+      "sha256": "4fe167277841736fb375113da4931fb72691a37a022ad755fef169cbe08faf75",
+      "kind": "架构与UML图"
     },
     {
-      "path": "docs/report-assets/screens/ui-order-detail-customer.png",
-      "caption": "图 6-5 顾客订单详情与履约状态",
-      "sha256": "0991f549329abddc9efa63665d3b4eff7d4e5eb0c0d740e798738fa748a74142",
-      "kind": "运行页面截图"
+      "path": "docs\\report-assets\\screens\\ui-local-order-completed.png",
+      "caption": "图 6-5 本机真实环境：确认收货后订单完成",
+      "sha256": "952c3aa7763dead49646454ab8fdf6904abc26f2749db6fefb8f6118ed875a20",
+      "kind": "架构与UML图"
     },
     {
-      "path": "docs/report-assets/screens/ui-live-outbox.png",
-      "caption": "图 6-6 本轮 H2 演示：管理员事件检查入口",
-      "sha256": "826ee11522c3fe5422a73ae3cec24cc87dfa15202c2fee05b431594562372898",
-      "kind": "运行页面截图"
+      "path": "docs\\report-assets\\screens\\ui-local-cancel-after.png",
+      "caption": "图 6-6 本机真实环境：取消后订单显示已取消",
+      "sha256": "e8b2c4a6f447ca7b92352fee4bd8434ff2963cd4d53fd103126a798c564a3e6f",
+      "kind": "架构与UML图"
     },
     {
-      "path": "docs/report-assets/screens/ui-apistat-alerts.png",
-      "caption": "图 6-7 历史截图：监控告警观察入口",
-      "sha256": "cad9a4faf6f92403d846223f436374f47ae4da73e6b1a14388daa95224e5bdc2",
-      "kind": "运行页面截图"
+      "path": "docs\\report-assets\\screens\\ui-detail-cancel-merchant.png",
+      "caption": "图 6-7 本机真实环境：取消后冻结归零并出现退款流水",
+      "sha256": "aa8db1635f15440f408c8fe06983fddb2a1074f4f14be8f58eeb47ecc4d37eda",
+      "kind": "架构与UML图"
     },
     {
-      "path": "docs/report-assets/diagrams/diag-wallet-recharge-withdraw-activity.png",
+      "path": "docs\\report-assets\\diagrams\\diag-wallet-recharge-withdraw-activity.png",
       "caption": "图 7-1 奖励回收依赖本金与奖励分账",
       "sha256": "f24ae671f33874656ef67a16f01dda8c08fcf5b86a457b40f7420da2031715c7",
       "kind": "架构与UML图"
     },
     {
-      "path": "docs/report-assets/diagrams/diag-outbox-sequence.png",
+      "path": "docs\\report-assets\\diagrams\\diag-outbox-sequence.png",
       "caption": "图 7-2 订单状态回查应对异步先后差异",
       "sha256": "1902e4c6fc377e09dbf674f475ed4c9b0e0740805ed8a1ca645d02cb05ad75b6",
       "kind": "架构与UML图"
     },
     {
-      "path": "docs/report-assets/diagrams/ev-arch-repo-check.png",
+      "path": "docs\\report-assets\\diagrams\\ev-arch-repo-check.png",
       "caption": "图 7-3 现有静态检查的范围与本次结果",
-      "sha256": "738af1f656ed2b699273ed89e371c34c0ad9858b857af80ffdbafd67bd969dea",
+      "sha256": "190f52d206f0499eb4f5061871519153603c9463d58893621afb81a3110508e0",
       "kind": "日志与实录图"
     },
     {
-      "path": "docs/report-assets/diagrams/diag-test-summary.png",
+      "path": "docs\\report-assets\\diagrams\\diag-test-summary.png",
       "caption": "图 7-4 从业务规则到分层验证的持续改进路径",
       "sha256": "52224af5b2a441aaa2c2ba311ec6fbc98b967efcc1083026e391800c741953a2",
       "kind": "架构与UML图"

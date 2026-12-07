@@ -1,9 +1,9 @@
 <?xml version='1.0' encoding='utf-8'?>
-<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="elm_bk.auth.MainlineApprovalIntegrationTest" time="0.631" tests="5" errors="0" skipped="0" failures="0">
-  <testcase name="deliveryEndpointStillEnforcesAdminPermission" classname="elm_bk.auth.MainlineApprovalIntegrationTest" time="0.009">
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="elm_bk.auth.MainlineApprovalIntegrationTest" time="3.372" tests="5" errors="0" skipped="0" failures="0">
+  <testcase name="deliveryEndpointStillEnforcesAdminPermission" classname="elm_bk.auth.MainlineApprovalIntegrationTest" time="0.025">
     </testcase>
-  <testcase name="successfulApprovalCommitsRoleStatusAndMessageTogether" classname="elm_bk.auth.MainlineApprovalIntegrationTest" time="0.008" />
-  <testcase name="adminCanReachInstalledDeliveryModule" classname="elm_bk.auth.MainlineApprovalIntegrationTest" time="0.008" />
-  <testcase name="nonAdminCannotBypassControllerAndInvokeAuditService" classname="elm_bk.auth.MainlineApprovalIntegrationTest" time="0.004" />
-  <testcase name="missingRoleConfigurationRollsBackPreviouslyUpdatedAuditRow" classname="elm_bk.auth.MainlineApprovalIntegrationTest" time="0.004" />
+  <testcase name="successfulApprovalCommitsRoleStatusAndMessageTogether" classname="elm_bk.auth.MainlineApprovalIntegrationTest" time="0.476" />
+  <testcase name="adminCanReachInstalledDeliveryModule" classname="elm_bk.auth.MainlineApprovalIntegrationTest" time="0.022" />
+  <testcase name="nonAdminCannotBypassControllerAndInvokeAuditService" classname="elm_bk.auth.MainlineApprovalIntegrationTest" time="0.017" />
+  <testcase name="missingRoleConfigurationRollsBackPreviouslyUpdatedAuditRow" classname="elm_bk.auth.MainlineApprovalIntegrationTest" time="0.017" />
 </testsuite>

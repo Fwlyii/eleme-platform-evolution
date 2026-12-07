@@ -3,22 +3,22 @@
     "filename": "ev-test-backend-mvn.png",
     "title": "后端默认套件 · 本轮执行记录",
     "note": "2026-12-07；真实输出摘要排版，不是终端截图。",
-    "text": "[WARNING] Tests run: 398, Failures: 0, Errors: 0, Skipped: 4\n[INFO] BUILD SUCCESS\n[INFO] Total time:  34.820 s\n[INFO] Finished at: 2026-12-07T02:43:42Z\n",
-    "provenance": "来源 evidence/backend-summary.txt · SHA256 3bf489879be512ac1fedabfc"
+    "text": "[WARNING] Tests run: 398, Failures: 0, Errors: 0, Skipped: 4\n[INFO] BUILD SUCCESS\n[INFO] Total time:  03:15 min\n[INFO] Finished at: 2026-12-07T13:41:22+08:00\n",
+    "provenance": "来源 evidence/backend-summary.txt · SHA256 4115d8512cfa2cd1033a084a"
   },
   {
     "filename": "ev-test-frontend-node.png",
     "title": "前端测试与构建 · 本轮执行记录",
     "note": "2026-12-07；真实输出摘要排版，不是终端截图。",
-    "text": "# tests 243\n# pass 243\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 917.73461\n\n WARNING  Compiled with 2 warnings2:43:29 AM\n warning  \nasset size limit: The following asset(s) exceed the recommended size limit (244 KiB).\n warning  \nentrypoint size limit: The following entrypoint(s) combined asset size exceeds the recommended limit (244 KiB). This can impact web performance.\n  Build at: 2026-12-07T02:43:29.315Z - Hash: 1de8230a008ec7c1 - Time: 11136ms\n DONE  Build complete. The dist directory is ready to be deployed.\n",
-    "provenance": "来源 evidence/frontend-summary.txt · SHA256 107863c7f331d6929ab01ef7"
+    "text": "# tests 243\n# pass 243\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 3445.7478\n\n WARNING  Compiled with 2 warnings13:43:35\n warning  \nasset size limit: The following asset(s) exceed the recommended size limit (244 KiB).\n warning  \nentrypoint size limit: The following entrypoint(s) combined asset size exceeds the recommended limit (244 KiB). This can impact web performance.\n  Build at: 2026-12-07T05:43:35.646Z - Hash: 3b79e87b8180038d - Time: 12387ms\n DONE  Build complete. The dist directory is ready to be deployed.\n",
+    "provenance": "来源 evidence/frontend-summary.txt · SHA256 2771730d9ea1817fa3397f15"
   },
   {
     "filename": "ev-test-native-infra.png",
-    "title": "历史浏览器与故障注入原始记录排版图",
-    "note": "执行日期 2026-11-16；本次仅复核既有记录，未重新停启中间件。",
-    "text": "PASS Redis outage falls back to MySQL for reads and birthday award writes\nPASS Redis reconnect repopulates cache with the committed database balance\nPASS real RabbitMQ shutdown triggers database outbox fallback without losing check-in reward\nPASS RabbitMQ listener reconnects to restored durable topology\nPASS persistent AMQP message survives a real RabbitMQ process restart while consumer is offline\nPASS restarted application restores membership and consumes persisted message exactly once\nPASS replayed recovered event does not duplicate points\n",
-    "provenance": "来源 docs/report-assets/evidence/faults-historical.log · SHA256 4e0a6175e30f712f8cf32685"
+    "title": "真实基础设施 · 本机补测记录",
+    "note": "2026-12-07；真实输出摘要排版，不是终端截图。",
+    "text": "[INFO] Tests run: 79, Failures: 0, Errors: 0, Skipped: 0\n[INFO] BUILD SUCCESS\n[INFO] Total time:  01:05 min\n[INFO] Finished at: 2026-12-07T13:42:58+08:00\n",
+    "provenance": "来源 evidence/native-summary.txt · SHA256 5bfe0c9a02d16b4c2d43e9f1"
   },
   {
     "filename": "ev-mysql-ledger-audit.png",
@@ -39,6 +39,6 @@
     "title": "仓库与架构约束 · 本轮执行记录",
     "note": "2026-12-07；真实输出摘要排版，不是终端截图。",
     "text": "Repository checks passed: documentation links, deployment configuration, portable paths, Compose mounts.\n[ OK ] 活跃页面不再调用旧购物车变更接口\n[ OK ] AI 客服不使用硬编码演示用户\n[ OK ] 订单页不直接比较魔法状态码\n[ OK ] 商品接口失败时不伪造模拟商品\n[ OK ] 活跃地址页不使用携带用户 ID 的旧查询接口\n[ OK ] 收藏与点赞由登录态确定用户\n[ OK ] 活跃搜索页不调用上一版 Controller 接口\n[ OK ] 普通用户页面不再给通知接口上传 userId\n[ OK ] 用户个人页不再承担多身份切换\n[ OK ] 用户端登录不再被无条件放行\n[ OK ] 登录请求会把所选登录端交给后端校验\n[ OK ] 商家页面不再提供跨端切换入口\n[ OK ] 商家登录失效时不再误跳用户端\n[ OK ] 页面退出登录不再清空无关本地偏好\n[ OK ] 页面不再绕过统一实时连接服务\n[ OK ] 生产前端不保留调试输出\n[ OK ] 前端启动入口不挂载未管理的全局工具\n[ OK ] 管理端接口失败时不伪造本地成功数据\n架构约束检查通过。\n# tests 3\n# pass 3\n# fail 0",
-    "provenance": "来源 evidence/architecture-final.txt · SHA256 fb4f064e07837dfcd1076ae8"
+    "provenance": "来源 evidence/architecture-final.txt · SHA256 506e3622baaaca6edd431817"
   }
 ]
