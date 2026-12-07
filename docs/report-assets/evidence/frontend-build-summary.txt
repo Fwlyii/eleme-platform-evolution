@@ -1,0 +1,7 @@
+ WARNING  Compiled with 2 warnings2:43:29 AM
+ warning  
+asset size limit: The following asset(s) exceed the recommended size limit (244 KiB).
+ warning  
+entrypoint size limit: The following entrypoint(s) combined asset size exceeds the recommended limit (244 KiB). This can impact web performance.
+  Build at: 2026-12-07T02:43:29.315Z - Hash: 1de8230a008ec7c1 - Time: 11136ms
+ DONE  Build complete. The dist directory is ready to be deployed.

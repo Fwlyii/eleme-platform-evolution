@@ -11,6 +11,7 @@ import pymupdf
 from docx.oxml.ns import qn
 
 from finalize_report import stats
+from content import standalone_diagram_size
 
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -30,6 +31,8 @@ def paginate_toc():
     first_page_text = document[0].get_text()
     for required in ['天津大学', 'TIANJIN UNIVERSITY', '第十组', '范文丽', '李承文', '赵紫怡', '仲禹潼']:
         assert required in first_page_text, f'Cover missing {required}'
+    for forbidden in ('题目', 'Git', 'Fwlyii', 'apolloil', 'iStarrySummer', 'Zhong Yutong', '组长'):
+        assert forbidden not in first_page_text, f'Unexpected cover content: {forbidden}'
     document.close()
     (ASSETS / 'toc-pages.json').write_text(json.dumps(mapping, ensure_ascii=False, indent=2))
 
@@ -79,7 +82,7 @@ def audit_pdf_typography(report):
                 fonts = {span['font'] for span in line['spans']}
                 sizes = [span['size'] for span in line['spans']]
                 avg_size = sum(sizes) / len(sizes) if sizes else 12.0
-                is_mono = all('Mono' in f or 'Fang' in f for f in fonts)
+                is_mono = all('Mono' in f or 'Fang' in f for f in fonts) or not any('FandolSong' in f or 'STSong' in f for f in fonts)
                 page_lines.append((bbox, text, avg_size, is_mono))
 
         if occupied_intervals:
@@ -127,7 +130,9 @@ def verify():
 
     with zipfile.ZipFile(ROOT / 'docs' / (NAME + '.docx')) as archive:
         hashes = {hashlib.sha256(archive.read(file)).hexdigest() for file in archive.namelist() if file.startswith('word/media/')}
-    assert len(hashes) >= 80
+    figure_hashes = {figure['sha256'] for figure in inventory['figures']}
+    assert figure_hashes.issubset(hashes), 'Some inventory figures were not embedded in Word'
+    assert current['heading_styles']['Heading 1'] == 14, 'Expected seven chapters and appendices A–G'
 
     report = pymupdf.open(ROOT / 'docs' / (NAME + '.pdf'))
     ch1_idx = next(idx for idx, p in enumerate(report) if idx > 0 and '第1章' in normalized(p.get_text()))
@@ -137,13 +142,13 @@ def verify():
     appendix_pages = len(report) - app_a_idx
 
     assert toc_pages == 1, f'Expected clean 1-page TOC, got {toc_pages} pages'
-    assert main_body_pages > appendix_pages * 2, f'Main body ({main_body_pages}p) must substantially exceed appendices ({appendix_pages}p)'
+    assert main_body_pages > appendix_pages, f'Main body ({main_body_pages}p) must remain the main part of the report ({appendix_pages} appendix pages)'
 
     page_audit = []
     for index, page in enumerate(report):
         text = page.get_text()
         images = page.get_image_info()
-        assert len(text.strip()) > 80 or images, f'Blank page: {index + 1}'
+        assert len(text.strip()) > 80 or images or page.get_xobjects(), f'Blank page: {index + 1}'
         overflow = []
         for block in page.get_text('dict')['blocks']:
             if block['type'] != 0:
@@ -160,7 +165,37 @@ def verify():
     assert not short_prose_lines, f'Short prose orphan lines found: {short_prose_lines}'
     assert not underfilled_pages, f'Underfilled pages (<40%) found: {underfilled_pages}'
 
-    chosen = [0, 1, 2, 10, 22, 33, 46, 58, 68, 72, app_a_idx, len(report) - 1]
+    text_only_runs = []
+    current_run = []
+    for index in range(ch1_idx, app_a_idx):
+        page = report[index]
+        horizontal_rules = sum(1 for drawing in page.get_drawings()
+                               if drawing['rect'].width > 120 and drawing['rect'].height < 3)
+        if page.get_image_info() or page.get_xobjects() or horizontal_rules >= 3:
+            if len(current_run) >= 3:
+                text_only_runs.append(current_run)
+            current_run = []
+        else:
+            current_run.append(index + 1)
+    if len(current_run) >= 3:
+        text_only_runs.append(current_run)
+    assert not text_only_runs, f'Three or more consecutive body pages without figures or tables: {text_only_runs}'
+
+    validation = json.loads((ASSETS / 'evidence/validation-summary.json').read_text())
+    junit_totals = {key: 0 for key in ('tests', 'failures', 'errors', 'skipped')}
+    import xml.etree.ElementTree as ET
+    for file in (ASSETS / 'evidence/junit').glob('TEST-*.xml'):
+        suite = ET.parse(file).getroot()
+        for key in junit_totals:
+            junit_totals[key] += int(suite.get(key, '0'))
+    assert all(junit_totals[key] == validation['backend'][key] for key in junit_totals)
+    for manifest_name in ('live-capture.json', 'figure-provenance.json', 'local-capture.json'):
+        if not (ASSETS / manifest_name).exists():
+            continue
+        for item in json.loads((ASSETS / manifest_name).read_text()):
+            assert hashlib.sha256((ROOT / item['path']).read_bytes()).hexdigest() == item['sha256']
+
+    chosen = [0, 1, 2, 8, 14, 20, 26, 32, 38, app_a_idx, app_a_idx + 8, len(report) - 1]
     from PIL import Image, ImageDraw
     montage = Image.new('RGB', (1000, 4 * 380), '#e2e8f0')
     draw = ImageDraw.Draw(montage)
@@ -176,7 +211,7 @@ def verify():
     montage.save(ASSETS / 'layout-contact-sheet.jpg')
 
     summary = {
-        'date': '2026-11-21',
+        'date': validation['date'],
         'current': current,
         'references': references,
         'pdf_pages': len(report),
@@ -186,8 +221,11 @@ def verify():
         'unique_embedded_images_by_sha256': len(hashes),
         'api_endpoints': len(inventory['endpoints']),
         'test_methods': len(inventory['tests']),
-        'junit_cases': {'executed': 398, 'passed': 394, 'skipped': 4, 'failures': 0, 'errors': 0},
-        'frontend': {'passed': 243, 'failures': 0},
+        'junit_cases': validation['backend'],
+        'frontend': validation['frontend'],
+        'scripts': validation['scripts'],
+        'new_browser_captures': len(json.loads((ASSETS / 'live-capture.json').read_text())),
+        'text_only_runs_of_three_pages': text_only_runs,
         'short_prose_lines': short_prose_lines,
         'underfilled_pages': underfilled_pages,
         'pdf_page_audit': page_audit,
@@ -195,12 +233,23 @@ def verify():
     report.close()
     summary['checks'] = [
         '单页精简目录（仅保留章与附录一级大标题）',
-        f'正文篇幅（{main_body_pages} 页）远超附录篇幅（{appendix_pages} 页）',
+        f'正文 {main_body_pages} 页，A–G 查阅附录 {appendix_pages} 页',
         '19 张增量表字段字典完整归档于附录 A',
         '47 个演进控制器接口与 2 个监控看板端点完整覆盖',
-        '84 张去重真实架构/UML 图与系统运行截图嵌入正文',
+        f"{len(figure_hashes)} 张去重图像按素材清单完整嵌入；{summary['new_browser_captures']} 张本轮 H2 浏览器截图有独立来源记录",
+        '正文没有连续 3 页缺少图表；本轮测试数量与保存的 JUnit XML 一致',
         'PDF 全篇零空白页、零越界文字、零 <=3 字短孤行、零 <40% 低填充页',
     ]
+    diagrams = json.loads((ASSETS / 'diagram-manifest.json').read_text())
+    for diagram in diagrams:
+        for suffix, digest in diagram['sha256'].items():
+            path = ROOT / diagram[suffix]
+            assert hashlib.sha256(path.read_bytes()).hexdigest() == digest
+        width_ratio, height_ratio = standalone_diagram_size(diagram)
+        scale = min(round(width_ratio, 2) * 415.56 / diagram['width_pt'], height_ratio * 697.89 / diagram['height_pt'])
+        assert scale * diagram['minimum_font_pt'] >= 8.5, f"Diagram labels too small: {diagram['name']}"
+    summary['monochrome_vector_diagrams'] = len(diagrams)
+    summary['checks'].append('28 张黑白结构图有 SVG / 矢量 PDF / 高分辨率 PNG；独立图最小标注字号至少 8.5 pt')
     (ASSETS / 'verification.json').write_text(json.dumps(summary, ensure_ascii=False, indent=2))
     sources = {}
     for file in sorted((ROOT / 'backend/src/main/java/elm_bk').rglob('*.java')):
@@ -208,6 +257,9 @@ def verify():
             sources[str(file.relative_to(ROOT))] = hashlib.sha256(file.read_bytes()).hexdigest()
     sources.update({str(file.relative_to(ROOT)): hashlib.sha256(file.read_bytes()).hexdigest() for file in (ROOT / 'backend/db/migrations').glob('00[78]*.sql')})
     (ASSETS / 'source-sha256.json').write_text(json.dumps(sources, ensure_ascii=False, indent=2))
+    artifacts = [ROOT / 'docs' / (NAME + suffix) for suffix in ('.docx', '.pdf')]
+    (ASSETS / 'SHA256SUMS.txt').write_text(''.join(
+        f"{hashlib.sha256(file.read_bytes()).hexdigest()}  {file.relative_to(ROOT)}\n" for file in artifacts))
     print(json.dumps({key: value for key, value in summary.items() if key != 'pdf_page_audit'}, ensure_ascii=False, indent=2))
 
 

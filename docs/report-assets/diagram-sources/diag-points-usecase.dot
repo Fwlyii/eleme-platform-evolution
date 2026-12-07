@@ -1,0 +1,17 @@
+digraph diagram {
+graph [rankdir=LR, bgcolor="white", pad="0.16", nodesep="0.35", ranksep="0.52", splines=polyline, outputorder=edgesfirst, fontname="Noto Sans CJK SC"];
+node [shape=box, fontname="Noto Sans CJK SC", fontsize=16, color="black", fontcolor="black", penwidth=1.0, margin="0.17,0.11"];
+edge [fontname="Noto Sans CJK SC", fontsize=14, color="black", fontcolor="black", arrowsize=0.75, penwidth=0.9];
+"buyer" [label="«actor»\n顾客",shape="box"];
+"admin" [label="«actor»\n管理员",shape="box"];
+subgraph cluster_system { label="系统边界"; color="black"; fontname="Noto Sans CJK SC"; fontsize=16;
+"earn" [label="获取积分",shape="ellipse"];
+"spend" [label="订单抵扣 / 商品兑换",shape="ellipse"];
+"query" [label="查询批次与流水",shape="ellipse"];
+"rule" [label="维护规则与商品",shape="ellipse"];
+}
+"buyer" -> "earn" [label="",arrowhead="none"];
+"buyer" -> "spend" [label="",arrowhead="none"];
+"buyer" -> "query" [label="",arrowhead="none"];
+"admin" -> "rule" [label="",arrowhead="none"];
+}

@@ -19,7 +19,7 @@
 \bottomrule
 \endfoot
 \code{GET} & \code{/\allowbreak api/\allowbreak v1/\allowbreak wallet/\allowbreak me} & USER & 查询当前登录顾客钱包快照（含余额、奖励金、透支本息与剩余额度） \\
-\code{GET} & \code{/\allowbreak api/\allowbreak v1/\allowbreak wallet/\allowbreak transactions} & USER & 分页查询当前顾客钱包收支交易流水 \\
+\code{GET} & \code{/\allowbreak api/\allowbreak v1/\allowbreak wallet/\allowbreak transactions} & USER & 查询当前顾客最近收支流水（limit 限 1–100，未提供翻页游标） \\
 \code{GET} & \code{/\allowbreak api/\allowbreak v1/\allowbreak wallet/\allowbreak loans} & USER & 查询当前顾客历史透支借款单与待还本金状态 \\
 \code{POST} & \code{/\allowbreak api/\allowbreak v1/\allowbreak wallet/\allowbreak recharge} & USER & 顾客模拟充值（达门槛赠送奖励金，需携带 request\allowbreak Key） \\
 \code{POST} & \code{/\allowbreak api/\allowbreak v1/\allowbreak wallet/\allowbreak withdraw} & USER & 顾客提现本金（按比例回收未花完奖励金并扣除手续费） \\
@@ -32,7 +32,7 @@
 \code{GET} & \code{/\allowbreak api/\allowbreak v1/\allowbreak points/\allowbreak rules} & USER & 查询当前启用的各渠道积分获取规则说明 \\
 \code{POST} & \code{/\allowbreak api/\allowbreak v1/\allowbreak points/\allowbreak check-\allowbreak in} & USER & 顾客每日签到（按自然日幂等入队签到奖励积分事件） \\
 \code{GET} & \code{/\allowbreak api/\allowbreak v1/\allowbreak points/\allowbreak products} & USER & 查询积分商城当前上架可兑换商品列表 \\
-\code{POST} & \code{/\allowbreak api/\allowbreak v1/\allowbreak points/\allowbreak redemptions} & USER & 提交积分商城实物兑换（条件扣库存、FIFO 扣分并保存地址快照） \\
+\code{POST} & \code{/\allowbreak api/\allowbreak v1/\allowbreak points/\allowbreak redemptions} & USER & 提交积分商城实物兑换（条件扣库存、临期优先扣分并保存地址快照） \\
 \code{GET} & \code{/\allowbreak api/\allowbreak v1/\allowbreak points/\allowbreak redemptions} & USER & 查询当前顾客历史积分商城兑换订单记录 \\
 \code{GET} & \code{/\allowbreak api/\allowbreak v1/\allowbreak loyalty/\allowbreak membership} & USER & 查询顾客当前会员等级、到期时间、透支额度与月度剩余抽奖次数 \\
 \code{POST} & \code{/\allowbreak api/\allowbreak v1/\allowbreak loyalty/\allowbreak membership} & USER & 使用钱包余额购买或续费升级付费会员（发放一次性升级礼） \\

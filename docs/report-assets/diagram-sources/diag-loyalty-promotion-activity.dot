@@ -1,0 +1,16 @@
+digraph diagram {
+graph [rankdir=TB, bgcolor="white", pad="0.16", nodesep="0.35", ranksep="0.52", splines=polyline, outputorder=edgesfirst, fontname="Noto Sans CJK SC"];
+node [shape=box, fontname="Noto Sans CJK SC", fontsize=16, color="black", fontcolor="black", penwidth=1.0, margin="0.17,0.11"];
+edge [fontname="Noto Sans CJK SC", fontsize=14, color="black", fontcolor="black", arrowsize=0.75, penwidth=0.9];
+"membership" [label="钱包购卡或续费\n更新等级与有效期",shape="box",style="rounded"];
+"rights" [label="读取有效会员权益",shape="box",style="rounded"];
+"draw" [label="月度抽奖\n锁档案并检查剩余配额",shape="box",style="rounded"];
+"promotion" [label="订单奖励\n匹配时间、金额、等级与商品",shape="box",style="rounded"];
+"award" [label="计算奖励并写入积分批次",shape="box",style="rounded"];
+"membership" -> "rights" [label=""];
+"rights" -> "draw" [label=""];
+"rights" -> "promotion" [label=""];
+"draw" -> "award" [label=""];
+"promotion" -> "award" [label=""];
+{rank=same;"draw";"promotion";}
+}

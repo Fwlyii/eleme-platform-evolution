@@ -1,0 +1,21 @@
+digraph diagram {
+graph [rankdir=TB, bgcolor="white", pad="0.16", nodesep="0.35", ranksep="0.52", splines=polyline, outputorder=edgesfirst, fontname="Noto Sans CJK SC"];
+node [shape=box, fontname="Noto Sans CJK SC", fontsize=16, color="black", fontcolor="black", penwidth=1.0, margin="0.17,0.11"];
+edge [fontname="Noto Sans CJK SC", fontsize=14, color="black", fontcolor="black", arrowsize=0.75, penwidth=0.9];
+"start" [label="",shape="point"];
+"lock" [label="锁定账户并清理过期批次",shape="box",style="rounded"];
+"sort" [label="按到期时间、编号排序",shape="box",style="rounded"];
+"consume" [label="逐批扣分并记录分摊",shape="box",style="rounded"];
+"refund" [label="订单取消时查询原分摊",shape="box",style="rounded"];
+"valid" [label="原批次仍有效？",shape="diamond"];
+"start" -> "lock" [label=""];
+"lock" -> "sort" [label=""];
+"sort" -> "consume" [label=""];
+"consume" -> "refund" [label=""];
+"refund" -> "valid" [label=""];
+"restore" [label="恢复原批次数量\n保持原有效期",shape="box",style="rounded"];
+"expired" [label="已过期部分不恢复\n记录实际退款积分",shape="box",style="rounded"];
+"valid" -> "restore" [label="是"];
+"valid" -> "expired" [label="否"];
+{rank=same;"restore";"expired";}
+}

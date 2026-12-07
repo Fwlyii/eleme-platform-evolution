@@ -1,0 +1,36 @@
+\chapter{需求与测试追踪}
+
+下列方法来自当前仓库测试源码，本轮默认套件执行结果见第 5 章；带真实中间件条件的类单独标明，不能将存在测试代码等同于本轮已执行。
+
+
+{
+\footnotesize
+\setlength{\tabcolsep}{2.8pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{longtable}{L{0.22\linewidth}L{0.28\linewidth}L{0.44\linewidth}}
+\toprule
+\textbf{测试类} & \textbf{具体方法} & \textbf{输入 /\allowbreak  预期不变量} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{测试类} & \textbf{具体方法} & \textbf{输入 /\allowbreak  预期不变量} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\code{Virtual\allowbreak Wallet\allowbreak Test} & \code{withdrawing\allowbreak Recharge\allowbreak Principal\allowbreak Recovers\allowbreak All\allowbreak Associated\allowbreak Rewards} & 充值后提现本金，检查奖励回收 \\
+\code{Virtual\allowbreak Wallet\allowbreak Test} & \code{revolving\allowbreak Debt\allowbreak Accrues\allowbreak Once\allowbreak After\allowbreak Grace\allowbreak Period\allowbreak And\allowbreak Repays\allowbreak Interest\allowbreak First} & 跨免息期计息与先息后本 \\
+\code{Virtual\allowbreak Wallet\allowbreak Test} & \code{frequent\allowbreak Queries\allowbreak Do\allowbreak Not\allowbreak Erase\allowbreak Fractional\allowbreak Accrued\allowbreak Interest} & 高频查询保留八位精度利息 \\
+\code{Evolution\allowbreak Journey\allowbreak Test} & \code{payment\allowbreak Transfers\allowbreak To\allowbreak Frozen\allowbreak Merchant\allowbreak Funds\allowbreak And\allowbreak Confirmation\allowbreak Settles\allowbreak Once} & 支付冻结货款，确认收货仅结算一次 \\
+\code{Evolution\allowbreak Journey\allowbreak Test} & \code{refund\allowbreak Reverses\allowbreak Both\allowbreak Frozen\allowbreak Payment\allowbreak And\allowbreak Borrowed\allowbreak Principal\allowbreak Exactly\allowbreak Once} & 取消回退冻结款与透支本金 \\
+\code{Evolution\allowbreak Journey\allowbreak Test} & \code{concurrent\allowbreak Lottery\allowbreak Cannot\allowbreak Exceed\allowbreak Monthly\allowbreak Quota} & 并发抽奖不突破月度配额 \\
+\code{Evolution\allowbreak Journey\allowbreak Test} & \code{cancellation\allowbreak Revokes\allowbreak Frozen\allowbreak Reward\allowbreak And\allowbreak Late\allowbreak Event\allowbreak Cannot\allowbreak Award\allowbreak Refunded\allowbreak Order} & 退款后晚到事件不奖励 \\
+\code{Evolution\allowbreak Journey\allowbreak Test} & \code{receipt\allowbreak Before\allowbreak Worker\allowbreak Processes\allowbreak Event\allowbreak Awards\allowbreak Available\allowbreak Points\allowbreak Directly} & 先收货后消费事件直接产生可用积分 \\
+\code{Evolution\allowbreak Journey\allowbreak Test} & \code{loan\allowbreak History\allowbreak Tracks\allowbreak Refund\allowbreak Of\allowbreak Specific\allowbreak Order\allowbreak And\allowbreak Principal\allowbreak Repayment} & 指定订单退款与借款本金追踪 \\
+\code{Monitoring\allowbreak Test} & \code{completed\allowbreak Second\allowbreak Tps\allowbreak And\allowbreak Window\allowbreak Expire\allowbreak Without\allowbreak Losing\allowbreak Cumulative\allowbreak Totals} & 上一完整秒与窗口过期保留累计量 \\
+\code{Optional\allowbreak Infrastructure\allowbreak Test} & \code{cache\allowbreak Hit\allowbreak Avoids\allowbreak Database\allowbreak And\allowbreak Writes\allowbreak Invalidate\allowbreak Only\allowbreak After\allowbreak Commit} & 缓存命中与事务后失效，使用模拟对象 \\
+\code{Optional\allowbreak Infrastructure\allowbreak Test} & \code{broker\allowbreak Failure\allowbreak Opens\allowbreak Circuit\allowbreak And\allowbreak Scheduler\allowbreak Processes\allowbreak Database\allowbreak Event} & 发布失败熔断与数据库处理，使用模拟对象 \\
+\end{longtable}
+}
+
+NativeInfrastructureJourneyTest 的 4 项测试需要 ELEME\_NATIVE\_TESTS=true 及专用基础设施，分别验证发布确认与重复消费、真实死信、失败事务回滚、真实 Redis 失效。本轮未启用，后续在本机专用环境补测。完整测试方法索引与执行实例统计存于 inventory.json 和 evidence/\allowbreak junit，避免将数百项用例逐条堆入正文。

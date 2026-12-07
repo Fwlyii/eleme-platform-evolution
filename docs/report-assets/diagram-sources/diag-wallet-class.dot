@@ -1,0 +1,15 @@
+digraph diagram {
+graph [rankdir=TB, bgcolor="white", pad="0.16", nodesep="0.35", ranksep="0.52", splines=polyline, outputorder=edgesfirst, fontname="Noto Sans CJK SC"];
+node [shape=box, fontname="Noto Sans CJK SC", fontsize=16, color="black", fontcolor="black", penwidth=1.0, margin="0.17,0.11"];
+edge [fontname="Noto Sans CJK SC", fontsize=14, color="black", fontcolor="black", arrowsize=0.75, penwidth=0.9];
+"controller" [shape=plain, label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="8"><TR><TD ALIGN="CENTER"><B>WalletController</B></TD></TR><TR><TD ALIGN="LEFT">+ me() / transactions()<BR ALIGN="LEFT"/>+ recharge() / withdraw()<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
+"service" [shape=plain, label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="8"><TR><TD ALIGN="CENTER"><B>WalletService</B></TD></TR><TR><TD ALIGN="LEFT">+ payOrder()<BR ALIGN="LEFT"/>+ completeOrder() / refundOrder()<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
+"wallet" [shape=plain, label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="8"><TR><TD ALIGN="CENTER"><B>VirtualWallet</B></TD></TR><TR><TD ALIGN="LEFT">- balance / frozen / bonus<BR ALIGN="LEFT"/>- debt / interest<BR ALIGN="LEFT"/></TD></TR><TR><TD ALIGN="LEFT">+ recharge() / withdraw()<BR ALIGN="LEFT"/>+ pay() / refund() / repay()<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
+"repository" [shape=plain, label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="8"><TR><TD ALIGN="CENTER"><B>WalletRepository</B></TD></TR><TR><TD ALIGN="LEFT">+ lockPair() / save()<BR ALIGN="LEFT"/>+ record() / findLocked()<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
+"policy" [shape=plain, label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="8"><TR><TD ALIGN="CENTER"><B>WalletPolicy</B></TD></TR><TR><TD ALIGN="LEFT">rewardRate / withdrawalFeeRate<BR ALIGN="LEFT"/>graceDays / dailyInterestRate<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
+"controller" -> "service" [label="调用"];
+"service" -> "wallet" [label="领域行为"];
+"service" -> "repository" [label="持久化"];
+"wallet" -> "policy" [label="按策略计算",style="dashed",arrowhead="vee"];
+{rank=same;"wallet";"repository";}
+}

@@ -1,0 +1,17 @@
+digraph diagram {
+graph [rankdir=TB, bgcolor="white", pad="0.16", nodesep="0.35", ranksep="0.52", splines=polyline, outputorder=edgesfirst, fontname="Noto Sans CJK SC"];
+node [shape=box, fontname="Noto Sans CJK SC", fontsize=16, color="black", fontcolor="black", penwidth=1.0, margin="0.17,0.11"];
+edge [fontname="Noto Sans CJK SC", fontsize=14, color="black", fontcolor="black", arrowsize=0.75, penwidth=0.9];
+"pending" [label="待支付",shape="box",style="rounded"];
+"paid" [label="已支付 / 待接单",shape="box",style="rounded"];
+"accepted" [label="制作 / 配送中",shape="box",style="rounded"];
+"delivered" [label="已送达",shape="box",style="rounded"];
+"done" [label="已完成",shape="box",style="rounded"];
+"cancelled" [label="已取消 / 已退款",shape="box",style="rounded"];
+"pending" -> "paid" [label="支付成功"];
+"paid" -> "accepted" [label="商家接单"];
+"accepted" -> "delivered" [label="配送送达"];
+"delivered" -> "done" [label="确认收货 / 自动完成"];
+"pending" -> "cancelled" [label="取消 / 超时"];
+"paid" -> "cancelled" [label="接单前取消"];
+}

@@ -55,7 +55,7 @@
 \code{frozen} & \code{DECIMAL(\allowbreak 18,\allowbreak 2)} & NOT NULL,\allowbreak  默认 0 & 商家待确认收货冻结货款金额（仅商家账户累积，收货后转入 balance） \\
 \code{bonus} & \code{DECIMAL(\allowbreak 18,\allowbreak 2)} & NOT NULL,\allowbreak  默认 0 & 充值返利所得不可提现奖励金余额（提现时按比例回收，不可用于还款） \\
 \code{debt} & \code{DECIMAL(\allowbreak 18,\allowbreak 2)} & NOT NULL,\allowbreak  默认 0 & 会员透支未还本金总额（支付时优先扣除余额，不足部分走可用额度透支） \\
-\code{interest} & \code{DECIMAL(\allowbreak 18,\allowbreak 8)} & NOT NULL,\allowbreak  默认 0 & 累计逾期利息（8 位小数中间精度，避免复利前过早舍入丢失精度） \\
+\code{interest} & \code{DECIMAL(\allowbreak 18,\allowbreak 8)} & NOT NULL,\allowbreak  默认 0 & 累计逾期单利（8 位小数中间精度，避免过早舍入） \\
 \code{debt\_\allowbreak since} & \code{DATE} & NULL 允许 & 当前债务周期首次发生透支的日期，用于推算免息截止日 \\
 \code{interest\_\allowbreak date} & \code{DATE} & NULL 允许 & 最近一次计息结算日期，用于增量累加逾期天数利息 \\
 \end{longtable}
@@ -134,11 +134,11 @@
 \endhead
 \bottomrule
 \endfoot
-\code{id} & \code{BIGINT} & PK/\allowbreak INDEX,\allowbreak  默认 AUTO\_\allowbreak INCREMENT & 积分批次自增主键（FIFO 扣减的次级排序键） \\
+\code{id} & \code{BIGINT} & PK/\allowbreak INDEX,\allowbreak  默认 AUTO\_\allowbreak INCREMENT & 积分批次自增主键（临期优先扣减的次级排序键） \\
 \code{user\_\allowbreak id} & \code{BIGINT} & INDEX/\allowbreak FK & 积分所属用户 ID \\
 \code{original\_\allowbreak points} & \code{INT} & NOT NULL & 该批次初始发放积分数量 \\
 \code{remaining} & \code{INT} & NOT NULL & 该批次当前尚未消耗且未过期的剩余可用积分 \\
-\code{expires\_\allowbreak at} & \code{TIMESTAMP} & INDEX & 批次失效时间戳（FIFO 优先扣减 expires\_\allowbreak at 最早的未过期批次） \\
+\code{expires\_\allowbreak at} & \code{TIMESTAMP} & INDEX & 批次失效时间戳（优先扣减最早到期的未过期批次） \\
 \code{source} & \code{VARCHAR(\allowbreak 30)} & NOT NULL & 积分来源渠道：ORDER /\allowbreak  REVIEW /\allowbreak  ACTIVITY /\allowbreak  BIRTHDAY /\allowbreak  MEMBERSHIP /\allowbreak  LOTTERY /\allowbreak  REPAY /\allowbreak  LEGACY \\
 \code{reference\_\allowbreak key} & \code{VARCHAR(\allowbreak 150)} & UNIQUE & 发放幂等业务键，防止同一事件重复生成积分批次 \\
 \end{longtable}
@@ -164,7 +164,7 @@
 \endfoot
 \code{id} & \code{BIGINT} & PK/\allowbreak INDEX,\allowbreak  默认 AUTO\_\allowbreak INCREMENT & 积分变更审计流水自增主键 \\
 \code{user\_\allowbreak id} & \code{BIGINT} & UK/\allowbreak INDEX & 用户 ID \\
-\code{kind} & \code{VARCHAR(\allowbreak 30)} & UK & 流水类型：EARN /\allowbreak  DEDUCT /\allowbreak  REFUND /\allowbreak  REFUND\_\allowbreak EXPIRED /\allowbreak  EXPIRE /\allowbreak  REDEEM /\allowbreak  FREEZE /\allowbreak  UNFREEZE\_\allowbreak CANCEL \\
+\code{kind} & \code{VARCHAR(\allowbreak 30)} & UK & 流水类型：EARN /\allowbreak  SPEND /\allowbreak  REFUND /\allowbreak  EXPIRE /\allowbreak  UNFREEZE /\allowbreak  REVOKE \\
 \code{reference\_\allowbreak key} & \code{VARCHAR(\allowbreak 150)} & UK & 关联业务幂等键（联合 uk\_\allowbreak points\_\allowbreak operation 保证操作唯一记录） \\
 \code{points\_\allowbreak delta} & \code{INT} & NOT NULL & 积分变化量（入账/\allowbreak 退回为正，抵扣/\allowbreak 兑换/\allowbreak 过期清零为负） \\
 \code{description} & \code{VARCHAR(\allowbreak 200)} & NOT NULL & 面向用户展示的可读中文流水说明 \\
@@ -191,7 +191,7 @@
 \bottomrule
 \endfoot
 \code{user\_\allowbreak id} & \code{BIGINT} & PK & 用户 ID \\
-\code{reference\_\allowbreak key} & \code{VARCHAR(\allowbreak 150)} & PK & 订单抵扣业务键（ORDER\_\allowbreak DEDUCT:\allowbreak <order\allowbreak Id>） \\
+\code{reference\_\allowbreak key} & \code{VARCHAR(\allowbreak 150)} & PK & 消费业务键（订单 ORDER:\allowbreak <order\allowbreak Id> 或商城 MALL:\allowbreak <user\allowbreak Id>:\allowbreak <key>） \\
 \code{batch\_\allowbreak id} & \code{BIGINT} & PK/\allowbreak FK & 被扣减的来源积分批次 ID（外键关联 points\_\allowbreak batch.\allowbreak id） \\
 \code{amount} & \code{INT} & NOT NULL & 从该批次扣减的积分数，用于取消订单时原批次有效期精准退回 \\
 \end{longtable}
@@ -252,9 +252,9 @@
 \code{user\_\allowbreak id} & \code{BIGINT} & NOT NULL & 目标用户 ID \\
 \code{source} & \code{VARCHAR(\allowbreak 30)} & NOT NULL & 事件来源类型：ORDER /\allowbreak  REVIEW /\allowbreak  ACTIVITY /\allowbreak  REPAY \\
 \code{amount} & \code{DECIMAL(\allowbreak 18,\allowbreak 2)} & NOT NULL & 关联订单或还款金额（用于按规则计算奖励分值） \\
-\code{status} & \code{VARCHAR(\allowbreak 20)} & INDEX,\allowbreak  默认 'PENDING' & 事件状态：PENDING /\allowbreak  RETRYING /\allowbreak  DONE /\allowbreak  FAILED \\
+\code{status} & \code{VARCHAR(\allowbreak 20)} & INDEX,\allowbreak  默认 'PENDING' & 事件状态：PENDING /\allowbreak  DONE /\allowbreak  FAILED \\
 \code{attempts} & \code{INT} & NOT NULL,\allowbreak  默认 0 & 已重试投递或处理次数 \\
-\code{next\_\allowbreak attempt\_\allowbreak at} & \code{TIMESTAMP} & NOT NULL,\allowbreak  默认 CURRENT\_\allowbreak TIMESTAMP & 指数退避下一次允许重试的时间戳 \\
+\code{next\_\allowbreak attempt\_\allowbreak at} & \code{TIMESTAMP} & NOT NULL,\allowbreak  默认 CURRENT\_\allowbreak TIMESTAMP & 下次允许处理时间；失败延后 5 秒，发布成功延后 30 秒再查 \\
 \code{last\_\allowbreak error} & \code{VARCHAR(\allowbreak 300)} & NULL 允许 & 最近一次处理异常堆栈摘要（便于管理端排查） \\
 \code{created\_\allowbreak at} & \code{TIMESTAMP} & NOT NULL,\allowbreak  默认 CURRENT\_\allowbreak TIMESTAMP & 事件入库时间戳 \\
 \end{longtable}
@@ -359,7 +359,7 @@
 \bottomrule
 \endfoot
 \code{user\_\allowbreak id} & \code{BIGINT} & PK & 用户 ID \\
-\code{source} & \code{VARCHAR(\allowbreak 30)} & PK & 一次性/\allowbreak 周期奖励类型：TIER\_\allowbreak BONUS /\allowbreak  BIRTHDAY \\
+\code{source} & \code{VARCHAR(\allowbreak 30)} & PK & 一次性/\allowbreak 周期奖励类型：MEMBERSHIP /\allowbreak  BIRTHDAY /\allowbreak  LIKE /\allowbreak  COLLECT /\allowbreak  REPAY \\
 \code{reference\_\allowbreak key} & \code{VARCHAR(\allowbreak 150)} & PK & 去重凭证键（如等级名 GOLD 或年份 2026） \\
 \end{longtable}
 }
@@ -464,9 +464,9 @@
 \code{principal} & \code{DECIMAL(\allowbreak 18,\allowbreak 2)} & NOT NULL & 该笔借款原始本金 \\
 \code{outstanding} & \code{DECIMAL(\allowbreak 18,\allowbreak 2)} & NOT NULL & 该笔借款当前尚未归还的剩余本金 \\
 \code{borrowed\_\allowbreak on} & \code{DATE} & NOT NULL & 借款发生日期 \\
-\code{due\_\allowbreak date} & \code{DATE} & NOT NULL & 免息期截止日期（borrowed\_\allowbreak on + grace\allowbreak Days） \\
-\code{daily\_\allowbreak rate} & \code{DECIMAL(\allowbreak 10,\allowbreak 8)} & NOT NULL & 借款生效时锁定的逾期日利率（8 位小数） \\
-\code{status} & \code{VARCHAR(\allowbreak 20)} & NOT NULL,\allowbreak  默认 'PENDING' & 借款单状态：PENDING /\allowbreak  PARTIAL /\allowbreak  REPAID /\allowbreak  REFUNDED \\
+\code{due\_\allowbreak date} & \code{DATE} & NOT NULL & 开单时按账户 debt\allowbreak Since 加免息天数记录的截止日期 \\
+\code{daily\_\allowbreak rate} & \code{DECIMAL(\allowbreak 10,\allowbreak 8)} & NOT NULL & 开单时记录的日利率快照；当前账户计息未读取该字段 \\
+\code{status} & \code{VARCHAR(\allowbreak 20)} & NOT NULL,\allowbreak  默认 'PENDING' & 表内 PENDING /\allowbreak  REPAID；查询还会按日期派生 OVERDUE \\
 \end{longtable}
 }
 

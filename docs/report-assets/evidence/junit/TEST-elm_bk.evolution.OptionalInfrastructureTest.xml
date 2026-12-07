@@ -1,12 +1,12 @@
 <?xml version='1.0' encoding='utf-8'?>
-<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="elm_bk.evolution.OptionalInfrastructureTest" time="1.193" tests="8" errors="0" skipped="0" failures="0">
-  <testcase name="brokerFailureOpensCircuitAndSchedulerProcessesDatabaseEvent" classname="elm_bk.evolution.OptionalInfrastructureTest" time="0.713">
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="elm_bk.evolution.OptionalInfrastructureTest" time="1.201" tests="8" errors="0" skipped="0" failures="0">
+  <testcase name="brokerFailureOpensCircuitAndSchedulerProcessesDatabaseEvent" classname="elm_bk.evolution.OptionalInfrastructureTest" time="0.683">
     </testcase>
-  <testcase name="staleReadCannotRefillCacheAfterAnotherWriteChangesGeneration" classname="elm_bk.evolution.OptionalInfrastructureTest" time="0.261" />
-  <testcase name="cacheHitAvoidsDatabaseAndWritesInvalidateOnlyAfterCommit" classname="elm_bk.evolution.OptionalInfrastructureTest" time="0.023" />
-  <testcase name="redisOutageFallsBackToAuthoritativeDatabase" classname="elm_bk.evolution.OptionalInfrastructureTest" time="0.007" />
-  <testcase name="emailChannelUsesConfiguredRecipientsAndCanBeDisabled" classname="elm_bk.evolution.OptionalInfrastructureTest" time="0.167" />
-  <testcase name="cachedAccountNeverOutlivesItsNearestExpiry" classname="elm_bk.evolution.OptionalInfrastructureTest" time="0.01" />
-  <testcase name="rabbitPublisherWaitsForConfirmationBeforeDeferringOutbox" classname="elm_bk.evolution.OptionalInfrastructureTest" time="0.006" />
-  <testcase name="consumerRejectsMalformedMessageAndRecordsBusinessFailureForOutboxRetry" classname="elm_bk.evolution.OptionalInfrastructureTest" time="0.003" />
+  <testcase name="staleReadCannotRefillCacheAfterAnotherWriteChangesGeneration" classname="elm_bk.evolution.OptionalInfrastructureTest" time="0.271" />
+  <testcase name="cacheHitAvoidsDatabaseAndWritesInvalidateOnlyAfterCommit" classname="elm_bk.evolution.OptionalInfrastructureTest" time="0.029" />
+  <testcase name="redisOutageFallsBackToAuthoritativeDatabase" classname="elm_bk.evolution.OptionalInfrastructureTest" time="0.008" />
+  <testcase name="emailChannelUsesConfiguredRecipientsAndCanBeDisabled" classname="elm_bk.evolution.OptionalInfrastructureTest" time="0.178" />
+  <testcase name="cachedAccountNeverOutlivesItsNearestExpiry" classname="elm_bk.evolution.OptionalInfrastructureTest" time="0.014" />
+  <testcase name="rabbitPublisherWaitsForConfirmationBeforeDeferringOutbox" classname="elm_bk.evolution.OptionalInfrastructureTest" time="0.008" />
+  <testcase name="consumerRejectsMalformedMessageAndRecordsBusinessFailureForOutboxRetry" classname="elm_bk.evolution.OptionalInfrastructureTest" time="0.004" />
 </testsuite>

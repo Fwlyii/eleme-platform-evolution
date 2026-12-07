@@ -1,0 +1,21 @@
+digraph diagram {
+graph [rankdir=TB, bgcolor="white", pad="0.16", nodesep="0.35", ranksep="0.52", splines=polyline, outputorder=edgesfirst, fontname="Noto Sans CJK SC"];
+node [shape=box, fontname="Noto Sans CJK SC", fontsize=16, color="black", fontcolor="black", penwidth=1.0, margin="0.17,0.11"];
+edge [fontname="Noto Sans CJK SC", fontsize=14, color="black", fontcolor="black", arrowsize=0.75, penwidth=0.9];
+"ui" [label="Vue 3 页面\n顾客 / 商家 / 骑手 / 管理员",shape="box"];
+"api" [label="Controller\n认证与请求校验",shape="box"];
+"service" [label="应用服务\n结算 / 钱包 / 积分 / 营销",shape="box"];
+"domain" [label="领域对象\nVirtualWallet / PointsRule",shape="box"];
+"repository" [label="Repository / Mapper\n账务与配置持久化",shape="box"];
+"db" [label="MySQL\n账户、批次与事务发件箱",shape="box"];
+"infra" [label="Redis / RabbitMQ\n查询缓存 / 异步通知",shape="box"];
+"monitor" [label="监控模块\n指标、告警与独立看板",shape="box"];
+"ui" -> "api" [label=""];
+"api" -> "service" [label=""];
+"service" -> "domain" [label=""];
+"service" -> "repository" [label=""];
+"repository" -> "db" [label=""];
+"service" -> "infra" [label=""];
+"api" -> "monitor" [label=""];
+{rank=same;"domain";"repository";"infra";}
+}

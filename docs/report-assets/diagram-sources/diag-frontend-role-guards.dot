@@ -1,0 +1,16 @@
+digraph diagram {
+graph [rankdir=TB, bgcolor="white", pad="0.16", nodesep="0.35", ranksep="0.52", splines=polyline, outputorder=edgesfirst, fontname="Noto Sans CJK SC"];
+node [shape=box, fontname="Noto Sans CJK SC", fontsize=16, color="black", fontcolor="black", penwidth=1.0, margin="0.17,0.11"];
+edge [fontname="Noto Sans CJK SC", fontsize=14, color="black", fontcolor="black", arrowsize=0.75, penwidth=0.9];
+"route" [label="目标路由",shape="box"];
+"session" [label="登录态与 meta.role 校验",shape="box"];
+"login" [label="对应端登录页",shape="box"];
+"view" [label="授权角色页面",shape="box"];
+"api" [label="统一请求封装",shape="box"];
+"backend" [label="服务端再次授权",shape="box"];
+"route" -> "session" [label=""];
+"session" -> "login" [label="未登录"];
+"session" -> "view" [label="角色符合"];
+"view" -> "api" [label=""];
+"api" -> "backend" [label=""];
+}

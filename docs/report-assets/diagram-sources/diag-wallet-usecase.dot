@@ -1,0 +1,21 @@
+digraph diagram {
+graph [rankdir=LR, bgcolor="white", pad="0.16", nodesep="0.35", ranksep="0.52", splines=polyline, outputorder=edgesfirst, fontname="Noto Sans CJK SC"];
+node [shape=box, fontname="Noto Sans CJK SC", fontsize=16, color="black", fontcolor="black", penwidth=1.0, margin="0.17,0.11"];
+edge [fontname="Noto Sans CJK SC", fontsize=14, color="black", fontcolor="black", arrowsize=0.75, penwidth=0.9];
+"buyer" [label="«actor»\n顾客",shape="box"];
+"merchant" [label="«actor»\n商家",shape="box"];
+"admin" [label="«actor»\n管理员",shape="box"];
+subgraph cluster_system { label="系统边界"; color="black"; fontname="Noto Sans CJK SC"; fontsize=16;
+"fund" [label="充值 / 提现 / 还款",shape="ellipse"];
+"trade" [label="支付 / 退款",shape="ellipse"];
+"query" [label="余额 / 流水查询",shape="ellipse"];
+"settle" [label="冻结货款 / 收货解冻",shape="ellipse"];
+"policy" [label="维护钱包策略",shape="ellipse"];
+}
+"buyer" -> "fund" [label="",arrowhead="none"];
+"buyer" -> "trade" [label="",arrowhead="none"];
+"buyer" -> "query" [label="",arrowhead="none"];
+"merchant" -> "query" [label="",arrowhead="none"];
+"merchant" -> "settle" [label="",arrowhead="none"];
+"admin" -> "policy" [label="",arrowhead="none"];
+}

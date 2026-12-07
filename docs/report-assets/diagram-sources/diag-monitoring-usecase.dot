@@ -1,0 +1,17 @@
+digraph diagram {
+graph [rankdir=LR, bgcolor="white", pad="0.16", nodesep="0.35", ranksep="0.52", splines=polyline, outputorder=edgesfirst, fontname="Noto Sans CJK SC"];
+node [shape=box, fontname="Noto Sans CJK SC", fontsize=16, color="black", fontcolor="black", penwidth=1.0, margin="0.17,0.11"];
+edge [fontname="Noto Sans CJK SC", fontsize=14, color="black", fontcolor="black", arrowsize=0.75, penwidth=0.9];
+"admin" [label="«actor»\n管理员",shape="box"];
+"runtime" [label="«actor»\n业务接口",shape="box"];
+subgraph cluster_system { label="系统边界"; color="black"; fontname="Noto Sans CJK SC"; fontsize=16;
+"observe" [label="查询指标与趋势",shape="ellipse"];
+"rule" [label="维护阈值与冷却时间",shape="ellipse"];
+"alert" [label="接收告警通知",shape="ellipse"];
+"record" [label="采集请求统计",shape="ellipse"];
+}
+"admin" -> "observe" [label="",arrowhead="none"];
+"admin" -> "rule" [label="",arrowhead="none"];
+"admin" -> "alert" [label="",arrowhead="none"];
+"runtime" -> "record" [label="",arrowhead="none"];
+}

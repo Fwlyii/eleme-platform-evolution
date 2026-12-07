@@ -1,0 +1,17 @@
+digraph diagram {
+graph [rankdir=TB, bgcolor="white", pad="0.16", nodesep="0.35", ranksep="0.52", splines=polyline, outputorder=edgesfirst, fontname="Noto Sans CJK SC"];
+node [shape=box, fontname="Noto Sans CJK SC", fontsize=16, color="black", fontcolor="black", penwidth=1.0, margin="0.17,0.11"];
+edge [fontname="Noto Sans CJK SC", fontsize=14, color="black", fontcolor="black", arrowsize=0.75, penwidth=0.9];
+"service" [shape=plain, label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="8"><TR><TD ALIGN="CENTER"><B>MonitoringService</B></TD></TR><TR><TD ALIGN="LEFT">+ evaluate()<BR ALIGN="LEFT"/>+ dashboard()<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
+"metrics" [shape=plain, label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="8"><TR><TD ALIGN="CENTER"><B>ApiMetrics</B></TD></TR><TR><TD ALIGN="LEFT">+ record()<BR ALIGN="LEFT"/>+ snapshots()<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
+"condition" [shape=plain, label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="8"><TR><TD ALIGN="CENTER">«interface»<BR/><B>AlertCondition</B></TD></TR><TR><TD ALIGN="LEFT">+ metric()<BR ALIGN="LEFT"/>+ value(snapshot)<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
+"channel" [shape=plain, label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="8"><TR><TD ALIGN="CENTER">«interface»<BR/><B>AlertChannel</B></TD></TR><TR><TD ALIGN="LEFT">+ send(alert)<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
+"rules" [label="阈值 / 冷却规则",shape="box"];
+"implementations" [label="日志 / 站内信 / 邮件",shape="box"];
+"service" -> "metrics" [label="",style="dashed",arrowhead="vee"];
+"service" -> "condition" [label="",style="dashed",arrowhead="vee"];
+"service" -> "channel" [label="",style="dashed",arrowhead="vee"];
+"service" -> "rules" [label="",style="dashed",arrowhead="vee"];
+"implementations" -> "channel" [label="",style="dashed",arrowhead="empty"];
+{rank=same;"metrics";"condition";"channel";}
+}

@@ -1,242 +1,151 @@
-\chapter{关键源码补录}
+\chapter{业务规约与设计对照}
 
-正文第 2 章与第 4 章已结合架构流程图给出了各模块的关键业务方法片段；本附录补充收录虚拟钱包充血领域模型 \code{Virtual\allowbreak Wallet.\allowbreak java}、请求幂等键校验工具 \code{Request\allowbreak Keys.\allowbreak java} 与监控扩展装配类 \code{Monitoring\allowbreak Configuration.\allowbreak java} 的完整源码，便于整体走查领域不变量自检与开闭原则扩展实现。
+本附录集中整理正文使用的业务术语、验收规约和设计方案。算例为按代码规则进行的数值推演，不是界面截图中的连续操作记录；验收时应先核对当次策略配置，再比较账务结果。
 
 
-\needspace{6\baselineskip}
-\begin{lstlisting}[caption={backend/\allowbreak src/\allowbreak main/\allowbreak java/\allowbreak elm\_\allowbreak bk/\allowbreak wallet/\allowbreak domain/\allowbreak Virtual\allowbreak Wallet.\allowbreak java（完整源码）}]
-package elm_bk.wallet.domain;
+\section{术语与用例规约}
 
-import elm_bk.exception.APIException;
-import lombok.Getter;
-import java.math.BigDecimal;
-import java.math.RoundingMode;
-import java.time.LocalDate;
-import java.time.temporal.ChronoUnit;
-
-@Getter
-public class VirtualWallet {
-    private final long id;
-    private BigDecimal balance;
-    private BigDecimal frozen;
-    private BigDecimal bonus;
-    private BigDecimal debt;
-    private BigDecimal interest;
-    private LocalDate debtSince;
-    private LocalDate interestDate;
-
-    public VirtualWallet(long id, BigDecimal balance, BigDecimal frozen, BigDecimal bonus,
-                         BigDecimal debt, BigDecimal interest, LocalDate debtSince, LocalDate interestDate) {
-        this.id = id;
-        this.balance = money(balance);
-        this.frozen = money(frozen);
-        this.bonus = money(bonus);
-        this.debt = money(debt);
-        this.interest = interest.setScale(8, RoundingMode.UNNECESSARY);
-        this.debtSince = debtSince;
-        this.interestDate = interestDate;
-        verify();
-    }
-
-    public BigDecimal recharge(BigDecimal amount, WalletPolicy policy) {
-        amount = positiveMoney(amount);
-        BigDecimal reward = amount.compareTo(policy.rechargeThreshold()) >= 0
-                ? amount.multiply(policy.rewardRate()).setScale(2, RoundingMode.DOWN) : money(BigDecimal.ZERO);
-        balance = balance.add(amount).add(reward);
-        bonus = bonus.add(reward);
-        verify();
-        return reward;
-    }
-
-    public Withdrawal withdraw(BigDecimal amount, WalletPolicy policy) {
-        amount = positiveMoney(amount);
-        BigDecimal principal = balance.subtract(bonus);
-        if (amount.compareTo(principal) > 0) throw new APIException("可提现本金不足，奖励金和冻结资金不可提现");
-        BigDecimal reclaimed = principal.signum() == 0 ? money(BigDecimal.ZERO)
-                : bonus.multiply(amount).divide(principal, 2, RoundingMode.UP).min(bonus);
-        BigDecimal fee = amount.multiply(policy.withdrawalFeeRate()).setScale(2, RoundingMode.UP).min(amount);
-        balance = balance.subtract(amount).subtract(reclaimed);
-        bonus = bonus.subtract(reclaimed);
-        verify();
-        return new Withdrawal(amount.subtract(fee), fee, reclaimed);
-    }
-
-    public Debit pay(BigDecimal amount, BigDecimal creditLimit, LocalDate today) {
-        amount = positiveMoney(amount);
-        BigDecimal borrowed = amount.subtract(balance).max(BigDecimal.ZERO);
-        if (debt.add(borrowed).compareTo(creditLimit.max(debt)) > 0) throw new APIException("钱包余额与可用透支额度不足");
-        BigDecimal usedBonus = amount.min(bonus);
-        balance = balance.subtract(amount).max(BigDecimal.ZERO);
-        bonus = bonus.subtract(usedBonus);
-        if (borrowed.signum() > 0 && debt.signum() == 0) {
-            debtSince = today;
-            interestDate = today;
-        }
-        debt = debt.add(borrowed);
-        verify();
-        return new Debit(borrowed, usedBonus);
-    }
-
-    public void receiveFrozen(BigDecimal amount) {
-        frozen = frozen.add(positiveMoney(amount));
-        verify();
-    }
-
-    public void release(BigDecimal amount) {
-        removeFrozen(amount);
-        balance = balance.add(amount);
-        verify();
-    }
-
-    public void removeFrozen(BigDecimal amount) {
-        amount = positiveMoney(amount);
-        if (frozen.compareTo(amount) < 0) throw new APIException("订单冻结金额不足");
-        frozen = frozen.subtract(amount);
-    }
-
-    public void refund(BigDecimal amount, BigDecimal borrowed, BigDecimal returnedBonus) {
-        amount = positiveMoney(amount);
-        BigDecimal repaid = debt.min(borrowed).min(amount);
-        debt = debt.subtract(repaid);
-        balance = balance.add(amount.subtract(repaid));
-        bonus = bonus.add(returnedBonus);
-        clearDebtDate();
-        verify();
-    }
-
-    public void accrueInterest(WalletPolicy policy, LocalDate today) {
-        if (debt.signum() == 0) return;
-        LocalDate from = debtSince.plusDays(policy.graceDays());
-        if (interestDate != null && interestDate.isAfter(from)) from = interestDate;
-        long days = Math.max(0, ChronoUnit.DAYS.between(from, today));
-        if (days > 0) {
-            interest = interest.add(debt.multiply(policy.dailyInterestRate()).multiply(BigDecimal.valueOf(days))
-                    .setScale(8, RoundingMode.HALF_UP));
-        }
-        interestDate = today;
-        verify();
-    }
-
-    public void repay(BigDecimal amount) {
-        amount = positiveMoney(amount);
-        if (amount.compareTo(balance.subtract(bonus)) > 0) throw new APIException("还款需要足够的非奖励余额");
-        if (amount.compareTo(debt.add(getInterest())) > 0) throw new APIException("还款金额超过待还本息");
-        BigDecimal interestPaid = amount.min(getInterest());
-        interest = interest.subtract(interestPaid);
-        debt = debt.subtract(amount.subtract(interestPaid));
-        balance = balance.subtract(amount);
-        if (debt.signum() == 0 && getInterest().signum() == 0) interest = BigDecimal.ZERO;
-        clearDebtDate();
-        verify();
-    }
-
-    private void clearDebtDate() {
-        if (debt.signum() == 0) {
-            debtSince = null;
-            interestDate = null;
-        }
-    }
-
-    public BigDecimal getInterest() { return interest.setScale(2, RoundingMode.DOWN); }
-
-    public BigDecimal accruedInterest() { return interest; }
-
-    private void verify() {
-        if (balance.signum() < 0 || frozen.signum() < 0 || bonus.signum() < 0 || debt.signum() < 0
-                || interest.signum() < 0 || bonus.compareTo(balance) > 0) {
-            throw new IllegalStateException("钱包资金状态不一致");
-        }
-    }
-
-    public static BigDecimal positiveMoney(BigDecimal amount) {
-        if (amount == null || amount.signum() <= 0 || amount.scale() > 2
-                || amount.compareTo(new BigDecimal("1000000")) > 0) {
-            throw new APIException("金额须大于0、不超过1000000元，且最多两位小数");
-        }
-        return money(amount);
-    }
-
-    private static BigDecimal money(BigDecimal amount) {
-        return amount.setScale(2, RoundingMode.UNNECESSARY);
-    }
-
-    public record Debit(BigDecimal borrowed, BigDecimal bonus) {}
-    public record Withdrawal(BigDecimal received, BigDecimal fee, BigDecimal reclaimedBonus) {}
-}
-\end{lstlisting}
-
-\needspace{6\baselineskip}
-\begin{lstlisting}[caption={backend/\allowbreak src/\allowbreak main/\allowbreak java/\allowbreak elm\_\allowbreak bk/\allowbreak evolution/\allowbreak Request\allowbreak Keys.\allowbreak java（完整源码）}]
-package elm_bk.evolution;
-
-import elm_bk.exception.APIException;
-
-public final class RequestKeys {
-    private RequestKeys() {}
-
-    public static String require(String key) {
-        if (key == null || !key.matches("[A-Za-z0-9_-]{8,80}")) {
-            throw new APIException("请求编号应为8至80位字母、数字、下划线或短横线");
-        }
-        return key;
-    }
-}
-\end{lstlisting}
-
-\needspace{6\baselineskip}
-\begin{lstlisting}[caption={Alert\allowbreak Condition.\allowbreak java \& Alert\allowbreak Channel.\allowbreak java — 监控指标与告警通道扩展接口}]
-package elm_bk.monitoring;
-
-public interface AlertCondition {
-    String metric();
-    double value(ApiMetrics.Snapshot snapshot);
+{
+\footnotesize
+\setlength{\tabcolsep}{2.8pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{longtable}{L{0.20\linewidth}L{0.26\linewidth}L{0.48\linewidth}}
+\toprule
+\textbf{核心领域术语} & \textbf{代码字段 /\allowbreak  方法} & \textbf{核算口径} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{核心领域术语} & \textbf{代码字段 /\allowbreak  方法} & \textbf{核算口径} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+可提现本金 & \code{balance -\allowbreak  bonus} & 奖励金与冻结货款均不可提现；还款也要求非奖励余额 \\
+冻结货款 & \code{virtual\_\allowbreak wallet.\allowbreak frozen} & 钱包支付进入商家冻结账户，确认收货后可用 \\
+账户级透支 & \code{debt} /\allowbreak  \code{debt\allowbreak Since} & 按账户债务周期和当前策略计息；借款单不是独立计息来源 \\
+临期优先 & \code{ORDER BY expires\_\allowbreak at,\allowbreak id} & FEFO：先到期先消耗，到期日相同时按编号 \\
+积分分摊 & \code{points\_\allowbreak allocation} & 保留消费批次与数量；退款不延长有效期 \\
+完整秒 TPS & \code{Api\allowbreak Metrics.\allowbreak Window} & 上一完整自然秒完成请求量；60 秒窗口不含当前秒 \\
+\end{longtable}
 }
 
-package elm_bk.monitoring;
-
-public interface AlertChannel {
-    void send(MonitoringService.Alert alert);
+{
+\footnotesize
+\setlength{\tabcolsep}{2.8pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{longtable}{L{0.22\linewidth}L{0.28\linewidth}L{0.44\linewidth}}
+\toprule
+\textbf{用例 /\allowbreak  前置条件} & \textbf{主成功路径} & \textbf{异常与后置条件} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{用例 /\allowbreak  前置条件} & \textbf{主成功路径} & \textbf{异常与后置条件} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+充值提现：角色已登录 & 锁钱包、校验键、计算金额、落流水 & 同键同金额不重复入账；本金不足不修改状态 \\
+混合支付：待支付订单 & 用券扣分、钱包转账、冻结商家、写事件 & 余额不足整体回滚；允许取消时撤销冻结并退有效积分 \\
+确认收货：合法履约状态 & 商家货款解冻、有效奖励转可用 & 重复调用不重复结算；晚到事件检查当前订单状态 \\
+商城兑换：有效本人地址 & 核验请求、条件扣库存、扣分、保存快照 & 库存不足或积分不足整体失败 \\
+监控告警：服务运行且有规则 & 采集完整秒、超阈值且过冷却、发送通知 & HTTP 200 业务失败不计 HTTP 错误；慢通道可能延迟评估 \\
+\end{longtable}
 }
-\end{lstlisting}
 
-\needspace{6\baselineskip}
-\begin{lstlisting}[caption={backend/\allowbreak src/\allowbreak main/\allowbreak java/\allowbreak elm\_\allowbreak bk/\allowbreak monitoring/\allowbreak Monitoring\allowbreak Configuration.\allowbreak java（完整源码）}]
-package elm_bk.monitoring;
+\section{钱包与积分算例}
 
-import lombok.extern.slf4j.Slf4j;
-import org.springframework.context.annotation.Bean;
-import org.springframework.context.annotation.Configuration;
-import java.util.function.ToDoubleFunction;
-
-@Configuration
-@Slf4j
-public class MonitoringConfiguration {
-    @Bean
-    AlertCondition tpsCondition() {
-        return condition("TPS", ApiMetrics.Snapshot::tps);
-    }
-
-    @Bean
-    AlertCondition errorRateCondition() {
-        return condition("ERROR_RATE", ApiMetrics.Snapshot::errorRate);
-    }
-
-    @Bean
-    AlertCondition latencyCondition() {
-        return condition("LATENCY_MS", ApiMetrics.Snapshot::averageLatencyMs);
-    }
-
-    @Bean
-    AlertChannel loggingAlertChannel() {
-        return alert -> log.warn("API告警 endpoint={} metric={} actual={} threshold={}",
-                alert.endpoint(), alert.metric(), alert.actual(), alert.threshold());
-    }
-
-    private AlertCondition condition(String metric, ToDoubleFunction<ApiMetrics.Snapshot> measurement) {
-        return new AlertCondition() {
-            public String metric() { return metric; }
-            public double value(ApiMetrics.Snapshot snapshot) { return measurement.applyAsDouble(snapshot); }
-        };
-    }
+{
+\footnotesize
+\setlength{\tabcolsep}{2.8pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{longtable}{L{0.22\linewidth}L{0.28\linewidth}L{0.44\linewidth}}
+\toprule
+\textbf{连续步骤} & \textbf{买家余额 /\allowbreak  奖励金 /\allowbreak  债务} & \textbf{核对说明} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{连续步骤} & \textbf{买家余额 /\allowbreak  奖励金 /\allowbreak  债务} & \textbf{核对说明} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+1. 充值 1000 元 & 1100 /\allowbreak  100 /\allowbreak  0 & 门槛 1000，返利 10\%；可提本金 1000 \\
+2. 消费 60 元并收货 & 1040 /\allowbreak  40 /\allowbreak  0 & 先使用奖励；商家由冻结 60 转为可用 60 \\
+3. 提现本金 500 元 & 520 /\allowbreak  20 /\allowbreak  0 & 回收奖励 20，手续费 50，外部到账 450 \\
+4. 支付 600 元 & 0 /\allowbreak  0 /\allowbreak  80 & 有效会员额度足够；商家新增冻结 600 \\
+5. 免息后经过 2 个计息日 & 0 /\allowbreak  0 /\allowbreak  80 & 日利率 0.0005，新增利息 0.08 元 \\
+6. 充值 100 并还 80.08 & 19.92 /\allowbreak  0 /\allowbreak  0 & 此次充值未达奖励门槛，先还 0.08 利息再还本金 \\
+\end{longtable}
 }
-\end{lstlisting}
+
+{
+\footnotesize
+\setlength{\tabcolsep}{2.8pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{longtable}{L{0.22\linewidth}L{0.28\linewidth}L{0.44\linewidth}}
+\toprule
+\textbf{积分时序} & \textbf{批次 B1 /\allowbreak  B2} & \textbf{可用积分} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{积分时序} & \textbf{批次 B1 /\allowbreak  B2} & \textbf{可用积分} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+初始 & 300（明日到期）/\allowbreak  500（30 天后到期） & 800 \\
+消费 400 分 & 0 /\allowbreak  400；分摊记录分别为 300、100 & 400 \\
+B1 到期后退款 & 0 /\allowbreak  500；B1 不恢复，B2 恢复 100 & 500 \\
+\end{longtable}
+}
+
+\section{原则、方案与源码位置}
+
+{
+\footnotesize
+\setlength{\tabcolsep}{2.8pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{longtable}{L{0.22\linewidth}L{0.28\linewidth}L{0.44\linewidth}}
+\toprule
+\textbf{设计原则 /\allowbreak  方案} & \textbf{项目位置} & \textbf{作用及限制} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{设计原则 /\allowbreak  方案} & \textbf{项目位置} & \textbf{作用及限制} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+SRP /\allowbreak  充血模型 & \code{Virtual\allowbreak Wallet}、\code{Wallet\allowbreak Service}、\code{Wallet\allowbreak Repository} & 领域校验、事务编排与数据访问分开；DDD 不是 Go\allowbreak F 模式 \\
+OCP /\allowbreak  策略与依赖注入 & \code{Alert\allowbreak Condition} /\allowbreak  \code{Alert\allowbreak Channel} & 新指标与新通道可独立注册；发送仍同步 \\
+组合 /\allowbreak  门面 & \code{Order\allowbreak Settlement\allowbreak Service} & 统一支付、退款与收货资产操作 \\
+适配 & \code{Asset\allowbreak Service\allowbreak Impl} & 兼容原有资产接口，仍需回归验证 \\
+Cache-\allowbreak Aside & \code{Points\allowbreak Cache} & 降低查询压力；故障存在短暂陈旧窗口 \\
+事务发件箱 & \code{Points\allowbreak Event\allowbreak Service} /\allowbreak  \code{Points\allowbreak Message\allowbreak Bridge} & 事务记录与重试；至少一次投递配合数据库幂等 \\
+\end{longtable}
+}
+
+会员默认权益的事实来源为 LoyaltyPolicy.defaults；运营页面可以在线修改，验收应以当次读取的策略为准。顾客入口为 /\allowbreak assets、/\allowbreak wallet、/\allowbreak points、/\allowbreak membership 与 /\allowbreak promotions，商家入口为 /\allowbreak merchant/\allowbreak wallet?businessId=...，管理员入口为 /\allowbreak admin/\allowbreak evolution 与 /\allowbreak admin/\allowbreak loyalty。
+
+
+{
+\footnotesize
+\setlength{\tabcolsep}{2.8pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{longtable}{L{0.22\linewidth}L{0.28\linewidth}L{0.44\linewidth}}
+\toprule
+\textbf{默认等级 /\allowbreak  月费} & \textbf{信用额度 /\allowbreak  消费倍率} & \textbf{开通礼 /\allowbreak  月抽奖 /\allowbreak  行为分 /\allowbreak  生日分} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{默认等级 /\allowbreak  月费} & \textbf{信用额度 /\allowbreak  消费倍率} & \textbf{开通礼 /\allowbreak  月抽奖 /\allowbreak  行为分 /\allowbreak  生日分} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+普通 /\allowbreak  0 元 & 0 元 /\allowbreak  0.1 & 0 /\allowbreak  0 /\allowbreak  0 /\allowbreak  20 \\
+白银 /\allowbreak  9.90 元 & 1000 元 /\allowbreak  0.5 & 100 /\allowbreak  1 /\allowbreak  5 /\allowbreak  50 \\
+黄金 /\allowbreak  29.90 元 & 5000 元 /\allowbreak  1.0 & 200 /\allowbreak  2 /\allowbreak  10 /\allowbreak  100 \\
+钻石 /\allowbreak  59.90 元 & 10000 元 /\allowbreak  1.5 & 300 /\allowbreak  3 /\allowbreak  15 /\allowbreak  200 \\
+\end{longtable}
+}

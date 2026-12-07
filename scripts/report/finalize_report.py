@@ -37,10 +37,35 @@ def collect_evidence():
     destination.mkdir(parents=True, exist_ok=True)
     for filename in ['backend-summary.txt', 'frontend-summary.txt', 'browser-historical.log', 'faults-historical.log', 'native-summary.txt']:
         assert (destination / filename).exists(), f'Missing saved evidence: {filename}'
+    saved_xml = list((destination / 'junit').glob('TEST-*.xml'))
+    validation_path = destination / 'validation-summary.json'
+    if saved_xml and validation_path.exists():
+        expected = json.loads(validation_path.read_text())['backend']
+        archived = {key: 0 for key in ('tests', 'failures', 'errors', 'skipped')}
+        for file in saved_xml:
+            suite = ET.parse(file).getroot()
+            for key in archived:
+                archived[key] += int(suite.get(key, '0'))
+        if any(archived[key] != expected[key] for key in archived):
+            raise ValueError('Saved JUnit results differ from the validation summary; import the matching run first')
+        return
     surefire = ROOT / 'backend/target/surefire-reports'
     if surefire.exists() and list(surefire.glob('TEST-*.xml')):
         xml_dir = destination / 'junit'
         xml_dir.mkdir(exist_ok=True)
+        if validation_path.exists():
+            expected = json.loads(validation_path.read_text())['backend']
+            actual = {key: 0 for key in ('tests', 'failures', 'errors', 'skipped')}
+            for file in surefire.glob('TEST-*.xml'):
+                suite = ET.parse(file).getroot()
+                for key in actual:
+                    actual[key] += int(suite.get(key, '0'))
+            if any(actual[key] != expected[key] for key in actual):
+                raise ValueError('Target JUnit results differ from the saved default run; archive the matching run first')
+        current_names = {file.name for file in surefire.glob('TEST-*.xml')}
+        for file in xml_dir.glob('TEST-*.xml'):
+            if file.name not in current_names:
+                file.unlink()
         for file in surefire.glob('TEST-*.xml'):
             tree = ET.parse(file)
             suite = tree.getroot()
@@ -158,7 +183,8 @@ def main():
                 'sha256': hashlib.sha256(path.read_bytes()).hexdigest(),
                 'kind': '运行页面截图' if '/screens/' in str(path) else '日志与实录图' if path.name.startswith('ev-') else '架构与UML图',
             })
-    manifest = {'date': '2026-11-21', 'endpoints': api_inventory, 'tests': test_inventory, 'figures': figures}
+    validation = json.loads((ASSETS / 'evidence/validation-summary.json').read_text())
+    manifest = {'date': validation['date'], 'endpoints': api_inventory, 'tests': test_inventory, 'figures': figures}
     (ASSETS / 'inventory.json').write_text(json.dumps(manifest, ensure_ascii=False, indent=2))
     base.generate_docx(blocks)
     word_navigation()

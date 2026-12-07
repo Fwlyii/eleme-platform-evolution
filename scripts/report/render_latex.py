@@ -3,6 +3,8 @@ import re
 import shutil
 import subprocess
 from pathlib import Path
+from content import standalone_diagram_size
+import json
 
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -108,7 +110,7 @@ def table_col_widths(headers, max_width=0.94):
         if headers[0] == '字段名':
             return ['0.17\\linewidth', '0.19\\linewidth', '0.20\\linewidth', '0.38\\linewidth'], r'\footnotesize'
         if headers[0] == '成员姓名':
-            return ['0.14\\linewidth', '0.15\\linewidth', '0.25\\linewidth', '0.34\\linewidth'], r'\footnotesize'
+            return ['0.14\\linewidth', '0.16\\linewidth', '0.24\\linewidth', '0.34\\linewidth'], r'\footnotesize'
         if headers[0] == '控制器类名':
             return ['0.21\\linewidth', '0.24\\linewidth', '0.17\\linewidth', '0.32\\linewidth'], r'\footnotesize'
         if headers[0] == '所属表域':
@@ -249,7 +251,10 @@ def render_code(title, body):
 
 
 def fig_rel_path(path_obj):
-    rel = Path(path_obj).resolve().relative_to(ROOT / 'docs')
+    image = Path(path_obj).resolve()
+    if image.stem.startswith('diag-') and image.with_suffix('.pdf').exists():
+        image = image.with_suffix('.pdf')
+    rel = image.relative_to(ROOT / 'docs')
     return '../' + rel.as_posix()
 
 
@@ -279,12 +284,19 @@ def render_block(block):
         return render_code(block[1], block[2])
     if kind == 'fig':
         _, path_obj, cap, w = block
-        width_ratio = min(0.92, max(0.50, float(w) / 6.4))
+        is_diagram = Path(path_obj).stem.startswith('diag-')
+        if is_diagram:
+            manifest = json.loads((ROOT / 'docs/report-assets/diagram-manifest.json').read_text())
+            diagram = next(item for item in manifest if item['name'] == Path(path_obj).stem)
+            width_ratio, height_ratio = standalone_diagram_size(diagram)
+        else:
+            width_ratio = min(0.92, max(0.50, float(w) / 6.4))
+            height_ratio = 0.40
         clean_cap = format_inline(strip_fig_prefix(cap))
         return '\n'.join([
             r'\begin{figure}[htbp]',
             r'\centering',
-            rf'\includegraphics[width={width_ratio:.2f}\linewidth,height=0.40\textheight,keepaspectratio]{{{fig_rel_path(path_obj)}}}',
+            rf'\includegraphics[width={width_ratio:.2f}\linewidth,height={height_ratio:.2f}\textheight,keepaspectratio]{{{fig_rel_path(path_obj)}}}',
             rf'\caption{{{clean_cap}}}',
             r'\end{figure}',
         ])
@@ -450,7 +462,7 @@ def write_latex_sources(blocks):
 
     index_lines = []
     for fname, lines in chapters:
-        (BODY_DIR / fname).write_text('\n\n'.join(lines) + '\n', encoding='utf-8')
+        (BODY_DIR / fname).write_text('\n\n'.join(lines).rstrip() + '\n', encoding='utf-8')
         stem = fname[:-4]
         index_lines.append(rf'\input{{body/{stem}}}')
     (BODY_DIR / 'index.tex').write_text('\n'.join(index_lines) + '\n', encoding='utf-8')
@@ -460,7 +472,7 @@ def find_tectonic():
     candidates = [
         os.environ.get('REPORT_TECTONIC'),
         shutil.which('tectonic'),
-        '/home/wenli/.local/share/course-report-tools/tectonic/tectonic',
+        str(Path.home() / '.local/share/course-report-tools/tectonic/tectonic'),
     ]
     for cand in candidates:
         if cand and Path(cand).is_file():

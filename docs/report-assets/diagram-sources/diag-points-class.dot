@@ -1,0 +1,17 @@
+digraph diagram {
+graph [rankdir=TB, bgcolor="white", pad="0.16", nodesep="0.35", ranksep="0.52", splines=polyline, outputorder=edgesfirst, fontname="Noto Sans CJK SC"];
+node [shape=box, fontname="Noto Sans CJK SC", fontsize=16, color="black", fontcolor="black", penwidth=1.0, margin="0.17,0.11"];
+edge [fontname="Noto Sans CJK SC", fontsize=14, color="black", fontcolor="black", arrowsize=0.75, penwidth=0.9];
+"events" [shape=plain, label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="8"><TR><TD ALIGN="CENTER"><B>PointsEventService</B></TD></TR><TR><TD ALIGN="LEFT">+ enqueue() / process()<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
+"service" [shape=plain, label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="8"><TR><TD ALIGN="CENTER"><B>PointsService</B></TD></TR><TR><TD ALIGN="LEFT">+ award() / consume()<BR ALIGN="LEFT"/>+ refundOrder() / settleReward()<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
+"mall" [shape=plain, label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="8"><TR><TD ALIGN="CENTER"><B>PointsMallService</B></TD></TR><TR><TD ALIGN="LEFT">+ redeem()<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
+"repository" [shape=plain, label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="8"><TR><TD ALIGN="CENTER"><B>PointsRepository</B></TD></TR><TR><TD ALIGN="LEFT">+ batches() / allocations()<BR ALIGN="LEFT"/>+ change() / log()<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
+"rule" [shape=plain, label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="8"><TR><TD ALIGN="CENTER"><B>PointsRule</B></TD></TR><TR><TD ALIGN="LEFT">+ calculate()<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
+"mallrepo" [shape=plain, label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="8"><TR><TD ALIGN="CENTER"><B>PointsMallRepository</B></TD></TR><TR><TD ALIGN="LEFT">+ takeStock() / redeem()<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
+"events" -> "service" [label="",style="dashed",arrowhead="vee"];
+"events" -> "rule" [label="",style="dashed",arrowhead="vee"];
+"mall" -> "service" [label="",style="dashed",arrowhead="vee"];
+"service" -> "repository" [label="",style="dashed",arrowhead="vee"];
+"mall" -> "mallrepo" [label="",style="dashed",arrowhead="vee"];
+{rank=same;"events";"mall";}
+}

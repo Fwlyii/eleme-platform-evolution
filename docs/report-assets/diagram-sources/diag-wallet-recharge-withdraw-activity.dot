@@ -1,0 +1,18 @@
+digraph diagram {
+graph [rankdir=TB, bgcolor="white", pad="0.16", nodesep="0.35", ranksep="0.52", splines=polyline, outputorder=edgesfirst, fontname="Noto Sans CJK SC"];
+node [shape=box, fontname="Noto Sans CJK SC", fontsize=16, color="black", fontcolor="black", penwidth=1.0, margin="0.17,0.11"];
+edge [fontname="Noto Sans CJK SC", fontsize=14, color="black", fontcolor="black", arrowsize=0.75, penwidth=0.9];
+"start" [label="",shape="point"];
+"operation" [label="操作类型",shape="diamond"];
+"recharge" [label="充值达门槛\n增加本金与奖励",shape="box",style="rounded"];
+"withdraw" [label="校验可提现本金\n计算手续费与奖励回收",shape="box",style="rounded"];
+"save" [label="保存钱包并记录流水",shape="box",style="rounded"];
+"end" [label="",shape="doublecircle",width="0.16",height="0.16",fixedsize="true"];
+"start" -> "operation" [label=""];
+"operation" -> "recharge" [label="充值"];
+"operation" -> "withdraw" [label="提现"];
+"recharge" -> "save" [label=""];
+"withdraw" -> "save" [label=""];
+"save" -> "end" [label=""];
+{rank=same;"recharge";"withdraw";}
+}

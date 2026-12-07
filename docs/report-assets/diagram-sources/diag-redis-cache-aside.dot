@@ -1,0 +1,19 @@
+digraph diagram {
+graph [rankdir=TB, bgcolor="white", pad="0.16", nodesep="0.35", ranksep="0.52", splines=polyline, outputorder=edgesfirst, fontname="Noto Sans CJK SC"];
+node [shape=box, fontname="Noto Sans CJK SC", fontsize=16, color="black", fontcolor="black", penwidth=1.0, margin="0.17,0.11"];
+edge [fontname="Noto Sans CJK SC", fontsize=14, color="black", fontcolor="black", arrowsize=0.75, penwidth=0.9];
+"query" [label="查询积分快照",shape="box"];
+"version" [label="读取用户版本与策略版本",shape="box"];
+"hit" [label="对应缓存存在？",shape="diamond"];
+"return" [label="返回缓存快照",shape="box"];
+"database" [label="数据库清理过期并聚合",shape="box"];
+"write" [label="版本未变时写缓存\nTTL 不晚于最近到期日",shape="box"];
+"commit" [label="账务或策略变更提交后\n递增对应版本",shape="box"];
+"query" -> "version" [label=""];
+"version" -> "hit" [label=""];
+"hit" -> "return" [label="是"];
+"hit" -> "database" [label="否 / Redis 不可用"];
+"database" -> "write" [label=""];
+"commit" -> "version" [label="后续查询切换版本",style="dashed",arrowhead="vee"];
+{rank=same;"return";"database";}
+}

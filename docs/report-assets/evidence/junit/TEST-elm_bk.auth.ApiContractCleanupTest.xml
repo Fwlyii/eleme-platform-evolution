@@ -1,36 +1,21 @@
 <?xml version='1.0' encoding='utf-8'?>
-<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="elm_bk.auth.ApiContractCleanupTest" time="1.185" tests="17" errors="0" skipped="0" failures="0">
-  <testcase name="missingRoutesAndRemovedDemoEndpointsAre404Not500" classname="elm_bk.auth.ApiContractCleanupTest" time="0.016">
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="elm_bk.auth.ApiContractCleanupTest" time="1.039" tests="17" errors="0" skipped="0" failures="0">
+  <testcase name="missingRoutesAndRemovedDemoEndpointsAre404Not500" classname="elm_bk.auth.ApiContractCleanupTest" time="0.013">
     </testcase>
-  <testcase name="retiredCartGetRequestsCannotMutateData" classname="elm_bk.auth.ApiContractCleanupTest" time="0.008">
-    </testcase>
-  <testcase name="malformedSelectionCannotSilentlyChangeTheOrder(String)[1]" classname="elm_bk.auth.ApiContractCleanupTest" time="0.006">
-    </testcase>
-  <testcase name="malformedSelectionCannotSilentlyChangeTheOrder(String)[2]" classname="elm_bk.auth.ApiContractCleanupTest" time="0.003">
-    </testcase>
-  <testcase name="malformedSelectionCannotSilentlyChangeTheOrder(String)[3]" classname="elm_bk.auth.ApiContractCleanupTest" time="0.004">
-    </testcase>
-  <testcase name="malformedSelectionCannotSilentlyChangeTheOrder(String)[4]" classname="elm_bk.auth.ApiContractCleanupTest" time="0.003">
-    </testcase>
-  <testcase name="malformedSelectionCannotSilentlyChangeTheOrder(String)[5]" classname="elm_bk.auth.ApiContractCleanupTest" time="0.003">
-    </testcase>
-  <testcase name="malformedSelectionCannotSilentlyChangeTheOrder(String)[6]" classname="elm_bk.auth.ApiContractCleanupTest" time="0.004">
-    </testcase>
-  <testcase name="malformedSelectionCannotSilentlyChangeTheOrder(String)[7]" classname="elm_bk.auth.ApiContractCleanupTest" time="0.003">
-    </testcase>
-  <testcase name="malformedSelectionCannotSilentlyChangeTheOrder(String)[8]" classname="elm_bk.auth.ApiContractCleanupTest" time="0.004">
-    </testcase>
-  <testcase name="unrelatedPortalCannotReadStoreManagementCounters" classname="elm_bk.auth.ApiContractCleanupTest" time="0.004" />
-  <testcase name="merchantCanReadAggregateStatsButCannotUseCustomerInteractions" classname="elm_bk.auth.ApiContractCleanupTest" time="0.008">
-    </testcase>
-  <testcase name="customerCannotModifyMerchandise" classname="elm_bk.auth.ApiContractCleanupTest" time="0.006">
-    </testcase>
-  <testcase name="merchandiseMutationsUseWriteMethods" classname="elm_bk.auth.ApiContractCleanupTest" time="0.004">
-    </testcase>
-  <testcase name="malformedOrUnsupportedBodyKeepsClientErrorStatus" classname="elm_bk.auth.ApiContractCleanupTest" time="0.007">
-    </testcase>
-  <testcase name="cartCanBeClearedOnlyByDelete" classname="elm_bk.auth.ApiContractCleanupTest" time="0.003">
-    </testcase>
-  <testcase name="retiredFoodGetRequestsCannotMutateData" classname="elm_bk.auth.ApiContractCleanupTest" time="0.011">
-    </testcase>
+  <testcase name="retiredCartGetRequestsCannotMutateData" classname="elm_bk.auth.ApiContractCleanupTest" time="0.007" />
+  <testcase name="malformedSelectionCannotSilentlyChangeTheOrder(String)[1]" classname="elm_bk.auth.ApiContractCleanupTest" time="0.005" />
+  <testcase name="malformedSelectionCannotSilentlyChangeTheOrder(String)[2]" classname="elm_bk.auth.ApiContractCleanupTest" time="0.004" />
+  <testcase name="malformedSelectionCannotSilentlyChangeTheOrder(String)[3]" classname="elm_bk.auth.ApiContractCleanupTest" time="0.003" />
+  <testcase name="malformedSelectionCannotSilentlyChangeTheOrder(String)[4]" classname="elm_bk.auth.ApiContractCleanupTest" time="0.003" />
+  <testcase name="malformedSelectionCannotSilentlyChangeTheOrder(String)[5]" classname="elm_bk.auth.ApiContractCleanupTest" time="0.004" />
+  <testcase name="malformedSelectionCannotSilentlyChangeTheOrder(String)[6]" classname="elm_bk.auth.ApiContractCleanupTest" time="0.004" />
+  <testcase name="malformedSelectionCannotSilentlyChangeTheOrder(String)[7]" classname="elm_bk.auth.ApiContractCleanupTest" time="0.004" />
+  <testcase name="malformedSelectionCannotSilentlyChangeTheOrder(String)[8]" classname="elm_bk.auth.ApiContractCleanupTest" time="0.004" />
+  <testcase name="unrelatedPortalCannotReadStoreManagementCounters" classname="elm_bk.auth.ApiContractCleanupTest" time="0.003" />
+  <testcase name="merchantCanReadAggregateStatsButCannotUseCustomerInteractions" classname="elm_bk.auth.ApiContractCleanupTest" time="0.007" />
+  <testcase name="customerCannotModifyMerchandise" classname="elm_bk.auth.ApiContractCleanupTest" time="0.006" />
+  <testcase name="merchandiseMutationsUseWriteMethods" classname="elm_bk.auth.ApiContractCleanupTest" time="0.004" />
+  <testcase name="malformedOrUnsupportedBodyKeepsClientErrorStatus" classname="elm_bk.auth.ApiContractCleanupTest" time="0.007" />
+  <testcase name="cartCanBeClearedOnlyByDelete" classname="elm_bk.auth.ApiContractCleanupTest" time="0.004" />
+  <testcase name="retiredFoodGetRequestsCannotMutateData" classname="elm_bk.auth.ApiContractCleanupTest" time="0.01" />
 </testsuite>

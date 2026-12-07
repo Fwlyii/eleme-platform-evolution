@@ -1,18 +1,18 @@
 {
-  "date": "2026-11-21",
+  "date": "2026-12-07",
   "current": {
-    "paragraph_characters": 34646,
-    "table_characters": 65248,
-    "comparable_characters": 99894,
-    "xml_unique_characters": 98994,
-    "chinese_characters": 28468,
-    "illustrations": 86,
-    "unique_image_relationships": 84,
-    "tables_including_layout": 87,
+    "paragraph_characters": 18787,
+    "table_characters": 22759,
+    "comparable_characters": 41546,
+    "xml_unique_characters": 41389,
+    "chinese_characters": 17476,
+    "illustrations": 82,
+    "unique_image_relationships": 64,
+    "tables_including_layout": 64,
     "heading_styles": {
-      "Heading 1": 11,
-      "Heading 2": 30,
-      "Heading 3": 10
+      "Heading 1": 14,
+      "Heading 2": 34,
+      "Heading 3": 16
     }
   },
   "references": {
@@ -47,514 +47,437 @@
       }
     }
   },
-  "pdf_pages": 96,
+  "pdf_pages": 78,
   "toc_pages": 1,
-  "main_body_pages": 72,
-  "appendix_pages": 22,
-  "unique_embedded_images_by_sha256": 84,
+  "main_body_pages": 50,
+  "appendix_pages": 26,
+  "unique_embedded_images_by_sha256": 64,
   "api_endpoints": 47,
   "test_methods": 299,
   "junit_cases": {
-    "executed": 398,
-    "passed": 394,
-    "skipped": 4,
+    "tests": 398,
     "failures": 0,
-    "errors": 0
+    "errors": 0,
+    "skipped": 4,
+    "passed": 394
   },
   "frontend": {
+    "tests": 243,
     "passed": 243,
-    "failures": 0
+    "failures": 0,
+    "skipped": 0
   },
+  "scripts": {
+    "tests": 3,
+    "passed": 3,
+    "failures": 0,
+    "skipped": 0
+  },
+  "new_browser_captures": 11,
+  "text_only_runs_of_three_pages": [],
   "short_prose_lines": [],
   "underfilled_pages": [],
   "pdf_page_audit": [
     {
       "page": 1,
-      "text_characters": 237,
+      "text_characters": 152,
       "images": 1
     },
     {
       "page": 2,
-      "text_characters": 684,
+      "text_characters": 882,
       "images": 0
     },
     {
       "page": 3,
-      "text_characters": 1173,
-      "images": 0
+      "text_characters": 750,
+      "images": 1
     },
     {
       "page": 4,
-      "text_characters": 835,
-      "images": 1
-    },
-    {
-      "page": 5,
-      "text_characters": 1030,
-      "images": 0
-    },
-    {
-      "page": 6,
-      "text_characters": 879,
-      "images": 0
-    },
-    {
-      "page": 7,
-      "text_characters": 1223,
-      "images": 0
-    },
-    {
-      "page": 8,
-      "text_characters": 1001,
-      "images": 0
-    },
-    {
-      "page": 9,
-      "text_characters": 160,
-      "images": 6
-    },
-    {
-      "page": 10,
-      "text_characters": 983,
-      "images": 0
-    },
-    {
-      "page": 11,
-      "text_characters": 952,
-      "images": 2
-    },
-    {
-      "page": 12,
-      "text_characters": 989,
-      "images": 0
-    },
-    {
-      "page": 13,
-      "text_characters": 1182,
-      "images": 0
-    },
-    {
-      "page": 14,
-      "text_characters": 2113,
-      "images": 0
-    },
-    {
-      "page": 15,
-      "text_characters": 1310,
-      "images": 0
-    },
-    {
-      "page": 16,
-      "text_characters": 676,
-      "images": 1
-    },
-    {
-      "page": 17,
-      "text_characters": 1321,
-      "images": 0
-    },
-    {
-      "page": 18,
-      "text_characters": 52,
-      "images": 1
-    },
-    {
-      "page": 19,
-      "text_characters": 746,
-      "images": 1
-    },
-    {
-      "page": 20,
-      "text_characters": 1388,
-      "images": 0
-    },
-    {
-      "page": 21,
-      "text_characters": 534,
-      "images": 3
-    },
-    {
-      "page": 22,
-      "text_characters": 584,
-      "images": 1
-    },
-    {
-      "page": 23,
-      "text_characters": 1046,
-      "images": 0
-    },
-    {
-      "page": 24,
-      "text_characters": 1636,
-      "images": 0
-    },
-    {
-      "page": 25,
-      "text_characters": 1508,
-      "images": 0
-    },
-    {
-      "page": 26,
-      "text_characters": 924,
-      "images": 0
-    },
-    {
-      "page": 27,
-      "text_characters": 145,
-      "images": 5
-    },
-    {
-      "page": 28,
-      "text_characters": 1028,
-      "images": 0
-    },
-    {
-      "page": 29,
-      "text_characters": 85,
-      "images": 2
-    },
-    {
-      "page": 30,
-      "text_characters": 664,
-      "images": 1
-    },
-    {
-      "page": 31,
-      "text_characters": 973,
-      "images": 2
-    },
-    {
-      "page": 32,
-      "text_characters": 1034,
-      "images": 0
-    },
-    {
-      "page": 33,
-      "text_characters": 1769,
-      "images": 0
-    },
-    {
-      "page": 34,
-      "text_characters": 1817,
-      "images": 0
-    },
-    {
-      "page": 35,
-      "text_characters": 1381,
-      "images": 1
-    },
-    {
-      "page": 36,
-      "text_characters": 1909,
-      "images": 0
-    },
-    {
-      "page": 37,
-      "text_characters": 633,
-      "images": 6
-    },
-    {
-      "page": 38,
-      "text_characters": 1047,
-      "images": 1
-    },
-    {
-      "page": 39,
-      "text_characters": 856,
-      "images": 2
-    },
-    {
-      "page": 40,
-      "text_characters": 1997,
-      "images": 0
-    },
-    {
-      "page": 41,
-      "text_characters": 1450,
-      "images": 0
-    },
-    {
-      "page": 42,
-      "text_characters": 1216,
-      "images": 1
-    },
-    {
-      "page": 43,
-      "text_characters": 157,
-      "images": 5
-    },
-    {
-      "page": 44,
-      "text_characters": 425,
-      "images": 1
-    },
-    {
-      "page": 45,
-      "text_characters": 749,
-      "images": 0
-    },
-    {
-      "page": 46,
-      "text_characters": 2469,
-      "images": 0
-    },
-    {
-      "page": 47,
-      "text_characters": 535,
-      "images": 5
-    },
-    {
-      "page": 48,
-      "text_characters": 1645,
-      "images": 0
-    },
-    {
-      "page": 49,
-      "text_characters": 1612,
-      "images": 0
-    },
-    {
-      "page": 50,
-      "text_characters": 1288,
-      "images": 2
-    },
-    {
-      "page": 51,
-      "text_characters": 826,
-      "images": 0
-    },
-    {
-      "page": 52,
-      "text_characters": 1804,
-      "images": 0
-    },
-    {
-      "page": 53,
-      "text_characters": 1613,
-      "images": 0
-    },
-    {
-      "page": 54,
-      "text_characters": 428,
-      "images": 4
-    },
-    {
-      "page": 55,
-      "text_characters": 1060,
-      "images": 3
-    },
-    {
-      "page": 56,
-      "text_characters": 239,
-      "images": 9
-    },
-    {
-      "page": 57,
-      "text_characters": 293,
-      "images": 6
-    },
-    {
-      "page": 58,
-      "text_characters": 211,
-      "images": 7
-    },
-    {
-      "page": 59,
-      "text_characters": 867,
-      "images": 1
-    },
-    {
-      "page": 60,
-      "text_characters": 832,
-      "images": 0
-    },
-    {
-      "page": 61,
-      "text_characters": 993,
-      "images": 0
-    },
-    {
-      "page": 62,
-      "text_characters": 800,
-      "images": 0
-    },
-    {
-      "page": 63,
-      "text_characters": 1889,
-      "images": 0
-    },
-    {
-      "page": 64,
-      "text_characters": 692,
-      "images": 2
-    },
-    {
-      "page": 65,
-      "text_characters": 2341,
-      "images": 0
-    },
-    {
-      "page": 66,
-      "text_characters": 320,
-      "images": 2
-    },
-    {
-      "page": 67,
-      "text_characters": 833,
-      "images": 2
-    },
-    {
-      "page": 68,
-      "text_characters": 1148,
-      "images": 0
-    },
-    {
-      "page": 69,
-      "text_characters": 1389,
-      "images": 0
-    },
-    {
-      "page": 70,
-      "text_characters": 785,
-      "images": 0
-    },
-    {
-      "page": 71,
-      "text_characters": 1284,
-      "images": 0
-    },
-    {
-      "page": 72,
-      "text_characters": 1553,
-      "images": 0
-    },
-    {
-      "page": 73,
-      "text_characters": 1248,
-      "images": 0
-    },
-    {
-      "page": 74,
-      "text_characters": 566,
-      "images": 0
-    },
-    {
-      "page": 75,
-      "text_characters": 868,
-      "images": 0
-    },
-    {
-      "page": 76,
-      "text_characters": 942,
-      "images": 0
-    },
-    {
-      "page": 77,
-      "text_characters": 870,
-      "images": 0
-    },
-    {
-      "page": 78,
-      "text_characters": 823,
-      "images": 0
-    },
-    {
-      "page": 79,
-      "text_characters": 834,
-      "images": 0
-    },
-    {
-      "page": 80,
-      "text_characters": 838,
-      "images": 0
-    },
-    {
-      "page": 81,
-      "text_characters": 872,
-      "images": 0
-    },
-    {
-      "page": 82,
-      "text_characters": 869,
-      "images": 0
-    },
-    {
-      "page": 83,
-      "text_characters": 885,
-      "images": 0
-    },
-    {
-      "page": 84,
-      "text_characters": 910,
-      "images": 0
-    },
-    {
-      "page": 85,
-      "text_characters": 814,
-      "images": 0
-    },
-    {
-      "page": 86,
-      "text_characters": 498,
-      "images": 0
-    },
-    {
-      "page": 87,
-      "text_characters": 925,
-      "images": 0
-    },
-    {
-      "page": 88,
-      "text_characters": 1000,
-      "images": 0
-    },
-    {
-      "page": 89,
-      "text_characters": 978,
-      "images": 0
-    },
-    {
-      "page": 90,
       "text_characters": 817,
       "images": 0
     },
     {
-      "page": 91,
-      "text_characters": 1048,
+      "page": 5,
+      "text_characters": 495,
       "images": 0
     },
     {
-      "page": 92,
-      "text_characters": 1550,
+      "page": 6,
+      "text_characters": 198,
       "images": 0
     },
     {
-      "page": 93,
-      "text_characters": 1832,
+      "page": 7,
+      "text_characters": 578,
       "images": 0
     },
     {
-      "page": 94,
-      "text_characters": 1729,
+      "page": 8,
+      "text_characters": 145,
+      "images": 1
+    },
+    {
+      "page": 9,
+      "text_characters": 124,
       "images": 0
     },
     {
-      "page": 95,
+      "page": 10,
+      "text_characters": 402,
+      "images": 0
+    },
+    {
+      "page": 11,
+      "text_characters": 1692,
+      "images": 0
+    },
+    {
+      "page": 12,
+      "text_characters": 749,
+      "images": 0
+    },
+    {
+      "page": 13,
+      "text_characters": 822,
+      "images": 0
+    },
+    {
+      "page": 14,
+      "text_characters": 482,
+      "images": 1
+    },
+    {
+      "page": 15,
+      "text_characters": 582,
+      "images": 0
+    },
+    {
+      "page": 16,
+      "text_characters": 638,
+      "images": 0
+    },
+    {
+      "page": 17,
+      "text_characters": 757,
+      "images": 0
+    },
+    {
+      "page": 18,
+      "text_characters": 475,
+      "images": 0
+    },
+    {
+      "page": 19,
+      "text_characters": 383,
+      "images": 0
+    },
+    {
+      "page": 20,
+      "text_characters": 146,
+      "images": 1
+    },
+    {
+      "page": 21,
+      "text_characters": 122,
+      "images": 1
+    },
+    {
+      "page": 22,
+      "text_characters": 792,
+      "images": 0
+    },
+    {
+      "page": 23,
+      "text_characters": 990,
+      "images": 0
+    },
+    {
+      "page": 24,
+      "text_characters": 200,
+      "images": 2
+    },
+    {
+      "page": 25,
+      "text_characters": 774,
+      "images": 0
+    },
+    {
+      "page": 26,
+      "text_characters": 488,
+      "images": 3
+    },
+    {
+      "page": 27,
+      "text_characters": 655,
+      "images": 2
+    },
+    {
+      "page": 28,
+      "text_characters": 963,
+      "images": 0
+    },
+    {
+      "page": 29,
+      "text_characters": 599,
+      "images": 1
+    },
+    {
+      "page": 30,
+      "text_characters": 253,
+      "images": 0
+    },
+    {
+      "page": 31,
+      "text_characters": 456,
+      "images": 2
+    },
+    {
+      "page": 32,
+      "text_characters": 364,
+      "images": 4
+    },
+    {
+      "page": 33,
+      "text_characters": 653,
+      "images": 0
+    },
+    {
+      "page": 34,
+      "text_characters": 569,
+      "images": 1
+    },
+    {
+      "page": 35,
+      "text_characters": 334,
+      "images": 0
+    },
+    {
+      "page": 36,
+      "text_characters": 834,
+      "images": 1
+    },
+    {
+      "page": 37,
+      "text_characters": 543,
+      "images": 3
+    },
+    {
+      "page": 38,
+      "text_characters": 130,
+      "images": 4
+    },
+    {
+      "page": 39,
+      "text_characters": 230,
+      "images": 2
+    },
+    {
+      "page": 40,
+      "text_characters": 666,
+      "images": 0
+    },
+    {
+      "page": 41,
+      "text_characters": 609,
+      "images": 1
+    },
+    {
+      "page": 42,
+      "text_characters": 1147,
+      "images": 1
+    },
+    {
+      "page": 43,
+      "text_characters": 665,
+      "images": 2
+    },
+    {
+      "page": 44,
+      "text_characters": 94,
+      "images": 3
+    },
+    {
+      "page": 45,
+      "text_characters": 369,
+      "images": 1
+    },
+    {
+      "page": 46,
       "text_characters": 1145,
       "images": 0
     },
     {
-      "page": 96,
-      "text_characters": 1177,
+      "page": 47,
+      "text_characters": 166,
+      "images": 2
+    },
+    {
+      "page": 48,
+      "text_characters": 68,
+      "images": 2
+    },
+    {
+      "page": 49,
+      "text_characters": 404,
+      "images": 0
+    },
+    {
+      "page": 50,
+      "text_characters": 567,
+      "images": 0
+    },
+    {
+      "page": 51,
+      "text_characters": 552,
+      "images": 1
+    },
+    {
+      "page": 52,
+      "text_characters": 178,
+      "images": 0
+    },
+    {
+      "page": 53,
+      "text_characters": 868,
+      "images": 0
+    },
+    {
+      "page": 54,
+      "text_characters": 935,
+      "images": 0
+    },
+    {
+      "page": 55,
+      "text_characters": 870,
+      "images": 0
+    },
+    {
+      "page": 56,
+      "text_characters": 848,
+      "images": 0
+    },
+    {
+      "page": 57,
+      "text_characters": 844,
+      "images": 0
+    },
+    {
+      "page": 58,
+      "text_characters": 839,
+      "images": 0
+    },
+    {
+      "page": 59,
+      "text_characters": 811,
+      "images": 0
+    },
+    {
+      "page": 60,
+      "text_characters": 869,
+      "images": 0
+    },
+    {
+      "page": 61,
+      "text_characters": 847,
+      "images": 0
+    },
+    {
+      "page": 62,
+      "text_characters": 888,
+      "images": 0
+    },
+    {
+      "page": 63,
+      "text_characters": 808,
+      "images": 0
+    },
+    {
+      "page": 64,
+      "text_characters": 602,
+      "images": 0
+    },
+    {
+      "page": 65,
+      "text_characters": 944,
+      "images": 0
+    },
+    {
+      "page": 66,
+      "text_characters": 1000,
+      "images": 0
+    },
+    {
+      "page": 67,
+      "text_characters": 978,
+      "images": 0
+    },
+    {
+      "page": 68,
+      "text_characters": 817,
+      "images": 0
+    },
+    {
+      "page": 69,
+      "text_characters": 1046,
+      "images": 0
+    },
+    {
+      "page": 70,
+      "text_characters": 626,
+      "images": 0
+    },
+    {
+      "page": 71,
+      "text_characters": 676,
+      "images": 0
+    },
+    {
+      "page": 72,
+      "text_characters": 566,
+      "images": 0
+    },
+    {
+      "page": 73,
+      "text_characters": 760,
+      "images": 0
+    },
+    {
+      "page": 74,
+      "text_characters": 785,
+      "images": 0
+    },
+    {
+      "page": 75,
+      "text_characters": 762,
+      "images": 0
+    },
+    {
+      "page": 76,
+      "text_characters": 1203,
+      "images": 0
+    },
+    {
+      "page": 77,
+      "text_characters": 853,
+      "images": 0
+    },
+    {
+      "page": 78,
+      "text_characters": 889,
       "images": 0
     }
   ],
   "checks": [
     "单页精简目录（仅保留章与附录一级大标题）",
-    "正文篇幅（72 页）远超附录篇幅（22 页）",
+    "正文 50 页，A–G 查阅附录 26 页",
     "19 张增量表字段字典完整归档于附录 A",
     "47 个演进控制器接口与 2 个监控看板端点完整覆盖",
-    "84 张去重真实架构/UML 图与系统运行截图嵌入正文",
-    "PDF 全篇零空白页、零越界文字、零 <=3 字短孤行、零 <40% 低填充页"
-  ]
+    "64 张去重图像按素材清单完整嵌入；11 张本轮 H2 浏览器截图有独立来源记录",
+    "正文没有连续 3 页缺少图表；本轮测试数量与保存的 JUnit XML 一致",
+    "PDF 全篇零空白页、零越界文字、零 <=3 字短孤行、零 <40% 低填充页",
+    "28 张黑白结构图有 SVG / 矢量 PDF / 高分辨率 PNG；独立图最小标注字号至少 8.5 pt"
+  ],
+  "monochrome_vector_diagrams": 28
 }

@@ -1,0 +1,79 @@
+[
+  {
+    "path": "docs/report-assets/screens/ui-live-points-account.png",
+    "date": "2026-12-07",
+    "environment": "isolated H2 with synthetic fixtures; current compiled source",
+    "description": "实际冻结与可用积分",
+    "sha256": "c42700bef1fac2dfff00b53a5c58ab804491ccfe15e5614e2de52f59769e7a81"
+  },
+  {
+    "path": "docs/report-assets/screens/ui-live-points-batches.png",
+    "date": "2026-12-07",
+    "environment": "isolated H2 with synthetic fixtures; current compiled source",
+    "description": "完整批次表与到期时间",
+    "sha256": "11a3482d45e6ad98a58d2435069e7b773badfd0f9e702b08635b4cbe65fc17b1"
+  },
+  {
+    "path": "docs/report-assets/screens/ui-live-redemption.png",
+    "date": "2026-12-07",
+    "environment": "isolated H2 with synthetic fixtures; current compiled source",
+    "description": "服务层实际兑换后形成的记录",
+    "sha256": "941ad89ab7cdb8a9a74415038dedc8d4cf541b5c97785b7d9e89b91f393c7165"
+  },
+  {
+    "path": "docs/report-assets/screens/ui-live-wallet.png",
+    "date": "2026-12-07",
+    "environment": "isolated H2 with synthetic fixtures; current compiled source",
+    "description": "实际充值、透支支付及借款记录",
+    "sha256": "aa12fc54877bbab4614cb66638d0bdd5c1767d3f21fc7f4d7dddbb581e6a1602"
+  },
+  {
+    "path": "docs/report-assets/screens/ui-live-membership-lottery.png",
+    "date": "2026-12-07",
+    "environment": "isolated H2 with synthetic fixtures; current compiled source",
+    "description": "当前可用月度抽奖额度与操作入口",
+    "sha256": "aa45d10b42059ffe6d829719cec81cfa4c26bf23be13ebd771ffbd0fbf9af378"
+  },
+  {
+    "path": "docs/report-assets/screens/ui-live-membership-birthday.png",
+    "date": "2026-12-07",
+    "environment": "isolated H2 with synthetic fixtures; current compiled source",
+    "description": "生日首次绑定及年度奖励入口",
+    "sha256": "46720b322dc952fd78a58010c4e50f4b2e6ad0f5392798025d582092b5042ea0"
+  },
+  {
+    "path": "docs/report-assets/screens/ui-live-admin-wallet.png",
+    "date": "2026-12-07",
+    "environment": "isolated H2 with synthetic fixtures; current compiled source",
+    "description": "钱包策略完整配置",
+    "sha256": "6898841511b2341834865be2161e8675bdfcd347202cd7f49d850550e592edc5"
+  },
+  {
+    "path": "docs/report-assets/screens/ui-live-outbox.png",
+    "date": "2026-12-07",
+    "environment": "isolated H2 with synthetic fixtures; current compiled source",
+    "description": "实际 DONE 与 PENDING 事件状态",
+    "sha256": "826ee11522c3fe5422a73ae3cec24cc87dfa15202c2fee05b431594562372898"
+  },
+  {
+    "path": "docs/report-assets/screens/ui-live-admin-monitor.png",
+    "date": "2026-12-07",
+    "environment": "isolated H2 with synthetic fixtures; current compiled source",
+    "description": "实际规则配置与请求统计",
+    "sha256": "bc00a9eda45a794543481884ffb12caaeee553e5a34ad8e21beba3aa9fb34b40"
+  },
+  {
+    "path": "docs/report-assets/screens/ui-live-expiry-warning.png",
+    "date": "2026-12-07",
+    "environment": "isolated H2 with synthetic fixtures; current compiled source",
+    "description": "临期提醒参数与消息模板实际配置",
+    "sha256": "afc1398df504cf241cae7ae8466e2b906b31cdde00587d83aabf0350577b3fe6"
+  },
+  {
+    "path": "docs/report-assets/screens/ui-live-apistat.png",
+    "date": "2026-12-07",
+    "environment": "isolated H2 with synthetic fixtures; current compiled source",
+    "description": "独立 SimpleHttpServer 展示本轮真实 HTTP 请求",
+    "sha256": "870c9a51104f1e1b42fac1aaf2c9892a0f4dcdcc9362f94127b92996df11b060"
+  }
+]

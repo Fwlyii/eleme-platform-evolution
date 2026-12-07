@@ -1,0 +1,14 @@
+digraph diagram {
+graph [rankdir=TB, bgcolor="white", pad="0.16", nodesep="0.35", ranksep="0.52", splines=polyline, outputorder=edgesfirst, fontname="Noto Sans CJK SC"];
+node [shape=box, fontname="Noto Sans CJK SC", fontsize=16, color="black", fontcolor="black", penwidth=1.0, margin="0.17,0.11"];
+edge [fontname="Noto Sans CJK SC", fontsize=14, color="black", fontcolor="black", arrowsize=0.75, penwidth=0.9];
+"filter" [label="请求过滤器\n方法 / 模板 / 状态 / 耗时",shape="box"];
+"metrics" [label="完整秒统计\nTPS / 延迟 / 错误率",shape="box"];
+"evaluation" [label="阈值与冷却评估",shape="box"];
+"channel" [label="日志 / 站内信 / 邮件",shape="box"];
+"server" [label="SimpleHttpServer\n只读表格与趋势",shape="box"];
+"filter" -> "metrics" [label=""];
+"metrics" -> "evaluation" [label=""];
+"evaluation" -> "channel" [label=""];
+"metrics" -> "server" [label=""];
+}

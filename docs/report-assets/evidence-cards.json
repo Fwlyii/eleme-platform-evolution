@@ -1,17 +1,17 @@
 [
   {
     "filename": "ev-test-backend-mvn.png",
-    "title": "本次后端回归日志节选排版图",
-    "note": "2026-11-17：实际输出节选；58 类结果详见 JUnit XML。",
-    "text": "[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.715 s -- in elm_bk.auth.CheckoutCartJourneyTest\n[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.661 s -- in elm_bk.auth.AdminUserJourneyTest\n[INFO] Tests run: 14, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.125 s -- in elm_bk.auth.AuthenticationHardeningTest\n[INFO] Tests run: 46, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.947 s -- in elm_bk.auth.AuthenticationJourneyTest\n[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.092 s -- in elm_bk.auth.GuestCatalogTest\n[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.007 s -- in elm_bk.auth.AuthenticationTestEnvironmentTest\n[INFO] Tests run: 17, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.111 s -- in elm_bk.auth.ApiContractCleanupTest\n[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.001 s -- in elm_bk.constant.DeliveryTaskStatusTest\n[WARNING] Tests run: 398, Failures: 0, Errors: 0, Skipped: 4\n[INFO] BUILD SUCCESS\n[INFO] Total time:  37.312 s\n[INFO] Finished at: 2026-11-17T05:21:50Z",
-    "provenance": "来源 docs/report-assets/evidence/backend-summary.txt · SHA256 349f3d8a9fff2e1242664423"
+    "title": "后端默认套件 · 本轮执行记录",
+    "note": "2026-12-07；真实输出摘要排版，不是终端截图。",
+    "text": "[WARNING] Tests run: 398, Failures: 0, Errors: 0, Skipped: 4\n[INFO] BUILD SUCCESS\n[INFO] Total time:  34.820 s\n[INFO] Finished at: 2026-12-07T02:43:42Z\n",
+    "provenance": "来源 evidence/backend-summary.txt · SHA256 3bf489879be512ac1fedabfc"
   },
   {
     "filename": "ev-test-frontend-node.png",
-    "title": "本次前端测试日志节选排版图",
-    "note": "2026-11-17：实际 Node 原生测试输出，不是终端原始截图。",
-    "text": "#     at Test.processPendingSubtests (node:internal/test_runner/test:744:18)\n#     at async Test.processPendingSubtests (node:internal/test_runner/test:744:7)\n# tests 243\n# pass 243\n# fail 0\n# skipped 0\n# duration_ms 974.66243\n",
-    "provenance": "来源 docs/report-assets/evidence/frontend-summary.txt · SHA256 781c6fd01eefd9ad08233452"
+    "title": "前端测试与构建 · 本轮执行记录",
+    "note": "2026-12-07；真实输出摘要排版，不是终端截图。",
+    "text": "# tests 243\n# pass 243\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 917.73461\n\n WARNING  Compiled with 2 warnings2:43:29 AM\n warning  \nasset size limit: The following asset(s) exceed the recommended size limit (244 KiB).\n warning  \nentrypoint size limit: The following entrypoint(s) combined asset size exceeds the recommended limit (244 KiB). This can impact web performance.\n  Build at: 2026-12-07T02:43:29.315Z - Hash: 1de8230a008ec7c1 - Time: 11136ms\n DONE  Build complete. The dist directory is ready to be deployed.\n",
+    "provenance": "来源 evidence/frontend-summary.txt · SHA256 107863c7f331d6929ab01ef7"
   },
   {
     "filename": "ev-test-native-infra.png",
@@ -36,9 +36,9 @@
   },
   {
     "filename": "ev-arch-repo-check.png",
-    "title": "本次仓库与架构检查输出排版图",
-    "note": "2026-11-17：直接节选真实脚本标准输出。",
-    "text": "Repository checks passed: documentation links, deployment configuration, portable paths, Compose mounts.\n[ OK ] 活跃页面不再调用旧购物车变更接口\n[ OK ] AI 客服不使用硬编码演示用户\n[ OK ] 订单页不直接比较魔法状态码\n[ OK ] 商品接口失败时不伪造模拟商品\n[ OK ] 活跃地址页不使用携带用户 ID 的旧查询接口\n[ OK ] 收藏与点赞由登录态确定用户\n[ OK ] 活跃搜索页不调用上一版 Controller 接口\n[ OK ] 普通用户页面不再给通知接口上传 userId\n[ OK ] 用户个人页不再承担多身份切换\n[ OK ] 用户端登录不再被无条件放行\n[ OK ] 登录请求会把所选登录端交给后端校验\n[ OK ] 商家页面不再提供跨端切换入口\n[ OK ] 商家登录失效时不再误跳用户端\n[ OK ] 页面退出登录不再清空无关本地偏好\n[ OK ] 页面不再绕过统一实时连接服务\n[ OK ] 生产前端不保留调试输出\n[ OK ] 前端启动入口不挂载未管理的全局工具\n[ OK ] 管理端接口失败时不伪造本地成功数据\n架构约束检查通过。\n",
-    "provenance": "来源 docs/report-assets/evidence/architecture-final.txt"
+    "title": "仓库与架构约束 · 本轮执行记录",
+    "note": "2026-12-07；真实输出摘要排版，不是终端截图。",
+    "text": "Repository checks passed: documentation links, deployment configuration, portable paths, Compose mounts.\n[ OK ] 活跃页面不再调用旧购物车变更接口\n[ OK ] AI 客服不使用硬编码演示用户\n[ OK ] 订单页不直接比较魔法状态码\n[ OK ] 商品接口失败时不伪造模拟商品\n[ OK ] 活跃地址页不使用携带用户 ID 的旧查询接口\n[ OK ] 收藏与点赞由登录态确定用户\n[ OK ] 活跃搜索页不调用上一版 Controller 接口\n[ OK ] 普通用户页面不再给通知接口上传 userId\n[ OK ] 用户个人页不再承担多身份切换\n[ OK ] 用户端登录不再被无条件放行\n[ OK ] 登录请求会把所选登录端交给后端校验\n[ OK ] 商家页面不再提供跨端切换入口\n[ OK ] 商家登录失效时不再误跳用户端\n[ OK ] 页面退出登录不再清空无关本地偏好\n[ OK ] 页面不再绕过统一实时连接服务\n[ OK ] 生产前端不保留调试输出\n[ OK ] 前端启动入口不挂载未管理的全局工具\n[ OK ] 管理端接口失败时不伪造本地成功数据\n架构约束检查通过。\n# tests 3\n# pass 3\n# fail 0",
+    "provenance": "来源 evidence/architecture-final.txt · SHA256 fb4f064e07837dfcd1076ae8"
   }
 ]

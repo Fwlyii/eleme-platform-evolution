@@ -1,10 +1,5 @@
 #!/usr/bin/env python3
-"""
-Master Report Generator (Plan A):
-Generates comprehensive DOCX (with native Word Heading 1/2/3 styles) and PDF
-exceeding both reference reports combined in depth, schema/API completeness,
-visual richness (86 illustrations), and source-verifiable technical details.
-"""
+"""Shared report blocks, schema extraction and editable Word rendering."""
 import html
 import os
 import re
@@ -26,7 +21,6 @@ DIAG = ASSETS / "diagrams"
 SCRN = ASSETS / "screens"
 OUT_DOCX = REPO / "docs" / "软件工程中级实践-饿了吧平台演进实验报告.docx"
 OUT_PDF = REPO / "docs" / "软件工程中级实践-饿了吧平台演进实验报告.pdf"
-OUT_HTML = ASSETS / "report_master.html"
 
 COLUMN_SEMANTICS = {
     ("platform_policy", "policy_key"): "策略配置主键（wallet / points / loyalty / monitoring / monitoring-email / expiry-warning）",
@@ -38,7 +32,7 @@ COLUMN_SEMANTICS = {
     ("virtual_wallet", "frozen"): "商家待确认收货冻结货款金额（仅商家账户累积，收货后转入 balance）",
     ("virtual_wallet", "bonus"): "充值返利所得不可提现奖励金余额（提现时按比例回收，不可用于还款）",
     ("virtual_wallet", "debt"): "会员透支未还本金总额（支付时优先扣除余额，不足部分走可用额度透支）",
-    ("virtual_wallet", "interest"): "累计逾期利息（8 位小数中间精度，避免复利前过早舍入丢失精度）",
+    ("virtual_wallet", "interest"): "累计逾期单利（8 位小数中间精度，避免过早舍入）",
     ("virtual_wallet", "debt_since"): "当前债务周期首次发生透支的日期，用于推算免息截止日",
     ("virtual_wallet", "interest_date"): "最近一次计息结算日期，用于增量累加逾期天数利息",
     ("wallet_transaction", "id"): "钱包交易流水自增主键",
@@ -54,22 +48,22 @@ COLUMN_SEMANTICS = {
     ("wallet_transaction", "status"): "交易状态：FROZEN（支付冻结商家货款）/ COMPLETED / REFUNDED",
     ("wallet_transaction", "created_at"): "流水创建时间戳",
     ("points_account", "user_id"): "顾客用户 ID（关联 users.id），用于积分操作前的账户级存在性保障",
-    ("points_batch", "id"): "积分批次自增主键（FIFO 扣减的次级排序键）",
+    ("points_batch", "id"): "积分批次自增主键（临期优先扣减的次级排序键）",
     ("points_batch", "user_id"): "积分所属用户 ID",
     ("points_batch", "original_points"): "该批次初始发放积分数量",
     ("points_batch", "remaining"): "该批次当前尚未消耗且未过期的剩余可用积分",
-    ("points_batch", "expires_at"): "批次失效时间戳（FIFO 优先扣减 expires_at 最早的未过期批次）",
+    ("points_batch", "expires_at"): "批次失效时间戳（优先扣减最早到期的未过期批次）",
     ("points_batch", "source"): "积分来源渠道：ORDER / REVIEW / ACTIVITY / BIRTHDAY / MEMBERSHIP / LOTTERY / REPAY / LEGACY",
     ("points_batch", "reference_key"): "发放幂等业务键，防止同一事件重复生成积分批次",
     ("points_operation", "id"): "积分变更审计流水自增主键",
     ("points_operation", "user_id"): "用户 ID",
-    ("points_operation", "kind"): "流水类型：EARN / DEDUCT / REFUND / REFUND_EXPIRED / EXPIRE / REDEEM / FREEZE / UNFREEZE_CANCEL",
+    ("points_operation", "kind"): "流水类型：EARN / SPEND / REFUND / EXPIRE / UNFREEZE / REVOKE",
     ("points_operation", "reference_key"): "关联业务幂等键（联合 uk_points_operation 保证操作唯一记录）",
     ("points_operation", "points_delta"): "积分变化量（入账/退回为正，抵扣/兑换/过期清零为负）",
     ("points_operation", "description"): "面向用户展示的可读中文流水说明",
     ("points_operation", "created_at"): "流水记录时间戳",
     ("points_allocation", "user_id"): "用户 ID",
-    ("points_allocation", "reference_key"): "订单抵扣业务键（ORDER_DEDUCT:<orderId>）",
+    ("points_allocation", "reference_key"): "消费业务键（订单 ORDER:<orderId> 或商城 MALL:<userId>:<key>）",
     ("points_allocation", "batch_id"): "被扣减的来源积分批次 ID（外键关联 points_batch.id）",
     ("points_allocation", "amount"): "从该批次扣减的积分数，用于取消订单时原批次有效期精准退回",
     ("points_rule", "id"): "积分规则自增主键",
@@ -88,9 +82,9 @@ COLUMN_SEMANTICS = {
     ("points_event", "user_id"): "目标用户 ID",
     ("points_event", "source"): "事件来源类型：ORDER / REVIEW / ACTIVITY / REPAY",
     ("points_event", "amount"): "关联订单或还款金额（用于按规则计算奖励分值）",
-    ("points_event", "status"): "事件状态：PENDING / RETRYING / DONE / FAILED",
+    ("points_event", "status"): "事件状态：PENDING / DONE / FAILED",
     ("points_event", "attempts"): "已重试投递或处理次数",
-    ("points_event", "next_attempt_at"): "指数退避下一次允许重试的时间戳",
+    ("points_event", "next_attempt_at"): "下次允许处理时间；失败延后 5 秒，发布成功延后 30 秒再查",
     ("points_event", "last_error"): "最近一次处理异常堆栈摘要（便于管理端排查）",
     ("points_event", "created_at"): "事件入库时间戳",
     ("points_product", "id"): "积分商城商品自增主键",
@@ -111,7 +105,7 @@ COLUMN_SEMANTICS = {
     ("loyalty_profile", "membership_level"): "会员等级：NORMAL / SILVER / GOLD / DIAMOND",
     ("loyalty_profile", "birthday"): "用户绑定的生日日期（用于自然年生日赠分与校验）",
     ("loyalty_reward_claim", "user_id"): "用户 ID",
-    ("loyalty_reward_claim", "source"): "一次性/周期奖励类型：TIER_BONUS / BIRTHDAY",
+    ("loyalty_reward_claim", "source"): "一次性/周期奖励类型：MEMBERSHIP / BIRTHDAY / LIKE / COLLECT / REPAY",
     ("loyalty_reward_claim", "reference_key"): "去重凭证键（如等级名 GOLD 或年份 2026）",
     ("membership_purchase", "user_id"): "购买会员的顾客 ID",
     ("membership_purchase", "request_key"): "购买/续费幂等请求键",
@@ -132,9 +126,9 @@ COLUMN_SEMANTICS = {
     ("wallet_loan", "principal"): "该笔借款原始本金",
     ("wallet_loan", "outstanding"): "该笔借款当前尚未归还的剩余本金",
     ("wallet_loan", "borrowed_on"): "借款发生日期",
-    ("wallet_loan", "due_date"): "免息期截止日期（borrowed_on + graceDays）",
-    ("wallet_loan", "daily_rate"): "借款生效时锁定的逾期日利率（8 位小数）",
-    ("wallet_loan", "status"): "借款单状态：PENDING / PARTIAL / REPAID / REFUNDED",
+    ("wallet_loan", "due_date"): "开单时按账户 debtSince 加免息天数记录的截止日期",
+    ("wallet_loan", "daily_rate"): "开单时记录的日利率快照；当前账户计息未读取该字段",
+    ("wallet_loan", "status"): "表内 PENDING / REPAID；查询还会按日期派生 OVERDUE",
     ("points_lottery_draw", "id"): "抽奖记录主键",
     ("points_lottery_draw", "user_id"): "抽奖用户 ID",
     ("points_lottery_draw", "month_key"): "自然月标识（yyyy-MM，用于按月统计已抽次数）",
@@ -196,11 +190,17 @@ def _extract_java_method(relative, name):
     from appendices import closing_index, mask_java
     text = (REPO / relative).read_text(encoding="utf-8")
     masked = mask_java(text)
-    match = re.search(r'(?:(?:public|private|protected)\s+)?[A-Za-z0-9_<>,.?\[\]\s]+?\b' + re.escape(name) + r'\s*\(', masked)
+    match = re.search(r'^[ \t]*(?:(?:public|private|protected|static|final|synchronized)[ \t]+)*[A-Za-z0-9_<>,.?\[\]]+[ \t]+' + re.escape(name) + r'\s*\(', masked, re.M)
     if match is None:
         raise ValueError(f"Method {name} missing from {relative}")
     start = masked.index("{", match.start())
-    return text[match.start():closing_index(masked, start)]
+    snippet_start = match.start()
+    while snippet_start > 0:
+        previous_start = text.rfind('\n', 0, snippet_start - 1) + 1
+        if not text[previous_start:snippet_start].strip().startswith('@'):
+            break
+        snippet_start = previous_start
+    return text[snippet_start:closing_index(masked, start)]
 
 
 def build_sections():
@@ -419,19 +419,16 @@ def generate_docx(blocks):
     r = p.add_run("《软件工程中级实践》实验报告")
     set_run_font(r, size=26, bold=True, color=RGBColor(0x0B, 0x4F, 0x75))
 
-    p = doc.add_paragraph()
-    p.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    p.paragraph_format.space_after = Pt(20)
-    r = p.add_run("题目：基于“饿了吧 1.0”的平台演进开发实践\n（代码重构 · 虚拟钱包 · 积分与会员营销系统 · API 运行监控告警）")
-    set_run_font(r, size=13, color=RGBColor(0x33, 0x41, 0x55))
-
     cover_rows = [
-        ("学院 / 专业 / 年级", "天津大学 · 软件学院 · 软件工程（2024 级 · 第十组）"),
-        ("代码演进主仓库", "https://github.com/Fwlyii/eleme-platform-evolution.git（分支：main）"),
-        ("上游基线仓库", "https://github.com/Fwlyii/lightweight-takeout-platform.git（commit 6ddb2199）"),
-        ("小组成员与 Git 账号", "3024244438 范文丽（Fwlyii / 18034603389fwl@gmail.com）\n3024232129 李承文（apolloil / Chengwen）\n3024244137 赵紫怡（iStarrySummer / 2595099572@qq.com）\n3024244140 仲禹潼（Zhong Yutong / z317218@qq.com）"),
-        ("成员分工概要", "范文丽：全栈集成、前端四端与看板；李承文：后端架构、钱包与积分营销；\n赵紫怡：数据库迁移、字段字典与文档；仲禹潼：回归验证、边界测试与验收"),
-        ("完成日期", "2026 年 11 月 21 日"),
+        ("学院", "软件学院"),
+        ("专业", "软件工程"),
+        ("年级", "2024 级"),
+        ("学号", "姓名"),
+        ("3024244438", "范文丽"),
+        ("3024232129", "李承文"),
+        ("3024244137", "赵紫怡"),
+        ("3024244140", "仲禹潼"),
+        ("修订日期", "2026 年 12 月 7 日"),
     ]
     ctbl = doc.add_table(rows=len(cover_rows), cols=2)
     ctbl.alignment = WD_TABLE_ALIGNMENT.CENTER
@@ -558,7 +555,8 @@ def generate_docx(blocks):
             with Image.open(path) as im:
                 w_px, h_px = im.size
             aspect = h_px / w_px
-            w_in = min(max_w, 4.4 / aspect if aspect > 1.25 else max_w)
+            max_height = 6.3 if Path(path).stem.startswith('diag-') else 4.4
+            w_in = min(max_w, max_height / aspect if aspect > 1.25 else max_w)
             p = doc.add_paragraph()
             p.alignment = WD_ALIGN_PARAGRAPH.CENTER
             p.paragraph_format.space_before = Pt(5)

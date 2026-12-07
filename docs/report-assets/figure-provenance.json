@@ -1,0 +1,110 @@
+[
+  {
+    "path": "docs/report-assets/screens/ui-detail-wallet-withdraw.png",
+    "source": "docs/report-assets/screens/ui-wallet-withdraw-preview.png",
+    "source_dimensions": [
+      1200,
+      2200
+    ],
+    "crop_box": [
+      20,
+      900,
+      1180,
+      1480
+    ],
+    "source_sha256": "742bbed8d637aa8e3188ff84d0cd6b7bf05c165ad5dd2748f266da3d6196863c",
+    "sha256": "a7349e72bea4ffa737cc6344cf7e4aea2223ea0125d56227ab83f3898e43fdfa",
+    "operation": "crop only",
+    "source_kind": "historical browser screenshot"
+  },
+  {
+    "path": "docs/report-assets/screens/ui-detail-wallet-loan.png",
+    "source": "docs/report-assets/screens/ui-live-wallet.png",
+    "source_dimensions": [
+      900,
+      2025
+    ],
+    "crop_box": [
+      20,
+      90,
+      880,
+      720
+    ],
+    "source_sha256": "aa12fc54877bbab4614cb66638d0bdd5c1767d3f21fc7f4d7dddbb581e6a1602",
+    "sha256": "43be1303b57c329994bfbefb57582a2a4a13c5ed2980a802f0e01ff9b8900875",
+    "operation": "crop only",
+    "source_kind": "2026-12-07 isolated H2 browser capture"
+  },
+  {
+    "path": "docs/report-assets/screens/ui-detail-points-batches.png",
+    "source": "docs/report-assets/screens/ui-live-points-batches.png",
+    "source_dimensions": [
+      828,
+      357
+    ],
+    "crop_box": [
+      25,
+      130,
+      800,
+      345
+    ],
+    "source_sha256": "11a3482d45e6ad98a58d2435069e7b773badfd0f9e702b08635b4cbe65fc17b1",
+    "sha256": "599dbd31bfcf5dfa42319162c03482bd186734533681695baabf511a5122454e",
+    "operation": "crop only",
+    "source_kind": "2026-12-07 isolated H2 browser capture"
+  },
+  {
+    "path": "docs/report-assets/screens/ui-detail-redemption.png",
+    "source": "docs/report-assets/screens/ui-live-redemption.png",
+    "source_dimensions": [
+      828,
+      207
+    ],
+    "crop_box": [
+      20,
+      65,
+      808,
+      200
+    ],
+    "source_sha256": "941ad89ab7cdb8a9a74415038dedc8d4cf541b5c97785b7d9e89b91f393c7165",
+    "sha256": "600fbf06cab6b78793bf9bcd87e58d3c83d9fab143e1c60724d06f923779790e",
+    "operation": "crop only",
+    "source_kind": "2026-12-07 isolated H2 browser capture"
+  },
+  {
+    "path": "docs/report-assets/screens/ui-detail-outbox.png",
+    "source": "docs/report-assets/screens/ui-live-outbox.png",
+    "source_dimensions": [
+      828,
+      410
+    ],
+    "crop_box": [
+      22,
+      155,
+      805,
+      390
+    ],
+    "source_sha256": "826ee11522c3fe5422a73ae3cec24cc87dfa15202c2fee05b431594562372898",
+    "sha256": "b076e9620c55b9ff61f3820ea76304715771024b3bf73ca8f95b59b3bd468a6b",
+    "operation": "crop only",
+    "source_kind": "2026-12-07 isolated H2 browser capture"
+  },
+  {
+    "path": "docs/report-assets/screens/ui-detail-monitor-alert.png",
+    "source": "docs/report-assets/screens/ui-apistat-alerts.png",
+    "source_dimensions": [
+      1920,
+      1450
+    ],
+    "crop_box": [
+      50,
+      880,
+      1860,
+      1430
+    ],
+    "source_sha256": "cad9a4faf6f92403d846223f436374f47ae4da73e6b1a14388daa95224e5bdc2",
+    "sha256": "8c47f6104bace78f6beea2b6c9fa22f01bb264d6ac89c70fb789919d0420aeda",
+    "operation": "crop only",
+    "source_kind": "historical browser screenshot"
+  }
+]

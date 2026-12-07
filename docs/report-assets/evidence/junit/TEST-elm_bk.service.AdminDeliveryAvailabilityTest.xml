@@ -1,7 +1,5 @@
 <?xml version='1.0' encoding='utf-8'?>
-<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="elm_bk.service.AdminDeliveryAvailabilityTest" time="0.253" tests="2" errors="0" skipped="0" failures="0">
-  <testcase name="absentDeliveryModuleReturnsExplicit503NotEmptySuccess" classname="elm_bk.service.AdminDeliveryAvailabilityTest" time="0.132">
-    </testcase>
-  <testcase name="installedDeliveryModuleIsCalledWithoutChangingController" classname="elm_bk.service.AdminDeliveryAvailabilityTest" time="0.121">
-    </testcase>
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="elm_bk.service.AdminDeliveryAvailabilityTest" time="0.21" tests="2" errors="0" skipped="0" failures="0">
+  <testcase name="absentDeliveryModuleReturnsExplicit503NotEmptySuccess" classname="elm_bk.service.AdminDeliveryAvailabilityTest" time="0.109" />
+  <testcase name="installedDeliveryModuleIsCalledWithoutChangingController" classname="elm_bk.service.AdminDeliveryAvailabilityTest" time="0.1" />
 </testsuite>

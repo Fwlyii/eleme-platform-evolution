@@ -1,0 +1,12 @@
+digraph diagram {
+graph [rankdir=LR, bgcolor="white", pad="0.16", nodesep="0.35", ranksep="0.52", splines=polyline, outputorder=edgesfirst, fontname="Noto Sans CJK SC"];
+node [shape=box, fontname="Noto Sans CJK SC", fontsize=16, color="black", fontcolor="black", penwidth=1.0, margin="0.17,0.11"];
+edge [fontname="Noto Sans CJK SC", fontsize=14, color="black", fontcolor="black", arrowsize=0.75, penwidth=0.9];
+"clear" [label="无欠款",shape="box",style="rounded"];
+"grace" [label="免息期内\n保留透支本金",shape="box",style="rounded"];
+"overdue" [label="超过免息期\n累计日息",shape="box",style="rounded"];
+"clear" -> "grace" [label="额度内透支"];
+"grace" -> "overdue" [label="超过免息截止日"];
+"grace" -> "clear" [label="还清本金"];
+"overdue" -> "clear" [label="先息后本还清"];
+}

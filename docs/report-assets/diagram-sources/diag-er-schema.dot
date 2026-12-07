@@ -1,0 +1,22 @@
+digraph diagram {
+graph [rankdir=TB, bgcolor="white", pad="0.16", nodesep="0.35", ranksep="0.52", splines=polyline, outputorder=edgesfirst, fontname="Noto Sans CJK SC"];
+node [shape=box, fontname="Noto Sans CJK SC", fontsize=16, color="black", fontcolor="black", penwidth=1.0, margin="0.17,0.11"];
+edge [fontname="Noto Sans CJK SC", fontsize=14, color="black", fontcolor="black", arrowsize=0.75, penwidth=0.9];
+"user" [shape=plain, label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="8"><TR><TD ALIGN="CENTER"><B>users</B></TD></TR><TR><TD ALIGN="LEFT">PK id<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
+"wallet" [shape=plain, label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="8"><TR><TD ALIGN="CENTER"><B>virtual_wallet</B></TD></TR><TR><TD ALIGN="LEFT">PK id<BR ALIGN="LEFT"/>UK owner_type, owner_id<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
+"transaction" [shape=plain, label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="8"><TR><TD ALIGN="CENTER"><B>wallet_transaction</B></TD></TR><TR><TD ALIGN="LEFT">PK id / UK business_key<BR ALIGN="LEFT"/>from_wallet_id / to_wallet_id<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
+"loan" [shape=plain, label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="8"><TR><TD ALIGN="CENTER"><B>wallet_loan</B></TD></TR><TR><TD ALIGN="LEFT">PK id / UK payment_key<BR ALIGN="LEFT"/>wallet_id<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
+"account" [shape=plain, label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="8"><TR><TD ALIGN="CENTER"><B>points_account</B></TD></TR><TR><TD ALIGN="LEFT">PK user_id<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
+"batch" [shape=plain, label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="8"><TR><TD ALIGN="CENTER"><B>points_batch</B></TD></TR><TR><TD ALIGN="LEFT">PK id<BR ALIGN="LEFT"/>user_id / expires_at<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
+"allocation" [shape=plain, label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="8"><TR><TD ALIGN="CENTER"><B>points_allocation</B></TD></TR><TR><TD ALIGN="LEFT">user_id / reference_key<BR ALIGN="LEFT"/>batch_id / amount<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
+"user" -> "wallet" [label="USER 钱包",style="dashed",arrowhead="none"];
+"wallet" -> "transaction" [label="出账或入账",arrowhead="none"];
+"wallet" -> "loan" [label="借款",arrowhead="none"];
+"user" -> "account" [label="积分账户",arrowhead="none"];
+"account" -> "batch" [label="批次",arrowhead="none"];
+"batch" -> "allocation" [label="消费分摊",arrowhead="none"];
+{rank=same;"wallet";"account";}
+{rank=same;"transaction";"batch";}
+{rank=same;"loan";"allocation";}
+"transaction" -> "loan" [label="",style="invis"];
+}

@@ -1,69 +1,30 @@
-\chapter{代码重构、设计原则与设计模式}
+\chapter{代码组织与重构实践}
 
-\section{原有代码痛点诊断与模块化重构}
+\section{代码组织与结算职责重构}
 
-正式写新功能之前，我们先把“饿了吧 1.0”的前后端代码通读了一遍，重点排查那些一旦叠加上虚拟钱包和积分批次就会出乱子的地方。梳理下来，原有工程最突出的质量隐患集中在五个维度（表 2-1）：
-
-
-\begin{table}[htbp]
-\centering
-\caption{基线代码坏味道诊断与模块化重构治理对照表}
-\footnotesize
-\setlength{\tabcolsep}{3pt}
-\renewcommand{\arraystretch}{1.15}
-\begin{tabular}{L{0.19\linewidth}L{0.23\linewidth}L{0.26\linewidth}L{0.26\linewidth}}
-\toprule
-\textbf{重构诊断维度} & \textbf{饿了吧 1.0 基线代码存在的具体问题} & \textbf{本次重构采取的治理手段} & \textbf{重构后的可验证收益} \\
-\midrule
-领域职责内聚度 & \code{Asset\allowbreak Service\allowbreak Impl} 与 \code{Order\allowbreak Service\allowbreak Impl} 堆砌过程式判断，\code{User\allowbreak Asset} 仅为无行为贫血对象 & 按域拆出 \code{wallet}、\code{points}、\code{loyalty}、\code{monitoring}、\code{evolution} 五个包；钱包核心账务规则内聚进充血模型 \code{Virtual\allowbreak Wallet} & 资金不变量由 \code{Virtual\allowbreak Wallet.\allowbreak verify(\allowbreak )} 统一把关，纯内存单测毫秒级验证全部边界 \\
-结算与回滚收口 & 订单支付、顾客/\allowbreak 商家取消、超时自动关单分散在多处各自改库存与资产 & 提取唯一结算门面 \code{Order\allowbreak Settlement\allowbreak Service}，收敛 \code{settle\allowbreak Payment}、\code{cancel\allowbreak Order}、\code{award\allowbreak Completion\allowbreak Points} 三个方法 & 四条订单流转路径共用同一套事务与回滚逻辑，彻底消除漏退券、漏退分隐患 \\
-历史接口兼容性 & 老版前端个人页与测试强依赖 \code{/\allowbreak api/\allowbreak assets/\allowbreak me}、\code{/\allowbreak recharge} 等旧契约 & 保留 \code{Asset\allowbreak Controller} 与 \code{Asset\allowbreak Service\allowbreak Impl} 作为防腐适配器，底层转调新 \code{Wallet\allowbreak Service} 与 \code{Points\allowbreak Service} & 新旧页面读到同一份实时余额与可用积分，存量回归测试零破坏通过 \\
-前后端权限与魔法值 & 部分旧页面直接传 \code{user\allowbreak Id}、用裸数字比较订单状态、跨端失效误跳首页 & 服务端统一从 \code{Current\allowbreak User\allowbreak Service} 取身份；前端收拢演进请求封装与 \code{meta.\allowbreak role} 路由守卫，固化 18 条静态检查 & 杜绝水平越权传参与状态码硬编码回潮，\code{check-\allowbreak architecture.\allowbreak sh} 自动拦截违规写法 \\
-后台调度环境隔离 & \code{@\allowbreak Enable\allowbreak Scheduling} 直接写死在 \code{Elm\allowbreak Bk\allowbreak Application} 主类，测试关闭开关失效 & 抽离带 \code{@\allowbreak Conditional\allowbreak On\allowbreak Property} 的 \code{Scheduling\allowbreak Config}，并在启动测试中断言调度器按开关启停 & 轻量测试环境不再误拉起后台轮询线程刷数据库连接异常 \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-通过这轮梳理，后端不再把演进代码往原有的 \code{controller/\allowbreak service/\allowbreak mapper} 大平层里硬塞，而是确立了“纵向按业务域分包、横向在包内清晰分层、订单交汇点走唯一门面”的结构（图 2-1、图 2-2）。新包与老包之间只通过 \code{Order\allowbreak Settlement\allowbreak Service}、\code{Asset\allowbreak Service\allowbreak Impl} 以及评价/\allowbreak 互动事件投递点做窄口衔接，读代码时一眼就能分清哪些是 1.0 基线、哪些是本学期新增的演进模块。
+实现钱包和积分时，我们按业务域组织代码，在每个模块内区分接口、应用服务、领域对象和数据访问。订单结算涉及资金、积分、库存和优惠券，我们把这些交汇操作集中到结算门面，再由各模块完成内部处理。这样的组织方式让我们能够分别检查金额规则、事务边界和页面交互。
 
 
 \begin{figure}[htbp]
 \centering
-\begin{minipage}[t]{0.48\linewidth}
-\centering
-\includegraphics[width=\linewidth,height=0.33\textheight,keepaspectratio]{../report-assets/diagrams/diag-refactoring-before-after.png}
-\caption{重构前后包结构与结算调用链对比}
-\end{minipage}\hfill
-\begin{minipage}[t]{0.48\linewidth}
-\centering
-\includegraphics[width=\linewidth,height=0.33\textheight,keepaspectratio]{../report-assets/diagrams/diag-class-domain-overview.png}
-\caption{演进模块六大核心包组件依赖全景图}
-\end{minipage}
+\includegraphics[width=0.72\linewidth,height=0.54\textheight,keepaspectratio]{../report-assets/diagrams/diag-refactoring-before-after.pdf}
+\caption{本次结算职责与调用入口}
 \end{figure}
 
-\section{面向对象设计原则在项目中的落地}
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.70\linewidth,height=0.54\textheight,keepaspectratio]{../report-assets/diagrams/diag-class-domain-overview.pdf}
+\caption{核心模块依赖与协作边界}
+\end{figure}
 
-任务书特别强调要把 SOLID 原则、合成复用原则与最少知识原则真正落到代码结构里。结合项目源码，我们在以下几个核心模块做了针对性取舍：
+\paragraph{统一结算入口}
 
-
-\textbf{单一职责原则（SRP）}最直观的体现是钱包与积分模块的内部拆分。在 \code{wallet} 包中，我们没有让一个类既算利息又拼 SQL，而是把纯资金状态与账务算式全部收进 \code{Virtual\allowbreak Wallet} 领域对象，把跨账户加锁顺序、请求幂等判重与积分事件触发放在 \code{Wallet\allowbreak Service} 应用服务，把 \code{SELECT ... FOR UPDATE} 和流水落库放在 \code{Wallet\allowbreak Repository}。同样地，积分模块也被拆成了负责核心批次账务的 \code{Points\allowbreak Service}、专门承接缓存读取的 \code{Points\allowbreak Query\allowbreak Service}、负责商城库存与兑换的 \code{Points\allowbreak Mall\allowbreak Service} 以及负责异步事件流转的 \code{Points\allowbreak Event\allowbreak Service}。每个类的改动原因变得非常单一——改计息公式只动 \code{Virtual\allowbreak Wallet}，改缓存键策略只动 \code{Points\allowbreak Cache}。
-
-
-\textbf{开闭原则（OCP）}重点落在了 \code{monitoring} 监控告警模块上。任务书要求监控条件目前判断 TPS 超阈值，告警方式包含日志和邮件，但必须为将来增加更多监控条件和告警方式留出接口。为此我们定义了两个极简接口：\code{Alert\allowbreak Condition}（提供指标名 \code{metric(\allowbreak )} 和从快照取值的方法 \code{value(\allowbreak Snapshot)}）和 \code{Alert\allowbreak Channel}（提供 \code{send(\allowbreak Alert)}）。\code{Monitoring\allowbreak Service} 只注入 \code{List<Alert\allowbreak Condition>} 和 \code{List<Alert\allowbreak Channel>} 做循环匹配与分发。后来我们在 TPS 之外扩充 \code{ERROR\_\allowbreak RATE}（错误率）和 \code{LATENCY\_\allowbreak MS}（平均耗时）两个指标，以及在日志通道之外增加管理员站内信 \code{Site\allowbreak Alert\allowbreak Channel} 和真实邮件 \code{Email\allowbreak Alert\allowbreak Channel} 时，完全没有改动 \code{Monitoring\allowbreak Service.\allowbreak evaluate(\allowbreak )} 的核心评估循环，只需要往 Spring 容器里多注册几个 Bean 即可生效。
-
-
-\textbf{里氏替换原则（LSP）与接口隔离原则（ISP）}体现在多实现无缝替换与按端裁剪契约上。异步发分既可以走 \code{Points\allowbreak Message\allowbreak Bridge} 投递 RabbitMQ，也可以在 Broker 未开启或断连时由 \code{Points\allowbreak Scheduler} 直接调同一个 \code{Points\allowbreak Event\allowbreak Service.\allowbreak process(\allowbreak id)}，两种消费路径遵守完全一致的幂等与状态机约定。在接口层，我们把顾客端 \code{/\allowbreak api/\allowbreak v1/\allowbreak wallet/\allowbreak *}、商家端 \code{/\allowbreak api/\allowbreak v1/\allowbreak wallet/\allowbreak business/\allowbreak \{id\}} 和管理端 \code{/\allowbreak api/\allowbreak v1/\allowbreak admin/\allowbreak evolution/\allowbreak *} 彻底分开，用小而专的 Java \code{record} 定义出入参，避免普通顾客接口意外暴露后台管理字段。
-
-
-\textbf{依赖倒置原则（DIP）与合成复用原则}帮我们解决了外部中间件强依赖的难题。在本地开发或轻量测试环境里，同学电脑上未必时刻开着 Redis 和 RabbitMQ。我们没有用类继承去派生“带缓存的积分服务”和“不带缓存的积分服务”，而是通过对象组合让 \code{Points\allowbreak Service} 持有 \code{Points\allowbreak Cache}，让 \code{Points\allowbreak Scheduler} 通过 \code{Object\allowbreak Provider<Points\allowbreak Message\allowbreak Bridge>} 按需获取消息桥接器。当配置项关闭或中间件临时宕机时，组件内部自动退回 MySQL 直查与本地发件箱轮询，上层业务代码对此完全无感。
-
-
-\textbf{最少知识原则（迪米特法则，LoD）}最典型的落点就是 \code{Order\allowbreak Settlement\allowbreak Service}。重构后，无论是顾客支付、主动取消、骑手送达确认收货还是定时任务超时关单，外部调用方只需要调用 \code{Order\allowbreak Settlement\allowbreak Service} 暴露的三个高层方法，内部先锁哪张表、先核销券还是先扣积分、怎么写异步发件箱全部封装在门面内部。代码 2-1 给出了该门面的三个核心入口实现。
+OrderSettlementService 收敛 settlePayment、cancelOrder 和 awardCompletionPoints。支付先校验优惠券与积分，计算实付，再调用钱包服务；取消和完成分别调用对应的资产逆操作或结算操作。订单服务因此保留流程判断，账务规则集中在资产模块，后续增加支付方式时可沿既有入口扩展。
 
 
 \needspace{6\baselineskip}
-\begin{lstlisting}[caption={Order\allowbreak Settlement\allowbreak Service.\allowbreak java — 统一收口订单支付、取消回滚与收货解冻的结算门面}]
-Transactional
+\begin{lstlisting}[caption={Order\allowbreak Settlement\allowbreak Service.\allowbreak java — settle\allowbreak Payment}]
+    @Transactional
     public void settlePayment(Order order, Long userId, String requestedMethod,
                               Integer requestedPoints, Long couponId) {
         String method = normalizePaymentMethod(requestedMethod);
@@ -91,101 +52,73 @@ Transactional
         order.setPaymentStatus("PAID");
         pointsEvents.enqueue(userId,"ORDER","ORDER_REWARD:"+order.getId(),payable);
     }
-
-Transactional
-    public void cancelOrder(Order order, boolean paid) {
-        lockAssets(order.getCustomerId());
-        if(paid)pointsService.settleReward(order.getCustomerId(),order.getId(),false);
-        foodMapper.restoreStockByOrder(order.getId());
-        assetMapper.releaseCouponByOrder(order.getId());
-        ordersMapper.updatePaymentStatus(order.getId(), paid ? "REFUNDED" : "CANCELLED");
-        if (Boolean.TRUE.equals(order.getWalletPaid()) || positive(order.getPointsUsed())) {
-            assetService.refundOrderAssets(order.getId(), order.getCustomerId(), order.getPointsUsed(),
-                    Boolean.TRUE.equals(order.getWalletPaid()) ? zero(order.getOrderTotal()) : BigDecimal.ZERO);
-        }
-    }
-
-Transactional
-    public void awardCompletionPoints(Order order, Long customerId) {
-        lockAssets(customerId);
-        pointsService.settleReward(customerId,order.getId(),true);
-        wallets.completeOrder(order.getId());
-        pointsEvents.enqueue(customerId, "ORDER", "ORDER_REWARD:" + order.getId(), zero(order.getOrderTotal()));
-    }
 \end{lstlisting}
 
-\section{横向三层架构与 VO /\allowbreak  Domain /\allowbreak  Entity 对象边界}
+\paragraph{资产入口的衔接}
 
-任务书在第 3-(2) 节还专门讨论了横向代码分层（Controller、Service、Repository）以及各层数据对象（VO、BO/\allowbreak Domain、Entity）怎么处理代码重复与语义隔离的问题。在实际编码时，我们没有机械地给每一张简单配置表都复制三套一模一样的 getter/\allowbreak setter 类，而是结合各模块的真实业务复杂度做了务实的分层与对象边界设计：
-
-
-在\textbf{虚拟钱包模块}中，数据库表 \code{virtual\_\allowbreak wallet} 里存的是持久化字段（如 8 位小数精度的 \code{interest} 列），而前端页面除了看钱包自身字段外，还需要知道当前会员等级授予的 \code{credit\allowbreak Limit}（总透支额度）、实时算出的 \code{available\allowbreak Credit}（剩余可借额度）以及当前生效的 \code{Wallet\allowbreak Policy}；同时对外展示的应付利息只能截取到 2 位小数“分”。因此我们在 Repository 层通过 \code{Result\allowbreak Set} 映射构造出充血领域对象 \code{Virtual\allowbreak Wallet}（承担任务书所说的充血 Domain 角色，内部保留 8 位精度 \code{accrued\allowbreak Interest(\allowbreak )} 与 \code{get\allowbreak Interest(\allowbreak )} 两位截断视图）；Service 层组装出不可变聚合记录 \code{Wallet\allowbreak Service.\allowbreak Snapshot(\allowbreak wallet,\allowbreak  credit\allowbreak Limit,\allowbreak  available\allowbreak Credit,\allowbreak  policy)}；Controller 层则用 \code{Money\allowbreak Request(\allowbreak amount,\allowbreak  request\allowbreak Key)} 接收并校验前端请求，彻底隔开了前端入参、领域状态与底层表结构。
+我们通过 AssetServiceImpl 将资产中心的查询与充值入口接到钱包、积分服务，页面沿统一接口读取余额和积分。实现中采用单体内模块化，订单与资产可以共享本地事务；联调时，我们同时检查资产中心、钱包页和结算页的读数，确认不同入口对应同一份账户状态。
 
 
-在\textbf{积分、会员与监控模块}中，我们充分利用了 Java 17 的不可变 \code{record} 特性来消除样板代码重复：例如 \code{Points\allowbreak Policy}、\code{Wallet\allowbreak Policy}、\code{Points\allowbreak Rule}、\code{Promotion} 既是管理端配置的传输契约，本身也内聚了 \code{calculate(\allowbreak amount)}、\code{active(\allowbreak time)} 等纯函数业务校验逻辑，配合组合结构（如 \code{Points\allowbreak Service.\allowbreak Snapshot} 组合可用分、冻结分、临期分与批次明细列表）向上提供只读视图。这样既保住了 Controller、Service、Repository 三层隔离变化、易于单测的好处，又避免了满屏毫无技术含量的 \code{Bean\allowbreak Utils.\allowbreak copy\allowbreak Properties}。
+\section{面向对象设计原则的应用}
+
+\paragraph{单一职责与封装}
+
+VirtualWallet 负责资金状态及其约束，WalletService 负责加锁、事务和流水编排，WalletRepository 负责 SQL。积分的查询、商城兑换、异步事件处理也分别由独立服务承担。该划分使纯金额规则可以脱离数据库测试，数据库行为则通过集成测试验证，避免用一类测试承担所有验证目标。
 
 
-\section{核心设计模式的选型与工程权衡}
+\paragraph{开闭原则与依赖倒置}
 
-在理顺设计原则与分层边界的基础上，我们围绕具体痛点选用了六种设计模式（图 2-3、表 2-2）：
+我们在监控模块中把判断条件和通知方式抽成 AlertCondition、AlertChannel 接口，再将实现类集合交给 MonitoringService。增加指标时实现条件接口，增加通知方式时注册新的通道，评估流程按接口调用。这样能够把变化限制在相应实现中，也方便我们用模拟通道检查告警是否触发。
 
 
 \begin{figure}[htbp]
 \centering
-\includegraphics[width=0.91\linewidth,height=0.40\textheight,keepaspectratio]{../report-assets/diagrams/diag-refactoring-patterns.png}
-\caption{项目核心设计模式与对应代码落点}
+\includegraphics[width=0.92\linewidth,height=0.54\textheight,keepaspectratio]{../report-assets/diagrams/diag-monitoring-class.pdf}
+\caption{以条件和通道接口隔离监控变化}
 \end{figure}
-
-{
-\footnotesize
-\setlength{\tabcolsep}{2.8pt}
-\renewcommand{\arraystretch}{1.15}
-\begin{longtable}{L{0.20\linewidth}L{0.26\linewidth}L{0.48\linewidth}}
-\caption{核心设计模式应用对照表}\\
-\toprule
-\textbf{设计模式} & \textbf{项目落地位置} & \textbf{解决的具体工程问题与实现效果} \\
-\midrule
-\endfirsthead
-\toprule
-\textbf{设计模式} & \textbf{项目落地位置} & \textbf{解决的具体工程问题与实现效果} \\
-\midrule
-\endhead
-\bottomrule
-\endfoot
-DDD 充血领域模型 & \code{Virtual\allowbreak Wallet}、\code{Points\allowbreak Rule}、\code{Promotion} & 将余额、冻结款、奖励金、透支本息的状态修改与 \code{verify(\allowbreak )} 不变量自检封装在同一对象内，杜绝 Service 层漏改字段导致账目不平 \\
-门面模式（Facade） & \code{Order\allowbreak Settlement\allowbreak Service} & 收敛支付、人工取消、超时关闭、确认收货四条路径的优惠券、积分、钱包、库存联动操作，消除多处重复回滚分支 \\
-适配器模式（Adapter） & \code{Asset\allowbreak Controller}、\code{Asset\allowbreak Service\allowbreak Impl} & 保留 1.0 时代的 \code{/\allowbreak api/\allowbreak assets/\allowbreak me}、\code{/\allowbreak recharge} 接口签名，内部委托给新的 \code{Wallet\allowbreak Service} 与 \code{Points\allowbreak Service}，存量前端与老测试零修改过渡 \\
-策略与注册表模式 & \code{Alert\allowbreak Condition}、\code{Alert\allowbreak Channel}、\code{Marketing\allowbreak Service} & 消除监控指标判断与多渠道告警通知的硬编码分支；促销与获分规则按优先级排序匹配，支持运营后台热更新 \\
-观察者/\allowbreak 事务同步模式 & \code{Points\allowbreak Cache.\allowbreak after\allowbreak Commit(\allowbreak )} & 利用 Spring \code{Transaction\allowbreak Synchronization\allowbreak Manager} 在数据库事务真正提交后再递增 Redis 版本号，避免事务未提交或回滚期间产生脏缓存 \\
-事务发件箱模式（Outbox） & \code{points\_\allowbreak event} + \code{Points\allowbreak Scheduler} + \code{Points\allowbreak Message\allowbreak Bridge} & 将积分事件写入与订单主业务放在同一本地事务提交，解决“改库成功但发 MQ 失败”的双写不一致问题，并支持 30 秒断连熔断降级 \\
-\end{longtable}
-}
-
-以 \code{Asset\allowbreak Service\allowbreak Impl} 适配器为例：老版个人中心、结算试算以及存量认证测试都在调 \code{/\allowbreak api/\allowbreak assets/\allowbreak me} 读取 \code{Asset\allowbreak VO}。我们保留了原来的接口路径与返回字段名，但把内部原本直接查旧表字段的实现替换成实时聚合 \code{wallets.\allowbreak snapshot(\allowbreak "USER",\allowbreak  user\allowbreak Id).wallet(\allowbreak ).get\allowbreak Balance(\allowbreak )} 和 \code{points.\allowbreak snapshot(\allowbreak user\allowbreak Id).available(\allowbreak )}；取消订单退资产时，\code{refund\allowbreak Order\allowbreak Assets} 也统一转调 \code{wallets.\allowbreak refund\allowbreak Order} 和 \code{points.\allowbreak refund\allowbreak Order}。这样老代码和新模块共享唯一真实账本，彻底告别了双写不同步。
-
-
-\section{编码规范与架构防退化自动化检查}
-
-参照《阿里巴巴 Java 开发手册》，我们在编码细节上严格执行了几条规范：所有金额字段与中间运算一律使用 \code{Big\allowbreak Decimal} 并显式指定舍入模式，严禁使用浮点数算钱；跨账户转账统一按钱包主键升序 \code{ORDER BY id FOR UPDATE} 加锁防死锁；写操作统一经由 \code{Request\allowbreak Keys.\allowbreak require(\allowbreak key)} 校验 8 至 80 位幂等请求键。同时，针对测试审查中发现的后台调度器开关失效问题，我们将 \code{@\allowbreak Enable\allowbreak Scheduling} 从主启动类抽离至带条件开关的 \code{Scheduling\allowbreak Config}（代码 2-2），并配合 \code{scripts/\allowbreak check-\allowbreak architecture.\allowbreak sh}（18 项前端与接口边界检查）和 \code{scripts/\allowbreak check-\allowbreak repository.\allowbreak mjs}（图 2-4）在每次提交前做静态守卫。
-
-
-\needspace{6\baselineskip}
-\begin{lstlisting}[caption={Scheduling\allowbreak Config.\allowbreak java — 受配置开关控制的定时调度配置}]
-package elm_bk.config;
-
-import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
-import org.springframework.context.annotation.Configuration;
-import org.springframework.scheduling.annotation.EnableScheduling;
-
-@Configuration
-@EnableScheduling
-@ConditionalOnProperty(name = "app.scheduling.enabled", havingValue = "true", matchIfMissing = true)
-public class SchedulingConfig {
-}
-\end{lstlisting}
 
 \begin{figure}[htbp]
 \centering
-\includegraphics[width=0.87\linewidth,height=0.40\textheight,keepaspectratio]{../report-assets/diagrams/ev-arch-repo-check.png}
-\caption{仓库规范检查与 18 条架构约束静态扫描输出}
+\includegraphics[width=0.85\linewidth,height=0.54\textheight,keepaspectratio]{../report-assets/diagrams/diag-refactoring-patterns.pdf}
+\caption{领域建模、策略与门面的应用位置}
 \end{figure}
+
+\paragraph{合成复用与最少知识}
+
+我们以组合方式复用钱包、积分和会员能力，各服务只调用完成当前用例所需的接口。前端通过 evolutionService 封装请求，服务端从认证上下文取得身份，再核对店铺或地址归属。对于监控接口，我们保持方法数量精简，让不同条件和通道能够在同一评估流程中替换使用。
+
+
+\section{分层与数据对象边界}
+
+横向分层保持 Controller—Service—Repository。Controller 使用请求 DTO 承接参数校验，Service 编排应用用例，Repository 将数据行转换为领域对象或记录类型。VirtualWallet 同时包含状态与行为，是钱包充血模型；PointsRule 和 Promotion 封装规则计算，积分账务主要由应用服务协调。
+
+
+在对象设计上，我们用请求 DTO 表达输入，领域对象承担金额和规则行为，查询记录组织返回数据。当前钱包快照和部分查询仍直接复用了领域或仓储对象，部分运营查询也由 Controller 直接调用仓储。我们把这些边界作为后续整理重点：让应用服务收敛用例，再用稳定的响应对象隔离页面与持久化变化。
+
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.92\linewidth,height=0.54\textheight,keepaspectratio]{../report-assets/diagrams/diag-architecture.pdf}
+\caption{应用服务与领域、持久化对象之间的边界}
+\end{figure}
+
+\section{设计模式与架构方案的取舍}
+
+在本次实现中，我们用结算服务组织门面，用资产入口完成适配，用监控条件与通知通道体现策略及依赖注入。积分事件采用生产者与消费者协作。Cache-Aside、事务发件箱和 DDD 充血模型则分别解决缓存、可靠消息和领域建模问题，我们按各自承担的职责说明这些方案。
+
+
+这些方案分别解决调用入口分散、契约兼容、变化隔离和跨模块通知等问题。其代价也应明确：门面仍需控制体积；Outbox 引入重试、补偿与积压管理；缓存带来短暂过期窗口；异步消费只能以至少一次投递和幂等落账实现最终一致，不能承诺消息天然只投递一次。详细对照置于附录 D。
+
+
+\section{编码约定与回归检查}
+
+开发中，我们统一使用 BigDecimal 处理金额，通过参数绑定执行 SQL，并将关键账务放在服务层事务中。权限判断同时检查登录角色与资源归属。为减少联调后的重复问题，我们把接口调用、状态常量和登录态等约束整理成检查脚本，本次 18 项架构检查与仓库检查均通过。
+
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.91\linewidth,height=0.40\textheight,keepaspectratio]{../report-assets/diagrams/ev-arch-repo-check.png}
+\caption{我们执行的仓库与架构检查记录}
+\end{figure}
+
+检查脚本帮助我们发现已知写法的回归，领域和集成测试则检查金额与状态是否正确。两类方法相互补充。对于对象边界、复杂规则和接口命名，我们仍结合代码走查继续整理，保留与具体用例有关的检查依据。

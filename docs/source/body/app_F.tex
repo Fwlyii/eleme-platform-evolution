@@ -1,0 +1,80 @@
+\chapter{关键源码与查阅入口}
+
+正文已展示核心金额方法与事务入口，本附录仅补充较短的扩展契约和幂等键校验。完整钱包源码位于 backend/\allowbreak src/\allowbreak main/\allowbreak java/\allowbreak elm\_bk/\allowbreak wallet/\allowbreak domain/\allowbreak VirtualWallet.java；计息与退款逻辑应结合 WalletService 和 WalletRepository 阅读。源码校验值记录在 source-sha256.json。
+
+
+\needspace{6\baselineskip}
+\begin{lstlisting}[caption={backend/\allowbreak src/\allowbreak main/\allowbreak java/\allowbreak elm\_\allowbreak bk/\allowbreak evolution/\allowbreak Request\allowbreak Keys.\allowbreak java（完整源码）}]
+package elm_bk.evolution;
+
+import elm_bk.exception.APIException;
+
+public final class RequestKeys {
+    private RequestKeys() {}
+
+    public static String require(String key) {
+        if (key == null || !key.matches("[A-Za-z0-9_-]{8,80}")) {
+            throw new APIException("请求编号应为8至80位字母、数字、下划线或短横线");
+        }
+        return key;
+    }
+}
+\end{lstlisting}
+
+\needspace{6\baselineskip}
+\begin{lstlisting}[caption={Alert\allowbreak Condition.\allowbreak java \& Alert\allowbreak Channel.\allowbreak java — 监控指标与告警通道扩展接口}]
+package elm_bk.monitoring;
+
+public interface AlertCondition {
+    String metric();
+    double value(ApiMetrics.Snapshot snapshot);
+}
+
+package elm_bk.monitoring;
+
+public interface AlertChannel {
+    void send(MonitoringService.Alert alert);
+}
+\end{lstlisting}
+
+\needspace{6\baselineskip}
+\begin{lstlisting}[caption={backend/\allowbreak src/\allowbreak main/\allowbreak java/\allowbreak elm\_\allowbreak bk/\allowbreak monitoring/\allowbreak Monitoring\allowbreak Configuration.\allowbreak java（完整源码）}]
+package elm_bk.monitoring;
+
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import java.util.function.ToDoubleFunction;
+
+@Configuration
+@Slf4j
+public class MonitoringConfiguration {
+    @Bean
+    AlertCondition tpsCondition() {
+        return condition("TPS", ApiMetrics.Snapshot::tps);
+    }
+
+    @Bean
+    AlertCondition errorRateCondition() {
+        return condition("ERROR_RATE", ApiMetrics.Snapshot::errorRate);
+    }
+
+    @Bean
+    AlertCondition latencyCondition() {
+        return condition("LATENCY_MS", ApiMetrics.Snapshot::averageLatencyMs);
+    }
+
+    @Bean
+    AlertChannel loggingAlertChannel() {
+        return alert -> log.warn("API告警 endpoint={} metric={} actual={} threshold={}",
+                alert.endpoint(), alert.metric(), alert.actual(), alert.threshold());
+    }
+
+    private AlertCondition condition(String metric, ToDoubleFunction<ApiMetrics.Snapshot> measurement) {
+        return new AlertCondition() {
+            public String metric() { return metric; }
+            public double value(ApiMetrics.Snapshot snapshot) { return measurement.applyAsDouble(snapshot); }
+        };
+    }
+}
+\end{lstlisting}

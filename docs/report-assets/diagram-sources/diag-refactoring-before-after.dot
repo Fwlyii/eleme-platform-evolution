@@ -1,0 +1,14 @@
+digraph diagram {
+graph [rankdir=LR, bgcolor="white", pad="0.16", nodesep="0.35", ranksep="0.52", splines=polyline, outputorder=edgesfirst, fontname="Noto Sans CJK SC"];
+node [shape=box, fontname="Noto Sans CJK SC", fontsize=16, color="black", fontcolor="black", penwidth=1.0, margin="0.17,0.11"];
+edge [fontname="Noto Sans CJK SC", fontsize=14, color="black", fontcolor="black", arrowsize=0.75, penwidth=0.9];
+"order" [label="订单流程\n校验合法状态",shape="box"];
+"facade" [label="结算门面\n编排本地事务",shape="box"];
+"wallet" [label="钱包服务\n资金与流水",shape="box"];
+"points" [label="积分服务\n扣分与奖励",shape="box"];
+"stock" [label="库存与优惠券\n核销或回退",shape="box"];
+"order" -> "facade" [label=""];
+"facade" -> "wallet" [label=""];
+"facade" -> "points" [label=""];
+"facade" -> "stock" [label=""];
+}

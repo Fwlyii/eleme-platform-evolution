@@ -1,0 +1,18 @@
+digraph diagram {
+graph [rankdir=TB, bgcolor="white", pad="0.16", nodesep="0.35", ranksep="0.52", splines=polyline, outputorder=edgesfirst, fontname="Noto Sans CJK SC"];
+node [shape=box, fontname="Noto Sans CJK SC", fontsize=16, color="black", fontcolor="black", penwidth=1.0, margin="0.17,0.11"];
+edge [fontname="Noto Sans CJK SC", fontsize=14, color="black", fontcolor="black", arrowsize=0.75, penwidth=0.9];
+"facade" [label="门面\nOrderSettlementService",shape="box"];
+"adapter" [label="适配\nAssetServiceImpl",shape="box"];
+"strategy" [label="策略\nAlertCondition / AlertChannel",shape="box"];
+"domain" [label="领域建模\nVirtualWallet",shape="box"];
+"outbox" [label="可靠事件\npoints_event + 幂等消费",shape="box"];
+"cache" [label="缓存方案\nCache-Aside + 版本失效",shape="box"];
+{rank=same;"facade";"adapter";}
+{rank=same;"domain";"strategy";}
+{rank=same;"outbox";"cache";}
+"facade" -> "domain" [label="组合领域行为"];
+"adapter" -> "strategy" [label="",style="invis"];
+"domain" -> "outbox" [label="",style="invis"];
+"strategy" -> "cache" [label="",style="invis"];
+}

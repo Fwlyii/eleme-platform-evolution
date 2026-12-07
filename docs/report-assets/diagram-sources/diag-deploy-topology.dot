@@ -1,0 +1,21 @@
+digraph diagram {
+graph [rankdir=TB, bgcolor="white", pad="0.16", nodesep="0.35", ranksep="0.52", splines=polyline, outputorder=edgesfirst, fontname="Noto Sans CJK SC"];
+node [shape=box, fontname="Noto Sans CJK SC", fontsize=16, color="black", fontcolor="black", penwidth=1.0, margin="0.17,0.11"];
+edge [fontname="Noto Sans CJK SC", fontsize=14, color="black", fontcolor="black", arrowsize=0.75, penwidth=0.9];
+"browser" [label="浏览器",shape="box"];
+"frontend" [label="frontend\nVue 静态资源",shape="box"];
+"backend" [label="backend\n业务 API + 独立监控",shape="box"];
+"mysql" [label="mysql\n账户与事件",shape="box"];
+"redis" [label="redis\n积分缓存",shape="box"];
+"rabbit" [label="rabbitmq\n异步事件",shape="box"];
+"mail" [label="mailpit\n演示收件箱",shape="box"];
+"migration" [label="migrate\n一次性增量迁移",shape="box"];
+"browser" -> "frontend" [label=""];
+"frontend" -> "backend" [label="HTTP"];
+"backend" -> "mysql" [label=""];
+"backend" -> "redis" [label=""];
+"backend" -> "rabbit" [label=""];
+"backend" -> "mail" [label=""];
+"migration" -> "mysql" [label="执行迁移"];
+{rank=same;"mysql";"redis";"rabbit";"mail";}
+}

@@ -1,0 +1,17 @@
+digraph diagram {
+graph [rankdir=TB, bgcolor="white", pad="0.16", nodesep="0.35", ranksep="0.52", splines=polyline, outputorder=edgesfirst, fontname="Noto Sans CJK SC"];
+node [shape=box, fontname="Noto Sans CJK SC", fontsize=16, color="black", fontcolor="black", penwidth=1.0, margin="0.17,0.11"];
+edge [fontname="Noto Sans CJK SC", fontsize=14, color="black", fontcolor="black", arrowsize=0.75, penwidth=0.9];
+"outbox" [label="points_event\nPENDING / DONE / FAILED",shape="box"];
+"exchange" [label="events 交换机\n持久化",shape="box"];
+"queue" [label="awards 队列\n待消费事件编号",shape="box"];
+"consumer" [label="积分消费者\n回查事件并幂等落账",shape="box"];
+"dead" [label="failed 队列\n死信",shape="box"];
+"poll" [label="数据库轮询\n失败重试与手动恢复",shape="box"];
+"outbox" -> "exchange" [label="事件编号 / 发布确认"];
+"exchange" -> "queue" [label="award"];
+"queue" -> "consumer" [label="投递"];
+"queue" -> "dead" [label="拒绝且不重入队"];
+"outbox" -> "poll" [label="消息不可用时"];
+"poll" -> "consumer" [label="回退处理"];
+}

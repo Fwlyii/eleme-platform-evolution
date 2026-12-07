@@ -20,11 +20,59 @@
 \endfoot
 Redis 缓存 & \code{points:\allowbreak account:\allowbreak \{user\allowbreak Id\}:\allowbreak \{u\allowbreak Ver\}:\allowbreak \{p\allowbreak Ver\}} & TTL \code{<=\allowbreak  30s} 且不晚于最近到期批次（\code{Points\allowbreak Cache}） & 缓存指定用户的积分快照、可用批次与冻结奖励列表 \\
 Redis 缓存 & \code{points:\allowbreak version:\allowbreak \{user\allowbreak Id\}} & 事务 \code{after\allowbreak Commit(\allowbreak )} 自增（\code{Points\allowbreak Cache.\allowbreak evict}） & 驱动单用户积分缓存快照在账务提交后立即切换新版本 \\
-Redis 缓存 & \code{points:\allowbreak policy:\allowbreak \{p\allowbreak Ver\}} /\allowbreak  \code{points:\allowbreak policy:\allowbreak version} & TTL 5 分钟；修改策略后自增版本 & 缓存积分抵扣比例与单笔抵扣上限，修改后全站旧比例瞬时失效 \\
+Redis 缓存 & \code{points:\allowbreak policy:\allowbreak \{p\allowbreak Ver\}} /\allowbreak  \code{points:\allowbreak policy:\allowbreak version} & TTL 5 分钟；修改策略后自增版本 & 缓存抵扣比例与上限；失效失败时存在 TTL 内陈旧窗口 \\
 Rabbit\allowbreak MQ & \code{eleme.\allowbreak points.\allowbreak events}（Direct Exchange） & 持久化交换机（\code{Points\allowbreak Message\allowbreak Configuration}） & 接收路由键 \code{award} 的异步积分事件编号并开启发布确认 \\
 Rabbit\allowbreak MQ & \code{eleme.\allowbreak points.\allowbreak awards}（主消费队列） & 持久化队列，绑定死信交换机 \code{eleme.\allowbreak points.\allowbreak dlx} & 由 \code{Points\allowbreak Message\allowbreak Bridge.\allowbreak consume} 监听并委派 \code{Points\allowbreak Event\allowbreak Service} 落账 \\
 Rabbit\allowbreak MQ & \code{eleme.\allowbreak points.\allowbreak failed}（死信队列） & 接收 \code{Amqp\allowbreak Reject\allowbreak And\allowbreak Dont\allowbreak Requeue\allowbreak Exception} 消息 & 归档非法载荷或单次消费异常拒绝的消息，配合 \code{points\_\allowbreak event} 重试 \\
 \code{platform\_\allowbreak policy} & \code{wallet} /\allowbreak  \code{points} /\allowbreak  \code{loyalty} & JSON 持久化（\code{Policy\allowbreak Repository}） & 分别保存钱包返利透支参数、积分抵扣比例、四级会员权益与奖池 \\
 \code{platform\_\allowbreak policy} & \code{monitoring} /\allowbreak  \code{monitoring-\allowbreak email} /\allowbreak  \code{expiry-\allowbreak warning} & JSON 持久化，支持后台在线热更新 & 分别保存 API 告警规则列表、SMTP 收件人策略与临期积分站内信模板 \\
+\end{longtable}
+}
+
+\section{服务入口与环境变量}
+
+{
+\footnotesize
+\setlength{\tabcolsep}{2.8pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{longtable}{L{0.25\linewidth}L{0.28\linewidth}L{0.41\linewidth}}
+\toprule
+\textbf{服务入口} & \textbf{默认地址} & \textbf{用途与边界} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{服务入口} & \textbf{默认地址} & \textbf{用途与边界} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+前端 /\allowbreak  后端 & \code{localhost:\allowbreak 18081} /\allowbreak  \code{localhost:\allowbreak 18080} & Compose 映射端口；分离开发按本地配置 \\
+监控 /\allowbreak  邮箱 & \code{127.0.0.1:\allowbreak 8888/\allowbreak apistat} /\allowbreak  \code{localhost:\allowbreak 18025} & 独立只读看板 /\allowbreak  Mailpit 演示收件箱 \\
+Rabbit\allowbreak MQ 管理 & \code{localhost:\allowbreak 15672} & 账号与口令由演示配置提供 \\
+\end{longtable}
+}
+
+{
+\footnotesize
+\setlength{\tabcolsep}{2.8pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{longtable}{L{0.25\linewidth}L{0.28\linewidth}L{0.41\linewidth}}
+\toprule
+\textbf{环境变量名称} & \textbf{默认值 /\allowbreak  设置方式} & \textbf{运行含义} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{环境变量名称} & \textbf{默认值 /\allowbreak  设置方式} & \textbf{运行含义} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\code{JWT\_\allowbreak SECRET} & 运行脚本生成 & 签名密钥；不提交实际值 \\
+\code{APP\_\allowbreak DEMO\_\allowbreak ENABLED} & 分离开发显式设置 & 开启课程模拟充值与支付能力 \\
+\code{SPRING\_\allowbreak DATASOURCE\_\allowbreak URL} & 按本地数据库配置 & 指定业务库；测试使用独立数据库 \\
+\code{POINTS\_\allowbreak REDIS\_\allowbreak ENABLED} /\allowbreak  \code{POINTS\_\allowbreak RABBITMQ\_\allowbreak ENABLED} & 分离运行默认关闭 & 关闭时缓存与积分事件回退数据库 \\
+\code{API\_\allowbreak MONITOR\_\allowbreak ENABLED} /\allowbreak  \code{API\_\allowbreak MONITOR\_\allowbreak HOST} /\allowbreak  \code{API\_\allowbreak MONITOR\_\allowbreak PORT} & true /\allowbreak  127.0.0.1 /\allowbreak  8888 & 独立看板开关与绑定地址 \\
+\code{POINTS\_\allowbreak WORKER\_\allowbreak ENABLED} & true & 积分事件和过期任务开关 \\
+\code{app.\allowbreak scheduling.\allowbreak enabled} & true（Spring 属性） & 测试可整体关闭调度注册 \\
 \end{longtable}
 }

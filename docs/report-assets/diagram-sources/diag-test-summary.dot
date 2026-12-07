@@ -1,0 +1,15 @@
+digraph diagram {
+graph [rankdir=TB, bgcolor="white", pad="0.16", nodesep="0.35", ranksep="0.52", splines=polyline, outputorder=edgesfirst, fontname="Noto Sans CJK SC"];
+node [shape=box, fontname="Noto Sans CJK SC", fontsize=16, color="black", fontcolor="black", penwidth=1.0, margin="0.17,0.11"];
+edge [fontname="Noto Sans CJK SC", fontsize=14, color="black", fontcolor="black", arrowsize=0.75, penwidth=0.9];
+"rules" [label="领域规则测试\n金额 / 有效期 / 完整秒",shape="box"];
+"transactions" [label="H2 集成与并发测试\n回滚 / 幂等 / 库存 / 配额",shape="box"];
+"frontend" [label="前端测试与构建\n交互 / 权限 / 契约",shape="box"];
+"native" [label="本机原生服务补测\nMySQL / Redis / RabbitMQ",shape="box"];
+"browser" [label="浏览器业务链验收\n操作 / 截图 / 账本关联",shape="box"];
+"rules" -> "transactions" [label=""];
+"transactions" -> "native" [label=""];
+"frontend" -> "browser" [label=""];
+"native" -> "browser" [label=""];
+{rank=same;"rules";"frontend";}
+}
