@@ -25,15 +25,16 @@
 本轮复测 & evidence/\allowbreak validation-\allowbreak summary.\allowbreak json 与 junit/\allowbreak  & 2026-\allowbreak 12-\allowbreak 07：后端 394 通过 /\allowbreak  4 跳过，前端 243，脚本 3 \\
 本轮浏览器截图 & local-\allowbreak capture.\allowbreak json 与 \code{screens/\allowbreak ui-\allowbreak local-\allowbreak *.png} & 2026-\allowbreak 12-\allowbreak 07；Docker Compose 真实 My\allowbreak SQL/\allowbreak Redis/\allowbreak Rabbit\allowbreak MQ/\allowbreak Mailpit，按角色分别登录操作 \\
 H2 演示截图 & live-\allowbreak capture.\allowbreak json 与 \code{screens/\allowbreak ui-\allowbreak live-\allowbreak *.png} & 同一日期、独立 H2 与合成数据；仅用于运营配置页与对照，不证明真实中间件 \\
+改版界面复核 & redesign-\allowbreak capture.\allowbreak json、\code{screens/\allowbreak ui-\allowbreak refresh-\allowbreak *.png} 与 evidence/\allowbreak ui-\allowbreak redesign/\allowbreak  & 2026-\allowbreak 12-\allowbreak 07；当前前端连接独立 H2，真实执行充值、提现、兑换、购卡、抽奖及结算选择；不替代本机原生账务与故障证据 \\
 截图局部与本轮记录图 & figure-\allowbreak provenance.\allowbreak json、evidence-\allowbreak cards.\allowbreak json & 局部图仅裁切；执行记录图由真实日志排版 \\
-本机补测记录 & evidence/\allowbreak local/\allowbreak  与 evidence/\allowbreak native-\allowbreak junit/\allowbreak  & 权限边界、Redis/\allowbreak Rabbit\allowbreak MQ 故障、订单账本查询与原生 4 项 JUnit \\
+本机补测记录 & evidence/\allowbreak local/\allowbreak  与 evidence/\allowbreak native-\allowbreak junit/\allowbreak  & 权限、故障与订单账本；真实服务套件 79 项，含原生核心 4 项 \\
 \end{longtable}
 }
 
 原图、裁切坐标与 SHA-256 保存在素材目录及清单中。结构图的可编辑源码保存在 diagram-sources，统一使用黑白线条和清晰标注。
 
 
-本机补测步骤与取图要求整理在 \code{docs/\allowbreak LOCAL\_\allowbreak VALIDATION\_\allowbreak PROMPT.\allowbreak md}；本轮按该清单完成真实中间件回归与四端取证，截图均为浏览器原生或元素截图，移出鼠标、关闭控制层并确认无指针叠层。
+本机补测步骤与取图要求整理在 \code{docs/\allowbreak LOCAL\_\allowbreak VALIDATION\_\allowbreak PROMPT.\allowbreak md}。本轮已完成原生四项与主要业务联调；分摊补查、恢复连续采样和持久消息跨重启列为后续项目。截图采用浏览器原生或元素截图，分批确认没有控制鼠标和叠层。
 
 
 复现真实中间件回归时，先用示例配置生成本地密钥与口令，再启动七项服务；迁移退出码为 0 后，为三个测试库导入结构但不导入演示种子，最后执行原生套件并把默认套件与本次原生套件的 JUnit 分别归档。密码只通过环境变量传入，不写入报告或截图。

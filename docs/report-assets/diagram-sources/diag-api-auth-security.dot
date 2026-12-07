@@ -1,16 +1,18 @@
 digraph diagram {
-graph [rankdir=TB, bgcolor="white", pad="0.16", nodesep="0.35", ranksep="0.52", splines=polyline, outputorder=edgesfirst, fontname="Noto Sans CJK SC"];
-node [shape=box, fontname="Noto Sans CJK SC", fontsize=16, color="black", fontcolor="black", penwidth=1.0, margin="0.17,0.11"];
-edge [fontname="Noto Sans CJK SC", fontsize=14, color="black", fontcolor="black", arrowsize=0.75, penwidth=0.9];
-"request" [label="浏览器提交请求与令牌",shape="box",style="rounded"];
-"jwt" [label="校验 JWT 并建立认证上下文",shape="box",style="rounded"];
-"role" [label="角色与接口权限符合？",shape="diamond"];
-"owner" [label="校验店铺、地址或订单归属",shape="box",style="rounded"];
-"service" [label="进入应用用例并重新校验金额",shape="box",style="rounded"];
+graph [rankdir=TB, bgcolor="white", pad="0.16", nodesep="0.26", ranksep="0.38", splines=polyline, outputorder=edgesfirst, fontname="Noto Sans CJK SC"];
+node [shape=box, fontname="Noto Sans CJK SC", fontsize=16, color="black", fontcolor="black", penwidth=1.0, margin="0.11,0.07"];
+edge [fontname="Noto Sans CJK SC", fontsize=16, color="black", fontcolor="black", arrowsize=0.75, penwidth=0.9];
+"request" [label="请求与令牌",shape="box",style="rounded"];
+"jwt" [label="JWT 认证",shape="box",style="rounded"];
+"role" [label="角色与权限？",shape="diamond"];
+"owner" [label="校验资源归属",shape="box",style="rounded"];
+"service" [label="用例复核金额",shape="box",style="rounded"];
 "request" -> "jwt" [label=""];
 "jwt" -> "role" [label=""];
-"role" -> "owner" [label=""];
+"role" -> "owner" [label="是"];
 "owner" -> "service" [label=""];
-"reject" [label="拒绝请求\n返回认证或权限错误",shape="box",style="rounded"];
+"reject" [label="拒绝并返回错误",shape="box",style="rounded"];
 "role" -> "reject" [label="否"];
+{rank=same;"request";"jwt";"role";}
+{rank=same;"reject";"owner";"service";}
 }

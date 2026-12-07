@@ -1,21 +1,21 @@
 [
   {
     "path": "docs/report-assets/screens/ui-detail-wallet-withdraw.png",
-    "source": "docs/report-assets/screens/ui-wallet-withdraw-preview.png",
+    "source": "docs/report-assets/screens/ui-local-wallet-withdraw-preview.png",
     "source_dimensions": [
-      1200,
-      2200
+      1254,
+      460
     ],
     "crop_box": [
-      20,
-      900,
-      1180,
-      1480
+      0,
+      0,
+      1200,
+      460
     ],
-    "source_sha256": "742bbed8d637aa8e3188ff84d0cd6b7bf05c165ad5dd2748f266da3d6196863c",
-    "sha256": "27795348306d78191931922be806e8e3dc535d5ca720f5be992293392caa06c7",
+    "source_sha256": "c9f0184a01afef1252ca9cb6b76e2bf6218a9f7f972028f3ba71cca2b2f2c690",
+    "sha256": "c99d36f36e6d88901957f0db25c0f5f519a0a035b2bab78e36b637be581e5519",
     "operation": "crop only",
-    "source_kind": "historical browser screenshot"
+    "source_kind": "2026-12-07 local Docker Compose browser capture"
   },
   {
     "path": "docs/report-assets/screens/ui-detail-wallet-loan.png",
@@ -31,7 +31,7 @@
       720
     ],
     "source_sha256": "aa12fc54877bbab4614cb66638d0bdd5c1767d3f21fc7f4d7dddbb581e6a1602",
-    "sha256": "71c1875c4f74262d472383ab6713a8691e8fab72031ba0f7c8395d29dee5e672",
+    "sha256": "43be1303b57c329994bfbefb57582a2a4a13c5ed2980a802f0e01ff9b8900875",
     "operation": "crop only",
     "source_kind": "2026-12-07 isolated H2 browser capture"
   },
@@ -49,7 +49,7 @@
       345
     ],
     "source_sha256": "11a3482d45e6ad98a58d2435069e7b773badfd0f9e702b08635b4cbe65fc17b1",
-    "sha256": "7e205c0697614950ed2a9f3b220c10e449c776a616e17a5f3f642c44e53a6dc5",
+    "sha256": "599dbd31bfcf5dfa42319162c03482bd186734533681695baabf511a5122454e",
     "operation": "crop only",
     "source_kind": "2026-12-07 isolated H2 browser capture"
   },
@@ -67,7 +67,7 @@
       200
     ],
     "source_sha256": "941ad89ab7cdb8a9a74415038dedc8d4cf541b5c97785b7d9e89b91f393c7165",
-    "sha256": "242f089f6955c223d2dc954c40d65da878ec8bb06df82d24717ea21f4a0d9229",
+    "sha256": "600fbf06cab6b78793bf9bcd87e58d3c83d9fab143e1c60724d06f923779790e",
     "operation": "crop only",
     "source_kind": "2026-12-07 isolated H2 browser capture"
   },
@@ -85,27 +85,27 @@
       390
     ],
     "source_sha256": "826ee11522c3fe5422a73ae3cec24cc87dfa15202c2fee05b431594562372898",
-    "sha256": "c556908bb666acad1973908e9280611c13d85373e4edff6bc3cb101c2d257d75",
+    "sha256": "b076e9620c55b9ff61f3820ea76304715771024b3bf73ca8f95b59b3bd468a6b",
     "operation": "crop only",
     "source_kind": "2026-12-07 isolated H2 browser capture"
   },
   {
     "path": "docs/report-assets/screens/ui-detail-monitor-alert.png",
-    "source": "docs/report-assets/screens/ui-apistat-alerts.png",
+    "source": "docs/report-assets/screens/ui-local-monitor-alerts.png",
     "source_dimensions": [
-      1920,
-      1450
+      1444,
+      228
     ],
     "crop_box": [
-      50,
-      880,
-      1860,
-      1430
+      0,
+      0,
+      1200,
+      228
     ],
-    "source_sha256": "cad9a4faf6f92403d846223f436374f47ae4da73e6b1a14388daa95224e5bdc2",
-    "sha256": "74c64cc25368b281e69c2dc28b831ae71e2e531608f69a0bbf9d6e08376b10d3",
+    "source_sha256": "0313edc1cce47e656b78b5e8fde33761f17921896c826824ccac973e77584d54",
+    "sha256": "48d4f4ee059d5da0695e902508d2df34df10ada31918c00d352f16a68e9afd47",
     "operation": "crop only",
-    "source_kind": "historical browser screenshot"
+    "source_kind": "2026-12-07 local Docker Compose browser capture"
   },
   {
     "path": "docs/report-assets/screens/ui-detail-wallet-recharge.png",
@@ -116,12 +116,12 @@
     ],
     "crop_box": [
       0,
-      1380,
-      1072,
-      2120
+      0,
+      1200,
+      780
     ],
     "source_sha256": "f66c1120e4bb9f511691cba3f0029fe851c2f5a9eec7b4c7bfddcf9ab8a96410",
-    "sha256": "9301d091445256d3451b7c833b8b793e0e30a816050f1797da561dd2a08acf67",
+    "sha256": "30974ee0d6b6a6e76251b7fcc400559c9a01848cc20277b78977836c9b5d3ff8",
     "operation": "crop only",
     "source_kind": "2026-12-07 local Docker Compose browser capture"
   },
@@ -134,12 +134,12 @@
     ],
     "crop_box": [
       0,
-      1380,
-      1072,
-      2120
+      0,
+      1200,
+      780
     ],
     "source_sha256": "60ceee9388578c7bd851840a154eda9bc189773e6b5e83bd760fb62afdc8024a",
-    "sha256": "0076bf5644b138724cdd496066332961d058f39801084080952b6b7d445ce7ba",
+    "sha256": "c58e6e1a3579cab95e8a2ad4101f93398864b6ae731483d3c790206e31e91836",
     "operation": "crop only",
     "source_kind": "2026-12-07 local Docker Compose browser capture"
   },
@@ -154,10 +154,10 @@
       0,
       0,
       1200,
-      820
+      710
     ],
     "source_sha256": "d0421cfe10506eb3a0f281faf7e1de17ccdc55c7b1a65f4b189c9dcb8dc9402d",
-    "sha256": "aab96acc626ff7c54c689bbbd284f10b089998098c764ee2ec78ecc81531f5db",
+    "sha256": "ed0b72c99128053d960c5588444680c037fe51838322e05a2e96cf3fddb18f69",
     "operation": "crop only",
     "source_kind": "2026-12-07 local Docker Compose browser capture"
   },
@@ -172,10 +172,10 @@
       0,
       0,
       1200,
-      820
+      710
     ],
     "source_sha256": "567b1a76e2c64953837866c0334bad51b43b1d3a0e7ae422cf5f7a7eea2769bf",
-    "sha256": "748c164f535dd50bc456c8bce75f2796815b9fd5eb9fa2c270b319266dfeb28b",
+    "sha256": "050f5070d6641d9b132be3641068e0fe5a05f0be979c7ab19d4476b04aa86f16",
     "operation": "crop only",
     "source_kind": "2026-12-07 local Docker Compose browser capture"
   },
@@ -190,10 +190,10 @@
       0,
       0,
       1200,
-      820
+      710
     ],
     "source_sha256": "245dee7a8b3eb6ce9f77a4a18087cfaeffacb983cf328c5ce606205b54ed67a6",
-    "sha256": "88e49d7bbd4509d83a496886425011805af00c70ba273cc7687d8b8d3c113e7f",
+    "sha256": "56b3d74528a5ffc9fbb2e114901386259c831a93f1bea08e89077c0818023c87",
     "operation": "crop only",
     "source_kind": "2026-12-07 local Docker Compose browser capture"
   },
@@ -211,7 +211,7 @@
       1920
     ],
     "source_sha256": "c55fa7830083d95cb920560e067fc951bae22ae368afeaf66d27d1a4441d83e8",
-    "sha256": "aa8db1635f15440f408c8fe06983fddb2a1074f4f14be8f58eeb47ecc4d37eda",
+    "sha256": "eb521022a26c65fafbaec23cc11750804bb6ee2caf3f51afa1e0a42bba7f6035",
     "operation": "crop only",
     "source_kind": "2026-12-07 local Docker Compose browser capture"
   },
@@ -223,13 +223,13 @@
       2774
     ],
     "crop_box": [
-      60,
-      560,
-      1140,
-      1300
+      0,
+      1800,
+      1200,
+      2480
     ],
     "source_sha256": "f14cb1ec7f486d65db34bb11105cc80ae457adbd33e997cd2d8f673e9956be95",
-    "sha256": "47fd57435ba1c33dda4a74c5a06edc835fe1306000ed0bbf0714290bace52da0",
+    "sha256": "f6a29bd08544050ef2d1018a280e62b226788af09596c02919bdfa65b88199c1",
     "operation": "crop only",
     "source_kind": "2026-12-07 local Docker Compose browser capture"
   },
@@ -241,13 +241,31 @@
       2702
     ],
     "crop_box": [
-      60,
-      560,
-      1140,
-      1300
+      0,
+      1728,
+      1200,
+      2408
     ],
     "source_sha256": "92b3ae6a5cd93115cb4efc29d3e233eb6d166924dd374940d5d55b97ea30b191",
-    "sha256": "57b51518cc34d68269bf68c7272025aacc07d9b25969d9843a3749417759d968",
+    "sha256": "27e460b08a61e7eb09b195d714d8f7d21485116d6823e1114a5100b96527d1db",
+    "operation": "crop only",
+    "source_kind": "2026-12-07 local Docker Compose browser capture"
+  },
+  {
+    "path": "docs/report-assets/screens/ui-detail-membership-before.png",
+    "source": "docs/report-assets/screens/ui-local-membership-before.png",
+    "source_dimensions": [
+      1120,
+      1892
+    ],
+    "crop_box": [
+      0,
+      0,
+      1120,
+      470
+    ],
+    "source_sha256": "b490f306c4d9820d1d22feb43ee8d6ebfe0c833d4cf30cf69791bb070d69eb56",
+    "sha256": "bd1e037c18e6d636f695a7de769b470d77397945f7765d385ab1096be522c265",
     "operation": "crop only",
     "source_kind": "2026-12-07 local Docker Compose browser capture"
   },
@@ -265,7 +283,7 @@
       470
     ],
     "source_sha256": "ea1222dccac10545c2173e28c6c5e6d7b1ba66013d097e7f0306ae8fc0e17042",
-    "sha256": "a6abf01ce591c8be2b5ff3bd5462e2b7e17c9851c4243f8a4eadcd47e478338c",
+    "sha256": "b747bd76ff756f61aa21f49b4af9d53c814b969420f8d8a894c7c12d368c396b",
     "operation": "crop only",
     "source_kind": "2026-12-07 local Docker Compose browser capture"
   },
@@ -280,10 +298,82 @@
       0,
       0,
       840,
-      580
+      1016
     ],
     "source_sha256": "601d8fb251645668a9a9f2f1fc8fdfc6e91deeec1204265a42ecee9f3a8a42b0",
-    "sha256": "7edef92579643ac7ed744fbcc2a8a7c19f8d8ee4fc0469940c62ee19ae8811e2",
+    "sha256": "2657073917e850d5d50233d8170e17322cdf095e8fc6a2a076f63bd1ffcce9fc",
+    "operation": "crop only",
+    "source_kind": "2026-12-07 local Docker Compose browser capture"
+  },
+  {
+    "path": "docs/report-assets/screens/ui-detail-mall-before.png",
+    "source": "docs/report-assets/screens/ui-local-mall-before.png",
+    "source_dimensions": [
+      1284,
+      590
+    ],
+    "crop_box": [
+      30,
+      290,
+      750,
+      590
+    ],
+    "source_sha256": "c186e4113487a0279bfa95f129c15a058a6f96dce2d09d87202cb7c18347d7cd",
+    "sha256": "9afe5624dc59cd3485d3c2b287d2da467cf44f5dce4091f8f348db33f0184454",
+    "operation": "crop only",
+    "source_kind": "2026-12-07 local Docker Compose browser capture"
+  },
+  {
+    "path": "docs/report-assets/screens/ui-detail-mall-after.png",
+    "source": "docs/report-assets/screens/ui-local-mall-after.png",
+    "source_dimensions": [
+      1284,
+      590
+    ],
+    "crop_box": [
+      30,
+      290,
+      750,
+      590
+    ],
+    "source_sha256": "e82d4490118e697d532fbc9c4ca05c2d8cad29842cd8a3e323c9ba72b132277e",
+    "sha256": "1206653acf08e3da422b9f8918aa539b1b60663274e7b5ecb953a516dc8d1687",
+    "operation": "crop only",
+    "source_kind": "2026-12-07 local Docker Compose browser capture"
+  },
+  {
+    "path": "docs/report-assets/screens/ui-detail-mailpit-message.png",
+    "source": "docs/report-assets/screens/ui-local-mailpit-alert.png",
+    "source_dimensions": [
+      2560,
+      1200
+    ],
+    "crop_box": [
+      640,
+      120,
+      1550,
+      740
+    ],
+    "source_sha256": "fdb604c2ef0ea6b0634192e152cd6544c6b3311644fdaf91bf9cb6b1d5bd7c44",
+    "sha256": "d0486ecea104ce7c247dfb742beeb44d1b5c24dfe2f6a4c7b0d66cd529066154",
+    "operation": "crop only",
+    "source_kind": "2026-12-07 local Docker Compose browser capture"
+  },
+  {
+    "path": "docs/report-assets/screens/ui-detail-apistat-alert.png",
+    "source": "docs/report-assets/screens/ui-local-apistat-alert.png",
+    "source_dimensions": [
+      2480,
+      370
+    ],
+    "crop_box": [
+      0,
+      0,
+      1500,
+      370
+    ],
+    "source_sha256": "e46224c9e351de847ca7f830f0abd66f43693c8f235baadc1214e050b22ca2a5",
+    "sha256": "a2eb420bc97ad3e1cb195d4ecb380e2df00e545433d96bf0bda6ff64a1631f88",
     "operation": "crop only",
     "source_kind": "2026-12-07 local Docker Compose browser capture"
   }

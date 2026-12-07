@@ -109,3 +109,27 @@ html[data-theme="dark"] .payment-brand { mix-blend-mode:normal; background:#fff;
  .payment-action .pay-total small { font-size:11px; }
  .payment-page .pay-button { min-height:48px; font-size:18px; }
 }
+
+@media(min-width:761px) {
+ .payment-page { background:var(--skin-surface, #f4f7fa); font-family:"Noto Sans CJK SC","PingFang SC",sans-serif; }
+ .payment-page::before { display:none; }
+ .payment-masthead { height:88px; padding:0; color:var(--skin-ink); }
+ .payment-masthead h1 { font-size:22px; font-weight:600; }
+ .payment-masthead button { top:20px; color:var(--skin-ink); }
+ .payment-page .payment-content { width:min(100%,1168px); margin:auto; padding-inline:24px; gap:20px; }
+ .payment-page .payment-hero,.payment-page .section { padding:24px 28px; border-color:var(--skin-border); background:var(--skin-card, #fff); box-shadow:none; }
+ .payment-summary h2 { font-size:23px; }
+ .payment-summary strong { font-size:34px; }
+ .payment-page h3 { font-size:19px; margin-bottom:18px; }
+ .payment-page .detail-item { font-size:15px; padding-block:6px; }
+ .payment-merchant { gap:12px; }
+ .payment-merchant img { width:48px; height:48px; }
+ .payment-merchant strong { font-size:17px; }
+ .payment-page .coupon-option { font-size:14px; }
+ .payment-page .payment-option { padding:17px 20px; border-radius:12px; }
+ .payment-provider,.wallet-brand { font-size:15px; }
+ .brand-mark { width:28px; height:28px; flex-basis:28px; }
+ .payment-page .asset-pay-hint { margin-top:22px; padding-top:18px; border-top:1px solid var(--skin-border); font-size:14px; }
+ .points-row input { min-height:44px; font-variant-numeric:tabular-nums; border-radius:9px; }
+ .payment-page .pay-button { border-radius:12px; min-height:48px; font-size:17px; }
+}

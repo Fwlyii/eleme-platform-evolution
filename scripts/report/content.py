@@ -1,10 +1,22 @@
 from pathlib import Path
 import json
+import xml.etree.ElementTree as ET
 
 
 def standalone_diagram_size(diagram):
     width_ratio = min(0.92, 10.5 * diagram['width_pt'] / (diagram['minimum_font_pt'] * 415.56))
     return width_ratio, 0.54
+
+
+def native_regression_stats(root):
+    suites = [ET.parse(path).getroot() for path in sorted(
+        (root / 'docs/report-assets/evidence/native-junit').glob('TEST-*.xml'))]
+    totals = {key: sum(int(suite.get(key, '0')) for suite in suites)
+              for key in ('tests', 'failures', 'errors', 'skipped')}
+    totals['passed'] = totals['tests'] - totals['failures'] - totals['errors'] - totals['skipped']
+    totals['suites'] = {suite.get('name'): {key: int(suite.get(key, '0'))
+                       for key in ('tests', 'failures', 'errors', 'skipped')} for suite in suites}
+    return totals
 
 
 class ReportContent:
@@ -32,8 +44,8 @@ class ReportContent:
             raise FileNotFoundError(path)
         return path
 
-    def figure(self, filename, title, width=5.8):
-        self.add('fig', self.asset(filename), self.caption(title), width)
+    def figure(self, filename, title, width=5.8, place=None):
+        self.add('fig', self.asset(filename), self.caption(title), width, *([place] if place else []))
 
     def pair(self, first, first_title, second, second_title):
         for filename in (first, second):
@@ -48,6 +60,11 @@ class ReportContent:
                  self.asset(second), self.caption(second_title))
 
     def detail(self, filename, title, paragraphs, side='left', ratio=0.47):
+        if filename.startswith('ui-refresh-'):
+            self.figure(filename, title)
+            self.add('h4', '业务观察与实现边界')
+            self.add('bullets', paragraphs)
+            return
         self.add('fig_text', self.asset(filename), self.caption(title),
                  side, '业务观察与实现边界', paragraphs, ratio)
 

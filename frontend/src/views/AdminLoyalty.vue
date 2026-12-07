@@ -1,5 +1,5 @@
 <template>
-  <div class="evolution-page"><PageHeader title="会员与营销设置" back-to="/admin/evolution" /><main class="evolution-content">
+  <div class="evolution-page operations-page"><PageHeader title="会员与营销设置" back-to="/admin/evolution" /><main class="evolution-content">
     <section class="evolution-hero"><span>运营配置</span><h2>会员 · 活动 · 通知</h2><p>会员积分比例与基础积分规则相乘，多个促销按优先级择一。每个等级的奖池概率合计必须为100%。</p></section>
     <p v-if="message" role="status" class="evolution-message">{{ message }}</p>
     <nav class="evolution-tabs"><button v-for="item in tabs" :key="item.id" :class="{active:tab===item.id}" @click="tab=item.id">{{ item.label }}</button><button :disabled="busy" @click="load">刷新</button></nav>

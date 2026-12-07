@@ -1,30 +1,30 @@
 <template>
-  <div class="evolution-page">
-    <PageHeader :title="merchant ? '商家资金账户' : '我的钱包'" />
+  <div class="evolution-page wallet-page">
+    <PageHeader :title="merchant ? '商家资金账户' : '我的钱包'"><span class="evolution-header-mark">资产中心</span></PageHeader>
     <main class="evolution-content">
-      <nav v-if="!merchant" class="evolution-actions"><router-link to="/membership">会员权益与抽奖</router-link><router-link to="/points">积分中心</router-link></nav>
+      <div class="evolution-intro"><div><span class="evolution-eyebrow">{{ merchant ? '商家结算' : '我的资产' }}</span><h2>资金总览</h2><p>余额、奖励与交易记录，清楚掌握每一笔变化。</p></div><nav v-if="!merchant" class="evolution-actions"><router-link to="/membership"><i class="fa fa-diamond" aria-hidden="true"></i>会员权益</router-link><router-link to="/points">积分中心 <span aria-hidden="true">↗</span></router-link></nav></div>
       <p v-if="message" class="evolution-message" role="status">{{ message }}</p>
       <button v-if="failed" @click="load" :disabled="busy">重新加载</button>
       <template v-if="snapshot">
-        <section class="evolution-hero"><span>可用余额</span><h2>¥{{ money(snapshot.wallet.balance) }}</h2><p>{{ merchant ? '订单支付后货款冻结，顾客确认收货后可提现。' : '奖励金可消费；提现时按比例收回关联奖励。' }}</p></section>
-        <section class="evolution-panel evolution-grid">
-          <div>冻结货款<strong>¥{{ money(snapshot.wallet.frozen) }}</strong></div>
-          <div v-if="!merchant">未用奖励<strong>¥{{ money(snapshot.wallet.bonus) }}</strong></div>
-          <div v-if="!merchant">可用透支<strong>¥{{ money(snapshot.availableCredit) }}</strong></div>
-          <div v-if="!merchant">待还本金 / 利息<strong>¥{{ money(snapshot.wallet.debt) }} / {{ money(snapshot.wallet.interest) }}</strong></div>
+        <section class="evolution-hero wallet-balance"><div><span class="evolution-eyebrow">可用余额</span><h2><small>¥</small>{{ money(snapshot.wallet.balance) }}</h2><p>{{ merchant ? '顾客确认收货后，冻结货款转入可用余额。' : '包含可消费奖励金；提现时按规则回收关联奖励。' }}</p></div><span class="evolution-hero-symbol" aria-hidden="true"><i class="fa fa-credit-card"></i></span><span class="evolution-demo-tag">课程演示账户</span></section>
+        <section class="evolution-panel evolution-grid wallet-metrics" aria-label="账户明细">
+          <div><span><i class="fa fa-snowflake-o" aria-hidden="true"></i>冻结货款</span><strong>¥{{ money(snapshot.wallet.frozen) }}</strong><small>待顾客确认收货</small></div>
+          <div v-if="!merchant"><span><i class="fa fa-gift" aria-hidden="true"></i>未用奖励</span><strong>¥{{ money(snapshot.wallet.bonus) }}</strong><small>可消费，不可直接提现</small></div>
+          <div v-if="!merchant"><span><i class="fa fa-credit-card" aria-hidden="true"></i>可用透支</span><strong>¥{{ money(snapshot.availableCredit) }}</strong><small>有效会员专属额度</small></div>
+          <div v-if="!merchant"><span><i class="fa fa-clock-o" aria-hidden="true"></i>待还本金 / 利息</span><strong>¥{{ money(snapshot.wallet.debt) }} <small>/ {{ money(snapshot.wallet.interest) }}</small></strong><small>还款优先偿还利息</small></div>
         </section>
         <section class="evolution-panel">
-          <h2>{{ merchant ? '提现' : '资金操作' }}</h2>
+          <div class="evolution-section-heading"><h2>{{ merchant ? '提现' : '资金操作' }}</h2><span class="evolution-badge">模拟交易</span></div>
           <form class="evolution-form" @submit.prevent="submit">
-            <label>操作<select v-model="operation" :disabled="busy"><option v-if="!merchant" value="recharge">模拟充值</option><option value="withdraw">模拟提现</option><option v-if="!merchant" value="repay">归还透支</option></select></label>
-            <label>金额（元）<input v-model="amount" type="number" min="0.01" max="1000000" step="0.01" required :disabled="busy"></label>
+            <label>操作<select v-model="operation" aria-label="操作" :disabled="busy"><option v-if="!merchant" value="recharge">模拟充值</option><option value="withdraw">模拟提现</option><option v-if="!merchant" value="repay">归还透支</option></select></label>
+            <label class="wallet-amount-label">金额（元）<input v-model="amount" type="number" min="0.01" max="1000000" step="0.01" required :disabled="busy"></label>
             <button :disabled="busy">{{ busy ? '处理中…' : '确认' }}</button>
           </form>
-          <p class="evolution-hint">{{ preview }}</p>
+          <p class="evolution-preview"><i class="fa fa-info-circle" aria-hidden="true"></i><span>{{ preview }}</span></p>
           <p v-if="!merchant" class="evolution-hint">满 ¥{{ money(snapshot.policy.rechargeThreshold) }} 奖励 {{ percent(snapshot.policy.rewardRate) }}；透支免息 {{ snapshot.policy.graceDays }} 天，逾期日利率 {{ percent(snapshot.policy.dailyInterestRate) }}。奖励余额不能用于还款。</p>
           <p class="evolution-hint">课程演示资金，不连接银行或第三方支付。透支限有效会员使用，支付时自动使用可用额度。</p>
         </section>
-        <section class="evolution-panel"><h2>交易流水</h2><div class="evolution-scroll"><table class="evolution-table"><thead><tr><th>类型 / 时间</th><th>金额</th><th>手续费</th><th>奖励 / 回收</th><th>出账 → 入账钱包</th><th>状态</th></tr></thead><tbody><tr v-for="item in history" :key="item.id"><td>{{ types[item.type] || item.type }}<br><small>{{ date(item.createdAt) }}</small></td><td>¥{{ money(item.amount) }}</td><td>{{ money(item.fee) }}</td><td>{{ money(item.bonus) }}</td><td>{{ item.fromWalletId || '外部' }} → {{ item.toWalletId || '外部' }}</td><td>{{ statuses[item.status] || item.status }}</td></tr></tbody></table><p v-if="!history.length" class="evolution-hint">暂无交易</p></div></section>
+        <section class="evolution-panel"><div class="evolution-section-heading"><h2>交易流水</h2><span class="evolution-hint">{{ history.length }} 条记录</span></div><div class="evolution-scroll" tabindex="0" aria-label="交易流水，可横向滚动"><table class="evolution-table"><thead><tr><th>类型 / 时间</th><th>金额</th><th>手续费</th><th>奖励 / 回收</th><th>出账 → 入账钱包</th><th>状态</th></tr></thead><tbody><tr v-for="item in history" :key="item.id"><td>{{ types[item.type] || item.type }}<br><small>{{ date(item.createdAt) }}</small></td><td class="evolution-number">¥{{ money(item.amount) }}</td><td>{{ money(item.fee) }}</td><td>{{ money(item.bonus) }}</td><td>{{ item.fromWalletId || '外部' }} → {{ item.toWalletId || '外部' }}</td><td><span class="evolution-status" :class="{ 'is-success': item.status==='COMPLETED', 'is-pending': item.status==='FROZEN' }">{{ statuses[item.status] || item.status }}</span></td></tr></tbody></table><p v-if="!history.length" class="evolution-empty">暂无交易，完成资金操作后会在这里留下记录。</p></div></section>
         <section v-if="!merchant" class="evolution-panel"><h2>透支借款记录</h2><label>状态 <select v-model="loanStatus"><option value="">全部</option><option value="PENDING">待还款</option><option value="OVERDUE">已逾期</option><option value="REPAID">已还清</option></select></label><p class="evolution-hint">透支自动发生于余额不足的订单支付，还款先付利息再按借款顺序偿还本金；计息规则以钱包规则为准。</p><div class="evolution-scroll"><table class="evolution-table"><thead><tr><th>关联支付</th><th>借款本金</th><th>未还本金</th><th>借款日</th><th>免息截至</th><th>状态</th></tr></thead><tbody><tr v-for="item in filteredLoans" :key="item.id"><td>{{ item.paymentKey }}</td><td>¥{{ money(item.principal) }}</td><td>¥{{ money(item.outstanding) }}</td><td>{{ item.borrowedOn }}</td><td>{{ item.dueDate }}</td><td>{{ loanLabels[loanState(item)] }}</td></tr></tbody></table><p v-if="!filteredLoans.length">暂无借款记录</p></div></section>
       </template>
     </main>

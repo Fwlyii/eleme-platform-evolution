@@ -2,16 +2,16 @@
 
 \section{演示环境与启动顺序}
 
-仓库提供 Docker Compose 演示编排，包括 MySQL、Redis、RabbitMQ、Mailpit、一次性迁移、后端和前端共七项服务。运行时持续驻留六项服务，migrate 完成后退出。数据库健康检查通过后执行迁移，后端再等待数据库、迁移任务及中间件就绪，降低启动先后造成的失败。
+仓库提供 Docker Compose 演示编排，包括 MySQL、Redis、RabbitMQ、Mailpit、一次性迁移、后端和前端共七项服务。运行时持续驻留六项服务，migrate 完成后退出。数据库健康检查通过后执行迁移，后端再等待数据库、迁移任务及中间件就绪，尽量降低启动先后造成的失败。
 
 
-\begin{figure}[htbp]
+\begin{figure}[htb]
 \centering
 \includegraphics[width=0.91\linewidth,height=0.54\textheight,keepaspectratio]{../report-assets/diagrams/diag-deploy-topology.pdf}
 \caption{演示服务、依赖关系与端口映射}
 \end{figure}
 
-\begin{figure}[htbp]
+\begin{figure}[htb]
 \centering
 \includegraphics[width=0.91\linewidth,height=0.40\textheight,keepaspectratio]{../report-assets/diagrams/ev-compose-yaml-overview.png}
 \caption{Compose 健康检查与一次性迁移配置}
@@ -28,12 +28,12 @@ docker compose -f docker-compose.demo.yml logs backend
 ensure-demo-env.sh 生成本地随机 JWT\_SECRET 并限制配置文件权限。默认前端入口为 localhost:18081，业务 API 为 localhost:18080，监控页为 127.0.0.1:8888/\allowbreak apistat，演示邮件箱为 localhost:18025。具体端口、环境变量和队列命名整理于附录 C，避免把查阅表占据部署正文。
 
 
-本机首次启动时，migrate 在 MySQL 初始化脚本结束前就尝试连接，退出码 1；数据库就绪后重新执行 compose up，migrate 退出码 0，其余六项服务保持运行。这个问题说明一次性迁移的依赖条件仍需加强，我们在报告中保留了两次退出码，没有只记录成功的一次。迁移脚本当时未指定客户端字符集，007 写入的中文规则与商品名被二次编码，页面显示为乱码；我们在 Compose 的迁移命令中补上 --default-character-set=utf8mb4，并把已写入的三张表按原始字节还原，之后页面与账本中的名称一致。
+本机第一次启动并不顺利：migrate 在 MySQL 初始化脚本结束前就尝试连接，退出码为 1；等数据库就绪后重新执行 compose up，migrate 退出码变为 0，其余六项服务保持运行。我们保留了两次退出码，没有只记录成功的一次。随后又发现迁移客户端未指定字符集，007 写入的中文规则与商品名被二次编码，页面显示为乱码。我们在 Compose 的迁移命令中补上 --default-character-set=utf8mb4，并按原始字节还原已写入的三张表，之后页面名称与账本一致。这两个问题让我们把部署检查从“容器是否起来”扩展到退出码、初始化完成情况和页面文字。
 
 
 \section{分离开发与已有数据库升级}
 
-分离开发时，我们先配置 Java 17、Node、MySQL 和环境变量，再启动前后端。数据源、JWT\_SECRET 和 APP\_DEMO\_ENABLED 按 backend/\allowbreak .env.example 设置；前端根据锁文件安装依赖。Redis 或 RabbitMQ 未启用时，查询和事件处理可以回退数据库，完整联调则需要同时启用对应服务。
+分离开发时，我们先配置 Java 17、Node、MySQL 和环境变量，再启动前后端。数据源、JWT\_SECRET 和 APP\_DEMO\_ENABLED 按 backend/\allowbreak .env.example 设置，前端根据锁文件安装依赖。Redis 或 RabbitMQ 未启用时，查询和事件处理可以回退数据库；完整联调则需要同时启用对应服务。
 
 
 \needspace{6\baselineskip}
@@ -49,20 +49,17 @@ npm run serve
 已有数据库先备份并核对当前结构。007 与 008 在本次演进中新增账务、积分与营销表，较早版本还可能缺少订单名称快照、购物车备注等迁移。详细升级命令以 docs/\allowbreak DEPLOYMENT.md 和 docs/\allowbreak DEVELOPMENT.md 为准；不能对已有库重新导入演示种子来替代迁移。
 
 
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=0.56\linewidth,height=0.54\textheight,keepaspectratio]{../report-assets/diagrams/diag-order-state-machine.pdf}
-\caption{升级后走查使用的订单状态与资产触发关系}
-\end{figure}
+走查订单时，我们沿用第 1 章图 1-9 的状态划分，重点观察支付、接单、送达和确认收货四个时点。同一张状态图已经说明了资产触发关系，部署章节只需核对实际页面与账本是否沿这些时点变化，没有再重复插入。
+
 
 \section{四端验收与故障观察}
 
 \paragraph{顾客与商家协同}
 
-顾客充值后观察奖励金，使用积分和钱包支付一笔订单；商家查看冻结货款。按原流程接单、配送并确认收货，再核对商家可用余额与顾客可用奖励积分。另建一笔允许取消的订单，检查退款流水、冻结款撤销和原批次积分恢复。全部数字应使用同一订单编号关联核对。
+顾客充值后观察奖励金，使用积分和钱包支付一笔订单；商家查看冻结货款。按原流程接单、配送并确认收货，再核对商家可用余额与顾客可用奖励积分。另建一笔允许取消的订单，检查退款流水、冻结款撤销和原批次积分恢复。所有数字都使用同一订单编号关联核对。
 
 
-\begin{figure}[htbp]
+\begin{figure}[htb]
 \centering
 \begin{minipage}[t]{0.48\linewidth}
 \centering
@@ -76,7 +73,7 @@ npm run serve
 \end{minipage}
 \end{figure}
 
-本轮用订单 1034 走完这条链路：顾客钱包支付后商家冻结 54.59 元，商家接单并确认出餐，骑手到店取餐后页面进入配送中，顾客确认收货后订单完成、商家冻结归零并入账，积分的 EARN 批次从冻结转为可用。四端截图与 MySQL 查询来自同一订单号和同一业务键。
+我们用订单 1034 串联支付、商家接单、送达待确认和收货完成：对应支付为 54.59 元，收货后商家货款解冻，54 分奖励转为可用。顾客与商家截图再同订单查询相互核对。归档中的骑手操作页另外展示订单 1036，只用于说明取送地址和配送入口，没有把它混作订单 1034 的截图。
 
 
 \paragraph{运营与异常恢复}
@@ -84,18 +81,39 @@ npm run serve
 管理员调整获分比例或告警阈值，再执行新业务观察生效情况；查看 Outbox 失败状态，排除原因后重试。监控验收同时查看 /\allowbreak apistat 表格、趋势和站内通知，启用 SMTP 时检查 Mailpit。容器停止使用 compose down 保留数据卷；再次验收应说明是否复用历史数据，避免把旧告警误认为新结果。
 
 
-\begin{figure}[htbp]
+\begin{figure}[htb]
 \centering
 \begin{minipage}[t]{0.48\linewidth}
 \centering
-\includegraphics[width=\linewidth,height=0.33\textheight,keepaspectratio]{../report-assets/screens/ui-local-cancel-after.png}
-\caption{本机真实环境：取消后订单显示已取消}
+\includegraphics[width=\linewidth,height=0.33\textheight,keepaspectratio]{../report-assets/screens/ui-detail-cancel-frozen.png}
+\caption{订单 1035 取消前：冻结货款 16.86 元}
 \end{minipage}\hfill
 \begin{minipage}[t]{0.48\linewidth}
 \centering
 \includegraphics[width=\linewidth,height=0.33\textheight,keepaspectratio]{../report-assets/screens/ui-detail-cancel-merchant.png}
-\caption{本机真实环境：取消后冻结归零并出现退款流水}
+\caption{取消后：退款流水与原支付退回状态}
 \end{minipage}
 \end{figure}
 
-订单 1035 演示了接单前取消：支付后商家冻结 16.86 元，取消后冻结归零，流水新增一条 4 $\rightarrow$ 1 的订单退款并把原支付标记为已退款，抵扣的 300 积分退回、冻结奖励撤销。顾客端页面只在待付款状态提供取消按钮，本轮取消复用页面相同的订单状态接口发起，接口返回后页面才显示结果；再次提交同一请求返回“无法取消已被接收的订单”，账本没有第二次变更。
+我们另建订单 1035 验证接单前取消。支付后商家冻结 16.86 元；取消后冻结归零，页面新增一条出账钱包 4、入账钱包 1 的退款，原支付显示已退款，抵扣的 300 分恢复。取消后账户为可用 654 分、冻结 0 分。正常履约与取消分别使用不同订单，可以检查两种结果各自对应的资金和积分变化。
+
+
+\begin{table}[htbp]
+\centering
+\caption{四端验收记录与证据边界}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{L{0.22\linewidth}L{0.28\linewidth}L{0.44\linewidth}}
+\toprule
+\textbf{参与角色} & \textbf{本轮实际操作} & \textbf{核对结果} \\
+\midrule
+顾客 & 充值、积分抵扣支付、确认收货、发起取消 & 实付 54.59 元；取消后 300 分恢复，可用 654 分、冻结 0 分 \\
+商家 & 查看冻结货款、接单配送、观察解冻 & 订单 1034 的 54.59 元由冻结转为可用 \\
+骑手 & 接单、取送、标记送达 & 订单 1036 用于核对配送入口与地址，不混作订单 1034 \\
+管理员 & 调整策略、查看告警与事件状态 & 规则可保存；告警与 Outbox 状态可在运营页查看 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+已支付未接单订单的取消，本轮通过订单状态接口发起，再从顾客与商家页面核对结果。顾客页面当时只在待付款状态显示取消按钮，因此这次记录支持取消接口与退款处理的联调结论，尚不代表已完成该状态下的按钮交互验收。重复取消的边界另由自动化用例验证。

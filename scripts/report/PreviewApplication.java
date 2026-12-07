@@ -53,6 +53,11 @@ public class PreviewApplication {
         events.enqueue(1, "ORDER", "ORDER_REWARD:100", new BigDecimal("1200"));
         events.process(jdbc.queryForObject("SELECT id FROM points_event WHERE event_key='ORDER_REWARD:100'", Long.class));
         events.enqueue(1, "ACTIVITY", "REPORT_PENDING_EVENT", BigDecimal.ZERO);
+        if (Boolean.parseBoolean(System.getenv("REPORT_PREVIEW_REDESIGN"))) {
+            jdbc.update("INSERT INTO food(id,business_id,food_name,food_price) VALUES(310,10,'招牌鸡腿饭',30)");
+            jdbc.update("INSERT INTO orders(id,business_id,customer_id,address_id,order_state,order_total,delivery_price,payment_status,order_date,address_snapshot,contact_name_snapshot,contact_tel_snapshot) VALUES(101,10,1,20,0,30,0,'PENDING',CURRENT_TIMESTAMP,'校内演示地址','演示同学','13800000000')");
+            jdbc.update("INSERT INTO orderdetailet(order_id,food_id,quantity,food_price,food_name_snapshot) VALUES(101,310,1,30,'招牌鸡腿饭')");
+        }
         System.out.println("REPORT_PREVIEW_READY");
     }
 }

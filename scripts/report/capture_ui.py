@@ -37,7 +37,12 @@ def main():
     parser.add_argument('--java-home', type=Path)
     parser.add_argument('--port', type=int, default=18090)
     parser.add_argument('--monitor-port', type=int, default=18889)
+    parser.add_argument('--capture-profile', choices=['standard', 'redesign'], default='standard')
+    parser.add_argument('--frontend-log', type=Path)
+    parser.add_argument('--build-log', type=Path)
     args = parser.parse_args()
+    if args.capture_profile == 'redesign' and not (args.frontend_log and args.build_log):
+        parser.error('redesign captures require --frontend-log and --build-log from the current frontend build')
     java = str(args.java_home / 'bin/java') if args.java_home else shutil.which('java')
     javac = str(args.java_home / 'bin/javac') if args.java_home else shutil.which('javac')
     classpath = os.pathsep.join([str(ROOT / 'backend/target/classes'),
@@ -48,7 +53,8 @@ def main():
     with tempfile.TemporaryDirectory(prefix='eleme-ui-capture-') as temporary:
         subprocess.run([javac, '-cp', classpath, '-d', temporary,
                         str(ROOT / 'scripts/report/PreviewApplication.java')], check=True)
-        environment = dict(os.environ, REPORT_PREVIEW_PASSWORD=password)
+        environment = dict(os.environ, REPORT_PREVIEW_PASSWORD=password,
+                           REPORT_PREVIEW_REDESIGN=str(args.capture_profile == 'redesign').lower())
         command = [java, '-cp', temporary + os.pathsep + classpath, 'PreviewApplication',
                    '--spring.profiles.active=auth-test', f'--server.port={args.port}',
                    '--server.address=127.0.0.1', '--app.demo.enabled=true',
@@ -81,8 +87,11 @@ def main():
                 with sync_playwright() as playwright:
                     browser = playwright.chromium.launch(executable_path=os.environ.get('REPORT_CHROME', '/opt/google/chrome/chrome'), headless=True)
                     try:
-                        for role, username in [('user', 'report_user'), ('admin', 'report_admin')]:
-                            context = browser.new_context(viewport={'width': 1280, 'height': 960}, device_scale_factor=1.5, locale='zh-CN', timezone_id='UTC')
+                        roles = [('user', 'report_user'), ('admin', 'report_admin')]
+                        if args.capture_profile == 'redesign':
+                            roles.append(('merchant', 'report_seller'))
+                        for role, username in roles:
+                            context = browser.new_context(viewport={'width': 680 if args.capture_profile == 'redesign' else 1280, 'height': 960}, device_scale_factor=1.5, locale='zh-CN', timezone_id='UTC')
                             def proxy_api(route):
                                 parsed = urlsplit(route.request.url)
                                 destination = backend_base + parsed.path + ('?' + parsed.query if parsed.query else '')
@@ -96,11 +105,22 @@ def main():
 
                             def capture(filename, locator, description):
                                 path = ASSETS / 'screens' / filename
+                                page.mouse.move(0, 0)
+                                page.evaluate('document.fonts.ready')
                                 locator.screenshot(path=str(path), animations='disabled')
                                 manifest.append({'path': str(path.relative_to(ROOT)), 'date': '2026-12-07',
                                                  'environment': 'isolated H2 with synthetic fixtures; current compiled source',
+                                                 'timezone': 'UTC', 'cursor_free': True,
+                                                 'viewport_css': page.viewport_size,
+                                                 'capture_method': 'headless Chromium native element or viewport screenshot; animations disabled',
                                                  'description': description, 'sha256': hashlib.sha256(path.read_bytes()).hexdigest()})
                                 print('Captured', filename)
+
+                            if args.capture_profile == 'redesign':
+                                from redesign_scenarios import capture_redesign
+                                capture_redesign(page, frontend_base, role, capture, ASSETS)
+                                context.close()
+                                continue
 
                             if role == 'user':
                                 page.goto(frontend_base + '/points')
@@ -132,10 +152,11 @@ def main():
                                 panel.wait_for()
                                 capture('ui-live-expiry-warning.png', panel, '临期提醒参数与消息模板实际配置')
                             context.close()
-                        page = browser.new_page(viewport={'width': 1400, 'height': 1000}, device_scale_factor=1.5)
-                        page.goto(f'http://127.0.0.1:{args.monitor_port}/apistat')
-                        page.wait_for_timeout(1500)
-                        capture('ui-live-apistat.png', page.locator('body'), '独立 SimpleHttpServer 展示本轮真实 HTTP 请求')
+                        if args.capture_profile == 'standard':
+                            page = browser.new_page(viewport={'width': 1400, 'height': 1000}, device_scale_factor=1.5)
+                            page.goto(f'http://127.0.0.1:{args.monitor_port}/apistat')
+                            page.wait_for_timeout(1500)
+                            capture('ui-live-apistat.png', page.locator('body'), '独立 SimpleHttpServer 展示本轮真实 HTTP 请求')
                     finally:
                         browser.close()
             finally:
@@ -148,7 +169,11 @@ def main():
                 except subprocess.TimeoutExpired:
                     process.kill()
                     process.wait()
-    (ASSETS / 'live-capture.json').write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + '\n')
+    filename = 'redesign-capture.json' if args.capture_profile == 'redesign' else 'live-capture.json'
+    (ASSETS / filename).write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + '\n')
+    if args.capture_profile == 'redesign':
+        from redesign_scenarios import archive_validation
+        archive_validation(ROOT, manifest, args.frontend_log, args.build_log)
 
 
 if __name__ == '__main__':

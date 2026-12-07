@@ -1,13 +1,13 @@
 digraph diagram {
-graph [rankdir=TB, bgcolor="white", pad="0.16", nodesep="0.35", ranksep="0.52", splines=polyline, outputorder=edgesfirst, fontname="Noto Sans CJK SC"];
-node [shape=box, fontname="Noto Sans CJK SC", fontsize=16, color="black", fontcolor="black", penwidth=1.0, margin="0.17,0.11"];
+graph [rankdir=TB, bgcolor="white", pad="0.16", nodesep="0.30", ranksep="0.30", splines=polyline, outputorder=edgesfirst, fontname="Noto Sans CJK SC"];
+node [shape=box, fontname="Noto Sans CJK SC", fontsize=16, color="black", fontcolor="black", penwidth=1.0, margin="0.15,0.09"];
 edge [fontname="Noto Sans CJK SC", fontsize=14, color="black", fontcolor="black", arrowsize=0.75, penwidth=0.9];
 "trigger" [label="读取账户 / 定时扫描",shape="box",style="rounded"];
-"lock" [label="锁定用户积分账户",shape="box",style="rounded"];
-"find" [label="查询已过期可用批次与冻结奖励",shape="box",style="rounded"];
-"clear" [label="清零可用批次 / 删除冻结奖励",shape="box",style="rounded"];
+"lock" [label="锁定积分账户",shape="box",style="rounded"];
+"find" [label="查找过期批次与冻结奖励",shape="box",style="rounded"];
+"clear" [label="清零批次 / 删除冻结奖励",shape="box",style="rounded"];
 "log" [label="写入 EXPIRE 流水",shape="box",style="rounded"];
-"cache" [label="事务提交后失效缓存",shape="box",style="rounded"];
+"cache" [label="提交后失效缓存",shape="box",style="rounded"];
 "trigger" -> "lock" [label=""];
 "lock" -> "find" [label=""];
 "find" -> "clear" [label=""];

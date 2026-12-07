@@ -1,61 +1,52 @@
 \chapter{核心模块详细实现}
 
+功能逐渐稳定后，我们又回头整理了钱包、积分、会员与运营页面：把金额与说明分层，把一次资金操作收在同一张卡片里，用状态标签代替挤在表格中的长句。下文标注“改版 H2 演示”的图片，来自当前前端连接独立内存库后的真实浏览器操作；本机原生联调的金额、订单和故障结论仍以附录 E 的原图与日志为准。两组账户分别记录，不相互替代。
+
+
 \section{虚拟钱包领域模型与资金结算}
 
 \subsection{领域状态与不变量}
 
-我们先把钱包中的几类金额分开表达：balance 为可用余额，bonus 为其中的奖励金，frozen 为尚未解冻的商家货款，debt 和 interest 分别记录透支本金与利息。VirtualWallet 同时保存这些状态与相关日期。金额使用 BigDecimal，业务输入最多两位小数，利息内部以八位小数累计，展示时再保留两位。
+钱包实现的第一步，是把“余额”拆成几种含义不同的金额：balance 是可用总额，bonus 是其中不可直接提现的奖励金，frozen 是尚未解冻的商家货款，debt 和 interest 分别记录透支本金与利息。VirtualWallet 同时保存这些状态及相关日期。金额统一使用 BigDecimal，业务输入最多两位小数，利息内部以八位小数累计，展示时再保留两位。
 
 
-\begin{figure}[htbp]
+\begin{figure}[htb]
 \centering
 \includegraphics[width=0.86\linewidth,height=0.54\textheight,keepaspectratio]{../report-assets/diagrams/diag-wallet-class.pdf}
 \caption{钱包领域对象、应用服务与持久化协作}
 \end{figure}
 
-实现充血模型时，我们让充值、提现、支付、解冻、退款和还款都通过领域方法修改状态，并在 verify 中检查金额非负、奖励金不超过余额。我们没有提供任意修改金额的公开 setter。领域检查与应用事务、账务流水共同保护状态，后续测试也围绕这些约束设计断言。
+实现充血模型时，我们让充值、提现、支付、解冻、退款和还款都通过领域方法修改状态，并在 verify 中检查金额非负、奖励金不超过余额。类中没有随意修改金额的公开 setter。领域检查、应用事务与账务流水三层共同保护状态，后续测试也围绕这些不变量设计断言，而不是只比较页面数字。
 
 
 \subsection{充值返利与提现回收}
 
 \paragraph{规则与计算}
 
-充值金额达到策略门槛后，奖励金额按比例计算并向下保留分位，同时加入 balance 和 bonus。提现只允许使用本金，手续费按比例向上保留分位；剩余奖励按本次提现占本金的比例回收，并从余额中同步扣除。奖励金在订单消费中优先使用，使充值激励与真实消费关联。
+充值金额达到策略门槛后，奖励按比例计算并向下保留到分，同时计入 balance 和 bonus。提现只允许使用本金，手续费向上保留到分；剩余奖励按本次提现占本金的比例回收，并从余额中同步扣除。奖励金在订单消费中优先使用，这样充值激励最终要与真实消费挂钩，而不是形成可以反复套现的余额。
 
 
-\begin{figure}[htbp]
+\begin{figure}[htb]
 \centering
 \includegraphics[width=0.66\linewidth,height=0.54\textheight,keepaspectratio]{../report-assets/diagrams/diag-wallet-recharge-withdraw-activity.pdf}
 \caption{充值、提现与奖励回收处理流程}
 \end{figure}
 
-\begin{figure}[htbp]
+\paragraph{从预估到实际记账}
+
+我们在本机演示账户中先充值 1000 元，记录到 100 元奖励；账户原有余额 7.74 元，因此充值后可用余额为 1107.74 元。随后输入提现本金 1000 元，页面显示手续费 100 元、预计到账 900 元，并回收奖励 99.24 元。确认后余额为 8.50 元，其中未用奖励为 0.76 元，与提现前的本金和奖励比例相符。
+
+
+\begin{figure}[htb]
 \centering
-\includegraphics[width=0.91\linewidth,height=0.40\textheight,keepaspectratio]{../report-assets/screens/ui-detail-wallet-recharge.png}
-\caption{本机真实环境：充值 1000 元后余额与奖励流水}
+\includegraphics[width=0.91\linewidth,height=0.40\textheight,keepaspectratio]{../report-assets/screens/ui-refresh-wallet-withdraw.png}
+\caption{改版 H2 演示：提现金额与费用预估分区展示}
 \end{figure}
 
-\begin{figure}[htbp]
-\centering
-\begin{minipage}[c]{0.47\linewidth}
-\centering
-\includegraphics[width=\linewidth,height=0.25\textheight,keepaspectratio]{../report-assets/screens/ui-detail-wallet-withdraw.png}
-\caption{提现预估区域的局部放大（源自历史运行截图，金额字段已由本轮流水核对）}
-\end{minipage}\hfill
-\begin{minipage}[c]{0.49\linewidth}
-{\setlength{\fboxsep}{7pt}%
-\fcolorbox{tjublue!45}{lightblue}{%
-\parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}{\raggedright%
-\wuhao\textbf{\color{tjublue}业务观察与实现边界}\par\smallskip \begin{itemize}[leftmargin=1.4em,itemsep=2pt,topsep=2pt]
-\item \textbf{操作前可见规则。} 页面同时展示输入金额、手续费、回收奖励和预计到账，方便用户理解余额减少与实际到账的区别。
-\item \textbf{服务端重新计算。} 前端预估仅供确认；提交后仍由领域模型根据锁定的钱包状态计算，防止并发变化或客户端篡改影响账务。
-\end{itemize}
-}}
-}
-\end{minipage}
-\end{figure}
+界面复核所用的 H2 账户不含本机原有的 7.74 元余额，因此充值 1000 元后余额为 1100 元，提现 1000 元并回收奖励后余额为 0。我们在图中保留该环境的真实结果，另用上述原生记录核对 99.24 元的比例回收算例。
 
-以满 1000 元奖励 10\%、提现手续费 10\% 为例：充值后余额为 1100 元、奖励金为 100 元；消费 60 元后奖励金剩 40 元、本金仍为 1000 元。随后提现本金 500 元，回收奖励 20 元、手续费 50 元，实际到账 450 元，余额剩 520 元。该推演区分了本金、奖励回收与外部到账，完整六步账目列于附录 D。
+
+检查这组结果时，我们分别核对\textbf{提现本金、手续费、奖励回收和模拟到账}，而不是只看总余额是否减少。前端预估用于操作确认，服务端仍根据加锁后的钱包状态重新计算；提现与充值流水保留在同一账户中。附录 D 另列不含既有余额的规则算例，便于独立复算。
 
 
 \needspace{6\baselineskip}
@@ -79,7 +70,7 @@
 WalletService.payOrder 在事务内取得买卖双方钱包，按编号排序加锁，复查 ORDER 业务键后调用 buyer.pay 和 seller.receiveFrozen，保存双方状态并记录一条同时包含 from\_wallet\_id 与 to\_wallet\_id 的流水。结算异常向外传播，由订单外层事务回滚已执行的积分与优惠券操作。
 
 
-\begin{figure}[htbp]
+\begin{figure}[htb]
 \centering
 \includegraphics[width=0.92\linewidth,height=0.54\textheight,keepaspectratio]{../report-assets/diagrams/diag-wallet-sequence.pdf}
 \caption{钱包支付、货款冻结与确认收货时序}
@@ -88,93 +79,70 @@ WalletService.payOrder 在事务内取得买卖双方钱包，按编号排序加
 确认收货时，仅将 FROZEN 支付变为 COMPLETED，并把商家 frozen 转入 balance。取消时，仅允许撤销仍冻结的支付：扣回商家冻结款，买家退款优先冲抵相应透支，再恢复其余余额及原支付使用的奖励金。业务键与支付状态共同限制重复结算，已完成的货款不会被普通取消流程再次退回。
 
 
-\begin{figure}[htbp]
+\begin{figure}[htb]
 \centering
-\begin{minipage}[t]{0.48\linewidth}
-\centering
-\includegraphics[width=\linewidth,height=0.33\textheight,keepaspectratio]{../report-assets/screens/ui-detail-merchant-frozen.png}
-\caption{本机真实环境：支付后商家冻结货款 54.59 元}
-\end{minipage}\hfill
-\begin{minipage}[t]{0.48\linewidth}
-\centering
-\includegraphics[width=\linewidth,height=0.33\textheight,keepaspectratio]{../report-assets/screens/ui-detail-merchant-unfrozen.png}
-\caption{本机真实环境：确认收货后冻结解除、余额入账}
-\end{minipage}
+\includegraphics[width=0.91\linewidth,height=0.40\textheight,keepaspectratio]{../report-assets/screens/ui-refresh-merchant-frozen.png}
+\caption{改版 H2 演示：商家冻结货款单独呈现}
 \end{figure}
+
+我们用订单 1034 核对履约前后的变化：支付 54.59 元后，商家可用余额为 0、冻结货款为 54.59 元；确认收货后，可用余额变为 54.59 元，冻结货款归零。页面截图与流水记录对应同一笔支付，状态由“冻结中”变为“已完成”。随后我们再按订单业务键检查数据库，确认状态变化沿原流水完成，而不是另外生成了一笔新账。
+
 
 \subsection{会员透支、计息与还款}
 
 当余额不足时，领域方法计算所需借款，仅在当前债务加新借款不超过有效会员额度时允许支付。会员到期后禁止新增透支，已有债务仍保留。免息期从当前账户债务周期首次发生日计算，超过免息期才累计日息；还款必须使用非奖励余额，优先扣息，再减少本金。
 
 
-\begin{figure}[htbp]
+\begin{figure}[htb]
 \centering
-\begin{minipage}[c]{0.49\linewidth}
-{\setlength{\fboxsep}{7pt}%
-\fcolorbox{tjublue!45}{lightblue}{%
-\parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}{\raggedright%
-\wuhao\textbf{\color{tjublue}业务观察与实现边界}\par\smallskip \begin{itemize}[leftmargin=1.4em,itemsep=2pt,topsep=2pt]
+\includegraphics[width=0.91\linewidth,height=0.40\textheight,keepaspectratio]{../report-assets/screens/ui-refresh-wallet-loans.png}
+\caption{改版 H2 演示：借款本金、免息日期与状态}
+\end{figure}
+
+\paragraph{业务观察与实现边界}
+
+\begin{itemize}
 \item \textbf{账户级计息。} 当前实现依据账户首次欠款日和当前钱包策略累计利息。
 \item \textbf{借款单用于追踪。} wallet\_loan 保存各笔本金、到期日和日利率，但计息方法没有逐单读取这些快照。多笔不同日期借款与策略变更需要按第 7 章所述边界解释。
 \end{itemize}
-}}
-}
-\end{minipage}\hfill
-\begin{minipage}[c]{0.47\linewidth}
-\centering
-\includegraphics[width=\linewidth,height=0.25\textheight,keepaspectratio]{../report-assets/screens/ui-detail-wallet-loan.png}
-\caption{钱包透支与还款区域局部放大}
-\end{minipage}
-\end{figure}
 
-借款单支持还款及指定订单退款的本金追踪。当前方案满足课程要求的额度、免息与超期利息功能，但不能描述为“逐笔锁定利率计息”。管理端修改免息期或利率可能影响已有债务后续计算，这是现有实现的限制，也是后续账务模型细化的优先事项。
+借款单支持还款及指定订单退款的本金追踪。当前方案满足课程要求的额度、免息与超期利息功能，但不能描述为“逐笔锁定利率计息”。管理端修改免息期或利率，可能影响已有债务的后续计算。我们在报告中保留这一限制，并把它列为账务模型细化的优先事项，而不是用“已经支持透支”一句带过。
 
 
 \section{积分批次、冻结奖励与商城兑换}
 
 \subsection{获取规则与冻结奖励}
 
-我们将积分规则组织为来源、每元比例、固定积分、金额门槛、有效期、优先级和生效时段。支付时先写奖励事件，再由消费者回查订单状态，决定生成冻结奖励还是可用批次。签到和评价沿同一入口匹配规则，使我们可以集中检查不同渠道的获分方式。
+积分规则被组织为来源、每元比例、固定积分、金额门槛、有效期、优先级和生效时段。支付时先写奖励事件，再由消费者回查订单状态，决定生成冻结奖励还是可用批次。签到和评价沿同一入口匹配规则，这样我们可以集中检查不同渠道的获分方式，而不是在每个业务里各写一套判断。
 
 
-\begin{figure}[htbp]
+\begin{figure}[htb]
 \centering
 \includegraphics[width=0.92\linewidth,height=0.54\textheight,keepaspectratio]{../report-assets/diagrams/diag-points-class.pdf}
 \caption{积分规则、批次、审计与商城的协作关系}
 \end{figure}
 
-支付奖励先存入 points\_frozen\_reward。确认收货时，尚未过期的奖励转入可用批次；取消时撤销冻结奖励。若收货早于事件消费，消费者可以直接产生可用积分。两种时序均需保证同一订单只奖励一次，避免异步延迟改变最终账务结果。
+支付奖励先存入 points\_frozen\_reward。确认收货时，尚未过期的奖励转入可用批次；取消时撤销冻结奖励。若收货早于事件消费，消费者可以直接产生可用积分。两种时序都必须保证同一订单只奖励一次，否则异步延迟会改变最终账务结果。为此，我们把订单业务键同时用作事件键与积分操作键。
 
 
-\begin{figure}[htbp]
+\begin{figure}[htb]
 \centering
-\begin{minipage}[t]{0.48\linewidth}
-\centering
-\includegraphics[width=\linewidth,height=0.33\textheight,keepaspectratio]{../report-assets/screens/ui-local-points-unfrozen.png}
-\caption{本机真实环境：确认收货后订单奖励由冻结转为可用}
-\end{minipage}\hfill
-\begin{minipage}[t]{0.48\linewidth}
-\centering
-\includegraphics[width=\linewidth,height=0.33\textheight,keepaspectratio]{../report-assets/screens/ui-local-birthday-dedup.png}
-\caption{本机真实环境：会员、抽奖、生日与订单四类批次}
-\end{minipage}
+\includegraphics[width=0.91\linewidth,height=0.40\textheight,keepaspectratio]{../report-assets/screens/ui-refresh-points-account.png}
+\caption{改版 H2 演示：可用、冻结与总积分分层展示}
 \end{figure}
+
+订单 1034 完成后，我们查到 ORDER\_REWARD:1034 产生 54 分可用批次。此时页面总积分为 79 分，其中另外 25 分仍属于其他未完成订单。我们逐一对应账户总览与订单事件，分别核对本单解冻和其他订单的冻结额。
+
 
 \subsection{临期优先抵扣与原有效期退款}
 
-扣分时，我们先锁定账户并清理过期批次，再按 expires\_at、id 升序读取积分。每消费一个批次，就将批次编号和数量写入 points\_allocation，便于退款沿原记录恢复。余额不足时整个事务回滚。这一流程采用最早到期优先，既方便用户消耗临期积分，也便于我们逐批核对结果。
+扣分时，我们先锁定账户并清理过期批次，再按 expires\_at、id 升序读取积分。每消费一个批次，就把批次编号和数量写入 points\_allocation，退款时可以沿原记录恢复。余额不足则整个事务回滚。选择最早到期优先，一方面让用户先消耗临期积分，另一方面也便于我们逐批核对扣减与退回的具体批次。
 
 
-\begin{figure}[htbp]
+\begin{figure}[htb]
 \centering
-\includegraphics[width=0.60\linewidth,height=0.54\textheight,keepaspectratio]{../report-assets/diagrams/diag-points-fifo-activity.pdf}
+\includegraphics[width=0.62\linewidth,height=0.54\textheight,keepaspectratio]{../report-assets/diagrams/diag-points-fifo-activity.pdf}
 \caption{临期优先扣分与原批次退款}
-\end{figure}
-
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=0.42\linewidth,height=0.54\textheight,keepaspectratio]{../report-assets/diagrams/diag-points-expiry-activity.pdf}
-\caption{主动清理、定时过期与冻结奖励到期}
 \end{figure}
 
 \needspace{6\baselineskip}
@@ -204,38 +172,25 @@ WalletService.payOrder 在事务内取得买卖双方钱包，按编号排序加
 例如两个批次分别剩余 300 分与 500 分，前者明日到期、后者 30 天后到期。消费 400 分时扣前者 300 分、后者 100 分；若次日到期后退款，只恢复后者 100 分，账户可用总分为 500 分。原批次有效期不延长，避免通过反复下单退款延续临期积分。
 
 
-\begin{figure}[htbp]
+\begin{figure}[htb]
 \centering
-\begin{minipage}[c]{0.47\linewidth}
-\centering
-\includegraphics[width=\linewidth,height=0.25\textheight,keepaspectratio]{../report-assets/screens/ui-detail-points-batches.png}
-\caption{积分批次列表局部放大}
-\end{minipage}\hfill
-\begin{minipage}[c]{0.49\linewidth}
-{\setlength{\fboxsep}{7pt}%
-\fcolorbox{tjublue!45}{lightblue}{%
-\parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}{\raggedright%
-\wuhao\textbf{\color{tjublue}业务观察与实现边界}\par\smallskip \begin{itemize}[leftmargin=1.4em,itemsep=2pt,topsep=2pt]
+\includegraphics[width=0.91\linewidth,height=0.40\textheight,keepaspectratio]{../report-assets/screens/ui-refresh-points-batches.png}
+\caption{改版 H2 演示：积分批次与到期时间}
+\end{figure}
+
+\paragraph{业务观察与实现边界}
+
+\begin{itemize}
 \item \textbf{余额具有来源。} 页面按批次显示剩余分值与有效期，用户可以理解即将过期的积分。
 \item \textbf{冻结与可用分开。} 消费计算只使用可用批次，订单奖励尚未履约时不进入抵扣上限。
 \end{itemize}
-}}
-}
-\end{minipage}
-\end{figure}
 
 \subsection{订单抵扣与积分商城}
 
-结算页根据 pointsPerYuan 与 maxDiscountRate 计算允许抵扣的整数倍积分，默认选择可用上限，并允许切换纯现金。服务器重新核对积分步长、实付金额和抵扣比例；余额不足等后续失败会回滚扣分。默认策略为 100 分抵 1 元、最高抵扣 20\%，具体数值可由运营配置修改。
+结算页根据 pointsPerYuan 与 maxDiscountRate 计算允许抵扣的整数倍积分，默认选择可用上限，也允许切换纯现金。服务器会重新核对积分步长、实付金额和抵扣比例；余额不足等后续失败会回滚扣分。默认策略为 100 分抵 1 元、最高抵扣 20\%，具体数值由运营配置修改。前端只负责把选择讲清楚，最终能抵多少仍由服务端报价决定。
 
 
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=0.77\linewidth,height=0.54\textheight,keepaspectratio]{../report-assets/diagrams/diag-order-activity.pdf}
-\caption{结算中积分抵扣与钱包扣款的服务端协作}
-\end{figure}
-
-\begin{figure}[htbp]
+\begin{figure}[htb]
 \centering
 \includegraphics[width=0.92\linewidth,height=0.54\textheight,keepaspectratio]{../report-assets/diagrams/diag-points-mall-sequence.pdf}
 \caption{积分商城库存、扣分与地址快照事务}
@@ -244,18 +199,29 @@ WalletService.payOrder 在事务内取得买卖双方钱包，按编号排序加
 商城兑换先检查请求幂等与地址归属，再以 enabled 且 stock 大于零的条件更新扣减库存，随后消费积分并保存兑换记录。商品名称与收货信息保存为快照，避免后续地址修改影响历史记录。积分不足、商品下架或地址不属于当前用户时应整体失败，不能留下仅扣库存或仅扣积分的中间状态。
 
 
-\begin{figure}[htbp]
+本机联调时，我们先查看 200 分的环保餐具套装，库存为 100，未选择地址时兑换按钮不可用。选择演示地址并兑换后，库存变为 99，兑换记录新增一条 200 分记录，并显示收货人与地址信息。兑换前账户可用积分为 654 分；与稍后的 Redis 故障演练记录对照，兑换后的可用积分为 454 分，减少量与商品所需积分一致。
+
+
+\begin{figure}[htb]
 \centering
-\includegraphics[width=0.91\linewidth,height=0.40\textheight,keepaspectratio]{../report-assets/screens/ui-local-mall-redemption.png}
-\caption{本机真实环境：兑换记录含商品、扣除积分与地址快照}
+\begin{minipage}[t]{0.48\linewidth}
+\centering
+\includegraphics[width=\linewidth,height=0.33\textheight,keepaspectratio]{../report-assets/screens/ui-refresh-mall-before.png}
+\caption{改版 H2 演示：兑换前的商品卡片}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.48\linewidth}
+\centering
+\includegraphics[width=\linewidth,height=0.33\textheight,keepaspectratio]{../report-assets/screens/ui-refresh-mall-after.png}
+\caption{改版 H2 演示：兑换后的库存变化}
+\end{minipage}
 \end{figure}
 
 \section{会员、生日奖励与组合促销}
 
-为了把钱包额度与积分规则连起来，我们实现了普通、白银、黄金和钻石四个等级，并提供购卡、抽奖、生日奖励和组合促销入口。管理员可以调整价格、额度、倍率和次数。我们把默认参数集中列在附录 D，正文结合操作流程说明权益何时生效。
+为了把钱包额度与积分规则连起来，我们实现了普通、白银、黄金和钻石四个等级，并提供购卡、抽奖、生日奖励和组合促销入口。管理员可以调整价格、额度、倍率和次数。默认参数集中列在附录 D，正文结合一次真实操作说明权益何时生效，避免把参数表直接堆进叙述。
 
 
-\begin{figure}[htbp]
+\begin{figure}[htb]
 \centering
 \includegraphics[width=0.73\linewidth,height=0.54\textheight,keepaspectratio]{../report-assets/diagrams/diag-loyalty-promotion-activity.pdf}
 \caption{购卡续费、抽奖与组合促销流程}
@@ -263,103 +229,96 @@ WalletService.payOrder 在事务内取得买卖双方钱包，按编号排序加
 
 \paragraph{购卡与续费}
 
-购卡由钱包向平台账户付款，不能透支。成功后更新等级与到期时间，续费从有效截止时间顺延；等级礼通过领取记录去重。余额不足则付款、会员状态和奖励同时回滚，防止未付款提前取得信用权益。
+购卡由钱包向平台账户付款，不能透支。成功后更新等级与到期时间，续费从有效截止时间顺延，等级礼通过领取记录去重。余额不足时，付款、会员状态和奖励同时回滚，防止未付款就提前取得信用权益。我们把这条规则放在服务层事务中，而不是先改会员状态、再补一次扣款。
 
 
-\begin{figure}[htbp]
+\begin{figure}[htb]
 \centering
 \begin{minipage}[t]{0.48\linewidth}
 \centering
-\includegraphics[width=\linewidth,height=0.33\textheight,keepaspectratio]{../report-assets/screens/ui-detail-membership-purchase.png}
-\caption{本机真实环境：升级黄金会员后的等级与到期时间}
+\includegraphics[width=\linewidth,height=0.33\textheight,keepaspectratio]{../report-assets/screens/ui-refresh-membership-before.png}
+\caption{改版 H2 演示：白银会员权益卡}
 \end{minipage}\hfill
 \begin{minipage}[t]{0.48\linewidth}
 \centering
-\includegraphics[width=\linewidth,height=0.33\textheight,keepaspectratio]{../report-assets/screens/ui-local-membership-lottery.png}
-\caption{本机真实环境：第二次抽奖命中 100 积分}
+\includegraphics[width=\linewidth,height=0.33\textheight,keepaspectratio]{../report-assets/screens/ui-refresh-membership-after.png}
+\caption{改版 H2 演示：购卡后的黄金会员权益}
 \end{minipage}
 \end{figure}
+
+我们从白银会员升级为黄金会员后，页面显示每消费 1 元积 1 分，月度抽奖配额由 1 次变为 2 次；有效截止时间由 2027 年 1 月 6 日延至 2 月 5 日。随后实际抽奖两次，记录分别为“谢谢参与”和“100 积分”，剩余次数归零，抽奖按钮禁用。我们按记录核对次数和分值，奖池概率不由这两次抽样推断。
+
 
 \paragraph{抽奖与活动匹配}
 
-抽奖先锁定用户会员档案，按自然月统计已抽次数，再依据万分比奖池选取结果。重复请求不应消耗第二次机会。组合促销同时匹配时间、金额区间、会员等级与指定商品；多个活动命中时使用最高优先级规则。积分事件保存发生时刻，但规则和会员配置在消费时读取，尚未为营销配置建立完整历史版本。
+抽奖先锁定用户会员档案，按自然月统计已抽次数，再依据万分比奖池选取结果，重复请求不会消耗第二次机会。组合促销同时匹配时间、金额区间、会员等级与指定商品，多个活动命中时使用最高优先级。积分事件保存发生时刻，但规则和会员配置在消费时读取；我们尚未为营销配置建立完整历史版本，这一点在后续改进中单独讨论。
 
-
-\begin{figure}[htbp]
-\centering
-\begin{minipage}[t]{0.48\linewidth}
-\centering
-\includegraphics[width=\linewidth,height=0.33\textheight,keepaspectratio]{../report-assets/screens/ui-home-promotions.png}
-\caption{首页展示本次新增促销入口}
-\end{minipage}\hfill
-\begin{minipage}[t]{0.48\linewidth}
-\centering
-\includegraphics[width=\linewidth,height=0.33\textheight,keepaspectratio]{../report-assets/screens/ui-promotions-catalog.png}
-\caption{活动规则与可购买商品展示}
-\end{minipage}
-\end{figure}
 
 生日首次绑定后限制随意修改，年度奖励通过唯一领取记录去重；临期积分提醒按用户与批次去重，发送站内通知。此类扩展体现可配置规则的复用，同时引入日期边界，测试需覆盖会员到期、跨月配额和临期提醒重复扫描。
 
+
+\begin{figure}[htb]
+\centering
+\includegraphics[width=0.91\linewidth,height=0.40\textheight,keepaspectratio]{../report-assets/screens/ui-refresh-expiry-warning.png}
+\caption{改版 H2 演示：临期积分提醒配置}
+\end{figure}
+
+\begin{figure}[htb]
+\centering
+\includegraphics[width=0.91\linewidth,height=0.40\textheight,keepaspectratio]{../report-assets/screens/ui-refresh-membership-lottery.png}
+\caption{改版 H2 演示：实际抽奖结果与剩余次数}
+\end{figure}
+
+\paragraph{生日奖励与批次核对}
+
+我们为专用演示用户绑定当日生日，再重复发起领取。保存后生日输入和保存按钮禁用；积分批次中保留一条 100 分生日奖励和一条 200 分开通会员奖励。核对时，我们将会员赠分、抽奖赠分和生日赠分分别查看，使每一种规则都有独立来源。年度去重与跨日期边界继续由自动化测试验证。
+
+
+\begin{figure}[htb]
+\centering
+\includegraphics[width=0.91\linewidth,height=0.40\textheight,keepaspectratio]{../report-assets/screens/ui-refresh-membership-birthday.png}
+\caption{改版 H2 演示：生日绑定与年度奖励操作}
+\end{figure}
 
 \section{版本化缓存与可靠异步处理}
 
 \subsection{积分缓存与事务时机}
 
-我们通过 PointsQueryService 实现 Cache-Aside 查询，并在缓存键中同时加入用户版本与策略版本。积分变更注册 afterCommit 回调，数据库提交成功后才递增版本；写缓存前再核对版本。联调时，我们重点检查提交前、提交后和 Redis 不可用三种情况，避免把缓存命中率当作一致性结论。
+缓存部分，我们通过 PointsQueryService 实现 Cache-Aside 查询，并在缓存键中同时加入用户版本与策略版本。积分变更注册 afterCommit 回调，数据库提交成功后才递增版本，写缓存前再核对一次。联调时重点检查提交前、提交后和 Redis 不可用三种情况。具体缓存结构见第 3 章图 3-4，这里不再重复画一遍。
 
 
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=0.75\linewidth,height=0.54\textheight,keepaspectratio]{../report-assets/diagrams/diag-redis-cache-aside.pdf}
-\caption{缓存命中、数据库回退与事务后版本失效}
-\end{figure}
-
-积分快照 TTL 最长 30 秒，且不晚于最近批次到期时刻；策略缓存最长 5 分钟。Redis 不可用时直接查询数据库，写后失效失败时等待 TTL 刷新。因此缓存展示存在有限陈旧窗口，尤其在中间件故障或日期切换时更应以服务器结算为准，不能宣称缓存与数据库始终严格同步。
+积分快照 TTL 最长 30 秒，且不晚于最近批次到期时刻；策略缓存最长 5 分钟。Redis 不可用时直接查询数据库。我们在故障联调中还观察到，停机期间版本递增失败，恢复后可能短暂读到旧快照。因此，正常写后失效与停机恢复是两种需要分别验证的场景，具体结果见第 5 章。
 
 
 \subsection{Outbox、消息确认与数据库回退}
 
-订单事务中写入 points\_event，调度器取出到期事件，通过持久化交换机和队列发送编号，并等待发布确认。消费者加锁回查事件；成功时在同一事务中落分并标为 DONE。消费异常记录错误与重试次数，达到限制后进入 FAILED，管理员可以人工重试。非法消息或拒绝重入的消费消息送入死信队列。
+订单事务中写入 points\_event，调度器取出到期事件，通过持久化交换机和队列发送编号，并等待发布确认。消费者加锁回查事件，成功时在同一事务中落分并标为 DONE。消费异常记录错误与重试次数，达到限制后进入 FAILED，管理员可以人工重试；非法消息或拒绝重入的消费消息进入死信队列。消息拓扑已在第 3 章图 3-3 说明，本节重点看运营端如何观察这些状态。
 
-
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=0.60\linewidth,height=0.54\textheight,keepaspectratio]{../report-assets/diagrams/diag-rabbitmq-outbox-topology.pdf}
-\caption{发布确认、死信与数据库重试协作}
-\end{figure}
 
 发布异常后 30 秒内停止反复连接 RabbitMQ，并由数据库消费者处理待办事件。发布成功而进程在更新状态前退出，仍可能造成重复投递，因此最终防重位于数据库事件状态及积分业务键。该方案采用至少一次处理配合幂等记账，目标是故障后可追踪、可重试，而非依赖消息队列保证唯一投递。
 
 
-\begin{figure}[htbp]
+\begin{figure}[htb]
 \centering
-\begin{minipage}[c]{0.40\linewidth}
-{\setlength{\fboxsep}{7pt}%
-\fcolorbox{tjublue!45}{lightblue}{%
-\parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}{\raggedright%
-\wuhao\textbf{\color{tjublue}业务观察与实现边界}\par\smallskip \begin{itemize}[leftmargin=1.4em,itemsep=2pt,topsep=2pt]
+\includegraphics[width=0.91\linewidth,height=0.40\textheight,keepaspectratio]{../report-assets/screens/ui-refresh-outbox.png}
+\caption{改版 H2 演示：运营端积分事件状态标签}
+\end{figure}
+
+\paragraph{业务观察与实现边界}
+
+\begin{itemize}
 \item \textbf{状态可观察。} 管理员能查看业务键、状态、尝试次数与错误摘要。
 \item \textbf{重试有边界。} 手动重试针对 FAILED 事件，修复原因后再恢复处理；已完成事件不应重新发放奖励。
 \end{itemize}
-}}
-}
-\end{minipage}\hfill
-\begin{minipage}[c]{0.56\linewidth}
-\centering
-\includegraphics[width=\linewidth,height=0.25\textheight,keepaspectratio]{../report-assets/screens/ui-detail-outbox.png}
-\caption{运营端积分事件状态局部放大}
-\end{minipage}
-\end{figure}
 
 \section{API 监控统计与告警扩展}
 
 \subsection{请求采集与完整秒窗口}
 
-我们在 ApiMetricsFilter 中记录请求结束时的 HTTP 方法、路由模板、响应状态和耗时。不同资源编号归并到同一模板，未匹配路径归入 UNMATCHED，未知方法归为 OTHER。耗时使用 System.nanoTime 计算，使时间差不依赖系统墙上时钟的调整。
+监控从一次请求结束的时刻开始记录。我们在 ApiMetricsFilter 中保存 HTTP 方法、路由模板、响应状态和耗时；不同资源编号归并到同一模板，未匹配路径归入 UNMATCHED，未知方法归为 OTHER。耗时使用 System.nanoTime 计算，避免系统墙上时钟被调整时出现负值或跳变。
 
 
-\begin{figure}[htbp]
+\begin{figure}[htb]
 \centering
 \includegraphics[width=0.56\linewidth,height=0.54\textheight,keepaspectratio]{../report-assets/diagrams/diag-monitoring-pipeline.pdf}
 \caption{请求采集、窗口统计、告警与看板流水线}
@@ -379,22 +338,10 @@ WalletService.payOrder 在事务内取得买卖双方钱包，按编号排序加
 
 \subsection{阈值、冷却与通知通道}
 
-MonitoringService 定期将指标快照交给各 AlertCondition，实际值严格大于阈值时才触发。规则可以精确匹配接口或使用全局通配符，同一接口与指标在冷却期内不重复告警。默认条件包括 TPS、HTTP 错误率和平均延迟；默认通道包括日志、管理员站内信与 SMTP 邮件。
+MonitoringService 定期把指标快照交给各 AlertCondition，实际值严格大于阈值时才触发。规则可以精确匹配接口，也可以使用全局通配符；同一接口与指标在冷却期内不重复告警。默认条件包括 TPS、HTTP 错误率和平均延迟，默认通道包括日志、管理员站内信与 SMTP 邮件。第 2 章图 2-3 已经画出了条件与通道接口，本节不再重复。
 
 
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=0.92\linewidth,height=0.54\textheight,keepaspectratio]{../report-assets/diagrams/diag-monitoring-class.pdf}
-\caption{告警条件与通知通道扩展接口}
-\end{figure}
-
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=0.91\linewidth,height=0.40\textheight,keepaspectratio]{../report-assets/diagrams/ev-smtp-alert-mail.png}
-\caption{历史 SMTP 告警证据排版图}
-\end{figure}
-
-通道异常分别捕获，能够避免一个通道抛错直接跳过其余通道，但发送仍在评估调用内顺序执行。慢 SMTP 会延迟后续通知与下一轮评估，因此这里属于异常隔离，不能表述为所有通道均具备独立异步线程。告警记录最近保留 200 条，指标和历史在进程重启后清空。
+通道异常被分别捕获，一个通道抛错不会直接跳过其余通道，但发送仍在评估调用内顺序执行。慢 SMTP 会延迟后续通知与下一轮评估，因此这里属于异常隔离，不能表述为所有通道都有独立异步线程。告警记录最近保留 200 条，指标和历史在进程重启后清空；这些边界我们都在报告中写明，避免把“有看板”误解为“监控体系已经完备”。
 
 
 \subsection{独立 Simple\allowbreak Http\allowbreak Server 与可视化}
@@ -402,83 +349,29 @@ MonitoringService 定期将指标快照交给各 AlertCondition，实际值严�
 SimpleHttpServer 使用 JDK HttpServer，默认绑定回环地址的 8888 端口，由两个守护线程提供 /\allowbreak apistat HTML 与 /\allowbreak apistat/\allowbreak data JSON。页面定时拉取快照，展示累计值、接口表、60 秒趋势和告警历史。配置变更经带管理员权限的业务接口执行，独立页面承担只读展示。
 
 
-\begin{figure}[htbp]
+\begin{figure}[htb]
 \centering
-\includegraphics[width=0.91\linewidth,height=0.40\textheight,keepaspectratio]{../report-assets/screens/ui-local-apistat-alert.png}
-\caption{本机真实环境：/\allowbreak apistat 告警记录}
+\includegraphics[width=0.91\linewidth,height=0.40\textheight,keepaspectratio]{../report-assets/screens/ui-detail-apistat-alert.png}
+\caption{独立看板记录：14:03:29 的 TPS 8.00 超过阈值 1}
 \end{figure}
 
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=0.91\linewidth,height=0.40\textheight,keepaspectratio]{../report-assets/screens/ui-local-monitor-alerts.png}
-\caption{本机真实环境：运营中心告警规则与最近告警}
-\end{figure}
+为了验证整条链路，我们把本地 TPS 阈值临时设为 1、冷却时间设为 60 秒，再向 GET /\allowbreak api/\allowbreak user 连续发送请求。14:03:29 的看板记录为 TPS 8.00，大于阈值 1，运营中心也能看到这次告警。读图时要区分“上一完整秒的 TPS”和“累计请求量”；这里验证的是采集、触发与展示流程，不据此推断系统的容量上限。
 
-\begin{figure}[htbp]
-\centering
-\begin{minipage}[c]{0.58\linewidth}
-\centering
-\includegraphics[width=\linewidth,height=0.25\textheight,keepaspectratio]{../report-assets/screens/ui-detail-monitor-alert.png}
-\caption{告警记录局部放大}
-\end{minipage}\hfill
-\begin{minipage}[c]{0.38\linewidth}
-{\setlength{\fboxsep}{7pt}%
-\fcolorbox{tjublue!45}{lightblue}{%
-\parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}{\raggedright%
-\wuhao\textbf{\color{tjublue}业务观察与实现边界}\par\smallskip \begin{itemize}[leftmargin=1.4em,itemsep=2pt,topsep=2pt]
-\item \textbf{读数需结合时间。} 瞬时 TPS 是上一完整秒完成量，静默后归零，而累计请求保留。
-\item \textbf{图表不是容量结论。} 此处截图用于说明监控展示与阈值触发，不能据其推导系统吞吐上限或并发承载能力。
-\end{itemize}
-}}
-}
-\end{minipage}
-\end{figure}
 
 \section{运营配置与四端验收入口}
 
-运营中心分组维护钱包策略、积分规则、商城商品、异步事件和监控规则，会员运营页维护权益、奖池、促销与通知设置。把策略集中到可配置入口后，教师验收可通过修改门槛、积分比例或告警阈值观察后续请求效果，避免仅查看静态页面。
+运营中心按页签维护钱包策略、积分规则、商城商品、异步事件和监控规则，会员运营页维护权益、奖池、促销与通知设置。验收时，我们先在对应入口修改门槛、积分比例或告警阈值，再发起一笔请求核对结果。下图展示钱包策略的分组表单；临期提醒配置见第 4.3 节，其余配置项与默认参数整理在附录 C、D，便于对照页面和代码查阅。
 
 
-\begin{figure}[htbp]
+\begin{figure}[htb]
 \centering
-\begin{minipage}[t]{0.48\linewidth}
-\centering
-\includegraphics[width=\linewidth,height=0.33\textheight,keepaspectratio]{../report-assets/screens/ui-live-admin-wallet.png}
-\caption{本轮 H2 演示：钱包策略完整配置}
-\end{minipage}\hfill
-\begin{minipage}[t]{0.48\linewidth}
-\centering
-\includegraphics[width=\linewidth,height=0.33\textheight,keepaspectratio]{../report-assets/screens/ui-admin-evolution-points.png}
-\caption{历史截图：积分抵扣与获分规则配置}
-\end{minipage}
+\includegraphics[width=0.91\linewidth,height=0.40\textheight,keepaspectratio]{../report-assets/screens/ui-refresh-admin-wallet.png}
+\caption{改版 H2 演示：钱包策略按字段分组编辑}
 \end{figure}
 
-\begin{figure}[htbp]
-\centering
-\begin{minipage}[t]{0.48\linewidth}
-\centering
-\includegraphics[width=\linewidth,height=0.33\textheight,keepaspectratio]{../report-assets/screens/ui-live-outbox.png}
-\caption{本轮 H2 演示：DONE 与 PENDING 事件}
-\end{minipage}\hfill
-\begin{minipage}[t]{0.48\linewidth}
-\centering
-\includegraphics[width=\linewidth,height=0.33\textheight,keepaspectratio]{../report-assets/screens/ui-live-admin-monitor.png}
-\caption{本轮 H2 演示：监控统计与规则配置}
-\end{minipage}
-\end{figure}
+\section{本章小结}
 
-\begin{figure}[htbp]
-\centering
-\begin{minipage}[t]{0.48\linewidth}
-\centering
-\includegraphics[width=\linewidth,height=0.33\textheight,keepaspectratio]{../report-assets/screens/ui-admin-loyalty-promo.png}
-\caption{历史截图：组合促销维护页面}
-\end{minipage}\hfill
-\begin{minipage}[t]{0.48\linewidth}
-\centering
-\includegraphics[width=\linewidth,height=0.33\textheight,keepaspectratio]{../report-assets/screens/ui-live-expiry-warning.png}
-\caption{本轮 H2 演示：临期积分提醒配置}
-\end{minipage}
-\end{figure}
+本章按资金、积分、会员营销和监控四条线展开。钱包部分先定义余额、奖励、冻结、债务和利息的含义，再把充值、提现、支付、退款与还款收进领域方法；积分部分用批次和分摊记录解释一次消费如何跨多个有效期，并用冻结奖励把“已支付”和“已履约”分开；会员与促销部分把权益、奖池和通知做成可配置规则；监控部分则从请求过滤器一路走到阈值评估与独立看板。
 
-本轮正文优先使用本机真实环境的 33 张浏览器截图，覆盖充值返利与提现回收、两种结算状态、同订单冻结与解冻、取消退款、积分商城兑换、会员购卡抽奖与生日去重、监控告警三通道；这些截图来自 Docker Compose 中的 MySQL、Redis、RabbitMQ 与 Mailpit。运营配置页仍保留 H2 演示图，并在图题中注明环境；两类图分别记录在 local-capture.json、live-capture.json 与 figure-provenance.json，不能用其中一类替代另一类结论。
+
+四条线共享同一条原则：状态变化必须能追到一笔流水或一条事件，页面只负责展示和发起操作。回看实现，我们也留下一些未完成项，例如分摊 SQL 尚未成功执行、消息跨重启未实测，这些都在测试与部署章节继续核对。

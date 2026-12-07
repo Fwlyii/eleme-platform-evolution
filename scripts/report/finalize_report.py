@@ -121,7 +121,7 @@ def word_navigation():
     first_heading = next(index for index, paragraph in enumerate(paragraphs) if paragraph.style.name == 'Heading 1')
     cached = paragraphs[toc_start + 1]
     begin = OxmlElement('w:fldChar'); begin.set(qn('w:fldCharType'), 'begin')
-    instruction = OxmlElement('w:instrText'); instruction.set(qn('xml:space'), 'preserve'); instruction.text = ' TOC \\o "1-1" \\h \\z \\u '
+    instruction = OxmlElement('w:instrText'); instruction.set(qn('xml:space'), 'preserve'); instruction.text = ' TOC \\o "1-2" \\h \\z \\u '
     separator = OxmlElement('w:fldChar'); separator.set(qn('w:fldCharType'), 'separate')
     run = OxmlElement('w:r'); run.extend([begin, instruction, separator]); cached._p.insert(0, run)
     last = paragraphs[first_heading - 2]

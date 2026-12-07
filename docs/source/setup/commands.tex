@@ -1,16 +1,17 @@
 % 报告正文扩展命令；保持天津大学原模板的版心、页眉页脚与章节字体设置。
 \usepackage{listings,needspace}
 \definecolor{tjublue}{HTML}{00558C}
-\definecolor{lightblue}{HTML}{F1F5F8}
+\newcommand{\ReportTriangle}{\textcolor{tjublue}{\raisebox{0.08ex}{\scalebox{1.15}{\ensuremath{\triangleright}}}}}
+\newcommand{\reporttocappendices}{\vspace{0.25em}}
 \newcommand{\code}[1]{{\ttfamily\small #1}}
 \newcommand{\note}[1]{\begin{quote}\wuhao #1\end{quote}}
 \newcommand{\reportcallout}[2]{%
   \needspace{5\baselineskip}%
   \par\medskip\noindent
   {\setlength{\fboxsep}{8pt}%
-  \fcolorbox{tjublue!55}{lightblue}{%
+  \fcolorbox{black!25}{black!3}{%
     \parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}{%
-      \wuhao\textbf{\color{tjublue}#1}\par\smallskip #2%
+      \wuhao\textbf{#1}\par\smallskip #2%
     }%
   }}\par\medskip
 }
@@ -20,8 +21,8 @@
   breaklines=true,
   breakatwhitespace=false,
   frame=single,
-  rulecolor=\color{tjublue!25},
-  backgroundcolor=\color{lightblue},
+  rulecolor=\color{black!25},
+  backgroundcolor=\color{black!3},
   columns=fullflexible,
   keepspaces=true,
   showstringspaces=false,
@@ -40,19 +41,26 @@
 \renewcommand*\l@chapter[2]{%
   \ifnum \c@tocdepth >\m@ne
     \addpenalty{-\@highpenalty}%
+    \needspace{9\baselineskip}%
     \vskip 0.75em \@plus\p@
     \setlength\@tempdima{4.8em}%
     \begingroup
       \parindent \z@ \rightskip \@pnumwidth
       \parfillskip -\@pnumwidth
-      \leavevmode \song\xiaosi\bfseries
+      \leavevmode \normalfont\song\fontsize{12pt}{20pt}\selectfont\bfseries
       \advance\leftskip\@tempdima
       \hskip -\leftskip
-      #1\nobreak\leaders\hbox{$\m@th\mkern 4.5mu\textnormal{.}\mkern 4.5mu$}\hfill
-      \nobreak\hb@xt@\@pnumwidth{\hss #2}\par
+      #1\nobreak
+      {\mdseries\leaders\hbox{$\m@th\mkern 4.5mu\textnormal{.}\mkern 4.5mu$}\hfill}
+      \nobreak\hb@xt@\@pnumwidth{\hss\mdseries #2}\par
       \penalty\@highpenalty
     \endgroup
   \fi}
+\renewcommand*\l@section[2]{%
+  \begingroup
+    \normalfont\song\fontsize{11pt}{17pt}\selectfont\mdseries
+    \@dottedtocline{1}{2.2em}{3.4em}{#1}{#2}%
+  \endgroup}
 \def\LT@makecaption#1#2#3{%
   \LT@mcol\LT@cols c{\hbox to\z@{\hss\parbox[t]\LTcapwidth{%
     \sbox\@tempboxa{\wuhao\hei #1{#2\quad}#3}%

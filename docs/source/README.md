@@ -19,6 +19,8 @@ xelatex tjumain.tex
 xelatex tjumain.tex
 ```
 
-模板保持章级目录，正文与 A–G 附录合用连续页码。最终排版审计针对 PDF，Word 版在不同软件中的分页可能不同。
+模板目录保留章与下一级节标题，正文与 A–G 附录合用连续页码。章标题加粗，节标题缩进且不加粗；Word 使用 TOC 1 / TOC 2 样式和两级目录域。最终排版审计针对 PDF，Word 版在不同软件中的分页可能不同。
 
-封面成员表仅含学号与姓名，不展示题目行、个人 Git 账号或组内职务。28 张结构图由 `scripts/report/render_monochrome.py` 生成，源文件保存在 `docs/report-assets/diagram-sources/`；PDF 优先嵌入矢量 PDF，Word 使用高分辨率 PNG。本机补测、无鼠标截图与报告更新的完整交接提示词见 `docs/LOCAL_VALIDATION_PROMPT.md`。
+报告采用黑白正文、黑色目录和标题，提示框使用浅灰底与细灰边，蓝色仅用于空心小三角等小面积点缀。黑白 UML 保持原有线条与字体。第 7 章末含致谢，感谢李罡老师。参考报告的源码观察、成稿核对和取舍见 [版式参考记录](LAYOUT_NOTES.md)。
+
+封面成员表仅含学号与姓名，不展示题目行、个人 Git 账号或组内职务。29 张结构图由 `scripts/report/render_monochrome.py` 生成，源文件保存在 `docs/report-assets/diagram-sources/`；PDF 优先嵌入矢量 PDF，Word 使用高分辨率 PNG。本机补测、无鼠标截图与报告更新的完整交接提示词见 `docs/LOCAL_VALIDATION_PROMPT.md`。

@@ -19,13 +19,13 @@ def quote(value):
 
 
 class Diagram:
-    def __init__(self, name, direction='TB'):
+    def __init__(self, name, direction='TB', ranksep='0.52', nodesep='0.35', margin='0.17,0.11', node_font=16, edge_font=14):
         self.name = name
         self.lines = [
             'digraph diagram {',
-            f'graph [rankdir={direction}, bgcolor="white", pad="0.16", nodesep="0.35", ranksep="0.52", splines=polyline, outputorder=edgesfirst, fontname="{FONT}"];',
-            f'node [shape=box, fontname="{FONT}", fontsize=16, color="black", fontcolor="black", penwidth=1.0, margin="0.17,0.11"];',
-            f'edge [fontname="{FONT}", fontsize=14, color="black", fontcolor="black", arrowsize=0.75, penwidth=0.9];',
+            f'graph [rankdir={direction}, bgcolor="white", pad="0.16", nodesep="{nodesep}", ranksep="{ranksep}", splines=polyline, outputorder=edgesfirst, fontname="{FONT}"];',
+            f'node [shape=box, fontname="{FONT}", fontsize={node_font}, color="black", fontcolor="black", penwidth=1.0, margin="{margin}"];',
+            f'edge [fontname="{FONT}", fontsize={edge_font}, color="black", fontcolor="black", arrowsize=0.75, penwidth=0.9];',
         ]
 
     def node(self, identifier, label, shape='box', **attributes):
@@ -118,6 +118,20 @@ def sequence(name, participants, messages):
 def build_diagrams():
     diagrams = []
     add = diagrams.append
+
+    diagram = Diagram('diag-repo-structure', ranksep='0.34', nodesep='0.28', margin='0.16,0.10')
+    diagram.node('root', 'eleme-platform-evolution', style='rounded')
+    for identifier, label in [('backend', 'backend\nSpring Boot 3'), ('frontend', 'frontend\nVue 3'), ('docs', 'docs\n报告与证据')]:
+        diagram.node(identifier, label, style='rounded')
+    for identifier, label in [('wallet', 'wallet\n资金'), ('points', 'points\n积分'), ('loyalty', 'loyalty\n会员营销'), ('monitoring', 'monitoring\n监控告警'), ('evolution', 'evolution\n运营配置')]:
+        diagram.node(identifier, label, style='rounded')
+    for target in ['backend', 'frontend', 'docs']:
+        diagram.edge('root', target)
+    for identifier in ['wallet', 'points', 'loyalty', 'monitoring', 'evolution']:
+        diagram.edge('backend', identifier)
+    diagram.rank('backend', 'frontend', 'docs')
+    diagram.rank('wallet', 'points', 'loyalty', 'monitoring', 'evolution')
+    add(diagram)
 
     diagram = Diagram('diag-architecture')
     for identifier, label in [('ui', 'Vue 3 页面\n顾客 / 商家 / 骑手 / 管理员'), ('api', 'Controller\n认证与请求校验'), ('service', '应用服务\n结算 / 钱包 / 积分 / 营销'), ('domain', '领域对象\nVirtualWallet / PointsRule'), ('repository', 'Repository / Mapper\n账务与配置持久化'), ('db', 'MySQL\n账户、批次与事务发件箱'), ('infra', 'Redis / RabbitMQ\n查询缓存 / 异步通知'), ('monitor', '监控模块\n指标、告警与独立看板')]:
@@ -245,24 +259,26 @@ def build_diagrams():
     diagram.rank('complete', 'cancel')
     add(diagram)
 
-    diagram = Diagram('diag-order-state-machine')
-    for identifier, label in [('pending', '待支付'), ('paid', '已支付 / 待接单'), ('accepted', '制作 / 配送中'), ('delivered', '已送达'), ('done', '已完成'), ('cancelled', '已取消 / 已退款')]:
+    diagram = Diagram('diag-order-state-machine', direction='TB', ranksep='0.38', nodesep='0.28', margin='0.10,0.06', node_font=15, edge_font=13)
+    for identifier, label in [('pending', '待支付'), ('paid', '已支付 /\n待接单'), ('accepted', '制作 /\n配送中'), ('delivered', '已送达'), ('done', '已完成'), ('cancelled', '已取消 /\n已退款')]:
         diagram.node(identifier, label, style='rounded')
     for source, target, label in [('pending', 'paid', '支付成功'), ('paid', 'accepted', '商家接单'), ('accepted', 'delivered', '配送送达'), ('delivered', 'done', '确认收货 / 自动完成'), ('pending', 'cancelled', '取消 / 超时'), ('paid', 'cancelled', '接单前取消')]:
         diagram.edge(source, target, label)
+    diagram.rank('pending', 'paid', 'accepted')
+    diagram.rank('cancelled', 'delivered', 'done')
     add(diagram)
 
-    diagram = Diagram('diag-points-fifo-activity')
-    diagram.flow([('start', '', 'point'), ('lock', '锁定账户并清理过期批次', 'box'), ('sort', '按到期时间、编号排序', 'box'), ('consume', '逐批扣分并记录分摊', 'box'), ('refund', '订单取消时查询原分摊', 'box'), ('valid', '原批次仍有效？', 'diamond')])
-    diagram.node('restore', '恢复原批次数量\n保持原有效期', style='rounded')
-    diagram.node('expired', '已过期部分不恢复\n记录实际退款积分', style='rounded')
+    diagram = Diagram('diag-points-fifo-activity', ranksep='0.30', nodesep='0.30', margin='0.15,0.09')
+    diagram.flow([('start', '', 'point'), ('lock', '锁定账户并清理过期批次', 'box'), ('sort', '按到期时间与编号排序', 'box'), ('consume', '逐批扣分并记录分摊', 'box'), ('refund', '取消时查询原分摊', 'box'), ('valid', '原批次仍有效？', 'diamond')])
+    diagram.node('restore', '恢复原批次与有效期', style='rounded')
+    diagram.node('expired', '过期部分不恢复', style='rounded')
     diagram.edge('valid', 'restore', '是')
     diagram.edge('valid', 'expired', '否')
     diagram.rank('restore', 'expired')
     add(diagram)
 
-    diagram = Diagram('diag-points-expiry-activity')
-    diagram.flow([('trigger', '读取账户 / 定时扫描', 'box'), ('lock', '锁定用户积分账户', 'box'), ('find', '查询已过期可用批次与冻结奖励', 'box'), ('clear', '清零可用批次 / 删除冻结奖励', 'box'), ('log', '写入 EXPIRE 流水', 'box'), ('cache', '事务提交后失效缓存', 'box')])
+    diagram = Diagram('diag-points-expiry-activity', ranksep='0.30', nodesep='0.30', margin='0.15,0.09')
+    diagram.flow([('trigger', '读取账户 / 定时扫描', 'box'), ('lock', '锁定积分账户', 'box'), ('find', '查找过期批次与冻结奖励', 'box'), ('clear', '清零批次 / 删除冻结奖励', 'box'), ('log', '写入 EXPIRE 流水', 'box'), ('cache', '提交后失效缓存', 'box')])
     add(diagram)
 
     diagram = Diagram('diag-loyalty-promotion-activity')
@@ -279,10 +295,15 @@ def build_diagrams():
     diagram.rank('draw', 'promotion')
     add(diagram)
 
-    diagram = Diagram('diag-api-auth-security')
-    diagram.flow([('request', '浏览器提交请求与令牌', 'box'), ('jwt', '校验 JWT 并建立认证上下文', 'box'), ('role', '角色与接口权限符合？', 'diamond'), ('owner', '校验店铺、地址或订单归属', 'box'), ('service', '进入应用用例并重新校验金额', 'box')])
-    diagram.node('reject', '拒绝请求\n返回认证或权限错误', style='rounded')
+    diagram = Diagram('diag-api-auth-security', direction='TB', ranksep='0.38', nodesep='0.26', margin='0.11,0.07', node_font=16, edge_font=16)
+    for identifier, label, shape in [('request', '请求与令牌', 'box'), ('jwt', 'JWT 认证', 'box'), ('role', '角色与权限？', 'diamond'), ('owner', '校验资源归属', 'box'), ('service', '用例复核金额', 'box')]:
+        diagram.node(identifier, label, shape, **({'style': 'rounded'} if shape == 'box' else {}))
+    for source, target, label in [('request', 'jwt', ''), ('jwt', 'role', ''), ('role', 'owner', '是'), ('owner', 'service', '')]:
+        diagram.edge(source, target, label)
+    diagram.node('reject', '拒绝并返回错误', style='rounded')
     diagram.edge('role', 'reject', '否')
+    diagram.rank('request', 'jwt', 'role')
+    diagram.rank('reject', 'owner', 'service')
     add(diagram)
 
     diagram = Diagram('diag-frontend-role-guards')
@@ -292,7 +313,7 @@ def build_diagrams():
         diagram.edge(source, target, label)
     add(diagram)
 
-    diagram = Diagram('diag-redis-cache-aside')
+    diagram = Diagram('diag-redis-cache-aside', ranksep='0.26', nodesep='0.24', margin='0.10,0.06')
     diagram.node('query', '查询积分快照')
     diagram.node('version', '读取用户版本与策略版本')
     diagram.node('hit', '对应缓存存在？', 'diamond')
@@ -309,7 +330,7 @@ def build_diagrams():
     diagram.rank('return', 'database')
     add(diagram)
 
-    diagram = Diagram('diag-rabbitmq-outbox-topology')
+    diagram = Diagram('diag-rabbitmq-outbox-topology', ranksep='0.34', nodesep='0.26', margin='0.12,0.08')
     for identifier, label in [('outbox', 'points_event\nPENDING / DONE / FAILED'), ('exchange', 'events 交换机\n持久化'), ('queue', 'awards 队列\n待消费事件编号'), ('consumer', '积分消费者\n回查事件并幂等落账'), ('dead', 'failed 队列\n死信'), ('poll', '数据库轮询\n失败重试与手动恢复')]:
         diagram.node(identifier, label)
     for source, target, label in [('outbox', 'exchange', '事件编号 / 发布确认'), ('exchange', 'queue', 'award'), ('queue', 'consumer', '投递'), ('queue', 'dead', '拒绝且不重入队'), ('outbox', 'poll', '消息不可用时'), ('poll', 'consumer', '回退处理')]:

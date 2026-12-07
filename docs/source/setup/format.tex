@@ -28,7 +28,7 @@
 \ctexset{punct=hangmobanjiao}           % 中文标点样式
 
 % 调整罗列环境的布局
-\setitemize{leftmargin=3em,itemsep=0em,partopsep=0em,parsep=0em,topsep=-0em}
+\setitemize{label=\ReportTriangle,leftmargin=3em,labelsep=0.7em,itemsep=0em,partopsep=0em,parsep=0em,topsep=0em}
 \setenumerate{leftmargin=3em,itemsep=0em,partopsep=0em,parsep=0em,topsep=0em}
 
 % 自定义项目列表标签及格式 \begin{publist} 列表项 \end{publist}
@@ -63,7 +63,7 @@
 
 %%%%%%%%%%%%% Contents %%%%%%%%%%%%%%%%%
 \renewcommand{\contentsname}{目\qquad 录}
-\setcounter{tocdepth}{0} % 控制目录深度
+\setcounter{tocdepth}{1} % 控制目录深度
 
 %%%%%%%%%% Chapter and Section %%%%%%%%%%%%%
 \setcounter{secnumdepth}{4}
@@ -178,7 +178,7 @@
 
 \pagestyle{fancy}
   \fancyhf{}
-  \fancyhead[C]{\song\wuhao \@cheading}  % 页眉显示天津大学 20XX 届本科生毕业论文
+  \fancyhead[C]{\song\wuhao \@cheading}
   \fancyfoot[C]{\song\xiaowu ~\thepage~}
 \newlength{\@title@width}
 

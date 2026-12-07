@@ -1,0 +1,38 @@
+[
+  {
+    "scenario": "wallet-recharge-withdraw",
+    "passed": true
+  },
+  {
+    "route": "/wallet",
+    "width": 1280,
+    "horizontal_overflow": false
+  },
+  {
+    "route": "/wallet",
+    "width": 390,
+    "horizontal_overflow": false
+  },
+  {
+    "route": "/wallet",
+    "width": 360,
+    "horizontal_overflow": false
+  },
+  {
+    "theme": "dark",
+    "page_text_contrast": 15.05,
+    "passed": true
+  },
+  {
+    "scenario": "points-redemption",
+    "passed": true
+  },
+  {
+    "scenario": "membership-purchase-lottery-birthday",
+    "passed": true
+  },
+  {
+    "scenario": "payment-points-selection",
+    "passed": true
+  }
+]

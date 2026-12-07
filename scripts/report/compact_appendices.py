@@ -3,6 +3,7 @@ import re
 import xml.etree.ElementTree as ET
 from pathlib import Path
 from appendices import closing_index, mask_java
+from content import native_regression_stats
 
 
 ENDPOINT_DESC = {
@@ -224,6 +225,7 @@ def build_compact_appendices(ROOT: Path, tables):
     ]))
 
     add(("h1", "附录 E 需求与测试追踪"))
+    add(("h2", "E.1 自动化用例与执行环境"))
     add(("p", "下列方法来自当前仓库测试源码，本轮默认套件执行结果见第 5 章；带真实中间件条件的类单独标明，不能将存在测试代码等同于本轮已执行。"))
     cases = [
         ("VirtualWalletTest", "withdrawingRechargePrincipalRecoversAllAssociatedRewards", "充值后提现本金，检查奖励回收"),
@@ -248,6 +250,38 @@ def build_compact_appendices(ROOT: Path, tables):
     native = validation.get('native_infrastructure', {})
     native_status = f"我们于 {native.get('date', validation['date'])} 在本机补测，{native.get('passed', 0)} 项通过。" if native.get('executed') else "本轮未启用，后续在本机专用环境补测。"
     add(("p", "NativeInfrastructureJourneyTest 的 4 项测试需要 ELEME_NATIVE_TESTS=true 及专用基础设施，分别验证发布确认与重复消费、真实死信、失败事务回滚、真实 Redis 失效。" + native_status + "完整测试方法索引与执行实例统计存于 inventory.json 和 evidence/junit，避免将数百项用例逐条堆入正文。"))
+    regression = native_regression_stats(ROOT)
+    if native.get('executed'):
+        add(("p", f"真实服务套件另在 MySQL 上重跑订单与积分业务及订单名称快照，三类共 {regression['tests']} 项、{regression['passed']} 通过、{regression['skipped']} 跳过。默认套件的 398 项与该运行分别保存在 junit、native-junit，不能把重跑实例累加为覆盖用例数。"))
+    add(("h2", "E.2 本机业务联调记录"))
+    add(("p", "以下观察来自 2026 年 12 月 7 日本机 Docker Compose 环境。编号对应补测清单；页面、流水和日志分别承担可见结果、账务状态与运行过程的核对。完整文件名见 local-capture.json 与 evidence/local。"))
+    add(("table", ["场景", "操作与核对目标", "本轮观察"], [
+        ["B1 充值提现", "充值 1000 元，再提现本金 1000 元", "充值后余额 1107.74、奖励 100；提现手续费 100、到账 900、回收奖励 99.24，余额 8.50、奖励 0.76"],
+        ["B2 结算选择", "固定商品与优惠，只切换积分选择", "600 分对应应付 25.87 元；0 分对应 31.87 元；此处核对页面反馈"],
+        ["B3 履约结算", "订单 1034 支付、收货、资金和奖励解冻", "实付 54.59 元，商家冻结转为可用；事件 DONE，奖励批次 54 分；其他订单冻结额分开核对"],
+        ["B4 取消退款", "另建订单 1035，以状态接口取消", "冻结款 16.86 元退回；恢复 300 分，账户可用 654、冻结 0；页面按钮交互尚待补充"],
+        ["B5 商城兑换", "选择地址后兑换 200 分餐具套装", "库存 100 → 99，新增兑换记录；兑换前 654 分，后续查询为 454 分"],
+        ["B6 会员权益", "白银升级黄金，再抽奖两次", "月度配额 1 → 2，结果为未中奖与 100 分，抽奖后剩余 0 次；少量抽样不验证概率"],
+        ["B6 生日奖励", "专用用户绑定当日生日并重复领取", "生日保存后禁用修改，批次表保留一条 100 分生日礼遇；日期边界另由单测覆盖"],
+        ["M1 告警通知", "TPS 阈值 1、冷却 60 秒，向真实接口发送请求", "14:03 为 TPS 8；14:06 为 TPS 2。站内消息含两条，Mailpit 打开后一次邮件；独立日志原文待补"],
+    ]))
+    add(("h2", "E.3 故障、权限与待补项目"))
+    add(("table", ["项目", "实际记录", "结论与后续核对"], [
+        ["F1 Redis", "停机前 454 分，停机签到后 459 分；恢复后曾返回 454，随后记录为 459", "数据库回退可用；恢复存在旧缓存，日志未连续采样，不把代码 TTL 当作实测时长"],
+        ["F2 RabbitMQ", "订单 1036 的事件 DONE，一条 EARN 与一条 16 分冻结奖励；恢复后重新连接", "本次轮询回退有效；消费者暂停及持久消息跨重启场景未构造"],
+        ["P 身份与归属", "未登录钱包请求 401；顾客越权及商家读取他店 403；管理员规则查询 200", "覆盖这些具体身份与资源组合，完整请求记录见 permissions.txt"],
+        ["A1 订单账务", "1034 支付、事件与奖励可对应；分摊查询因字段名错误失败", "原分摊仍需按 reference_key 补查；失败原文保留"],
+        ["部署与字符集", "首次 migrate 退出 1，重试后为 0；迁移客户端补 utf8mb4；旧查询仍留有一处乱码描述", "启动时序与中文显示分别复核；不修改原始证据中的文字来掩盖当时状态"],
+    ]))
+    add(("p", "分摊表不含 order_id，应按 reference_key 补查。以下语句尚无本机执行结果，后续需核对分摊合计与批次有效期。"))
+    add(("code", "待在本机执行的订单 1034 分摊补查", "\n".join([
+        "SELECT allocation.batch_id, allocation.amount, batch.expires_at",
+        "FROM points_allocation allocation",
+        "JOIN points_batch batch ON batch.id = allocation.batch_id",
+        "WHERE allocation.user_id = 3 AND allocation.reference_key = 'ORDER:1034'",
+        "ORDER BY batch.expires_at, batch.id;",
+    ])))
+    add(("p", "补查时核对分摊合计为 1000 分，并逐批检查到期日；退款另查订单 1035。账户汇总余额不能替代单笔分摊，查询结果需追加归档后再修订结论。"))
 
     add(("h1", "附录 F 关键源码与查阅入口"))
     add(("p", "正文已展示核心金额方法与事务入口，本附录仅补充较短的扩展契约和幂等键校验。完整钱包源码位于 backend/src/main/java/elm_bk/wallet/domain/VirtualWallet.java；计息与退款逻辑应结合 WalletService 和 WalletRepository 阅读。源码校验值记录在 source-sha256.json。"))
@@ -273,11 +307,12 @@ def build_compact_appendices(ROOT: Path, tables):
         ["本轮复测", "evidence/validation-summary.json 与 junit/", f"{validation['date']}：后端 {validation['backend']['passed']} 通过 / {validation['backend']['skipped']} 跳过，前端 {validation['frontend']['passed']}，脚本 {validation['scripts']['passed']}"],
         ["本轮浏览器截图", "local-capture.json 与 `screens/ui-local-*.png`", "2026-12-07；Docker Compose 真实 MySQL/Redis/RabbitMQ/Mailpit，按角色分别登录操作"],
         ["H2 演示截图", "live-capture.json 与 `screens/ui-live-*.png`", "同一日期、独立 H2 与合成数据；仅用于运营配置页与对照，不证明真实中间件"],
+        ["改版界面复核", "redesign-capture.json、`screens/ui-refresh-*.png` 与 evidence/ui-redesign/", "2026-12-07；当前前端连接独立 H2，真实执行充值、提现、兑换、购卡、抽奖及结算选择；不替代本机原生账务与故障证据"],
         ["截图局部与本轮记录图", "figure-provenance.json、evidence-cards.json", "局部图仅裁切；执行记录图由真实日志排版"],
-        ["本机补测记录", "evidence/local/ 与 evidence/native-junit/", "权限边界、Redis/RabbitMQ 故障、订单账本查询与原生 4 项 JUnit"],
+        ["本机补测记录", "evidence/local/ 与 evidence/native-junit/", f"权限、故障与订单账本；真实服务套件 {regression['tests']} 项，含原生核心 4 项"],
     ]))
     add(("p", "原图、裁切坐标与 SHA-256 保存在素材目录及清单中。结构图的可编辑源码保存在 diagram-sources，统一使用黑白线条和清晰标注。"))
-    add(("p", "本机补测步骤与取图要求整理在 `docs/LOCAL_VALIDATION_PROMPT.md`；本轮按该清单完成真实中间件回归与四端取证，截图均为浏览器原生或元素截图，移出鼠标、关闭控制层并确认无指针叠层。"))
+    add(("p", "本机补测步骤与取图要求整理在 `docs/LOCAL_VALIDATION_PROMPT.md`。本轮已完成原生四项与主要业务联调；分摊补查、恢复连续采样和持久消息跨重启列为后续项目。截图采用浏览器原生或元素截图，分批确认没有控制鼠标和叠层。"))
     add(("p", "复现真实中间件回归时，先用示例配置生成本地密钥与口令，再启动七项服务；迁移退出码为 0 后，为三个测试库导入结构但不导入演示种子，最后执行原生套件并把默认套件与本次原生套件的 JUnit 分别归档。密码只通过环境变量传入，不写入报告或截图。"))
     add(("code", "本机真实服务回归与证据归档顺序", "\n".join([
         "bash scripts/ensure-demo-env.sh",

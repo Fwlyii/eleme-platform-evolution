@@ -1,0 +1,1574 @@
+
+> eleme-frontend@0.1.0 test
+> node --test tests/*.test.mjs
+
+TAP version 13
+# Subtest: account API preserves query and status endpoints after extraction
+ok 1 - account API preserves query and status endpoints after extraction
+  ---
+  duration_ms: 1.4715
+  type: 'test'
+  ...
+# Subtest: account business failures remain failures
+ok 2 - account business failures remain failures
+  ---
+  duration_ms: 0.58723
+  type: 'test'
+  ...
+# (node:1191501) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/wenli/coursework/eleme-platform-evolution/frontend/src/services/adminAccountApi.js is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /home/wenli/coursework/eleme-platform-evolution/frontend/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: latest search wins when older requests complete later
+ok 3 - latest search wins when older requests complete later
+  ---
+  duration_ms: 5.55146
+  type: 'test'
+  ...
+# Subtest: status update is single-flight and failure does not flip the displayed account
+ok 4 - status update is single-flight and failure does not flip the displayed account
+  ---
+  duration_ms: 1.294846
+  type: 'test'
+  ...
+# Subtest: successful status change refreshes the current server-side filter
+ok 5 - successful status change refreshes the current server-side filter
+  ---
+  duration_ms: 0.655659
+  type: 'test'
+  ...
+# (node:1191502) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/wenli/coursework/eleme-platform-evolution/frontend/src/composables/useAdminAccounts.js is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /home/wenli/coursework/eleme-platform-evolution/frontend/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: production source cannot call retired write-via-GET or nonexistent cancel endpoints
+ok 6 - production source cannot call retired write-via-GET or nonexistent cancel endpoints
+  ---
+  duration_ms: 537.401534
+  type: 'test'
+  ...
+# Subtest: merchant catalog mutations use PATCH and DELETE with failure handling
+ok 7 - merchant catalog mutations use PATCH and DELETE with failure handling
+  ---
+  duration_ms: 2.787888
+  type: 'test'
+  ...
+# Subtest: order list reads the shared response envelope, not an extra data wrapper
+ok 8 - order list reads the shared response envelope, not an extra data wrapper
+  ---
+  duration_ms: 1.982456
+  type: 'test'
+  ...
+# Subtest: breakfast recommendations join the real shop address, score and homepage distance
+ok 9 - breakfast recommendations join the real shop address, score and homepage distance
+  ---
+  duration_ms: 2.333619
+  type: 'test'
+  ...
+# Subtest: AI campus recommendations reuse the per-shop points rather than the shared campus center
+ok 10 - AI campus recommendations reuse the per-shop points rather than the shared campus center
+  ---
+  duration_ms: 0.38151
+  type: 'test'
+  ...
+# Subtest: reopening AI after changing provinces clears both stale values
+ok 11 - reopening AI after changing provinces clears both stale values
+  ---
+  duration_ms: 0.356113
+  type: 'test'
+  ...
+# Subtest: metadata requests are single-flight and recover after failure
+ok 12 - metadata requests are single-flight and recover after failure
+  ---
+  duration_ms: 0.476591
+  type: 'test'
+  ...
+# Subtest: disposing ignores late metadata, unknown shops do not borrow another shop coordinates
+ok 13 - disposing ignores late metadata, unknown shops do not borrow another shop coordinates
+  ---
+  duration_ms: 0.464267
+  type: 'test'
+  ...
+# (node:1191504) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/wenli/coursework/eleme-platform-evolution/frontend/src/utils/assistantBusinessData.js is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /home/wenli/coursework/eleme-platform-evolution/frontend/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: closing and reopening ignores an old chat result and does not unlock a newer request
+ok 14 - closing and reopening ignores an old chat result and does not unlock a newer request
+  ---
+  duration_ms: 3.857538
+  type: 'test'
+  ...
+# Subtest: failed chat is shown as an error and does not silently request recommendations
+ok 15 - failed chat is shown as an error and does not silently request recommendations
+  ---
+  duration_ms: 1.234092
+  type: 'test'
+  ...
+# Subtest: rapid quick-chip clicks are single-flight and malformed candidates cannot crash rendering
+ok 16 - rapid quick-chip clicks are single-flight and malformed candidates cannot crash rendering
+  ---
+  duration_ms: 1.273857
+  type: 'test'
+  ...
+# Subtest: recorder startup failure releases acquired microphone tracks
+ok 17 - recorder startup failure releases acquired microphone tracks
+  ---
+  duration_ms: 1.240864
+  type: 'test'
+  ...
+# Subtest: Chinese composition Enter never submits the drawer draft
+ok 18 - Chinese composition Enter never submits the drawer draft
+  ---
+  duration_ms: 0.299646
+  type: 'test'
+  ...
+# Subtest: recommendation cards remain renderable without distance data
+ok 19 - recommendation cards remain renderable without distance data
+  ---
+  duration_ms: 0.315787
+  type: 'test'
+  ...
+# Subtest: known distances keep their value and unit, including zero and legacy distance fields
+ok 20 - known distances keep their value and unit, including zero and legacy distance fields
+  ---
+  duration_ms: 0.342897
+  type: 'test'
+  ...
+# Subtest: drawer releases a late microphone permission after close
+ok 21 - drawer releases a late microphone permission after close
+  ---
+  duration_ms: 0.339021
+  type: 'test'
+  ...
+# Subtest: drawer releases a late microphone permission after unmount
+ok 22 - drawer releases a late microphone permission after unmount
+  ---
+  duration_ms: 0.60357
+  type: 'test'
+  ...
+# (node:1191510) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/wenli/coursework/eleme-platform-evolution/frontend/src/utils/businessPresentation.js is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /home/wenli/coursework/eleme-platform-evolution/frontend/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: AI launcher stays inset from the shared page edge at every breakpoint
+ok 23 - AI launcher stays inset from the shared page edge at every breakpoint
+  ---
+  duration_ms: 22.490956
+  type: 'test'
+  ...
+# Subtest: clearing a pending chat prevents a late reply from resurrecting it
+ok 24 - clearing a pending chat prevents a late reply from resurrecting it
+  ---
+  duration_ms: 4.262795
+  type: 'test'
+  ...
+# Subtest: candidate add-to-cart is single-flight per food and releases the button on failure
+ok 25 - candidate add-to-cart is single-flight per food and releases the button on failure
+  ---
+  duration_ms: 1.853733
+  type: 'test'
+  ...
+# Subtest: history endpoint failures are visible instead of appearing as an empty history
+ok 26 - history endpoint failures are visible instead of appearing as an empty history
+  ---
+  duration_ms: 0.470369
+  type: 'test'
+  ...
+# Subtest: only the last clicked history session can replace the conversation
+ok 27 - only the last clicked history session can replace the conversation
+  ---
+  duration_ms: 0.492801
+  type: 'test'
+  ...
+# Subtest: invalid budgets never send recommendation requests and are visible on tool pages
+ok 28 - invalid budgets never send recommendation requests and are visible on tool pages
+  ---
+  duration_ms: 0.620492
+  type: 'test'
+  ...
+# Subtest: recommendation payloads tolerate null candidate entries
+ok 29 - recommendation payloads tolerate null candidate entries
+  ---
+  duration_ms: 0.420685
+  type: 'test'
+  ...
+# Subtest: Chinese composition Enter never sends the full-page draft
+ok 30 - Chinese composition Enter never sends the full-page draft
+  ---
+  duration_ms: 0.363888
+  type: 'test'
+  ...
+# Subtest: voice rematching includes the edited quantity in the total budget query
+ok 31 - voice rematching includes the edited quantity in the total budget query
+  ---
+  duration_ms: 0.419172
+  type: 'test'
+  ...
+# Subtest: invalid cart quantity is rejected without a request: 1.5
+ok 32 - invalid cart quantity is rejected without a request: 1.5
+  ---
+  duration_ms: 0.569847
+  type: 'test'
+  ...
+# Subtest: invalid cart quantity is rejected without a request: 0
+ok 33 - invalid cart quantity is rejected without a request: 0
+  ---
+  duration_ms: 0.641252
+  type: 'test'
+  ...
+# Subtest: invalid cart quantity is rejected without a request: -1
+ok 34 - invalid cart quantity is rejected without a request: -1
+  ---
+  duration_ms: 0.315867
+  type: 'test'
+  ...
+# Subtest: invalid cart quantity is rejected without a request: 100
+ok 35 - invalid cart quantity is rejected without a request: 100
+  ---
+  duration_ms: 0.211089
+  type: 'test'
+  ...
+# Subtest: invalid cart quantity is rejected without a request: NaN
+ok 36 - invalid cart quantity is rejected without a request: NaN
+  ---
+  duration_ms: 0.194838
+  type: 'test'
+  ...
+# Subtest: leaving while recording releases the microphone without uploading audio
+ok 37 - leaving while recording releases the microphone without uploading audio
+  ---
+  duration_ms: 8.27188
+  type: 'test'
+  ...
+# Subtest: a microphone permission result arriving after unmount is immediately released
+ok 38 - a microphone permission result arriving after unmount is immediately released
+  ---
+  duration_ms: 0.390408
+  type: 'test'
+  ...
+# Subtest: explicit stop still submits the recording once
+ok 39 - explicit stop still submits the recording once
+  ---
+  duration_ms: 20.617626
+  type: 'test'
+  ...
+# (node:1191519) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/wenli/coursework/eleme-platform-evolution/frontend/src/utils/assistantData.js is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /home/wenli/coursework/eleme-platform-evolution/frontend/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: merchant order responses cannot cross shop switches
+ok 40 - merchant order responses cannot cross shop switches
+  ---
+  duration_ms: 47.153185
+  type: 'test'
+  ...
+# Subtest: a failed shop switch never displays previous shop orders
+ok 41 - a failed shop switch never displays previous shop orders
+  ---
+  duration_ms: 2.385417
+  type: 'test'
+  ...
+# Subtest: merchant can load reviews of the second owned shop
+ok 42 - merchant can load reviews of the second owned shop
+  ---
+  duration_ms: 6.495171
+  type: 'test'
+  ...
+# Subtest: missing or invalid distance and ETA remain unknown, while zero distance is valid
+ok 43 - missing or invalid distance and ETA remain unknown, while zero distance is valid
+  ---
+  duration_ms: 0.191121
+  type: 'test'
+  ...
+# Subtest: catalog pages label unavailable distance and delivery estimates honestly
+ok 44 - catalog pages label unavailable distance and delivery estimates honestly
+  ---
+  duration_ms: 1.042129
+  type: 'test'
+  ...
+# (node:1191528) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/wenli/coursework/eleme-platform-evolution/frontend/src/utils/orderPresentation.js is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /home/wenli/coursework/eleme-platform-evolution/frontend/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: successful login stores the verified profile and selected portal together
+ok 45 - successful login stores the verified profile and selected portal together
+  ---
+  duration_ms: 1.842591
+  type: 'test'
+  ...
+# Subtest: failed profile request cannot leave a partial session
+ok 46 - failed profile request cannot leave a partial session
+  ---
+  duration_ms: 0.515855
+  type: 'test'
+  ...
+# Subtest: server role must match the submitted role
+ok 47 - server role must match the submitted role
+  ---
+  duration_ms: 0.220115
+  type: 'test'
+  ...
+# Subtest: role changed between login and profile retrieval asks for a new login
+ok 48 - role changed between login and profile retrieval asks for a new login
+  ---
+  duration_ms: 0.198906
+  type: 'test'
+  ...
+# Subtest: customer can retain an applicant session but cannot turn it into approved rider access
+ok 49 - customer can retain an applicant session but cannot turn it into approved rider access
+  ---
+  duration_ms: 0.265221
+  type: 'test'
+  ...
+# Subtest: missing signed token is a failed login
+ok 50 - missing signed token is a failed login
+  ---
+  duration_ms: 0.174931
+  type: 'test'
+  ...
+# Subtest: valid customer redirect is retained
+ok 51 - valid customer redirect is retained
+  ---
+  duration_ms: 0.224925
+  type: 'test'
+  ...
+# Subtest: login returns to home instead of automatically opening AiChat
+ok 52 - login returns to home instead of automatically opening AiChat
+  ---
+  duration_ms: 0.170863
+  type: 'test'
+  ...
+# Subtest: login returns to home instead of automatically opening AiRecommend
+ok 53 - login returns to home instead of automatically opening AiRecommend
+  ---
+  duration_ms: 0.314364
+  type: 'test'
+  ...
+# Subtest: login returns to home instead of automatically opening AiVoiceOrder
+ok 54 - login returns to home instead of automatically opening AiVoiceOrder
+  ---
+  duration_ms: 0.371051
+  type: 'test'
+  ...
+# Subtest: login returns to home instead of automatically opening AiDishRecognition
+ok 55 - login returns to home instead of automatically opening AiDishRecognition
+  ---
+  duration_ms: 0.997746
+  type: 'test'
+  ...
+# Subtest: unsafe or unavailable redirect is rejected: //evil.test
+ok 56 - unsafe or unavailable redirect is rejected: //evil.test
+  ---
+  duration_ms: 0.10569
+  type: 'test'
+  ...
+# Subtest: unsafe or unavailable redirect is rejected: /\\evil.test
+ok 57 - unsafe or unavailable redirect is rejected: /\\evil.test
+  ---
+  duration_ms: 0.061637
+  type: 'test'
+  ...
+# Subtest: unsafe or unavailable redirect is rejected: https://evil.test
+ok 58 - unsafe or unavailable redirect is rejected: https://evil.test
+  ---
+  duration_ms: 0.055004
+  type: 'test'
+  ...
+# Subtest: unsafe or unavailable redirect is rejected: /admin/user
+ok 59 - unsafe or unavailable redirect is rejected: /admin/user
+  ---
+  duration_ms: 0.061226
+  type: 'test'
+  ...
+# Subtest: unsafe or unavailable redirect is rejected: /missing
+ok 60 - unsafe or unavailable redirect is rejected: /missing
+  ---
+  duration_ms: 0.059242
+  type: 'test'
+  ...
+# Subtest: unsafe or unavailable redirect is rejected: /login
+ok 61 - unsafe or unavailable redirect is rejected: /login
+  ---
+  duration_ms: 0.056176
+  type: 'test'
+  ...
+# Subtest: applicants always go to their application route
+ok 62 - applicants always go to their application route
+  ---
+  duration_ms: 0.083397
+  type: 'test'
+  ...
+# Subtest: approved operational account goes to its own workspace
+ok 63 - approved operational account goes to its own workspace
+  ---
+  duration_ms: 0.079009
+  type: 'test'
+  ...
+# (node:1191534) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/wenli/coursework/eleme-platform-evolution/frontend/src/utils/authenticationClient.js is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /home/wenli/coursework/eleme-platform-evolution/frontend/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: role pages import an existing shared avatar default
+ok 64 - role pages import an existing shared avatar default
+  ---
+  duration_ms: 3.721031
+  type: 'test'
+  ...
+# Subtest: all ten category icons referenced by the home page are shipped as PNG files
+ok 65 - all ten category icons referenced by the home page are shipped as PNG files
+  ---
+  duration_ms: 3.094637
+  type: 'test'
+  ...
+# Subtest: the rider dashboard template contains compilable JavaScript expressions
+ok 66 - the rider dashboard template contains compilable JavaScript expressions
+  ---
+  duration_ms: 87.038588
+  type: 'test'
+  ...
+# (node:1191535) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/wenli/coursework/eleme-platform-evolution/frontend/src/utils/profileDefaults.js is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /home/wenli/coursework/eleme-platform-evolution/frontend/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: distance follows selected coordinates instead of a district or shop ID
+ok 67 - distance follows selected coordinates instead of a district or shop ID
+  ---
+  duration_ms: 1.160904
+  type: 'test'
+  ...
+# Subtest: legacy demo identities and region strings never fabricate coordinates
+ok 68 - legacy demo identities and region strings never fabricate coordinates
+  ---
+  duration_ms: 0.174119
+  type: 'test'
+  ...
+# Subtest: unknown coordinates clear stale distance and ETA instead of showing zero
+ok 69 - unknown coordinates clear stale distance and ETA instead of showing zero
+  ---
+  duration_ms: 0.175091
+  type: 'test'
+  ...
+# Subtest: invalid coordinates are rejected
+ok 70 - invalid coordinates are rejected
+  ---
+  duration_ms: 0.202783
+  type: 'test'
+  ...
+# Subtest: distance sorting matches display and unknowns remain last
+ok 71 - distance sorting matches display and unknowns remain last
+  ---
+  duration_ms: 0.856599
+  type: 'test'
+  ...
+# Subtest: ETA remains a monotonic estimate and never clamps long trips
+ok 72 - ETA remains a monotonic estimate and never clamps long trips
+  ---
+  duration_ms: 0.238941
+  type: 'test'
+  ...
+# (node:1191547) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/wenli/coursework/eleme-platform-evolution/frontend/src/utils/businessDistance.js is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /home/wenli/coursework/eleme-platform-evolution/frontend/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: checkout awaits an in-flight blur save before navigating
+ok 73 - checkout awaits an in-flight blur save before navigating
+  ---
+  duration_ms: 3.054952
+  type: 'test'
+  ...
+# Subtest: failed remark save retains the draft and blocks checkout
+ok 74 - failed remark save retains the draft and blocks checkout
+  ---
+  duration_ms: 1.345202
+  type: 'test'
+  ...
+# (node:1191553) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/wenli/coursework/eleme-platform-evolution/frontend/src/utils/checkout.js is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /home/wenli/coursework/eleme-platform-evolution/frontend/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: checkout context survives new/edit address navigation without unrelated parameters
+ok 75 - checkout context survives new/edit address navigation without unrelated parameters
+  ---
+  duration_ms: 1.822273
+  type: 'test'
+  ...
+# Subtest: reject invalid checkout business "NaN"
+ok 76 - reject invalid checkout business "NaN"
+  ---
+  duration_ms: 0.237388
+  type: 'test'
+  ...
+# Subtest: reject invalid checkout business "-1"
+ok 77 - reject invalid checkout business "-1"
+  ---
+  duration_ms: 0.152558
+  type: 'test'
+  ...
+# Subtest: reject invalid checkout business "0"
+ok 78 - reject invalid checkout business "0"
+  ---
+  duration_ms: 0.110799
+  type: 'test'
+  ...
+# Subtest: reject invalid checkout business "7x"
+ok 79 - reject invalid checkout business "7x"
+  ---
+  duration_ms: 0.911473
+  type: 'test'
+  ...
+# Subtest: reject invalid checkout business ["7"]
+ok 80 - reject invalid checkout business ["7"]
+  ---
+  duration_ms: 0.101873
+  type: 'test'
+  ...
+# Subtest: reject invalid checkout business "9007199254740992"
+ok 81 - reject invalid checkout business "9007199254740992"
+  ---
+  duration_ms: 0.094799
+  type: 'test'
+  ...
+# Subtest: reject invalid selected food ""
+ok 82 - reject invalid selected food ""
+  ---
+  duration_ms: 0.135045
+  type: 'test'
+  ...
+# Subtest: reject invalid selected food "21,"
+ok 83 - reject invalid selected food "21,"
+  ---
+  duration_ms: 0.296109
+  type: 'test'
+  ...
+# Subtest: reject invalid selected food "21,no"
+ok 84 - reject invalid selected food "21,no"
+  ---
+  duration_ms: 0.395217
+  type: 'test'
+  ...
+# Subtest: reject invalid selected food "21,0"
+ok 85 - reject invalid selected food "21,0"
+  ---
+  duration_ms: 0.33877
+  type: 'test'
+  ...
+# Subtest: reject invalid selected food ["21"]
+ok 86 - reject invalid selected food ["21"]
+  ---
+  duration_ms: 0.080762
+  type: 'test'
+  ...
+# Subtest: reject invalid selected food "9007199254740992"
+ok 87 - reject invalid selected food "9007199254740992"
+  ---
+  duration_ms: 0.071766
+  type: 'test'
+  ...
+# Subtest: pickup is explicit and missing mode defaults to delivery
+ok 88 - pickup is explicit and missing mode defaults to delivery
+  ---
+  duration_ms: 0.152057
+  type: 'test'
+  ...
+# Subtest: checkout never silently includes another merchant or unselected food
+ok 89 - checkout never silently includes another merchant or unselected food
+  ---
+  duration_ms: 0.424321
+  type: 'test'
+  ...
+# Subtest: delivery requires an address and never sends user IDs or client prices
+ok 90 - delivery requires an address and never sends user IDs or client prices
+  ---
+  duration_ms: 0.474387
+  type: 'test'
+  ...
+# Subtest: pickup submits without an address even if a previous address was selected
+ok 91 - pickup submits without an address even if a previous address was selected
+  ---
+  duration_ms: 0.171975
+  type: 'test'
+  ...
+# Subtest: double click and successful resubmission share a single order
+ok 92 - double click and successful resubmission share a single order
+  ---
+  duration_ms: 0.215637
+  type: 'test'
+  ...
+# Subtest: retry after network failure retains the idempotency key
+ok 93 - retry after network failure retains the idempotency key
+  ---
+  duration_ms: 0.282433
+  type: 'test'
+  ...
+# Subtest: failed business response cannot be mistaken for a created order
+ok 94 - failed business response cannot be mistaken for a created order
+  ---
+  duration_ms: 0.176313
+  type: 'test'
+  ...
+# Subtest: payment receipt checks actual server state 0
+ok 95 - payment receipt checks actual server state 0
+  ---
+  duration_ms: 0.188917
+  type: 'test'
+  ...
+# Subtest: payment receipt checks actual server state 1
+ok 96 - payment receipt checks actual server state 1
+  ---
+  duration_ms: 0.07423
+  type: 'test'
+  ...
+# Subtest: payment receipt checks actual server state 7
+ok 97 - payment receipt checks actual server state 7
+  ---
+  duration_ms: 0.066445
+  type: 'test'
+  ...
+# Subtest: payment receipt checks actual server state 8
+ok 98 - payment receipt checks actual server state 8
+  ---
+  duration_ms: 0.071035
+  type: 'test'
+  ...
+# Subtest: payment receipt checks actual server state 9
+ok 99 - payment receipt checks actual server state 9
+  ---
+  duration_ms: 0.06382
+  type: 'test'
+  ...
+# Subtest: missing order, failed API and unknown state cannot display success
+ok 100 - missing order, failed API and unknown state cannot display success
+  ---
+  duration_ms: 0.235475
+  type: 'test'
+  ...
+# Subtest: production pages connect selectable addresses to checkout and preserve return context
+ok 101 - production pages connect selectable addresses to checkout and preserve return context
+  ---
+  duration_ms: 14.488606
+  type: 'test'
+  ...
+# Subtest: account pages use implemented current-profile and admin-only endpoints
+ok 102 - account pages use implemented current-profile and admin-only endpoints
+  ---
+  duration_ms: 1.634809
+  type: 'test'
+  ...
+# (node:1191633) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/wenli/coursework/eleme-platform-evolution/frontend/src/utils/checkout.js is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /home/wenli/coursework/eleme-platform-evolution/frontend/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: rider navigation uses the owned task endpoint and opens the validated map URL
+ok 103 - rider navigation uses the owned task endpoint and opens the validated map URL
+  ---
+  duration_ms: 1.457054
+  type: 'test'
+  ...
+# Subtest: blocked popup prevents a navigation request
+ok 104 - blocked popup prevents a navigation request
+  ---
+  duration_ms: 1.136978
+  type: 'test'
+  ...
+# Subtest: rejects an unsafe navigation URL: javascript:alert(1)
+ok 105 - rejects an unsafe navigation URL: javascript:alert(1)
+  ---
+  duration_ms: 0.214285
+  type: 'test'
+  ...
+# Subtest: rejects an unsafe navigation URL: https://evil.example/search
+ok 106 - rejects an unsafe navigation URL: https://evil.example/search
+  ---
+  duration_ms: 0.142659
+  type: 'test'
+  ...
+# Subtest: rejects an unsafe navigation URL: https://uri.amap.com.evil.example/search
+ok 107 - rejects an unsafe navigation URL: https://uri.amap.com.evil.example/search
+  ---
+  duration_ms: 0.153981
+  type: 'test'
+  ...
+# Subtest: authorization failure closes the blank window without navigation
+ok 108 - authorization failure closes the blank window without navigation
+  ---
+  duration_ms: 0.203725
+  type: 'test'
+  ...
+# (node:1191634) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/wenli/coursework/eleme-platform-evolution/frontend/src/utils/deliveryNavigation.js is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /home/wenli/coursework/eleme-platform-evolution/frontend/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: production requests stay on their own deployment: http://localhost:38081
+ok 109 - production requests stay on their own deployment: http://localhost:38081
+  ---
+  duration_ms: 0.761339
+  type: 'test'
+  ...
+# Subtest: production requests stay on their own deployment: http://127.0.0.1:38081
+ok 110 - production requests stay on their own deployment: http://127.0.0.1:38081
+  ---
+  duration_ms: 0.122671
+  type: 'test'
+  ...
+# Subtest: production requests stay on their own deployment: https://demo.example.org
+ok 111 - production requests stay on their own deployment: https://demo.example.org
+  ---
+  duration_ms: 1.12751
+  type: 'test'
+  ...
+# Subtest: local development retains its separate backend port
+ok 112 - local development retains its separate backend port
+  ---
+  duration_ms: 0.219846
+  type: 'test'
+  ...
+# Subtest: an explicit backend configuration takes priority
+ok 113 - an explicit backend configuration takes priority
+  ---
+  duration_ms: 0.172606
+  type: 'test'
+  ...
+# (node:1191635) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/wenli/coursework/eleme-platform-evolution/frontend/src/utils/resolveApiBaseUrl.js is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /home/wenli/coursework/eleme-platform-evolution/frontend/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: personal services retain wallet, appearance, notifications and rider shortcuts
+ok 114 - personal services retain wallet, appearance, notifications and rider shortcuts
+  ---
+  duration_ms: 5.481698
+  type: 'test'
+  ...
+# Subtest: layout-container animations cannot replace fixed element positioning transforms
+ok 115 - layout-container animations cannot replace fixed element positioning transforms
+  ---
+  duration_ms: 2.330143
+  type: 'test'
+  ...
+# Subtest: location dialog escapes the animated header and surfaces configuration errors
+ok 116 - location dialog escapes the animated header and surfaces configuration errors
+  ---
+  duration_ms: 2.118744
+  type: 'test'
+  ...
+# Subtest: pickup is not incorrectly disabled by dine-in seating metadata
+ok 117 - pickup is not incorrectly disabled by dine-in seating metadata
+  ---
+  duration_ms: 1.215927
+  type: 'test'
+  ...
+# Subtest: sticky store header is not translated like a viewport-fixed legacy header
+ok 118 - sticky store header is not translated like a viewport-fixed legacy header
+  ---
+  duration_ms: 0.811373
+  type: 'test'
+  ...
+# Subtest: Index updated template compiles
+ok 119 - Index updated template compiles
+  ---
+  duration_ms: 115.620291
+  type: 'test'
+  ...
+# Subtest: MyInformation updated template compiles
+ok 120 - MyInformation updated template compiles
+  ---
+  duration_ms: 32.78203
+  type: 'test'
+  ...
+# Subtest: AdminHome updated template compiles
+ok 121 - AdminHome updated template compiles
+  ---
+  duration_ms: 44.512195
+  type: 'test'
+  ...
+# Subtest: AdminUser updated template compiles
+ok 122 - AdminUser updated template compiles
+  ---
+  duration_ms: 14.562885
+  type: 'test'
+  ...
+# Subtest: AdminBusiness updated template compiles
+ok 123 - AdminBusiness updated template compiles
+  ---
+  duration_ms: 11.530417
+  type: 'test'
+  ...
+# Subtest: AdminShop updated template compiles
+ok 124 - AdminShop updated template compiles
+  ---
+  duration_ms: 16.48623
+  type: 'test'
+  ...
+# (node:1191647) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/wenli/coursework/eleme-platform-evolution/frontend/src/composables/useLocationPicker.js is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /home/wenli/coursework/eleme-platform-evolution/frontend/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: default does not invent a user location and legacy region entries remain available
+ok 125 - default does not invent a user location and legacy region entries remain available
+  ---
+  duration_ms: 2.130585
+  type: 'test'
+  ...
+# Subtest: selection only changes the header after confirmation and persists across reload
+ok 126 - selection only changes the header after confirmation and persists across reload
+  ---
+  duration_ms: 2.420984
+  type: 'test'
+  ...
+# Subtest: municipalities are not repeated in the displayed region
+ok 127 - municipalities are not repeated in the displayed region
+  ---
+  duration_ms: 0.672411
+  type: 'test'
+  ...
+# Subtest: cancel discards pending changes
+ok 128 - cancel discards pending changes
+  ---
+  duration_ms: 0.462514
+  type: 'test'
+  ...
+# Subtest: each missing level prevents confirmation and selecting clears validation errors
+ok 129 - each missing level prevents confirmation and selecting clears validation errors
+  ---
+  duration_ms: 0.423801
+  type: 'test'
+  ...
+# Subtest: switching parents resets descendants and filters options
+ok 130 - switching parents resets descendants and filters options
+  ---
+  duration_ms: 1.161214
+  type: 'test'
+  ...
+# Subtest: province-direct counties can be selected
+ok 131 - province-direct counties can be selected
+  ---
+  duration_ms: 0.561211
+  type: 'test'
+  ...
+# Subtest: closed dialog ignores selections and confirmations
+ok 132 - closed dialog ignores selections and confirmations
+  ---
+  duration_ms: 0.463586
+  type: 'test'
+  ...
+# Subtest: invalid and unrelated options or levels are ignored
+ok 133 - invalid and unrelated options or levels are ignored
+  ---
+  duration_ms: 0.558205
+  type: 'test'
+  ...
+# Subtest: restoration rejects corrupt, incomplete and mismatched administrative paths
+ok 134 - restoration rejects corrupt, incomplete and mismatched administrative paths
+  ---
+  duration_ms: 0.522758
+  type: 'test'
+  ...
+# Subtest: old location versions are ignored and stored labels are recomputed
+ok 135 - old location versions are ignored and stored labels are recomputed
+  ---
+  duration_ms: 0.83087
+  type: 'test'
+  ...
+# Subtest: disabled local storage does not prevent selection
+ok 136 - disabled local storage does not prevent selection
+  ---
+  duration_ms: 0.726382
+  type: 'test'
+  ...
+# (node:1191653) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/wenli/coursework/eleme-platform-evolution/frontend/src/utils/roles.js is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /home/wenli/coursework/eleme-platform-evolution/frontend/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: the redesigned login page does not publish identity before profile verification
+ok 137 - the redesigned login page does not publish identity before profile verification
+  ---
+  duration_ms: 2.870212
+  type: 'test'
+  ...
+# Subtest: the redesigned login page rejects a different server role
+ok 138 - the redesigned login page rejects a different server role
+  ---
+  duration_ms: 0.647924
+  type: 'test'
+  ...
+# Subtest: the redesigned login page validates the actual redirect: /admin/home
+ok 139 - the redesigned login page validates the actual redirect: /admin/home
+  ---
+  duration_ms: 0.461772
+  type: 'test'
+  ...
+# Subtest: the redesigned login page validates the actual redirect: /\\evil.example
+ok 140 - the redesigned login page validates the actual redirect: /\\evil.example
+  ---
+  duration_ms: 0.246105
+  type: 'test'
+  ...
+# Subtest: unavailable remembered-name storage cannot break login
+ok 141 - unavailable remembered-name storage cannot break login
+  ---
+  duration_ms: 0.366152
+  type: 'test'
+  ...
+# Subtest: membership payment retains request key on ambiguous failure and rotates it after success
+ok 142 - membership payment retains request key on ambiguous failure and rotates it after success
+  ---
+  duration_ms: 19.739316
+  type: 'test'
+  ...
+# Subtest: lottery is single flight and preserves successful prize when refresh fails
+ok 143 - lottery is single flight and preserves successful prize when refresh fails
+  ---
+  duration_ms: 0.690014
+  type: 'test'
+  ...
+# Subtest: promotion immediate purchase selects only the designated food and preserves an existing cart quantity
+ok 144 - promotion immediate purchase selects only the designated food and preserves an existing cart quantity
+  ---
+  duration_ms: 4.781886
+  type: 'test'
+  ...
+# Subtest: promotion purchase failure stays on the activity page and displays the server error
+ok 145 - promotion purchase failure stays on the activity page and displays the server error
+  ---
+  duration_ms: 1.274138
+  type: 'test'
+  ...
+# (node:1191665) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/wenli/coursework/eleme-platform-evolution/frontend/src/utils/businessDistance.js is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /home/wenli/coursework/eleme-platform-evolution/frontend/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: map picker template compiles with explicit confirmation
+ok 146 - map picker template compiles with explicit confirmation
+  ---
+  duration_ms: 36.737625
+  type: 'test'
+  ...
+# Subtest: search handles empty and unavailable services without fake points
+ok 147 - search handles empty and unavailable services without fake points
+  ---
+  duration_ms: 1.742883
+  type: 'test'
+  ...
+# Subtest: late reverse-geocoding cannot overwrite a newer POI choice
+ok 148 - late reverse-geocoding cannot overwrite a newer POI choice
+  ---
+  duration_ms: 0.445221
+  type: 'test'
+  ...
+# Subtest: failed reverse lookup and denied geolocation do not confirm an invented position
+ok 149 - failed reverse lookup and denied geolocation do not confirm an invented position
+  ---
+  duration_ms: 0.375749
+  type: 'test'
+  ...
+# Subtest: unmounted picker ignores pending location responses
+ok 150 - unmounted picker ignores pending location responses
+  ---
+  duration_ms: 0.375489
+  type: 'test'
+  ...
+# (node:1191671) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/wenli/coursework/eleme-platform-evolution/frontend/src/utils/merchantMotion.js is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /home/wenli/coursework/eleme-platform-evolution/frontend/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: indicator follows actual active-tab dimensions without selecting a different tab
+ok 151 - indicator follows actual active-tab dimensions without selecting a different tab
+  ---
+  duration_ms: 0.778912
+  type: 'test'
+  ...
+# Subtest: leaving cards retain their measured geometry and cleanup removes only motion styles
+ok 152 - leaving cards retain their measured geometry and cleanup removes only motion styles
+  ---
+  duration_ms: 0.222982
+  type: 'test'
+  ...
+# (node:1191674) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/wenli/coursework/eleme-platform-evolution/frontend/src/utils/orderPresentation.js is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /home/wenli/coursework/eleme-platform-evolution/frontend/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: merchant templates compile and referenced cropped assets are shipped
+ok 153 - merchant templates compile and referenced cropped assets are shipped
+  ---
+  duration_ms: 118.500803
+  type: 'test'
+  ...
+# Subtest: workbench fetches existing stores on first entry, then filters without falsifying summary counts
+ok 154 - workbench fetches existing stores on first entry, then filters without falsifying summary counts
+  ---
+  duration_ms: 3.072045
+  type: 'test'
+  ...
+# Subtest: store-load failures surface a retryable error instead of a false empty success
+ok 155 - store-load failures surface a retryable error instead of a false empty success
+  ---
+  duration_ms: 1.991773
+  type: 'test'
+  ...
+# Subtest: successful application refreshes all stores rather than narrowing the stored summary to the current tab
+ok 156 - successful application refreshes all stores rather than narrowing the stored summary to the current tab
+  ---
+  duration_ms: 1.057298
+  type: 'test'
+  ...
+# Subtest: merchant profile counts only approved and operating stores as open
+ok 157 - merchant profile counts only approved and operating stores as open
+  ---
+  duration_ms: 0.703629
+  type: 'test'
+  ...
+# Subtest: acceptance dialog derives the selected order and cancellation sends no mutation
+ok 158 - acceptance dialog derives the selected order and cancellation sends no mutation
+  ---
+  duration_ms: 1.088657
+  type: 'test'
+  ...
+# Subtest: merchant acceptance remains single-flight, rejects close while pending, and retains the existing endpoint
+ok 159 - merchant acceptance remains single-flight, rejects close while pending, and retains the existing endpoint
+  ---
+  duration_ms: 1.035085
+  type: 'test'
+  ...
+# Subtest: failed accept or reject releases controls; ready still uses its original contract
+ok 160 - failed accept or reject releases controls; ready still uses its original contract
+  ---
+  duration_ms: 0.77781
+  type: 'test'
+  ...
+# Subtest: ready button feedback follows the actual request and preserves single-flight behavior
+ok 161 - ready button feedback follows the actual request and preserves single-flight behavior
+  ---
+  duration_ms: 0.660188
+  type: 'test'
+  ...
+# Subtest: new order highlight is limited to unseen pending orders, not every refresh
+ok 162 - new order highlight is limited to unseen pending orders, not every refresh
+  ---
+  duration_ms: 1.113884
+  type: 'test'
+  ...
+# 获取商铺列表失败: Error: offline
+#     at listMyBusinesses (file:///home/wenli/coursework/eleme-platform-evolution/frontend/tests/merchant-redesign.test.mjs:43:86)
+#     at Object.loadShops (eval at mount (file:///home/wenli/coursework/eleme-platform-evolution/frontend/tests/merchant-redesign.test.mjs:21:16), <anonymous>:72:29)
+#     at TestContext.<anonymous> (file:///home/wenli/coursework/eleme-platform-evolution/frontend/tests/merchant-redesign.test.mjs:44:14)
+#     at Test.runInAsyncScope (node:async_hooks:214:14)
+#     at Test.run (node:internal/test_runner/test:1047:25)
+#     at Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+#     at Test.postRun (node:internal/test_runner/test:1173:19)
+#     at Test.run (node:internal/test_runner/test:1101:12)
+#     at async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+# (node:1191677) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/wenli/coursework/eleme-platform-evolution/frontend/src/utils/backNavigation.js is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /home/wenli/coursework/eleme-platform-evolution/frontend/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: AI main -> tool -> return -> return exits to the original page
+ok 163 - AI main -> tool -> return -> return exits to the original page
+  ---
+  duration_ms: 51.773965
+  type: 'test'
+  ...
+# Subtest: AI tab changes do not grow browser history: /ai-chat/recommend
+ok 164 - AI tab changes do not grow browser history: /ai-chat/recommend
+  ---
+  duration_ms: 11.782813
+  type: 'test'
+  ...
+# Subtest: directly opened AI subpage can exit in two clicks: /ai-chat/recommend
+ok 165 - directly opened AI subpage can exit in two clicks: /ai-chat/recommend
+  ---
+  duration_ms: 15.101974
+  type: 'test'
+  ...
+# Subtest: AI tab changes do not grow browser history: /ai-chat/voice
+ok 166 - AI tab changes do not grow browser history: /ai-chat/voice
+  ---
+  duration_ms: 12.641616
+  type: 'test'
+  ...
+# Subtest: directly opened AI subpage can exit in two clicks: /ai-chat/voice
+ok 167 - directly opened AI subpage can exit in two clicks: /ai-chat/voice
+  ---
+  duration_ms: 5.816429
+  type: 'test'
+  ...
+# Subtest: AI tab changes do not grow browser history: /ai-chat/image
+ok 168 - AI tab changes do not grow browser history: /ai-chat/image
+  ---
+  duration_ms: 6.664893
+  type: 'test'
+  ...
+# Subtest: directly opened AI subpage can exit in two clicks: /ai-chat/image
+ok 169 - directly opened AI subpage can exit in two clicks: /ai-chat/image
+  ---
+  duration_ms: 10.355947
+  type: 'test'
+  ...
+# Subtest: image keyword -> recommendation uses the same AI history entry
+ok 170 - image keyword -> recommendation uses the same AI history entry
+  ---
+  duration_ms: 8.518885
+  type: 'test'
+  ...
+# Subtest: the chat tab itself replaces the current AI subpage
+ok 171 - the chat tab itself replaces the current AI subpage
+  ---
+  duration_ms: 1.494965
+  type: 'test'
+  ...
+# Subtest: AI exit falls back safely for absent or invalid history: null
+ok 172 - AI exit falls back safely for absent or invalid history: null
+  ---
+  duration_ms: 6.845375
+  type: 'test'
+  ...
+# Subtest: AI exit falls back safely for absent or invalid history: /ai-chat/voice
+ok 173 - AI exit falls back safely for absent or invalid history: /ai-chat/voice
+  ---
+  duration_ms: 7.900397
+  type: 'test'
+  ...
+# Subtest: AI exit falls back safely for absent or invalid history: /ai-chat?old=1
+ok 174 - AI exit falls back safely for absent or invalid history: /ai-chat?old=1
+  ---
+  duration_ms: 5.150812
+  type: 'test'
+  ...
+# Subtest: AI exit falls back safely for absent or invalid history: /login
+ok 175 - AI exit falls back safely for absent or invalid history: /login
+  ---
+  duration_ms: 5.789079
+  type: 'test'
+  ...
+# Subtest: AI exit falls back safely for absent or invalid history: /register
+ok 176 - AI exit falls back safely for absent or invalid history: /register
+  ---
+  duration_ms: 7.570825
+  type: 'test'
+  ...
+# Subtest: AI exit falls back safely for absent or invalid history: /missing
+ok 177 - AI exit falls back safely for absent or invalid history: /missing
+  ---
+  duration_ms: 8.614437
+  type: 'test'
+  ...
+# Subtest: AI exit falls back safely for absent or invalid history: /admin/home
+ok 178 - AI exit falls back safely for absent or invalid history: /admin/home
+  ---
+  duration_ms: 6.257183
+  type: 'test'
+  ...
+# Subtest: AI exit falls back safely for absent or invalid history: //evil.example
+ok 179 - AI exit falls back safely for absent or invalid history: //evil.example
+  ---
+  duration_ms: 3.891403
+  type: 'test'
+  ...
+# Subtest: AI exit falls back safely for absent or invalid history: /\\evil.example
+ok 180 - AI exit falls back safely for absent or invalid history: /\\evil.example
+  ---
+  duration_ms: 6.468832
+  type: 'test'
+  ...
+# Subtest: AI exit falls back safely for absent or invalid history: https://evil.example
+ok 181 - AI exit falls back safely for absent or invalid history: https://evil.example
+  ---
+  duration_ms: 3.941337
+  type: 'test'
+  ...
+# Subtest: a refreshed AI entry retains a valid business-list origin and query
+ok 182 - a refreshed AI entry retains a valid business-list origin and query
+  ---
+  duration_ms: 3.646199
+  type: 'test'
+  ...
+# Subtest: a late second AI back click cannot re-enter AI after leaving
+ok 183 - a late second AI back click cannot re-enter AI after leaving
+  ---
+  duration_ms: 3.538907
+  type: 'test'
+  ...
+# Subtest: /search: directly opened detail has an in-app fallback
+ok 184 - /search: directly opened detail has an in-app fallback
+  ---
+  duration_ms: 2.40769
+  type: 'test'
+  ...
+# Subtest: /businessInfo?businessId=7: directly opened detail has an in-app fallback
+ok 185 - /businessInfo?businessId=7: directly opened detail has an in-app fallback
+  ---
+  duration_ms: 7.65251
+  type: 'test'
+  ...
+# Subtest: /listDetail?orderId=1: directly opened detail has an in-app fallback
+ok 186 - /listDetail?orderId=1: directly opened detail has an in-app fallback
+  ---
+  duration_ms: 1.177725
+  type: 'test'
+  ...
+# Subtest: /assets: directly opened detail has an in-app fallback
+ok 187 - /assets: directly opened detail has an in-app fallback
+  ---
+  duration_ms: 1.419061
+  type: 'test'
+  ...
+# Subtest: /notifications: directly opened detail has an in-app fallback
+ok 188 - /notifications: directly opened detail has an in-app fallback
+  ---
+  duration_ms: 0.812475
+  type: 'test'
+  ...
+# Subtest: /notifications?role=rider: directly opened detail has an in-app fallback
+ok 189 - /notifications?role=rider: directly opened detail has an in-app fallback
+  ---
+  duration_ms: 0.838464
+  type: 'test'
+  ...
+# Subtest: /merchant/apply: directly opened detail has an in-app fallback
+ok 190 - /merchant/apply: directly opened detail has an in-app fallback
+  ---
+  duration_ms: 0.794401
+  type: 'test'
+  ...
+# Subtest: /merchant/reviews: directly opened detail has an in-app fallback
+ok 191 - /merchant/reviews: directly opened detail has an in-app fallback
+  ---
+  duration_ms: 0.858862
+  type: 'test'
+  ...
+# Subtest: /merchant/businessInfo?businessId=1: directly opened detail has an in-app fallback
+ok 192 - /merchant/businessInfo?businessId=1: directly opened detail has an in-app fallback
+  ---
+  duration_ms: 0.944614
+  type: 'test'
+  ...
+# Subtest: /admin/user: directly opened detail has an in-app fallback
+ok 193 - /admin/user: directly opened detail has an in-app fallback
+  ---
+  duration_ms: 0.811313
+  type: 'test'
+  ...
+# Subtest: /admin/business: directly opened detail has an in-app fallback
+ok 194 - /admin/business: directly opened detail has an in-app fallback
+  ---
+  duration_ms: 0.753634
+  type: 'test'
+  ...
+# Subtest: /admin/shop?ownerId=2: directly opened detail has an in-app fallback
+ok 195 - /admin/shop?ownerId=2: directly opened detail has an in-app fallback
+  ---
+  duration_ms: 1.00555
+  type: 'test'
+  ...
+# Subtest: cart's return-to-merchant button uses a validated merchant id: businessId=7
+ok 196 - cart's return-to-merchant button uses a validated merchant id: businessId=7
+  ---
+  duration_ms: 5.827502
+  type: 'test'
+  ...
+# Subtest: cart's return-to-merchant button uses a validated merchant id: businessId=0
+ok 197 - cart's return-to-merchant button uses a validated merchant id: businessId=0
+  ---
+  duration_ms: 5.259307
+  type: 'test'
+  ...
+# Subtest: cart's return-to-merchant button uses a validated merchant id: businessId=-2
+ok 198 - cart's return-to-merchant button uses a validated merchant id: businessId=-2
+  ---
+  duration_ms: 5.533595
+  type: 'test'
+  ...
+# Subtest: cart's return-to-merchant button uses a validated merchant id: businessId=1.5
+ok 199 - cart's return-to-merchant button uses a validated merchant id: businessId=1.5
+  ---
+  duration_ms: 4.076172
+  type: 'test'
+  ...
+# Subtest: cart's return-to-merchant button uses a validated merchant id: businessId=oops
+ok 200 - cart's return-to-merchant button uses a validated merchant id: businessId=oops
+  ---
+  duration_ms: 3.756157
+  type: 'test'
+  ...
+# Subtest: cart's return-to-merchant button uses a validated merchant id: 
+ok 201 - cart's return-to-merchant button uses a validated merchant id: 
+  ---
+  duration_ms: 4.054361
+  type: 'test'
+  ...
+# Subtest: valid same-portal previous page is preserved by the shared return control
+ok 202 - valid same-portal previous page is preserved by the shared return control
+  ---
+  duration_ms: 1.943663
+  type: 'test'
+  ...
+# Subtest: a stale login entry cannot trap the shared return control
+ok 203 - a stale login entry cannot trap the shared return control
+  ---
+  duration_ms: 0.955816
+  type: 'test'
+  ...
+# Subtest: shared return helper rejects cross-portal and payment-completion origins
+ok 204 - shared return helper rejects cross-portal and payment-completion origins
+  ---
+  duration_ms: 0.43904
+  type: 'test'
+  ...
+# Subtest: Pages allows first-party voice and geolocation while blocking camera
+ok 205 - Pages allows first-party voice and geolocation while blocking camera
+  ---
+  duration_ms: 22.344539
+  type: 'test'
+  ...
+# Subtest: missing assets still return 404 instead of the SPA document
+ok 206 - missing assets still return 404 instead of the SPA document
+  ---
+  duration_ms: 0.63515
+  type: 'test'
+  ...
+# (node:1191716) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/wenli/coursework/eleme-platform-evolution/frontend/src/utils/checkout.js is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /home/wenli/coursework/eleme-platform-evolution/frontend/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: payment quote clamps negative, non-numeric, excessive and fractional point inputs
+ok 207 - payment quote clamps negative, non-numeric, excessive and fractional point inputs
+  ---
+  duration_ms: 7.500351
+  type: 'test'
+  ...
+# Subtest: retrying an order load also reloads usable coupons
+ok 208 - retrying an order load also reloads usable coupons
+  ---
+  duration_ms: 1.790222
+  type: 'test'
+  ...
+# Subtest: checkout starts with maximum eligible points and permits pure cash
+ok 209 - checkout starts with maximum eligible points and permits pure cash
+  ---
+  duration_ms: 1.011571
+  type: 'test'
+  ...
+# Subtest: payment waits for asset and discount quote requests before permitting submission
+ok 210 - payment waits for asset and discount quote requests before permitting submission
+  ---
+  duration_ms: 1.008315
+  type: 'test'
+  ...
+# Subtest: payment is single-flight and coupon selection freezes while submitting
+ok 211 - payment is single-flight and coupon selection freezes while submitting
+  ---
+  duration_ms: 0.916622
+  type: 'test'
+  ...
+# Subtest: insufficient wallet balance and paid orders cannot submit a payment
+ok 212 - insufficient wallet balance and paid orders cannot submit a payment
+  ---
+  duration_ms: 1.01594
+  type: 'test'
+  ...
+# Subtest: a late payment response cannot navigate away from a newer page
+ok 213 - a late payment response cannot navigate away from a newer page
+  ---
+  duration_ms: 1.479786
+  type: 'test'
+  ...
+# Subtest: checkout follows configured conversion and includes available member credit
+ok 214 - checkout follows configured conversion and includes available member credit
+  ---
+  duration_ms: 0.978539
+  type: 'test'
+  ...
+# (node:1191723) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/wenli/coursework/eleme-platform-evolution/frontend/src/utils/pointsCheckout.js is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /home/wenli/coursework/eleme-platform-evolution/frontend/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: checkout follows configured conversion and discount limits
+ok 215 - checkout follows configured conversion and discount limits
+  ---
+  duration_ms: 0.704862
+  type: 'test'
+  ...
+# (node:1191731) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/wenli/coursework/eleme-platform-evolution/frontend/src/services/profileApiClient.js is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /home/wenli/coursework/eleme-platform-evolution/frontend/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: shared rating formatter preserves unrated state and consistent rounding
+ok 216 - shared rating formatter preserves unrated state and consistent rounding
+  ---
+  duration_ms: 0.89963
+  type: 'test'
+  ...
+# Subtest: address requests do not submit owner, audit or default flags
+ok 217 - address requests do not submit owner, audit or default flags
+  ---
+  duration_ms: 0.973579
+  type: 'test'
+  ...
+# Subtest: default selection is a server request, not a browser-only preference
+ok 218 - default selection is a server request, not a browser-only preference
+  ---
+  duration_ms: 0.330695
+  type: 'test'
+  ...
+# Subtest: reject malformed ids before making requests
+ok 219 - reject malformed ids before making requests
+  ---
+  duration_ms: 0.604583
+  type: 'test'
+  ...
+# Subtest: profile payload contains editable fields only and supports clearing optional values
+ok 220 - profile payload contains editable fields only and supports clearing optional values
+  ---
+  duration_ms: 0.413842
+  type: 'test'
+  ...
+# Subtest: invalid profile responses are not accepted as a new session profile
+ok 221 - invalid profile responses are not accepted as a new session profile
+  ---
+  duration_ms: 0.204676
+  type: 'test'
+  ...
+# Subtest: unfavorite sends false explicitly and discards request identity
+ok 222 - unfavorite sends false explicitly and discards request identity
+  ---
+  duration_ms: 0.305928
+  type: 'test'
+  ...
+# Subtest: string false must not be coerced to a true interaction
+ok 223 - string false must not be coerced to a true interaction
+  ---
+  duration_ms: 0.219184
+  type: 'test'
+  ...
+# Subtest: business failure is surfaced instead of returning an empty successful list
+ok 224 - business failure is surfaced instead of returning an empty successful list
+  ---
+  duration_ms: 0.587591
+  type: 'test'
+  ...
+# Subtest: accept opens the active task details and preserves the route through each delivery action
+ok 225 - accept opens the active task details and preserves the route through each delivery action
+  ---
+  duration_ms: 24.432164
+  type: 'test'
+  ...
+# Subtest: failed acceptance retains the available list and never shows success details
+ok 226 - failed acceptance retains the available list and never shows success details
+  ---
+  duration_ms: 1.332127
+  type: 'test'
+  ...
+# Subtest: pending delivery mutations are single-flight
+ok 227 - pending delivery mutations are single-flight
+  ---
+  duration_ms: 1.055384
+  type: 'test'
+  ...
+# Subtest: successful feedback never delays progression and dismissing it cannot mutate delivery state
+ok 228 - successful feedback never delays progression and dismissing it cannot mutate delivery state
+  ---
+  duration_ms: 1.352175
+  type: 'test'
+  ...
+# Subtest: new order attention runs once and repeated polling does not re-arm it
+ok 229 - new order attention runs once and repeated polling does not re-arm it
+  ---
+  duration_ms: 0.690905
+  type: 'test'
+  ...
+# Subtest: footer query changes cannot strand a selected task from a different list
+ok 230 - footer query changes cannot strand a selected task from a different list
+  ---
+  duration_ms: 0.725631
+  type: 'test'
+  ...
+# Subtest: offline mode clears available tasks and uses the existing online endpoint
+ok 231 - offline mode clears available tasks and uses the existing online endpoint
+  ---
+  duration_ms: 0.737494
+  type: 'test'
+  ...
+# Subtest: exception form keeps the existing delivery exception contract
+ok 232 - exception form keeps the existing delivery exception contract
+  ---
+  duration_ms: 0.875905
+  type: 'test'
+  ...
+# Subtest: rider profile and footer compile, and all illustration assets are shipped
+ok 233 - rider profile and footer compile, and all illustration assets are shipped
+  ---
+  duration_ms: 96.019746
+  type: 'test'
+  ...
+# Subtest: production component CSS has no hard-coded platform blue outside theme swatches or variable fallbacks
+ok 234 - production component CSS has no hard-coded platform blue outside theme swatches or variable fallbacks
+  ---
+  duration_ms: 706.155359
+  type: 'test'
+  ...
+# Subtest: theme classification preserves semantic success, warning and error colors
+ok 235 - theme classification preserves semantic success, warning and error colors
+  ---
+  duration_ms: 0.556943
+  type: 'test'
+  ...
+# Subtest: route rendering does not wait for fragment-root leave transitions
+ok 236 - route rendering does not wait for fragment-root leave transitions
+  ---
+  duration_ms: 1.781005
+  type: 'test'
+  ...
+# Subtest: saved theme applies before mounting and warm/mint do not paint every header
+ok 237 - saved theme applies before mounting and warm/mint do not paint every header
+  ---
+  duration_ms: 1.337768
+  type: 'test'
+  ...
+# Subtest: home search stays in its sticky parent without viewport-relative inline positioning
+ok 238 - home search stays in its sticky parent without viewport-relative inline positioning
+  ---
+  duration_ms: 1.903897
+  type: 'test'
+  ...
+# (node:1191768) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/wenli/coursework/eleme-platform-evolution/frontend/src/utils/theme.js is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /home/wenli/coursework/eleme-platform-evolution/frontend/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: auth routes use default colors without overwriting the chosen skin
+ok 239 - auth routes use default colors without overwriting the chosen skin
+  ---
+  duration_ms: 1.055254
+  type: 'test'
+  ...
+# Subtest: every offered theme is accepted and unknown values fall back to light
+ok 240 - every offered theme is accepted and unknown values fall back to light
+  ---
+  duration_ms: 0.212221
+  type: 'test'
+  ...
+# Subtest: theme applies to the document and round-trips through storage
+ok 241 - theme applies to the document and round-trips through storage
+  ---
+  duration_ms: 0.251114
+  type: 'test'
+  ...
+# Subtest: unavailable storage does not prevent visual theme changes
+ok 242 - unavailable storage does not prevent visual theme changes
+  ---
+  duration_ms: 0.197774
+  type: 'test'
+  ...
+# Subtest: theme utilities also work without browser globals
+ok 243 - theme utilities also work without browser globals
+  ---
+  duration_ms: 0.139213
+  type: 'test'
+  ...
+1..243
+# tests 243
+# suites 0
+# pass 243
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1305.782197

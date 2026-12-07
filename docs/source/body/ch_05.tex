@@ -2,21 +2,21 @@
 
 \section{测试安排与运行环境}
 
-我们把测试分为领域规则、数据库事务、接口权限、前端交互和真实中间件五类。金额与完整秒边界用单元测试，支付回滚、库存竞争和抽奖配额用 H2 集成与多线程测试，再通过单独启用的测试类检查 MySQL、Redis 和 RabbitMQ。这样可以先定位规则问题，再观察真实服务中的交互。
+测试不是最后补上的环节。实现钱包和积分时，我们先把“不能出错的地方”写成断言：金额不能为负，奖励不能超过余额，同一订单只能结算一次，库存不能被扣成负数。然后按规则、事务、接口权限、前端交互和真实中间件五个层次安排测试，先用单元测试定位规则问题，再用集成与多线程测试观察并发和回滚，最后才进入本机真实服务。
 
 
-\begin{figure}[htbp]
+\begin{figure}[htb]
 \centering
 \includegraphics[width=0.59\linewidth,height=0.54\textheight,keepaspectratio]{../report-assets/diagrams/diag-test-summary.pdf}
 \caption{领域、集成、前端与真实基础设施验证层次}
 \end{figure}
 
-我们在 2026-12-07 完成表 5-1 中的默认环境验证，后端使用 JDK 17，前端在 Node 20 镜像中构建、在本机 Node 25 运行测试；本机另以 Docker Compose 同时启动 MySQL 8.0.40、Redis 7.4、RabbitMQ 4.1 与 Mailpit，作为真实中间件回归和四端取证环境。运行时分别保存测试摘要、JUnit XML、构建日志与浏览器截图，便于把结果对应到具体用例与订单。
+我们在 2026-12-07 完成表 5-1 中的默认环境验证。后端使用 JDK 17，前端在 Node 20 镜像中构建、在本机 Node 25 运行测试；本机另以 Docker Compose 启动 MySQL 8.0.40、Redis 7.4、RabbitMQ 4.1 与 Mailpit，作为真实中间件回归和四端取证环境。测试摘要、JUnit XML、构建日志和浏览器截图分别保存，便于把结果对应到具体用例与订单。
 
 
 \begin{table}[htbp]
 \centering
-\caption{本次执行结果与未执行范围}
+\caption{分环境测试执行结果}
 \footnotesize
 \setlength{\tabcolsep}{3pt}
 \renewcommand{\arraystretch}{1.15}
@@ -27,7 +27,7 @@
 后端默认套件 & \code{./\allowbreak mvnw test} & 398 项：394 通过，4 跳过，0 失败 /\allowbreak  错误 \\
 前端与构建 & \code{npm -\allowbreak -\allowbreak prefix frontend test}\newline \code{npm -\allowbreak -\allowbreak prefix frontend run build} & 243 项通过；生产构建成功 \\
 工程检查 & 仓库检查、架构检查、部署脚本测试 & 检查通过；18 项架构约束、3 项脚本测试通过 \\
-真实中间件 & \code{bash scripts/\allowbreak test-\allowbreak native-\allowbreak services.\allowbreak sh} & 4 项全部执行：4 通过、0 跳过 \\
+My\allowbreak SQL 与真实中间件套件 & \code{bash scripts/\allowbreak test-\allowbreak native-\allowbreak services.\allowbreak sh} & 79 项：79 通过、0 跳过；含原生核心 4 项 \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -36,10 +36,10 @@
 
 \paragraph{资金约束与幂等}
 
-VirtualWalletTest 验证充值后提现本金会回收对应奖励、冻结资金不可支付或提现、超额透支在状态修改前被拒绝，以及免息期结束后只累计新增天数的利息。EvolutionJourneyTest 进一步验证充值重复请求不重复记账、订单货款先冻结后仅结算一次、退款冲回买卖双方金额和透支本金。
+VirtualWalletTest 验证充值后提现本金会回收对应奖励、冻结资金不可支付或提现、超额透支在状态修改前被拒绝，以及免息期结束后只累计新增天数的利息。EvolutionJourneyTest 进一步验证充值重复请求不重复记账、订单货款先冻结后只结算一次、退款冲回买卖双方金额和透支本金。我们特别检查“失败之后”的状态，因为这部分最容易在只测成功路径时被忽略。
 
 
-\begin{figure}[htbp]
+\begin{figure}[htb]
 \centering
 \includegraphics[width=0.91\linewidth,height=0.40\textheight,keepaspectratio]{../report-assets/diagrams/ev-test-backend-mvn.png}
 \caption{本轮 Maven 结果摘要（排版自真实日志，含跳过数）}
@@ -50,26 +50,23 @@ VirtualWalletTest 验证充值后提现本金会回收对应奖励、冻结资�
 积分测试构造不同到期日批次，检查消费先扣临期批次，并核对退款时仅恢复仍有效的原批次。支付失败用例在扣分后制造钱包余额不足，断言积分、优惠券及订单记录回滚。另覆盖冻结奖励的收货解冻、取消撤销、晚到事件和冻结期间过期，检查异步先后顺序不会使已退款订单再次获分。
 
 
-\begin{figure}[htbp]
+\paragraph{结算选择与页面反馈}
+
+我们固定商品、会员优惠与红包，在同一结算页只切换积分选择：使用 600 分时显示应付 25.87 元，改为“纯现金支付”后积分归零、应付 31.87 元，两者相差 6 元，与 100 分抵 1 元的规则相符。这里的“纯现金”表示不使用积分，仍属于课程模拟支付。截图核对页面反馈，实际扣款与回滚则结合服务端用例和订单账本检查。
+
+
+\begin{figure}[htb]
 \centering
-\begin{minipage}[t]{0.48\linewidth}
-\centering
-\includegraphics[width=\linewidth,height=0.33\textheight,keepaspectratio]{../report-assets/screens/ui-detail-payment-points.png}
-\caption{本机真实环境：默认使用最多积分抵扣}
-\end{minipage}\hfill
-\begin{minipage}[t]{0.48\linewidth}
-\centering
-\includegraphics[width=\linewidth,height=0.33\textheight,keepaspectratio]{../report-assets/screens/ui-detail-payment-cash.png}
-\caption{本机真实环境：切换纯现金后应付金额变化}
-\end{minipage}
+\includegraphics[width=0.91\linewidth,height=0.40\textheight,keepaspectratio]{../report-assets/screens/ui-refresh-payment-points.png}
+\caption{改版 H2 演示：选择积分抵扣后的支付方式区域}
 \end{figure}
 
-同一笔订单在结算页切换两种状态：默认抵扣 600 积分、应付 25.87 元，已优惠 13.73 元；点击纯现金后抵扣归零、应付回到 31.87 元，已优惠 7.73 元。两张图的订单号、商品与优惠行相同，只有积分抵扣与应付金额不同，说明切换确实改变了服务端核算的报价，而不只是改了显示文字。实际支付只用其中一种状态，避免重复付款。
+改版界面使用独立 H2 账户，因此页面中的余额和积分数与本机原生账户不同。我们打开同一笔待支付订单，先选择最多可用积分，再切换“纯现金支付”并等待服务端报价；两次结果都写入了浏览器检查记录，这里只保留信息更完整的一张截图。原生账户的 600 分及 25.87 元、31.87 元，仍以本机保存的原始截图与账本记录为准。
 
 
 \paragraph{并发竞争}
 
-商城并发用例让多个请求竞争最后一件商品，断言仅一次成功且库存不为负；抽奖并发用例让多个线程竞争月度配额，检查成功次数和实际发分数量。还有确认收货与另一笔支付共享积分账户的并发场景，验证关键路径锁顺序。上述结果只支持这些构造条件下的正确性，不是完整的数据库死锁证明或性能压测。
+商城并发用例让多个请求竞争最后一件商品，断言只有一次成功且库存不为负；抽奖并发用例让多个线程竞争月度配额，检查成功次数和实际发分数量。还有确认收货与另一笔支付共享积分账户的并发场景，验证关键路径的锁顺序。上述结果只支持这些构造条件下的正确性，不是完整的数据库死锁证明，也不是性能压测结论。
 
 
 \needspace{6\baselineskip}
@@ -93,79 +90,108 @@ VirtualWalletTest 验证充值后提现本金会回收对应奖励、冻结资�
     }
 \end{lstlisting}
 
-我们把代表性用例按触发条件、预期不变量和测试方法整理在附录 E。默认套件共 398 个实例，其中 394 通过、4 跳过。测试方法索引和实际执行数分别从源码与 Surefire XML 提取，避免把方法数量直接当作运行数量。
+代表性用例按触发条件、预期不变量和测试方法整理在附录 E。默认套件共 398 个实例，其中 394 通过、4 跳过。测试方法索引和实际执行数分别从源码与 Surefire XML 提取，避免把方法数量直接当作运行数量。
 
 
 \section{监控、权限与前端回归}
 
-MonitoringTest 使用可控 Clock 验证上一完整秒 TPS、60 秒边界与累计值保留；验证不同资源编号合并到路由模板，未知路径和未知方法归并。告警相关测试检查阈值严格比较、冷却、新通道注册与独立服务器端点。使用可控时间能够避免依赖真实等待而使边界测试不稳定；慢通道时延和通道抛错的专项回归仍可补充。
+MonitoringTest 使用可控 Clock 验证上一完整秒 TPS、60 秒边界与累计值保留，也验证不同资源编号合并到路由模板、未知路径和未知方法归并。告警相关测试检查阈值严格比较、冷却、新通道注册与独立服务器端点。使用可控时间可以避免依赖真实等待；慢通道时延和通道抛错的专项回归仍待补充。
 
 
-\begin{figure}[htbp]
+\paragraph{通知结果的交叉核对}
+
+本机先在 14:03:29 记录 TPS 8.00 的告警，随后在 14:06:09 记录 TPS 2.00 的告警，阈值均为 1。站内消息保存这两次通知；Mailpit 当前打开的是后一次邮件，正文为 GET /\allowbreak api/\allowbreak user、TPS 2.0、阈值 1.0，与站内消息的 14:06 记录对应。我们按时间和值分别核对，没有把两次告警混成一次。
+
+
+\begin{figure}[htb]
 \centering
-\includegraphics[width=0.91\linewidth,height=0.40\textheight,keepaspectratio]{../report-assets/screens/ui-local-monitor-alerts.png}
-\caption{本机真实环境：阈值降为 1 后触发最近告警}
+\includegraphics[width=0.91\linewidth,height=0.40\textheight,keepaspectratio]{../report-assets/screens/ui-local-admin-notification.png}
+\caption{站内消息中的两次告警：14:03 为 8.0、14:06 为 2.0}
 \end{figure}
 
-\begin{figure}[htbp]
+\begin{figure}[htb]
 \centering
-\includegraphics[width=0.91\linewidth,height=0.40\textheight,keepaspectratio]{../report-assets/screens/ui-local-apistat-alert.png}
-\caption{本机真实环境：独立看板记录同一告警}
+\includegraphics[width=0.91\linewidth,height=0.40\textheight,keepaspectratio]{../report-assets/screens/ui-detail-mailpit-message.png}
+\caption{Mailpit 邮件：14:06 的 TPS 2.0 告警正文}
 \end{figure}
 
-前端 Node 测试覆盖权限守卫、结算积分、登录角色、钱包与会员页面、接口契约及回归约束。本轮 243 项全部通过。部分测试基于源码约束和纯逻辑，不能全部视为浏览器端到端用例；生产构建另行验证模块、资源与打包链路，结果成功。构建仍有体积提示，属于优化事项。
+邮件正文时间使用 UTC，06:06:09 对应本机 UTC+8 的 14:06:09。日志通道已由实现与自动化测试核对，但本机归档尚未单独保存这两次告警的日志原文。因此，通知页面与邮件可以相互对应，三通道的逐条时间对照仍待补充。
 
 
-\begin{figure}[htbp]
+前端 Node 测试覆盖权限守卫、结算积分、登录角色、钱包与会员页面、接口契约及回归约束，本轮 243 项全部通过。部分测试基于源码约束和纯逻辑，不能全部视为浏览器端到端用例；生产构建另行验证模块、资源与打包链路，结果成功。构建仍有体积提示，属于后续优化事项。
+
+
+\begin{figure}[htb]
 \centering
 \includegraphics[width=0.91\linewidth,height=0.40\textheight,keepaspectratio]{../report-assets/diagrams/ev-test-frontend-node.png}
 \caption{前端测试与生产构建的本次执行摘要}
 \end{figure}
 
-\section{中间件验证与本机补测}
+\section{真实中间件与故障联调}
 
-OptionalInfrastructureTest 使用模拟对象验证事务提交前不失效缓存、提交后递增版本，以及 RabbitMQ 发布异常后熔断并回退数据库处理。NativeInfrastructureJourneyTest 改用真实的 MySQL、Redis 与专用虚拟主机，验证发布确认、死信路由、消费失败回滚与缓存失效。
+OptionalInfrastructureTest 使用模拟对象验证事务提交前不失效缓存、提交后递增版本，以及 RabbitMQ 发布异常后熔断并回退数据库处理。NativeInfrastructureJourneyTest 改用真实的 MySQL、Redis 与专用虚拟主机，验证发布确认、死信路由、消费失败回滚与缓存失效。模拟测试和真实服务测试分开记录，避免把两套环境的同名用例重复计数。
 
 
-\begin{figure}[htbp]
+\begin{figure}[htb]
 \centering
-\begin{minipage}[t]{0.48\linewidth}
-\centering
-\includegraphics[width=\linewidth,height=0.33\textheight,keepaspectratio]{../report-assets/diagrams/ev-test-native-infra.png}
+\includegraphics[width=0.91\linewidth,height=0.40\textheight,keepaspectratio]{../report-assets/diagrams/ev-test-native-infra.png}
 \caption{真实基础设施补测摘要（2026-12-07，本机 Docker Compose）}
-\end{minipage}\hfill
-\begin{minipage}[t]{0.48\linewidth}
-\centering
-\includegraphics[width=\linewidth,height=0.33\textheight,keepaspectratio]{../report-assets/diagrams/ev-mysql-ledger-audit.png}
-\caption{历史 MySQL 账本查询记录}
-\end{minipage}
 \end{figure}
 
-我们在本机独立的测试库、Redis 第 14 号库和 eleme-native-test 虚拟主机上执行该套件：4 项全部实际运行、0 跳过、0 失败，同时运行的 EvolutionJourneyTest 与 OrderNameSnapshotJourneyTest 共 75 项也通过。默认套件与本机真实服务套件属于两次运行，我们分别归档 JUnit XML，不把 398 与 79 相加成新的总数。
+我们在本机使用独立测试库、Redis 第 14 号库与 eleme-native-test 虚拟主机执行回归。归档 XML 共 79 项，其中 4 项属于 NativeInfrastructureJourneyTest，其余覆盖订单与积分业务及订单名称快照；全部通过、无跳过。默认套件与真实服务套件分开保存，同名用例在不同环境重跑时不重复计入一个总数。
 
 
-四项结果分别对应发布确认与重复投递幂等、非法消息进入死信队列、消费失败回滚并在修复后重试、真实 Redis 写后失效与策略版本递增。测试结束后统一的定时消费者被关闭，且未向外部邮箱发送任何邮件。
+四项原生核心测试分别检查发布确认与重复投递幂等、非法消息进入死信队列、消费失败回滚后修复重试、Redis 写后失效与策略版本递增。我们保留测试断言与独立 XML，再用停机、恢复联调补充运行过程观察。
 
 
-\begin{figure}[htbp]
+\paragraph{Redis 停机与恢复}
+
+故障演练前可用积分为 454 分。停止本环境 Redis 后，查询仍返回 HTTP 200；签到成功后，可用积分变为 459 分，说明数据库回退路径仍能读写。恢复 Redis 后曾再次读到旧值 454 分，随后记录恢复为 459 分。版本键未能在停机期间递增，是这次旧值重现的直接原因。
+
+
+代码为积分快照设置最长 30 秒 TTL，但现有日志没有连续采样每次读取，不能据此精确测定本次旧值持续时间。我们把结论限定为\textbf{停机可回退，恢复时仍存在陈旧窗口}，后续补充恢复后的主动失效与持续读写验证。
+
+
+\paragraph{Rabbit\allowbreak MQ 停机与回退}
+
+停止本环境 RabbitMQ 后，我们支付订单 1036；事件 ORDER\_REWARD:1036 随后变为 DONE，查询到一条 EARN 操作和一条 16 分冻结奖励。消息恢复后，监听重新建立连接。这个结果验证了数据库轮询回退和本次业务键下的记账结果，不能据秒级日志推断精确处理时延。消费者暂停时的持久消息跨 broker 重启场景尚未构造，单独保留为待测。
+
+
+\section{订单账务与权限核对}
+
+我们以订单 1034 为核对对象：订单行记录使用 1000 分、钱包实付 54.59 元；资金侧只有一条对应 PAYMENT，履约后状态为 COMPLETED。积分侧分别记录 SPEND −1000、EARN +54 和 UNFREEZE 0，并生成一条剩余 54 分的奖励批次。UNFREEZE 的零变动表示可用状态发生转换，不能再把它当作一次新增奖励。
+
+
+\begin{figure}[htb]
 \centering
-\includegraphics[width=0.91\linewidth,height=0.40\textheight,keepaspectratio]{../report-assets/screens/ui-local-admin-notification.png}
-\caption{本机真实环境：管理员站内消息收到同类告警}
+\includegraphics[width=0.91\linewidth,height=0.40\textheight,keepaspectratio]{../report-assets/screens/ui-detail-payment-success.png}
+\caption{订单 1034 的支付成功页：实付 54.59 元}
 \end{figure}
 
-\begin{figure}[htbp]
+数据库核对时，商家还存在另一笔订单的 16.86 元冻结款，所以账户总冻结额不直接代表订单 1034 的状态。我们沿流水业务键和奖励事件核对该订单；分摊明细的一条查询因字段名错误未成功，本轮据此保留“尚待补查”，不把失败查询解释为空结果。对应 SQL 与核对范围列于附录 E。
+
+
+\paragraph{接口授权}
+
+本机请求中，顾客访问管理员规则和商家钱包均返回 403，商家读取非本人店铺钱包返回 403；未登录读取钱包和发起充值返回 401，管理员读取运营规则返回 200。我们把登录身份、资源归属和响应状态一起记录，以区分“页面没有入口”和“服务端确实拒绝请求”。
+
+
+\begin{table}[htbp]
 \centering
-\includegraphics[width=0.91\linewidth,height=0.40\textheight,keepaspectratio]{../report-assets/screens/ui-local-mailpit-alert.png}
-\caption{本机真实环境：Mailpit 收到同一告警邮件}
-\end{figure}
+\caption{身份、资源归属与响应状态核对}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{L{0.19\linewidth}L{0.23\linewidth}L{0.26\linewidth}L{0.26\linewidth}}
+\toprule
+\textbf{请求身份} & \textbf{访问目标} & \textbf{实际响应} & \textbf{核对含义} \\
+\midrule
+未登录 & 钱包读取、充值 & 401 & 认证上下文缺失时先拒绝 \\
+顾客 & 管理员规则、商家钱包 & 403 & 角色不具备管理或经营权限 \\
+商家 & 非本人店铺钱包 & 403 & 角色正确但资源归属不符 \\
+管理员 & 运营规则 & 200 & 具备权限时正常返回配置 \\
+\bottomrule
+\end{tabular}
+\end{table}
 
-监控告警在真实环境中走完三通道：把本地 TPS 阈值临时降到 1 后并发访问 GET /\allowbreak api/\allowbreak user，运营中心、/\allowbreak apistat 与 Mailpit 都出现同一条记录（TPS 8.00 > 1）；随后一次补充请求又触发 TPS 2.00 的同类告警，说明冷却结束后会再次通知。截图之后我们已把阈值恢复为 100，未向外部邮箱投递。
-
-
-故障演练只停止本环境容器。Redis 停机期间积分读取与签到写入都回退数据库并成功，恢复后版本键仍停留在停机前的值，导致最长 30 秒的旧缓存窗口，TTL 到期后读数与账本一致；这一段不能表述为“缓存始终强一致”。RabbitMQ 停机期间支付产生的事件由数据库轮询在 1 秒内完成，奖励只落账一次；恢复后队列拓扑重建、监听重新连接。消费者暂停时持久消息跨 broker 重启这一子项没有构造，保留为未验证。
-
-
-我们在真实环境同时核对了身份边界：顾客访问运营规则接口和商家钱包都返回 403，商家读取非本人店铺钱包返回 403，未登录读取钱包或发起充值返回 401，管理员访问运营配置接口返回 200。记录保存在 evidence/\allowbreak local/\allowbreak permissions.txt，截图与请求都没有带令牌或口令。
-
-
-账本核对以订单 1034 为主键串联：商品 75.20 元与配送 2.00 元经会员折扣、红包和 1000 积分抵扣后实付 54.59 元，钱包流水只有一条 54.59 元的 PAYMENT；确认收货后该笔变为 COMPLETED、商家 frozen 归零，积分侧 SPEND −1000、EARN +54、UNFREEZE 三条操作与一条 ORDER 批次对应同一事件 key。同一订单的取消单 1035 则留下 PAYMENT 与 REFUND 各一条，重复取消请求被业务规则拒绝。
+这组结果覆盖四类典型组合，而不是对 47 个端点逐一枚举。我们选择身份缺失、角色不符和资源越权三种最容易出错的边界，再补管理员正常访问作为对照。后续可以把相同断言扩展到每个写接口，并把响应码与审计日志一起保存，使权限回归不只依赖页面是否显示入口。

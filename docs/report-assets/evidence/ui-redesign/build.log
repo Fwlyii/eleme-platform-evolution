@@ -1,0 +1,130 @@
+
+> eleme-frontend@0.1.0 build
+> vue-cli-service build
+
+Browserslist: caniuse-lite is outdated. Please run:
+  npx update-browserslist-db@latest
+  Why you should do it regularly: https://github.com/browserslist/update-db#readme
+All browser targets in the browserslist configuration have supported ES module.
+Therefore we don't build two separate bundles for differential loading.
+
+
+-  Building for production...
+ WARNING  Compiled with 2 warnings12:23:19 PM
+
+ warning  
+
+asset size limit: The following asset(s) exceed the recommended size limit (244 KiB).
+This can impact web performance.
+Assets: 
+  img/fontawesome-webfont.da909aa0.svg (434 KiB)
+  js/721.ce83f95f.js (337 KiB)
+  js/chunk-vendors.1c367ede.js (264 KiB)
+  paigu.jpg (1.24 MiB)
+  images/admin-dispatch-reference.png (1.12 MiB)
+  images/default-user-avatar.png (509 KiB)
+  images/login-reference-mobile.png (1.47 MiB)
+  images/foods/17-hot-pot.jpg (407 KiB)
+  images/foods/23-mala-xiang-guo.jpg (327 KiB)
+
+ warning  
+
+entrypoint size limit: The following entrypoint(s) combined asset size exceeds the recommended limit (244 KiB). This can impact web performance.
+Entrypoints:
+  app (557 KiB)
+      css/chunk-vendors.fb934a48.css
+      js/chunk-vendors.1c367ede.js
+      css/app.573534e6.css
+      js/app.a6a98a6f.js
+
+
+  File                                   Size              Gzipped
+
+  dist/js/721.ce83f95f.js                337.44 KiB        87.53 KiB
+  dist/js/chunk-vendors.1c367ede.js      263.80 KiB        97.03 KiB
+  dist/js/app.a6a98a6f.js                86.34 KiB         28.75 KiB
+  dist/js/784.7a0ee111.js                78.55 KiB         20.76 KiB
+  dist/js/155.83c12105.js                35.92 KiB         11.77 KiB
+  dist/js/49.d5ea953f.js                 26.42 KiB         7.22 KiB
+  dist/js/819.80e6e441.js                25.77 KiB         9.01 KiB
+  dist/js/102.1022bcbf.js                25.02 KiB         8.57 KiB
+  dist/js/705.743f585c.js                24.61 KiB         8.29 KiB
+  dist/js/419.1c19c244.js                22.14 KiB         9.93 KiB
+  dist/js/322.1cb84af9.js                19.00 KiB         6.73 KiB
+  dist/js/484.6ce63fb9.js                18.15 KiB         5.20 KiB
+  dist/js/557.551496d7.js                17.79 KiB         6.46 KiB
+  dist/js/915.27a17e56.js                16.47 KiB         5.96 KiB
+  dist/js/577.ab2d7546.js                16.27 KiB         4.51 KiB
+  dist/js/351.79a2071d.js                14.01 KiB         5.06 KiB
+  dist/js/897.782bb41b.js                13.98 KiB         4.53 KiB
+  dist/js/527.f2e662e7.js                13.81 KiB         4.37 KiB
+  dist/js/681.a612d0c1.js                11.66 KiB         4.39 KiB
+  dist/js/187.a12a7c12.js                10.59 KiB         3.98 KiB
+  dist/js/806.4b2f7da5.js                10.42 KiB         3.78 KiB
+  dist/js/407.094ffb02.js                10.41 KiB         3.70 KiB
+  dist/js/428.2347e808.js                10.23 KiB         4.20 KiB
+  dist/js/296.b7e5e6ba.js                9.95 KiB          4.03 KiB
+  dist/js/581.70248ab0.js                8.47 KiB          3.24 KiB
+  dist/js/369.baf740ed.js                8.32 KiB          3.39 KiB
+  dist/js/108.9348550b.js                8.07 KiB          3.36 KiB
+  dist/js/521.0b26ee04.js                7.56 KiB          2.97 KiB
+  dist/js/999.4c3b7d8c.js                7.37 KiB          3.17 KiB
+  dist/js/100.4234431b.js                6.80 KiB          3.12 KiB
+  dist/js/782.6668fbba.js                6.70 KiB          2.99 KiB
+  dist/js/474.35daba43.js                6.60 KiB          2.60 KiB
+  dist/js/24.0a0db597.js                 6.03 KiB          2.67 KiB
+  dist/js/613.423b15cf.js                5.44 KiB          2.29 KiB
+  dist/js/152.f7b671ad.js                5.28 KiB          2.35 KiB
+  dist/js/511.6ca90489.js                4.90 KiB          2.32 KiB
+  dist/js/275.1bbd87dc.js                4.72 KiB          2.17 KiB
+  dist/js/501.34204437.js                4.13 KiB          1.90 KiB
+  dist/js/523.301a2dcc.js                4.10 KiB          1.87 KiB
+  dist/js/139.fbc6d6f3.js                2.88 KiB          1.50 KiB
+  dist/js/727.d867202b.js                0.42 KiB          0.30 KiB
+  dist/js/22.d1f6f7f3.js                 0.28 KiB          0.22 KiB
+  dist/css/app.573534e6.css              177.24 KiB        29.75 KiB
+  dist/css/155.0aada42c.css              38.12 KiB         7.23 KiB
+  dist/css/296.c78fb648.css              37.30 KiB         6.79 KiB
+  dist/css/chunk-vendors.fb934a48.css    29.66 KiB         6.80 KiB
+  dist/css/897.ba5399d5.css              23.91 KiB         4.90 KiB
+  dist/css/819.36f43ca0.css              23.08 KiB         4.44 KiB
+  dist/css/102.76b1490a.css              21.70 KiB         4.16 KiB
+  dist/css/721.8e4d5663.css              18.93 KiB         3.88 KiB
+  dist/css/705.6acf8797.css              18.77 KiB         3.83 KiB
+  dist/css/782.456cb7dd.css              18.21 KiB         3.91 KiB
+  dist/css/915.0425e469.css              15.97 KiB         3.13 KiB
+  dist/css/527.b7044c75.css              15.50 KiB         3.44 KiB
+  dist/css/577.93822f3a.css              13.56 KiB         3.24 KiB
+  dist/css/369.279d8b34.css              13.40 KiB         3.19 KiB
+  dist/css/407.279d8b34.css              13.40 KiB         3.19 KiB
+  dist/css/484.279d8b34.css              13.40 KiB         3.19 KiB
+  dist/css/511.279d8b34.css              13.40 KiB         3.19 KiB
+  dist/css/681.279d8b34.css              13.40 KiB         3.19 KiB
+  dist/css/581.ffd5676b.css              10.95 KiB         2.53 KiB
+  dist/css/419.7ba8d45e.css              10.61 KiB         2.61 KiB
+  dist/css/521.350780c7.css              9.44 KiB          2.35 KiB
+  dist/css/108.2c3e15ca.css              9.40 KiB          2.33 KiB
+  dist/css/24.c0003ad0.css               9.18 KiB          2.30 KiB
+  dist/css/49.f51d5d3c.css               8.89 KiB          2.16 KiB
+  dist/css/613.c464eb5a.css              6.61 KiB          1.65 KiB
+  dist/css/187.ac7ada6e.css              6.36 KiB          1.69 KiB
+  dist/css/806.c00ea4c1.css              6.04 KiB          1.59 KiB
+  dist/css/100.37a9c9da.css              4.51 KiB          1.39 KiB
+  dist/css/523.a0b5fb30.css              3.89 KiB          1.25 KiB
+  dist/css/351.1b5cc28d.css              3.86 KiB          1.26 KiB
+  dist/css/22.fe8f8a55.css               3.29 KiB          1.10 KiB
+  dist/css/727.fe8f8a55.css              3.29 KiB          1.10 KiB
+  dist/css/139.6dcc1aa4.css              3.05 KiB          1.01 KiB
+  dist/css/999.9b247290.css              2.87 KiB          1.06 KiB
+  dist/css/501.429ba944.css              2.56 KiB          0.87 KiB
+  dist/css/275.99e0fb74.css              2.45 KiB          0.78 KiB
+  dist/css/152.81b4da59.css              2.36 KiB          0.79 KiB
+  dist/css/322.66d103dc.css              0.92 KiB          0.40 KiB
+  dist/css/557.66d103dc.css              0.92 KiB          0.40 KiB
+
+  Images and other types of assets omitted.
+  Build at: 2026-12-07T12:23:19.608Z - Hash: e9ad324663dd2832 - Time: 14302ms
+
+ DONE  Build complete. The dist directory is ready to be deployed.
+ INFO  Check out deployment instructions at https://cli.vuejs.org/guide/deployment.html
+       

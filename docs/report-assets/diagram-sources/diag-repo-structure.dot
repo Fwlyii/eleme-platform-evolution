@@ -1,0 +1,24 @@
+digraph diagram {
+graph [rankdir=TB, bgcolor="white", pad="0.16", nodesep="0.28", ranksep="0.34", splines=polyline, outputorder=edgesfirst, fontname="Noto Sans CJK SC"];
+node [shape=box, fontname="Noto Sans CJK SC", fontsize=16, color="black", fontcolor="black", penwidth=1.0, margin="0.16,0.10"];
+edge [fontname="Noto Sans CJK SC", fontsize=14, color="black", fontcolor="black", arrowsize=0.75, penwidth=0.9];
+"root" [label="eleme-platform-evolution",shape="box",style="rounded"];
+"backend" [label="backend\nSpring Boot 3",shape="box",style="rounded"];
+"frontend" [label="frontend\nVue 3",shape="box",style="rounded"];
+"docs" [label="docs\n报告与证据",shape="box",style="rounded"];
+"wallet" [label="wallet\n资金",shape="box",style="rounded"];
+"points" [label="points\n积分",shape="box",style="rounded"];
+"loyalty" [label="loyalty\n会员营销",shape="box",style="rounded"];
+"monitoring" [label="monitoring\n监控告警",shape="box",style="rounded"];
+"evolution" [label="evolution\n运营配置",shape="box",style="rounded"];
+"root" -> "backend" [label=""];
+"root" -> "frontend" [label=""];
+"root" -> "docs" [label=""];
+"backend" -> "wallet" [label=""];
+"backend" -> "points" [label=""];
+"backend" -> "loyalty" [label=""];
+"backend" -> "monitoring" [label=""];
+"backend" -> "evolution" [label=""];
+{rank=same;"backend";"frontend";"docs";}
+{rank=same;"wallet";"points";"loyalty";"monitoring";"evolution";}
+}

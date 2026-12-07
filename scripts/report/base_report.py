@@ -11,6 +11,7 @@ import docx
 from docx import Document
 from docx.shared import Inches, Pt, RGBColor, Cm
 from docx.enum.text import WD_ALIGN_PARAGRAPH
+from docx.enum.style import WD_STYLE_TYPE
 from docx.enum.table import WD_TABLE_ALIGNMENT, WD_ALIGN_VERTICAL
 from docx.oxml import OxmlElement, parse_xml
 from docx.oxml.ns import nsdecls, qn
@@ -229,12 +230,12 @@ def set_cell_margins(cell, top=80, bottom=80, left=110, right=110):
     tcPr.append(tcMar)
 
 
-def set_table_borders(table, border_color="CBDCE8"):
+def set_table_borders(table, border_color="CCCCCC"):
     tblPr = table._tbl.tblPr
     borders = parse_xml(
         f'<w:tblBorders {nsdecls("w")}>'
         f'<w:top w:val="single" w:sz="6" w:space="0" w:color="{border_color}"/>'
-        f'<w:bottom w:val="single" w:sz="8" w:space="0" w:color="0D5C82"/>'
+        f'<w:bottom w:val="single" w:sz="8" w:space="0" w:color="{border_color}"/>'
         f'<w:left w:val="single" w:sz="4" w:space="0" w:color="{border_color}"/>'
         f'<w:right w:val="single" w:sz="4" w:space="0" w:color="{border_color}"/>'
         f'<w:insideH w:val="single" w:sz="4" w:space="0" w:color="{border_color}"/>'
@@ -244,7 +245,7 @@ def set_table_borders(table, border_color="CBDCE8"):
     tblPr.append(borders)
 
 
-def add_p_bottom_border(p, color="0D5C82", sz="12"):
+def add_p_bottom_border(p, color="555555", sz="12"):
     pPr = p._p.get_or_add_pPr()
     pBdr = parse_xml(
         f'<w:pBdr {nsdecls("w")}>'
@@ -254,7 +255,7 @@ def add_p_bottom_border(p, color="0D5C82", sz="12"):
     pPr.append(pBdr)
 
 
-def set_run_font(run, name="Noto Sans CJK SC", size=10.5, bold=False, color=RGBColor(0x1E, 0x29, 0x3B)):
+def set_run_font(run, name="Noto Sans CJK SC", size=10.5, bold=False, color=RGBColor(0, 0, 0)):
     run.font.name = name
     run.font.size = Pt(size)
     run.bold = bold
@@ -274,30 +275,30 @@ def add_page_number_footer(section):
     p = footer.paragraphs[0]
     p.alignment = WD_ALIGN_PARAGRAPH.CENTER
     r1 = p.add_run("第 ")
-    set_run_font(r1, size=8.5, color=RGBColor(0x64, 0x74, 0x8B))
+    set_run_font(r1, size=8.5, color=RGBColor(0x55, 0x55, 0x55))
     fldSimple = OxmlElement('w:fldSimple')
     fldSimple.set(qn('w:instr'), 'PAGE')
     p._p.append(fldSimple)
     r2 = p.add_run(" 页 / 共 ")
-    set_run_font(r2, size=8.5, color=RGBColor(0x64, 0x74, 0x8B))
+    set_run_font(r2, size=8.5, color=RGBColor(0x55, 0x55, 0x55))
     fldSimple2 = OxmlElement('w:fldSimple')
     fldSimple2.set(qn('w:instr'), 'NUMPAGES')
     p._p.append(fldSimple2)
     r3 = p.add_run(" 页")
-    set_run_font(r3, size=8.5, color=RGBColor(0x64, 0x74, 0x8B))
+    set_run_font(r3, size=8.5, color=RGBColor(0x55, 0x55, 0x55))
 
     header = section.header
     hp = header.paragraphs[0]
     hp.alignment = WD_ALIGN_PARAGRAPH.RIGHT
     hr = hp.add_run("《软件工程中级实践》实验报告 · 饿了吧平台演进实践")
-    set_run_font(hr, size=8.5, color=RGBColor(0x64, 0x74, 0x8B))
+    set_run_font(hr, size=8.5, color=RGBColor(0x55, 0x55, 0x55))
 
 
 def configure_heading_styles(doc):
     for level, size, color, sb, sa in [
-        ("Heading 1", 16, RGBColor(0x0B, 0x4F, 0x75), 14, 6),
-        ("Heading 2", 13, RGBColor(0x0D, 0x5C, 0x82), 11, 4),
-        ("Heading 3", 11, RGBColor(0x16, 0x4E, 0x63), 8, 3),
+        ("Heading 1", 16, RGBColor(0, 0, 0), 14, 6),
+        ("Heading 2", 13, RGBColor(0, 0, 0), 11, 4),
+        ("Heading 3", 11, RGBColor(0, 0, 0), 8, 3),
     ]:
         st = doc.styles[level]
         st.font.name = "Noto Sans CJK SC"
@@ -316,18 +317,31 @@ def configure_heading_styles(doc):
         rFonts.set(qn('w:ascii'), "Noto Sans CJK SC")
         rFonts.set(qn('w:hAnsi'), "Noto Sans CJK SC")
 
+    for level, size, bold, indent in [('TOC 1', 11, True, 0), ('TOC 2', 10, False, 0.7)]:
+        style = doc.styles[level] if level in doc.styles else doc.styles.add_style(level, WD_STYLE_TYPE.PARAGRAPH)
+        style.base_style = doc.styles['Normal']
+        style.font.name = 'Noto Sans CJK SC'
+        style.font.size = Pt(size)
+        style.font.bold = bold
+        style.font.color.rgb = RGBColor(0, 0, 0)
+        style.paragraph_format.left_indent = Cm(indent)
+        style.paragraph_format.space_before = Pt(6 if bold else 0)
+        style.paragraph_format.space_after = Pt(2)
+        style.paragraph_format.line_spacing = 1.05
+        style.paragraph_format.keep_with_next = bold
+
 
 INLINE_TOKEN_RE = re.compile(r'(`[^`]+`|\*\*[^*\n]+?\*\*|\*[^\s*\n](?:[^*\n]*?[^\s*])?\*)')
 
 
-def add_formatted_runs(p, text, size=10.2, base_bold=False, color=RGBColor(0x1E, 0x29, 0x3B)):
+def add_formatted_runs(p, text, size=10.2, base_bold=False, color=RGBColor(0, 0, 0)):
     tokens = INLINE_TOKEN_RE.split(str(text))
     for tok in tokens:
         if not tok:
             continue
         if tok.startswith('`') and tok.endswith('`') and len(tok) >= 2:
             r = p.add_run(tok[1:-1])
-            set_run_font(r, name="DejaVu Sans Mono", size=max(8.5, size - 0.8), bold=base_bold, color=RGBColor(0x0F, 0x3A, 0x56))
+            set_run_font(r, name="DejaVu Sans Mono", size=max(8.5, size - 0.8), bold=base_bold, color=RGBColor(0, 0, 0))
         elif tok.startswith('**') and tok.endswith('**') and len(tok) >= 4:
             r = p.add_run(tok[2:-2])
             set_run_font(r, size=size, bold=True, color=color)
@@ -340,29 +354,39 @@ def add_formatted_runs(p, text, size=10.2, base_bold=False, color=RGBColor(0x1E,
             set_run_font(r, size=size, bold=base_bold, color=color)
 
 
+def add_bullet_paragraph(p, text, size=10.0):
+    indent = (p.paragraph_format.left_indent or Pt(0)) + Pt(12)
+    p.paragraph_format.left_indent = indent
+    p.paragraph_format.first_line_indent = Pt(-12)
+    p.paragraph_format.tab_stops.add_tab_stop(indent)
+    marker = p.add_run('▹\t')
+    set_run_font(marker, size=size, bold=True, color=RGBColor(0x00, 0x55, 0x8C))
+    add_formatted_runs(p, text, size=size)
+
+
 def add_docx_table(doc, headers, rows, font_size=8.5):
     tbl = doc.add_table(rows=1 + len(rows), cols=len(headers))
     tbl.alignment = WD_TABLE_ALIGNMENT.CENTER
-    set_table_borders(tbl, "CBDCE8")
+    set_table_borders(tbl, "CCCCCC")
     hdr_cells = tbl.rows[0].cells
     trPr = tbl.rows[0]._tr.get_or_add_trPr()
     trPr.append(OxmlElement('w:tblHeader'))
     trPr.append(OxmlElement('w:cantSplit'))
     for j, h in enumerate(headers):
-        set_cell_bg(hdr_cells[j], "0D5C82")
+        set_cell_bg(hdr_cells[j], "F2F2F2")
         set_cell_margins(hdr_cells[j], 65, 65, 85, 85)
         hdr_cells[j].vertical_alignment = WD_ALIGN_VERTICAL.CENTER
-        add_formatted_runs(hdr_cells[j].paragraphs[0], str(h), size=font_size + 0.2, base_bold=True, color=RGBColor(0xFF, 0xFF, 0xFF))
+        add_formatted_runs(hdr_cells[j].paragraphs[0], str(h), size=font_size + 0.2, base_bold=True, color=RGBColor(0, 0, 0))
     for i, row_data in enumerate(rows):
         row_obj = tbl.rows[i + 1]
         r_trPr = row_obj._tr.get_or_add_trPr()
         r_trPr.append(OxmlElement('w:cantSplit'))
-        bg = "F7FAFC" if i % 2 == 1 else "FFFFFF"
+        bg = "FAFAFA" if i % 2 == 1 else "FFFFFF"
         for j, val in enumerate(row_data):
             cell = row_obj.cells[j]
             set_cell_bg(cell, bg)
             set_cell_margins(cell, 50, 50, 80, 80)
-            add_formatted_runs(cell.paragraphs[0], str(val), size=font_size, base_bold=(j == 0), color=RGBColor(0x1E, 0x29, 0x3B))
+            add_formatted_runs(cell.paragraphs[0], str(val), size=font_size, base_bold=(j == 0), color=RGBColor(0, 0, 0))
     sp = doc.add_paragraph()
     sp.paragraph_format.space_after = Pt(4)
 
@@ -386,7 +410,7 @@ def add_docx_fig_row(doc, items, max_each_w, max_each_h):
         cp_txt = cap_cell.paragraphs[0]
         cp_txt.alignment = WD_ALIGN_PARAGRAPH.CENTER
         cr = cp_txt.add_run(cap)
-        set_run_font(cr, size=8.4, bold=True, color=RGBColor(0x47, 0x55, 0x69))
+        set_run_font(cr, size=8.4, bold=True, color=RGBColor(0x55, 0x55, 0x55))
     sp = doc.add_paragraph()
     sp.paragraph_format.space_after = Pt(4)
 
@@ -410,14 +434,14 @@ def generate_docx(blocks):
     p.alignment = WD_ALIGN_PARAGRAPH.CENTER
     p.paragraph_format.space_before = Pt(32)
     r = p.add_run("2026-2027 学年第 1 学期 · 天津大学软件学院课程实践（第十组）")
-    set_run_font(r, size=12, bold=True, color=RGBColor(0x0D, 0x5C, 0x82))
+    set_run_font(r, size=12, bold=True, color=RGBColor(0, 0, 0))
 
     p = doc.add_paragraph()
     p.alignment = WD_ALIGN_PARAGRAPH.CENTER
     p.paragraph_format.space_before = Pt(14)
     p.paragraph_format.space_after = Pt(10)
     r = p.add_run("《软件工程中级实践》实验报告")
-    set_run_font(r, size=26, bold=True, color=RGBColor(0x0B, 0x4F, 0x75))
+    set_run_font(r, size=26, bold=True, color=RGBColor(0, 0, 0))
 
     cover_rows = [
         ("学院", "软件学院"),
@@ -432,20 +456,20 @@ def generate_docx(blocks):
     ]
     ctbl = doc.add_table(rows=len(cover_rows), cols=2)
     ctbl.alignment = WD_TABLE_ALIGNMENT.CENTER
-    set_table_borders(ctbl, "B8D4E3")
+    set_table_borders(ctbl, "BBBBBB")
     for idx, (k, v) in enumerate(cover_rows):
         row = ctbl.rows[idx]
         c0, c1 = row.cells[0], row.cells[1]
         c0.width = Inches(1.85)
         c1.width = Inches(4.65)
-        set_cell_bg(c0, "EEF6FB")
+        set_cell_bg(c0, "F5F5F5")
         set_cell_bg(c1, "FFFFFF")
         set_cell_margins(c0, 110, 110, 140, 140)
         set_cell_margins(c1, 110, 110, 140, 140)
         r0 = c0.paragraphs[0].add_run(k)
-        set_run_font(r0, size=10.5, bold=True, color=RGBColor(0x0B, 0x4F, 0x75))
+        set_run_font(r0, size=10.5, bold=True, color=RGBColor(0, 0, 0))
         r1 = c1.paragraphs[0].add_run(v)
-        set_run_font(r1, size=10.5, color=RGBColor(0x1E, 0x29, 0x3B))
+        set_run_font(r1, size=10.5, color=RGBColor(0, 0, 0))
 
     doc.add_page_break()
 
@@ -453,16 +477,15 @@ def generate_docx(blocks):
     tp.alignment = WD_ALIGN_PARAGRAPH.CENTER
     tp.paragraph_format.space_after = Pt(12)
     tr = tp.add_run("目    录")
-    set_run_font(tr, size=18, bold=True, color=RGBColor(0x0B, 0x4F, 0x75))
+    set_run_font(tr, size=18, bold=True, color=RGBColor(0, 0, 0))
     add_p_bottom_border(tp)
 
-    for b in blocks:
-        if b[0] == "h1":
-            p = doc.add_paragraph()
-            p.paragraph_format.space_before = Pt(6)
-            p.paragraph_format.space_after = Pt(2)
-            r = p.add_run(b[1])
-            set_run_font(r, size=11, bold=True, color=RGBColor(0x0B, 0x4F, 0x75))
+    for block in blocks:
+        if block[0] in ('h1', 'h2'):
+            is_chapter = block[0] == 'h1'
+            paragraph = doc.add_paragraph(style='TOC 1' if is_chapter else 'TOC 2')
+            run = paragraph.add_run(block[1])
+            set_run_font(run, size=11 if is_chapter else 10, bold=is_chapter, color=RGBColor(0, 0, 0))
 
     doc.add_page_break()
 
@@ -475,23 +498,23 @@ def generate_docx(blocks):
             first_h1 = False
             p = doc.add_heading(b[1], level=1)
             for run in p.runs:
-                set_run_font(run, size=16, bold=True, color=RGBColor(0x0B, 0x4F, 0x75))
+                set_run_font(run, size=16, bold=True, color=RGBColor(0, 0, 0))
             add_p_bottom_border(p)
         elif kind == "h2":
             p = doc.add_heading(b[1], level=2)
             for run in p.runs:
-                set_run_font(run, size=12.5, bold=True, color=RGBColor(0x0D, 0x5C, 0x82))
+                set_run_font(run, size=12.5, bold=True, color=RGBColor(0, 0, 0))
         elif kind == "h3":
             p = doc.add_heading(b[1], level=3)
             for run in p.runs:
-                set_run_font(run, size=11, bold=True, color=RGBColor(0x16, 0x4E, 0x63))
+                set_run_font(run, size=11, bold=True, color=RGBColor(0, 0, 0))
         elif kind == "h4":
             p = doc.add_paragraph()
             p.paragraph_format.space_before = Pt(6)
             p.paragraph_format.space_after = Pt(2)
             p.paragraph_format.keep_with_next = True
             r = p.add_run(b[1])
-            set_run_font(r, size=10.5, bold=True, color=RGBColor(0x0D, 0x5C, 0x82))
+            set_run_font(r, size=10.5, bold=True, color=RGBColor(0, 0, 0))
         elif kind == "p":
             p = doc.add_paragraph()
             p.paragraph_format.line_spacing = 1.42
@@ -503,19 +526,19 @@ def generate_docx(blocks):
                 p.paragraph_format.left_indent = Inches(0.2)
                 p.paragraph_format.line_spacing = 1.38
                 p.paragraph_format.space_after = Pt(3)
-                add_formatted_runs(p, "• " + item, size=10.0)
+                add_bullet_paragraph(p, item, size=10.0)
         elif kind == "callout":
             tbl = doc.add_table(rows=1, cols=1)
             tbl.alignment = WD_TABLE_ALIGNMENT.CENTER
-            set_table_borders(tbl, "7CB8D6")
+            set_table_borders(tbl, "CCCCCC")
             cell = tbl.rows[0].cells[0]
             cell.width = Inches(6.5)
-            set_cell_bg(cell, "EEF6FB")
+            set_cell_bg(cell, "F5F5F5")
             set_cell_margins(cell, 110, 110, 140, 140)
             cp = cell.paragraphs[0]
             cp.paragraph_format.space_after = Pt(3)
             r_t = cp.add_run(b[1] + "\n")
-            set_run_font(r_t, size=10.2, bold=True, color=RGBColor(0x0B, 0x4F, 0x75))
+            set_run_font(r_t, size=10.2, bold=True, color=RGBColor(0, 0, 0))
             add_formatted_runs(cp, b[2], size=9.6)
             sp = doc.add_paragraph()
             sp.paragraph_format.space_after = Pt(3)
@@ -527,7 +550,7 @@ def generate_docx(blocks):
                 cp.paragraph_format.space_after = Pt(2)
                 cp.paragraph_format.keep_with_next = True
                 cr = cp.add_run(b[3])
-                set_run_font(cr, size=9.2, bold=True, color=RGBColor(0x33, 0x41, 0x55))
+                set_run_font(cr, size=9.2, bold=True, color=RGBColor(0, 0, 0))
             add_docx_table(doc, b[1], b[2])
         elif kind == "code":
             _, title, body = b
@@ -536,22 +559,22 @@ def generate_docx(blocks):
             cp.paragraph_format.space_after = Pt(2)
             cp.paragraph_format.keep_with_next = True
             cr = cp.add_run("代码/契约：" + title)
-            set_run_font(cr, size=9.4, bold=True, color=RGBColor(0x0D, 0x5C, 0x82))
+            set_run_font(cr, size=9.4, bold=True, color=RGBColor(0, 0, 0))
             tbl = doc.add_table(rows=1, cols=1)
             tbl.alignment = WD_TABLE_ALIGNMENT.CENTER
-            set_table_borders(tbl, "D1DCE5")
+            set_table_borders(tbl, "CCCCCC")
             cell = tbl.rows[0].cells[0]
             cell.width = Inches(6.5)
-            set_cell_bg(cell, "F4F7FA")
+            set_cell_bg(cell, "F7F7F7")
             set_cell_margins(cell, 80, 80, 110, 110)
             p = cell.paragraphs[0]
             p.paragraph_format.line_spacing = 1.15
             r = p.add_run(body.strip())
-            set_run_font(r, name="DejaVu Sans Mono", size=8.0, color=RGBColor(0x0F, 0x3A, 0x56))
+            set_run_font(r, name="DejaVu Sans Mono", size=8.0, color=RGBColor(0, 0, 0))
             sp = doc.add_paragraph()
             sp.paragraph_format.space_after = Pt(4)
         elif kind == "fig":
-            _, path, cap, max_w = b
+            _, path, cap, max_w, *_ = b
             with Image.open(path) as im:
                 w_px, h_px = im.size
             aspect = h_px / w_px
@@ -567,7 +590,7 @@ def generate_docx(blocks):
             cp.alignment = WD_ALIGN_PARAGRAPH.CENTER
             cp.paragraph_format.space_after = Pt(6)
             cr = cp.add_run(cap)
-            set_run_font(cr, size=9.0, bold=True, color=RGBColor(0x47, 0x55, 0x69))
+            set_run_font(cr, size=9.0, bold=True, color=RGBColor(0x55, 0x55, 0x55))
         elif kind == "fig_pair":
             _, p1, c1, p2, c2 = b
             add_docx_fig_row(doc, [(p1, c1), (p2, c2)], 3.05, 3.8)
@@ -602,21 +625,21 @@ def generate_docx(blocks):
             fcap = c_fig.add_paragraph()
             fcap.alignment = WD_ALIGN_PARAGRAPH.CENTER
             cr = fcap.add_run(cap)
-            set_run_font(cr, size=8.4, bold=True, color=RGBColor(0x47, 0x55, 0x69))
+            set_run_font(cr, size=8.4, bold=True, color=RGBColor(0x55, 0x55, 0x55))
             sp = doc.add_paragraph()
             sp.paragraph_format.space_after = Pt(4)
         elif kind == "fig_text":
             _, path, cap, side, box_title, items, _ = b
             tbl = doc.add_table(rows=1, cols=2)
             tbl.alignment = WD_TABLE_ALIGNMENT.CENTER
-            set_table_borders(tbl, "DCE6EE")
+            set_table_borders(tbl, "CCCCCC")
             fig_idx = 0 if side == "left" else 1
             txt_idx = 1 if side == "left" else 0
             c_fig = tbl.rows[0].cells[fig_idx]
             c_txt = tbl.rows[0].cells[txt_idx]
             c_fig.width = Inches(3.4)
             c_txt.width = Inches(3.1)
-            set_cell_bg(c_txt, "EEF6FB")
+            set_cell_bg(c_txt, "F5F5F5")
             set_cell_margins(c_fig, 50, 50, 60, 60)
             set_cell_margins(c_txt, 70, 70, 90, 90)
             with Image.open(path) as im:
@@ -629,17 +652,17 @@ def generate_docx(blocks):
             fcap = c_fig.add_paragraph()
             fcap.alignment = WD_ALIGN_PARAGRAPH.CENTER
             cr = fcap.add_run(cap)
-            set_run_font(cr, size=8.4, bold=True, color=RGBColor(0x47, 0x55, 0x69))
+            set_run_font(cr, size=8.4, bold=True, color=RGBColor(0x55, 0x55, 0x55))
             tp_head = c_txt.paragraphs[0]
             tp_head.paragraph_format.space_after = Pt(4)
             r_bt = tp_head.add_run(box_title)
-            set_run_font(r_bt, size=9.8, bold=True, color=RGBColor(0x0B, 0x4F, 0x75))
+            set_run_font(r_bt, size=9.8, bold=True, color=RGBColor(0, 0, 0))
             if isinstance(items, (list, tuple)):
                 for item in items:
                     ip = c_txt.add_paragraph()
                     ip.paragraph_format.line_spacing = 1.3
                     ip.paragraph_format.space_after = Pt(2.5)
-                    add_formatted_runs(ip, "• " + item, size=9.0)
+                    add_bullet_paragraph(ip, item, size=9.0)
             else:
                 ip = c_txt.add_paragraph()
                 add_formatted_runs(ip, str(items), size=9.2)
@@ -659,7 +682,7 @@ def generate_docx(blocks):
             cp = doc.add_paragraph()
             cp.alignment = WD_ALIGN_PARAGRAPH.CENTER
             cr = cp.add_run(cap)
-            set_run_font(cr, size=9.0, bold=True, color=RGBColor(0x47, 0x55, 0x69))
+            set_run_font(cr, size=9.0, bold=True, color=RGBColor(0x55, 0x55, 0x55))
             add_docx_table(doc, headers, rows, font_size=8.6)
 
     doc.save(str(OUT_DOCX))

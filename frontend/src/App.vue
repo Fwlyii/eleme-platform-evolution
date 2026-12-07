@@ -1,5 +1,5 @@
 <template>
-  <div class="app-container" :class="{ 'admin-area': showAdminFooter, 'auth-area': isAuthPage }">
+  <div class="app-container" :class="{ 'admin-area': showAdminFooter, 'auth-area': isAuthPage, 'evolution-area': isEvolutionPage }">
     <div
       v-if="routeMotion.active"
       class="route-wipe"
@@ -60,6 +60,7 @@ export default {
   setup() {
     const route = useRoute();
     const isAuthPage = computed(() => ['Login', 'Register'].includes(route.name));
+    const isEvolutionPage = computed(() => ['/wallet', '/merchant/wallet', '/points', '/membership', '/promotions', '/admin/evolution', '/admin/loyalty', '/payment'].includes(route.path));
 
     watch(() => route.fullPath, () => {
       applyTheme(themeForRoute(route.path, getStoredTheme()), { persist: false });
@@ -83,6 +84,7 @@ export default {
     }, { immediate: true });
 
     const showBackButton = computed(() => {
+      if (isEvolutionPage.value) return false;
       if (route.path.startsWith('/merchant') || route.path.startsWith('/admin') || route.path.startsWith('/rider')) {
         return false;
       }
@@ -124,6 +126,7 @@ export default {
 
     return {
       isAuthPage,
+      isEvolutionPage,
       showFooter,
       showBusinessFooter,
       showAdminFooter,
@@ -190,6 +193,13 @@ a { text-decoration: none; }
   overflow-y: auto;
   overflow-x: hidden;
 }
+
+#app .app-container.evolution-area { --app-width: 1168px; }
+#app .app-container.evolution-area > .content { width: 100%; max-width: none; }
+#app .app-container.evolution-area > .content > :is(.evolution-page, .payment-page) { max-width: none !important; }
+#app .evolution-area .unified-page-header { max-width: none; display: grid; grid-template-columns: 44px minmax(0,1fr) 60px; }
+#app .evolution-area .unified-page-header > button { position: static; margin: 0; transform: none; }
+#app .app-container.evolution-area > :is(.footer,.role-footer,.bottom-nav) { width: min(100%,var(--app-width)); max-width: var(--app-width); }
 
 .route-wipe {
   position: fixed;

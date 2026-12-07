@@ -1,17 +1,17 @@
 {
   "date": "2026-12-07",
   "current": {
-    "paragraph_characters": 21101,
-    "table_characters": 23279,
-    "comparable_characters": 44380,
-    "xml_unique_characters": 44215,
-    "chinese_characters": 18866,
-    "illustrations": 83,
-    "unique_image_relationships": 70,
-    "tables_including_layout": 62,
+    "paragraph_characters": 27450,
+    "table_characters": 24340,
+    "comparable_characters": 51790,
+    "xml_unique_characters": 51621,
+    "chinese_characters": 24363,
+    "illustrations": 55,
+    "unique_image_relationships": 55,
+    "tables_including_layout": 57,
     "heading_styles": {
       "Heading 1": 14,
-      "Heading 2": 34,
+      "Heading 2": 42,
       "Heading 3": 16
     }
   },
@@ -47,11 +47,27 @@
       }
     }
   },
-  "pdf_pages": 79,
-  "toc_pages": 1,
-  "main_body_pages": 50,
-  "appendix_pages": 27,
-  "unique_embedded_images_by_sha256": 70,
+  "pdf_pages": 81,
+  "toc_pages": 2,
+  "main_body_pages": 49,
+  "appendix_pages": 29,
+  "layout": {
+    "text_color": "#000000",
+    "accent_color": "#00558C",
+    "toc_levels": 2,
+    "toc_main_titles_bold": true,
+    "toc_appendix_titles_bold": true,
+    "toc_section_titles_regular": true,
+    "toc_monochrome": true,
+    "toc_page_numbers_regular": true,
+    "blue_triangle_markers_pdf": 6,
+    "blue_triangle_markers_word": 6,
+    "acknowledgment_page": 52,
+    "acknowledged_teacher": "李罡老师",
+    "reference_repository": "Fwlyii/dataAnalysis-vision",
+    "reference_commit": "ef8df553a6bea9682a6652893b5deeae0d53995d"
+  },
+  "unique_embedded_images_by_sha256": 55,
   "api_endpoints": 47,
   "test_methods": 299,
   "junit_cases": {
@@ -75,6 +91,70 @@
   },
   "new_browser_captures": 11,
   "local_browser_captures": 33,
+  "embedded_local_capture_sources": [
+    "docs/report-assets/screens/ui-local-admin-notification.png",
+    "docs/report-assets/screens/ui-local-apistat-alert.png",
+    "docs/report-assets/screens/ui-local-cancel-frozen.png",
+    "docs/report-assets/screens/ui-local-cancel-merchant.png",
+    "docs/report-assets/screens/ui-local-mailpit-alert.png",
+    "docs/report-assets/screens/ui-local-order-completed.png",
+    "docs/report-assets/screens/ui-local-order-delivered.png",
+    "docs/report-assets/screens/ui-local-payment-success.png"
+  ],
+  "redesigned_browser_captures": 28,
+  "embedded_redesigned_capture_sources": [
+    "docs/report-assets/screens/ui-refresh-admin-wallet.png",
+    "docs/report-assets/screens/ui-refresh-expiry-warning.png",
+    "docs/report-assets/screens/ui-refresh-mall-after.png",
+    "docs/report-assets/screens/ui-refresh-mall-before.png",
+    "docs/report-assets/screens/ui-refresh-membership-after.png",
+    "docs/report-assets/screens/ui-refresh-membership-before.png",
+    "docs/report-assets/screens/ui-refresh-membership-birthday.png",
+    "docs/report-assets/screens/ui-refresh-membership-lottery.png",
+    "docs/report-assets/screens/ui-refresh-merchant-frozen.png",
+    "docs/report-assets/screens/ui-refresh-outbox.png",
+    "docs/report-assets/screens/ui-refresh-payment-points.png",
+    "docs/report-assets/screens/ui-refresh-points-account.png",
+    "docs/report-assets/screens/ui-refresh-points-batches.png",
+    "docs/report-assets/screens/ui-refresh-wallet-loans.png",
+    "docs/report-assets/screens/ui-refresh-wallet-withdraw.png"
+  ],
+  "native_infrastructure": {
+    "tests": 4,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "passed": 4,
+    "executed": true,
+    "date": "2026-12-07"
+  },
+  "native_regression": {
+    "tests": 79,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "passed": 79,
+    "suites": {
+      "elm_bk.evolution.EvolutionJourneyTest": {
+        "tests": 36,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "elm_bk.evolution.NativeInfrastructureJourneyTest": {
+        "tests": 4,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "elm_bk.order.OrderNameSnapshotJourneyTest": {
+        "tests": 39,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      }
+    }
+  },
   "text_only_runs_of_three_pages": [],
   "short_prose_lines": [],
   "underfilled_pages": [],
@@ -86,257 +166,257 @@
     },
     {
       "page": 2,
-      "text_characters": 882,
+      "text_characters": 2189,
       "images": 0
     },
     {
       "page": 3,
-      "text_characters": 750,
-      "images": 1
+      "text_characters": 1516,
+      "images": 0
     },
     {
       "page": 4,
-      "text_characters": 817,
+      "text_characters": 914,
       "images": 0
     },
     {
       "page": 5,
-      "text_characters": 495,
+      "text_characters": 636,
       "images": 0
     },
     {
       "page": 6,
-      "text_characters": 198,
+      "text_characters": 482,
       "images": 0
     },
     {
       "page": 7,
-      "text_characters": 578,
+      "text_characters": 386,
       "images": 0
     },
     {
       "page": 8,
-      "text_characters": 145,
-      "images": 1
-    },
-    {
-      "page": 9,
-      "text_characters": 124,
+      "text_characters": 736,
       "images": 0
     },
     {
+      "page": 9,
+      "text_characters": 422,
+      "images": 1
+    },
+    {
       "page": 10,
-      "text_characters": 402,
+      "text_characters": 226,
       "images": 0
     },
     {
       "page": 11,
-      "text_characters": 1692,
+      "text_characters": 434,
       "images": 0
     },
     {
       "page": 12,
-      "text_characters": 749,
+      "text_characters": 1552,
       "images": 0
     },
     {
       "page": 13,
-      "text_characters": 822,
+      "text_characters": 919,
       "images": 0
     },
     {
       "page": 14,
-      "text_characters": 482,
-      "images": 1
+      "text_characters": 848,
+      "images": 0
     },
     {
       "page": 15,
-      "text_characters": 582,
+      "text_characters": 411,
       "images": 0
     },
     {
       "page": 16,
-      "text_characters": 638,
+      "text_characters": 578,
       "images": 0
     },
     {
       "page": 17,
-      "text_characters": 757,
+      "text_characters": 312,
       "images": 0
     },
     {
       "page": 18,
-      "text_characters": 475,
+      "text_characters": 429,
       "images": 0
     },
     {
       "page": 19,
-      "text_characters": 383,
+      "text_characters": 919,
       "images": 0
     },
     {
       "page": 20,
-      "text_characters": 146,
-      "images": 1
+      "text_characters": 1084,
+      "images": 0
     },
     {
       "page": 21,
-      "text_characters": 122,
-      "images": 1
+      "text_characters": 696,
+      "images": 0
     },
     {
       "page": 22,
-      "text_characters": 792,
+      "text_characters": 1013,
       "images": 0
     },
     {
       "page": 23,
-      "text_characters": 990,
+      "text_characters": 568,
       "images": 0
     },
     {
       "page": 24,
-      "text_characters": 604,
-      "images": 2
+      "text_characters": 1059,
+      "images": 0
     },
     {
       "page": 25,
-      "text_characters": 486,
-      "images": 2
+      "text_characters": 417,
+      "images": 1
     },
     {
       "page": 26,
-      "text_characters": 785,
+      "text_characters": 477,
       "images": 1
     },
     {
       "page": 27,
-      "text_characters": 1250,
-      "images": 2
+      "text_characters": 705,
+      "images": 1
     },
     {
       "page": 28,
-      "text_characters": 519,
-      "images": 0
+      "text_characters": 1030,
+      "images": 1
     },
     {
       "page": 29,
-      "text_characters": 556,
+      "text_characters": 366,
       "images": 1
     },
     {
       "page": 30,
-      "text_characters": 253,
+      "text_characters": 725,
       "images": 0
     },
     {
       "page": 31,
-      "text_characters": 208,
-      "images": 3
+      "text_characters": 309,
+      "images": 2
     },
     {
       "page": 32,
-      "text_characters": 697,
+      "text_characters": 889,
       "images": 2
     },
     {
       "page": 33,
-      "text_characters": 529,
-      "images": 0
+      "text_characters": 290,
+      "images": 2
     },
     {
       "page": 34,
-      "text_characters": 319,
-      "images": 1
+      "text_characters": 422,
+      "images": 2
     },
     {
       "page": 35,
-      "text_characters": 840,
+      "text_characters": 550,
       "images": 0
     },
     {
       "page": 36,
-      "text_characters": 575,
-      "images": 3
-    },
-    {
-      "page": 37,
-      "text_characters": 375,
-      "images": 3
-    },
-    {
-      "page": 38,
-      "text_characters": 126,
-      "images": 4
-    },
-    {
-      "page": 39,
-      "text_characters": 734,
-      "images": 0
-    },
-    {
-      "page": 40,
-      "text_characters": 556,
-      "images": 3
-    },
-    {
-      "page": 41,
-      "text_characters": 1506,
-      "images": 0
-    },
-    {
-      "page": 42,
-      "text_characters": 570,
-      "images": 3
-    },
-    {
-      "page": 43,
-      "text_characters": 334,
-      "images": 4
-    },
-    {
-      "page": 44,
-      "text_characters": 687,
-      "images": 0
-    },
-    {
-      "page": 45,
-      "text_characters": 369,
+      "text_characters": 1051,
       "images": 1
     },
     {
-      "page": 46,
-      "text_characters": 1117,
+      "page": 37,
+      "text_characters": 509,
+      "images": 1
+    },
+    {
+      "page": 38,
+      "text_characters": 586,
       "images": 0
     },
     {
-      "page": 47,
-      "text_characters": 442,
+      "page": 39,
+      "text_characters": 679,
+      "images": 1
+    },
+    {
+      "page": 40,
+      "text_characters": 896,
+      "images": 1
+    },
+    {
+      "page": 41,
+      "text_characters": 1085,
+      "images": 1
+    },
+    {
+      "page": 42,
+      "text_characters": 287,
       "images": 2
+    },
+    {
+      "page": 43,
+      "text_characters": 814,
+      "images": 1
+    },
+    {
+      "page": 44,
+      "text_characters": 578,
+      "images": 1
+    },
+    {
+      "page": 45,
+      "text_characters": 439,
+      "images": 0
+    },
+    {
+      "page": 46,
+      "text_characters": 371,
+      "images": 1
+    },
+    {
+      "page": 47,
+      "text_characters": 1243,
+      "images": 0
     },
     {
       "page": 48,
-      "text_characters": 417,
-      "images": 2
+      "text_characters": 632,
+      "images": 4
     },
     {
       "page": 49,
-      "text_characters": 404,
+      "text_characters": 446,
       "images": 0
     },
     {
       "page": 50,
-      "text_characters": 567,
+      "text_characters": 724,
       "images": 0
     },
     {
       "page": 51,
-      "text_characters": 552,
-      "images": 1
+      "text_characters": 966,
+      "images": 0
     },
     {
       "page": 52,
-      "text_characters": 178,
+      "text_characters": 467,
       "images": 0
     },
     {
@@ -446,44 +526,57 @@
     },
     {
       "page": 74,
-      "text_characters": 785,
+      "text_characters": 800,
       "images": 0
     },
     {
       "page": 75,
-      "text_characters": 769,
+      "text_characters": 877,
       "images": 0
     },
     {
       "page": 76,
-      "text_characters": 1203,
+      "text_characters": 784,
       "images": 0
     },
     {
       "page": 77,
-      "text_characters": 853,
+      "text_characters": 893,
       "images": 0
     },
     {
       "page": 78,
-      "text_characters": 950,
+      "text_characters": 1203,
       "images": 0
     },
     {
       "page": 79,
-      "text_characters": 818,
+      "text_characters": 853,
+      "images": 0
+    },
+    {
+      "page": 80,
+      "text_characters": 962,
+      "images": 0
+    },
+    {
+      "page": 81,
+      "text_characters": 956,
       "images": 0
     }
   ],
   "checks": [
-    "单页精简目录（仅保留章与附录一级大标题）",
-    "正文 50 页，A–G 查阅附录 27 页",
+    "2 页黑白两级目录：章标题加粗，下一级节标题缩进且不加粗",
+    "蓝色仅用于小三角文字点缀，PDF / Word 字重层次与第 7 章李罡老师致谢已核对",
+    "正文 49 页，A–G 查阅附录 29 页",
     "19 张增量表字段字典完整归档于附录 A",
     "47 个演进控制器接口与 2 个监控看板端点完整覆盖",
-    "70 张去重图像按素材清单完整嵌入；33 张本机真实环境截图与 11 张 H2 截图各有独立来源记录",
+    "55 张去重图像按素材清单完整嵌入；33 张本机真实环境截图与 11 张 H2 截图各有独立来源记录",
     "正文没有连续 3 页缺少图表；本轮测试数量与保存的 JUnit XML 一致",
+    "原生核心测试与完整真实服务套件分别核对 XML 和日志，不与默认套件累加",
     "PDF 全篇零空白页、零越界文字、零 <=3 字短孤行、零 <40% 低填充页",
-    "28 张黑白结构图有 SVG / 矢量 PDF / 高分辨率 PNG；独立图最小标注字号至少 8.5 pt"
+    "29 张黑白结构图有 SVG / 矢量 PDF / 高分辨率 PNG；独立图最小标注字号至少 8.5 pt",
+    "28 张改版 H2 浏览器原图中实际引用 15 张，当前前端源码哈希、构建和独立操作记录一致"
   ],
-  "monochrome_vector_diagrams": 28
+  "monochrome_vector_diagrams": 29
 }

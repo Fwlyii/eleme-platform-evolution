@@ -1,5 +1,7 @@
 \chapter{需求与测试追踪}
 
+\section{自动化用例与执行环境}
+
 下列方法来自当前仓库测试源码，本轮默认套件执行结果见第 5 章；带真实中间件条件的类单独标明，不能将存在测试代码等同于本轮已执行。
 
 
@@ -34,3 +36,77 @@
 }
 
 NativeInfrastructureJourneyTest 的 4 项测试需要 ELEME\_NATIVE\_TESTS=true 及专用基础设施，分别验证发布确认与重复消费、真实死信、失败事务回滚、真实 Redis 失效。我们于 2026-12-07 在本机补测，4 项通过。完整测试方法索引与执行实例统计存于 inventory.json 和 evidence/\allowbreak junit，避免将数百项用例逐条堆入正文。
+
+
+真实服务套件另在 MySQL 上重跑订单与积分业务及订单名称快照，三类共 79 项、79 通过、0 跳过。默认套件的 398 项与该运行分别保存在 junit、native-junit，不能把重跑实例累加为覆盖用例数。
+
+
+\section{本机业务联调记录}
+
+以下观察来自 2026 年 12 月 7 日本机 Docker Compose 环境。编号对应补测清单；页面、流水和日志分别承担可见结果、账务状态与运行过程的核对。完整文件名见 local-capture.json 与 evidence/\allowbreak local。
+
+
+{
+\footnotesize
+\setlength{\tabcolsep}{2.8pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{longtable}{L{0.22\linewidth}L{0.28\linewidth}L{0.44\linewidth}}
+\toprule
+\textbf{场景} & \textbf{操作与核对目标} & \textbf{本轮观察} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{场景} & \textbf{操作与核对目标} & \textbf{本轮观察} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+B1 充值提现 & 充值 1000 元，再提现本金 1000 元 & 充值后余额 1107.74、奖励 100；提现手续费 100、到账 900、回收奖励 99.24，余额 8.50、奖励 0.76 \\
+B2 结算选择 & 固定商品与优惠，只切换积分选择 & 600 分对应应付 25.87 元；0 分对应 31.87 元；此处核对页面反馈 \\
+B3 履约结算 & 订单 1034 支付、收货、资金和奖励解冻 & 实付 54.59 元，商家冻结转为可用；事件 DONE，奖励批次 54 分；其他订单冻结额分开核对 \\
+B4 取消退款 & 另建订单 1035，以状态接口取消 & 冻结款 16.86 元退回；恢复 300 分，账户可用 654、冻结 0；页面按钮交互尚待补充 \\
+B5 商城兑换 & 选择地址后兑换 200 分餐具套装 & 库存 100 $\rightarrow$ 99，新增兑换记录；兑换前 654 分，后续查询为 454 分 \\
+B6 会员权益 & 白银升级黄金，再抽奖两次 & 月度配额 1 $\rightarrow$ 2，结果为未中奖与 100 分，抽奖后剩余 0 次；少量抽样不验证概率 \\
+B6 生日奖励 & 专用用户绑定当日生日并重复领取 & 生日保存后禁用修改，批次表保留一条 100 分生日礼遇；日期边界另由单测覆盖 \\
+M1 告警通知 & TPS 阈值 1、冷却 60 秒，向真实接口发送请求 & 14:\allowbreak 03 为 TPS 8；14:\allowbreak 06 为 TPS 2。站内消息含两条，Mailpit 打开后一次邮件；独立日志原文待补 \\
+\end{longtable}
+}
+
+\section{故障、权限与待补项目}
+
+{
+\footnotesize
+\setlength{\tabcolsep}{2.8pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{longtable}{L{0.22\linewidth}L{0.28\linewidth}L{0.44\linewidth}}
+\toprule
+\textbf{项目} & \textbf{实际记录} & \textbf{结论与后续核对} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{项目} & \textbf{实际记录} & \textbf{结论与后续核对} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+F1 Redis & 停机前 454 分，停机签到后 459 分；恢复后曾返回 454，随后记录为 459 & 数据库回退可用；恢复存在旧缓存，日志未连续采样，不把代码 TTL 当作实测时长 \\
+F2 Rabbit\allowbreak MQ & 订单 1036 的事件 DONE，一条 EARN 与一条 16 分冻结奖励；恢复后重新连接 & 本次轮询回退有效；消费者暂停及持久消息跨重启场景未构造 \\
+P 身份与归属 & 未登录钱包请求 401；顾客越权及商家读取他店 403；管理员规则查询 200 & 覆盖这些具体身份与资源组合，完整请求记录见 permissions.\allowbreak txt \\
+A1 订单账务 & 1034 支付、事件与奖励可对应；分摊查询因字段名错误失败 & 原分摊仍需按 reference\_\allowbreak key 补查；失败原文保留 \\
+部署与字符集 & 首次 migrate 退出 1，重试后为 0；迁移客户端补 utf8mb4；旧查询仍留有一处乱码描述 & 启动时序与中文显示分别复核；不修改原始证据中的文字来掩盖当时状态 \\
+\end{longtable}
+}
+
+分摊表不含 order\_id，应按 reference\_key 补查。以下语句尚无本机执行结果，后续需核对分摊合计与批次有效期。
+
+
+\needspace{6\baselineskip}
+\begin{lstlisting}[caption={待在本机执行的订单 1034 分摊补查}]
+SELECT allocation.batch_id, allocation.amount, batch.expires_at
+FROM points_allocation allocation
+JOIN points_batch batch ON batch.id = allocation.batch_id
+WHERE allocation.user_id = 3 AND allocation.reference_key = 'ORDER:1034'
+ORDER BY batch.expires_at, batch.id;
+\end{lstlisting}
+
+补查时核对分摊合计为 1000 分，并逐批检查到期日；退款另查订单 1035。账户汇总余额不能替代单笔分摊，查询结果需追加归档后再修订结论。

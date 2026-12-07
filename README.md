@@ -4,11 +4,11 @@
 
 技术栈：Vue 3、Java 17、Spring Boot 3、MyBatis / Spring JDBC、MySQL 8、Redis、RabbitMQ、SMTP。新增代码位于当前仓库 `main` 分支，`guide/` 保留原始任务书与参考材料，实验报告已生成于 [实验报告 (DOCX)](docs/软件工程中级实践-饿了吧平台演进实验报告.docx) 与 [实验报告 (PDF)](docs/软件工程中级实践-饿了吧平台演进实验报告.pdf)。
 
-实验报告已于 2026 年 12 月 7 日修订，包含七章正文与 A–G 分类附录，采用单页一级目录、并排图与局部放大。报告区分本机真实环境验证、独立 H2 浏览器截图和历史中间件证据；任务书对照及分层、计息、告警等质量改进项见 [代码审查记录](docs/CODE_REVIEW.md)，生成与排版核验说明见 [实验报告说明](docs/REPORT.md)。
+实验报告已于 2026 年 12 月 7 日修订，包含七章正文与 A–G 分类附录，采用黑白两级目录、并排图与局部放大，蓝色仅作小三角等局部点缀。目录章标题加粗，下一级节标题缩进且不加粗。报告区分本机真实环境验证、独立 H2 浏览器截图和历史中间件证据；任务书对照及分层、计息、告警等质量改进项见 [代码审查记录](docs/CODE_REVIEW.md)，生成与排版核验说明见 [实验报告说明](docs/REPORT.md)。
 
-本轮已在本机 Docker Compose 完整环境（MySQL、Redis、RabbitMQ、Mailpit）完成真实中间件回归与四端取证：`NativeInfrastructureJourneyTest` 4 项全部通过，另新增 33 张无指针叠层的真实页面截图，并完成 Redis/RabbitMQ 故障演练与同一订单的 MySQL 账本核对。复现步骤与证据索引见 [本机补测清单](docs/LOCAL_VALIDATION_PROMPT.md) 与 `docs/report-assets/evidence/local/`。
+已同步本机取证提交 `86cc74f`：真实服务套件 79 项通过，含 `NativeInfrastructureJourneyTest` 核心 4 项；归档 33 张本机原图。报告继续补入实际金额、状态与联调结果，Redis 恢复旧值、分摊 SQL 待补及告警图片的对应范围见 [本机证据复核](docs/report-assets/evidence/local/REVIEW.md)。
 
-28 张 UML 与结构图已统一为黑白矢量图，保留可编辑来源；封面只列成员学号和姓名。真实中间件与四端联调的 [本机补测清单](docs/LOCAL_VALIDATION_PROMPT.md) 已执行完毕，文档保留为复现步骤；后续复测仍应按文档更新图片、报告内容与 PDF / Word。
+29 张 UML 与结构图保持黑白矢量风格，保留可编辑来源；封面只列成员学号和姓名。[本机补测清单](docs/LOCAL_VALIDATION_PROMPT.md) 保留为复现步骤，当前完成范围与剩余项目见证据复核和报告附录 E。
 
 ## 运行
 

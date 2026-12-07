@@ -1,4 +1,4 @@
-﻿import hashlib
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -9,22 +9,27 @@ ROOT = Path(__file__).resolve().parents[2]
 ASSETS = ROOT / 'docs/report-assets'
 SCREENS = ASSETS / 'screens'
 CROPS = [
-    ('ui-wallet-withdraw-preview.png', 'ui-detail-wallet-withdraw.png', (20, 900, 1180, 1480)),
+    ('ui-local-wallet-withdraw-preview.png', 'ui-detail-wallet-withdraw.png', (0, 0, 1200, 460)),
     ('ui-live-wallet.png', 'ui-detail-wallet-loan.png', (20, 90, 880, 720)),
     ('ui-live-points-batches.png', 'ui-detail-points-batches.png', (25, 130, 800, 345)),
     ('ui-live-redemption.png', 'ui-detail-redemption.png', (20, 65, 808, 200)),
     ('ui-live-outbox.png', 'ui-detail-outbox.png', (22, 155, 805, 390)),
-    ('ui-apistat-alerts.png', 'ui-detail-monitor-alert.png', (50, 880, 1860, 1430)),
-    ('ui-local-wallet-recharge.png', 'ui-detail-wallet-recharge.png', (0, 1380, 1072, 2120)),
-    ('ui-local-wallet-withdraw-result.png', 'ui-detail-wallet-withdraw-result.png', (0, 1380, 1072, 2120)),
-    ('ui-local-merchant-frozen.png', 'ui-detail-merchant-frozen.png', (0, 0, 1200, 820)),
-    ('ui-local-merchant-unfrozen.png', 'ui-detail-merchant-unfrozen.png', (0, 0, 1200, 820)),
-    ('ui-local-cancel-frozen.png', 'ui-detail-cancel-frozen.png', (0, 0, 1200, 820)),
+    ('ui-local-monitor-alerts.png', 'ui-detail-monitor-alert.png', (0, 0, 1200, 228)),
+    ('ui-local-wallet-recharge.png', 'ui-detail-wallet-recharge.png', (0, 0, 1200, 780)),
+    ('ui-local-wallet-withdraw-result.png', 'ui-detail-wallet-withdraw-result.png', (0, 0, 1200, 780)),
+    ('ui-local-merchant-frozen.png', 'ui-detail-merchant-frozen.png', (0, 0, 1200, 710)),
+    ('ui-local-merchant-unfrozen.png', 'ui-detail-merchant-unfrozen.png', (0, 0, 1200, 710)),
+    ('ui-local-cancel-frozen.png', 'ui-detail-cancel-frozen.png', (0, 0, 1200, 710)),
     ('ui-local-cancel-merchant.png', 'ui-detail-cancel-merchant.png', (0, 1120, 1200, 1920)),
-    ('ui-local-payment-points.png', 'ui-detail-payment-points.png', (60, 560, 1140, 1300)),
-    ('ui-local-payment-cash.png', 'ui-detail-payment-cash.png', (60, 560, 1140, 1300)),
+    ('ui-local-payment-points.png', 'ui-detail-payment-points.png', (0, 1800, 1200, 2480)),
+    ('ui-local-payment-cash.png', 'ui-detail-payment-cash.png', (0, 1728, 1200, 2408)),
+    ('ui-local-membership-before.png', 'ui-detail-membership-before.png', (0, 0, 1120, 470)),
     ('ui-local-membership-purchase.png', 'ui-detail-membership-purchase.png', (0, 0, 1120, 470)),
-    ('ui-local-payment-success.png', 'ui-detail-payment-success.png', (0, 0, 840, 580)),
+    ('ui-local-payment-success.png', 'ui-detail-payment-success.png', (0, 0, 840, 1016)),
+    ('ui-local-mall-before.png', 'ui-detail-mall-before.png', (30, 290, 750, 590)),
+    ('ui-local-mall-after.png', 'ui-detail-mall-after.png', (30, 290, 750, 590)),
+    ('ui-local-mailpit-alert.png', 'ui-detail-mailpit-message.png', (640, 120, 1550, 740)),
+    ('ui-local-apistat-alert.png', 'ui-detail-apistat-alert.png', (0, 0, 1500, 370)),
 ]
 
 
@@ -69,6 +74,8 @@ def main():
     provenance = []
     for source, target, bounds in CROPS:
         with Image.open(SCREENS / source) as image:
+            if not (0 <= bounds[0] < bounds[2] <= image.width and 0 <= bounds[1] < bounds[3] <= image.height):
+                raise ValueError(f'Crop outside source image: {source}: {bounds}')
             image.crop(bounds).save(SCREENS / target)
             size = list(image.size)
         provenance.append({'path': f'docs/report-assets/screens/{target}',

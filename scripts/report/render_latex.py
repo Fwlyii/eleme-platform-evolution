@@ -283,7 +283,7 @@ def render_block(block):
     if kind == 'code':
         return render_code(block[1], block[2])
     if kind == 'fig':
-        _, path_obj, cap, w = block
+        _, path_obj, cap, w, *placement = block
         is_diagram = Path(path_obj).stem.startswith('diag-')
         if is_diagram:
             manifest = json.loads((ROOT / 'docs/report-assets/diagram-manifest.json').read_text())
@@ -294,7 +294,7 @@ def render_block(block):
             height_ratio = 0.40
         clean_cap = format_inline(strip_fig_prefix(cap))
         return '\n'.join([
-            r'\begin{figure}[htbp]',
+            rf'\begin{{figure}}[{placement[0] if placement else "htb"}]',
             r'\centering',
             rf'\includegraphics[width={width_ratio:.2f}\linewidth,height={height_ratio:.2f}\textheight,keepaspectratio]{{{fig_rel_path(path_obj)}}}',
             rf'\caption{{{clean_cap}}}',
@@ -303,7 +303,7 @@ def render_block(block):
     if kind == 'fig_pair':
         _, p1, c1, p2, c2 = block
         return '\n'.join([
-            r'\begin{figure}[htbp]',
+            r'\begin{figure}[htb]',
             r'\centering',
             r'\begin{minipage}[t]{0.48\linewidth}',
             r'\centering',
@@ -320,7 +320,7 @@ def render_block(block):
     if kind == 'fig_trio':
         _, p1, c1, p2, c2, p3, c3 = block
         return '\n'.join([
-            r'\begin{figure}[htbp]',
+            r'\begin{figure}[htb]',
             r'\centering',
             r'\begin{minipage}[t]{0.315\linewidth}',
             r'\centering',
@@ -374,15 +374,15 @@ def render_block(block):
         txt_box = '\n'.join([
             rf'\begin{{minipage}}[c]{{{text_ratio:.2f}\linewidth}}',
             r'{\setlength{\fboxsep}{7pt}%',
-            r'\fcolorbox{tjublue!45}{lightblue}{%',
+            r'\fcolorbox{black!25}{black!3}{%',
             r'\parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}{\raggedright%',
-            rf'\wuhao\textbf{{\color{{tjublue}}{format_inline(box_title)}}}\par\smallskip {inner}',
+            rf'\wuhao\textbf{{{format_inline(box_title)}}}\par\smallskip {inner}',
             r'}}',
             r'}',
             r'\end{minipage}',
         ])
         pair = (fig_box + r'\hfill' + '\n' + txt_box) if side == 'left' else (txt_box + r'\hfill' + '\n' + fig_box)
-        return '\n'.join([r'\begin{figure}[htbp]', r'\centering', pair, r'\end{figure}'])
+        return '\n'.join([r'\begin{figure}[htb]', r'\centering', pair, r'\end{figure}'])
     if kind == 'fig_table':
         _, path_obj, cap, headers, rows, side, fig_ratio = block
         tbl_ratio = round(0.97 - fig_ratio, 2)
@@ -416,7 +416,7 @@ def render_block(block):
             r'\end{minipage}',
         ])
         pair = (fig_box + r'\hfill' + '\n' + tbl_box) if side == 'left' else (tbl_box + r'\hfill' + '\n' + fig_box)
-        return '\n'.join([r'\begin{figure}[htbp]', r'\centering', pair, r'\end{figure}'])
+        return '\n'.join([r'\begin{figure}[htb]', r'\centering', pair, r'\end{figure}'])
     raise ValueError(f'Unknown block type: {kind}')
 
 
@@ -442,6 +442,7 @@ def write_latex_sources(blocks):
                     appendix_started = True
                     prefix = '\n'.join([
                         r'\appendix',
+                        r'\addtocontents{toc}{\protect\reporttocappendices}',
                         r'\ctexset{chapter/name={附录\space,},chapter/number=\Alph{chapter}}',
                         r'\renewcommand{\prechaptername}{附录~}',
                         r'\renewcommand{\postchaptername}{}',

@@ -1,8 +1,8 @@
 <template>
-  <div class="evolution-page"><PageHeader title="平台运营中心" back-to="/admin/home" />
+  <div class="evolution-page operations-page"><PageHeader title="平台运营中心" back-to="/admin/home" />
     <main class="evolution-content">
       <nav class="evolution-actions"><router-link to="/admin/loyalty">会员、抽奖、促销与通知设置</router-link></nav>
-      <section class="evolution-hero"><span>资产 · 营销 · 运行状态</span><h2>运营中心</h2><p>管理钱包和积分规则，查看接口流量、告警和积分事件。</p></section>
+      <section class="evolution-hero operations-intro"><span class="evolution-eyebrow">资产 · 营销 · 运行状态</span><h2>运营中心</h2><p>管理钱包和积分规则，查看接口流量、告警和积分事件。</p></section>
       <p v-if="message" role="status" class="evolution-message">{{ message }}</p>
       <nav class="evolution-tabs"><button v-for="item in tabs" :key="item.id" :class="{active:tab===item.id}" @click="tab=item.id">{{ item.label }}</button><button @click="load" :disabled="busy">刷新</button></nav>
       <template v-if="tab==='wallet' && policies">
@@ -37,7 +37,7 @@
         <section class="evolution-panel"><h2>告警规则</h2><p class="evolution-hint">接口填写“GET /api/orders/detail”等路由模板，* 表示所有接口。TPS 为上一完整秒计数，阈值超过后记录日志。</p><form @submit.prevent="save('/monitoring-rules',{rules:monitorRules})"><div v-for="(item,index) in monitorRules" :key="index" class="evolution-form" style="margin:16px 0"><label>接口<input v-model="item.endpoint" required maxlength="200"></label><label>指标<select v-model="item.metric"><option>TPS</option><option>ERROR_RATE</option><option>LATENCY_MS</option></select></label><label>阈值<input v-model.number="item.threshold" type="number" min="0" max="1000000" step="0.01" required></label><label>冷却（秒）<input v-model.number="item.cooldownSeconds" type="number" min="1" max="86400" required></label><label>启用<input v-model="item.enabled" type="checkbox"></label><button type="button" class="secondary" @click="monitorRules.splice(index,1)">移除</button></div><div class="evolution-actions"><button type="button" class="secondary" @click="monitorRules.push({endpoint:'*',metric:'TPS',threshold:100,cooldownSeconds:60,enabled:true})">添加</button><button :disabled="busy">保存告警规则</button></div></form></section>
         <section class="evolution-panel"><h2>最近告警</h2><p v-for="(item,index) in dashboard?.alerts || []" :key="index" class="evolution-inline-error">{{ date(item.time) }} · {{ item.endpoint }} · {{ item.metric }} {{ item.actual.toFixed(2) }} &gt; {{ item.threshold }}</p><p v-if="!dashboard?.alerts?.length" class="evolution-hint">暂无告警</p></section>
       </template>
-      <section v-if="tab==='events'" class="evolution-panel"><h2>积分事件队列</h2><p class="evolution-hint">事件与业务事务一同提交；失败自动重试，达到10次后可手动重试。按事件编号幂等发放。</p><div class="evolution-scroll"><table class="evolution-table"><thead><tr><th>事件</th><th>状态</th><th>重试次数</th><th>错误</th><th>操作</th></tr></thead><tbody><tr v-for="item in events" :key="item.id"><td>{{ item.eventKey }}</td><td>{{ item.status }}</td><td>{{ item.attempts }}</td><td>{{ item.lastError }}</td><td><button v-if="item.status==='FAILED'" :disabled="busy" @click="mutate('post','/events/'+item.id+'/retry')">重试</button></td></tr></tbody></table></div></section>
+      <section v-if="tab==='events'" class="evolution-panel"><h2>积分事件队列</h2><p class="evolution-hint">事件与业务事务一同提交；失败自动重试，达到10次后可手动重试。按事件编号幂等发放。</p><div class="evolution-scroll"><table class="evolution-table"><thead><tr><th>事件</th><th>状态</th><th>重试次数</th><th>错误</th><th>操作</th></tr></thead><tbody><tr v-for="item in events" :key="item.id"><td class="event-key">{{ item.eventKey }}</td><td><span class="evolution-status" :class="{ 'is-success': item.status==='DONE', 'is-pending': item.status==='PENDING' }">{{ item.status }}</span></td><td>{{ item.attempts }}</td><td>{{ item.lastError }}</td><td><button v-if="item.status==='FAILED'" :disabled="busy" @click="mutate('post','/events/'+item.id+'/retry')">重试</button></td></tr></tbody></table></div></section>
     </main><AdminFooter />
   </div>
 </template>

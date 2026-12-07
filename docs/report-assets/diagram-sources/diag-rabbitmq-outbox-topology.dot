@@ -1,6 +1,6 @@
 digraph diagram {
-graph [rankdir=TB, bgcolor="white", pad="0.16", nodesep="0.35", ranksep="0.52", splines=polyline, outputorder=edgesfirst, fontname="Noto Sans CJK SC"];
-node [shape=box, fontname="Noto Sans CJK SC", fontsize=16, color="black", fontcolor="black", penwidth=1.0, margin="0.17,0.11"];
+graph [rankdir=TB, bgcolor="white", pad="0.16", nodesep="0.26", ranksep="0.34", splines=polyline, outputorder=edgesfirst, fontname="Noto Sans CJK SC"];
+node [shape=box, fontname="Noto Sans CJK SC", fontsize=16, color="black", fontcolor="black", penwidth=1.0, margin="0.12,0.08"];
 edge [fontname="Noto Sans CJK SC", fontsize=14, color="black", fontcolor="black", arrowsize=0.75, penwidth=0.9];
 "outbox" [label="points_event\nPENDING / DONE / FAILED",shape="box"];
 "exchange" [label="events 交换机\n持久化",shape="box"];

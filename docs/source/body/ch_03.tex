@@ -2,10 +2,10 @@
 
 \section{总体架构与模块划分}
 
-平台由表现层、应用与领域层、持久化层及基础设施组成。Vue 页面通过统一 HTTP 客户端访问 Spring MVC；钱包和积分服务在同一 Spring 事务中执行本地账务；MySQL 是状态事实来源，Redis 与 RabbitMQ 提供缓存和异步加速。独立监控服务器读取同一进程中的指标快照，服务停止时释放监听端口和线程资源。
+画总体架构时，我们没有从分层名词出发，而是跟着一次支付请求走：浏览器发起请求，Spring MVC 完成认证和参数校验，应用服务编排钱包与积分，领域对象判断金额和状态，Repository 写入 MySQL；需要异步处理的部分交给 RabbitMQ，查询加速交给 Redis。把这条路径画清楚之后，各层的职责也就确定了。
 
 
-\begin{figure}[htbp]
+\begin{figure}[htb]
 \centering
 \includegraphics[width=0.92\linewidth,height=0.54\textheight,keepaspectratio]{../report-assets/diagrams/diag-architecture.pdf}
 \caption{前后端、核心账务与中间件总体架构}
@@ -18,10 +18,10 @@
 
 \paragraph{强一致的结算边界}
 
-订单扣分、钱包转账、优惠券核销和待处理事件写入同一数据库事务。失败时整体回滚，成功后异步处理奖励。钱包双账户按编号排序加锁，积分账务借助用户资产行锁串行化同一账户变更。该方案适用于当前单库单体，不能直接推导为跨库事务能力。
+订单扣分、钱包转账、优惠券核销和待处理事件写入同一数据库事务。失败时整体回滚，成功后异步处理奖励。钱包双账户按编号排序加锁，积分账务借助用户资产行锁串行化同一账户变更。这个方案适用于当前单库单体，不能直接推导为跨库事务能力；我们在报告中明确这一边界，是为了避免把本地事务的优势说得过头。
 
 
-\begin{figure}[htbp]
+\begin{figure}[htb]
 \centering
 \includegraphics[width=0.92\linewidth,height=0.54\textheight,keepaspectratio]{../report-assets/diagrams/diag-outbox-sequence.pdf}
 \caption{数据库事务提交与异步奖励处理的时序}
@@ -29,27 +29,33 @@
 
 \paragraph{可重试的异步边界}
 
-points\_event 保存 PENDING、DONE、FAILED 状态、尝试次数与下一次处理时间。RabbitMQ 传输事件编号，消费者回查数据库并加锁；重复消费在状态与业务键检查处返回。消息发布失败时由数据库轮询接管。Redis 读取失败则回退数据库，积分扣减始终由数据库事务决定。
+points\_event 保存 PENDING、DONE、FAILED 状态、尝试次数与下一次处理时间。积分扣减始终由数据库事务决定，缓存和消息只负责加速，不承担最终裁决。
 
 
-\begin{figure}[htbp]
+\begin{figure}[htb]
 \centering
-\includegraphics[width=0.60\linewidth,height=0.54\textheight,keepaspectratio]{../report-assets/diagrams/diag-rabbitmq-outbox-topology.pdf}
+\includegraphics[width=0.57\linewidth,height=0.54\textheight,keepaspectratio]{../report-assets/diagrams/diag-rabbitmq-outbox-topology.pdf}
 \caption{积分事件交换机、消费队列与死信队列}
 \end{figure}
 
-\begin{figure}[htbp]
+队列侧使用 events 交换机、awards 队列和 failed 死信队列。生产者只发送事件编号，消费者根据编号回查 points\_event 与订单，再在同一事务中写积分并标记 DONE；拒绝且不重入队的消息进入死信，保留人工排查入口。发布确认失败时不假定消息已经到达，数据库轮询会再次扫描 PENDING 记录。
+
+
+\begin{figure}[htb]
 \centering
-\includegraphics[width=0.75\linewidth,height=0.54\textheight,keepaspectratio]{../report-assets/diagrams/diag-redis-cache-aside.pdf}
+\includegraphics[width=0.69\linewidth,height=0.54\textheight,keepaspectratio]{../report-assets/diagrams/diag-redis-cache-aside.pdf}
 \caption{用户与策略双版本号缓存设计}
 \end{figure}
+
+缓存侧用用户版本和策略版本两个键判断快照是否仍有效。读取时先比较版本，未变化才复用；账务或策略提交后递增版本，使旧键自然失效。Redis 不可用时直接回源数据库，TTL 只作为兜底，不作为正确性依赖。
+
 
 \section{数据库增量设计}
 
 19 张增量表按钱包、积分、会员营销和配置分组。virtual\_wallet 保存余额与债务，wallet\_transaction 在一条记录中同时保存出账与入账钱包；points\_batch、points\_allocation 和 points\_operation 分别承担余额批次、消费分摊和操作审计。冻结奖励单独记录，只有履约完成才转入可用批次，形成清楚的账务边界。
 
 
-\begin{figure}[htbp]
+\begin{figure}[htb]
 \centering
 \includegraphics[width=0.92\linewidth,height=0.54\textheight,keepaspectratio]{../report-assets/diagrams/diag-er-schema.pdf}
 \caption{用户钱包与积分核心表关系（虚线为逻辑关联）}
@@ -60,46 +66,51 @@ points\_event 保存 PENDING、DONE、FAILED 状态、尝试次数与下一次�
 
 \paragraph{数据迁移与兼容}
 
-我们用首次初始化和增量迁移衔接账户数据。钱包创建时读取 user\_asset.balance，积分账户导入已有可用积分，并通过唯一约束与初始化锁防止并发重复导入。演示编排中的 migrate 服务统一执行迁移；部署到已有数据环境时，我们先备份，再核对需要执行的脚本。
+我们用首次初始化和增量迁移衔接账户数据。钱包创建时读取 user\_asset.balance，积分账户导入已有可用积分，并通过唯一约束与初始化锁防止并发重复导入。演示编排中的 migrate 服务统一执行迁移；部署到已有数据环境时，我们先备份，再核对需要执行的脚本。迁移不是“跑通一次”就结束，后面还要用已有数据和空库各验证一次。
 
 
 \section{接口契约与权限边界}
 
-本次扫描得到 47 个演进 Spring MVC 端点，覆盖钱包、积分、会员营销和运营配置；另有独立服务器的 2 个只读监控端点。业务接口沿用 HttpResult 响应结构，由 success、code、message、data 表达结果。完整路径、方法和权限收于附录 B，正文着重说明校验规则。
+我们扫描到 47 个演进 Spring MVC 端点，覆盖钱包、积分、会员营销和运营配置；另有独立服务器的 2 个只读监控端点。业务接口沿用 HttpResult 响应结构，由 success、code、message、data 表达结果。完整路径、方法和权限收于附录 B，正文着重说明校验规则。
 
 
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=0.87\linewidth,height=0.54\textheight,keepaspectratio]{../report-assets/diagrams/diag-api-auth-security.pdf}
-\caption{认证上下文与资源归属校验}
-\end{figure}
+整理接口时，我们先按钱包、积分、会员营销和运营配置分组，再逐项核对路径、请求方法与所需角色，结果列在附录 B。同一组接口共享认证方式、错误码和业务键约定；联调时先确认组内契约，再检查跨组调用。涉及店铺、地址或订单的请求，还要校验资源归属；登录与角色检查不能替代这一步。
 
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=0.91\linewidth,height=0.40\textheight,keepaspectratio]{../report-assets/screens/ui-swagger-evolution.png}
-\caption{演进控制器在线接口文档历史截图}
-\end{figure}
 
 资金操作、兑换、购卡和抽奖等可重放命令使用 requestKey，由服务端校验 8 至 80 位字母、数字、下划线或短横线。签到和生日奖励依靠日期或年度业务键去重，配置写接口主要依靠参数与权限校验；因此不能概括为“所有写接口都要求请求键”。同键不同金额会被拒绝，但幂等性还依赖事务与数据库约束，不能仅归功于键格式。
 
 
 \section{前端交互设计与角色隔离}
 
-顾客通过资产中心进入钱包、积分和会员页，结算页提供积分抵扣与现金切换；商家从店铺详情进入经营钱包；管理员在运营中心维护策略、商品与事件。骑手不直接修改钱包，配送状态通过原有订单流程触发后续结算。页面入口服务于同一条业务链，不为展示而重复建立资产操作。
+页面改版时，我们先确定每块信息的主次：钱包突出可用余额，奖励、冻结款和待还本息分别展示；积分页把可用与冻结分开，商城卡片突出兑换所需积分；运营页用统一表单和状态标签组织配置。桌面内容区按页面类型展开，手机端改为纵向操作，表格在自身容器中滚动，避免金额和按钮被挤成一团。
 
 
-\begin{figure}[htbp]
-\centering
-\begin{minipage}[t]{0.48\linewidth}
-\centering
-\includegraphics[width=\linewidth,height=0.33\textheight,keepaspectratio]{../report-assets/diagrams/diag-frontend-role-guards.pdf}
-\caption{路由守卫与统一接口封装}
-\end{minipage}\hfill
-\begin{minipage}[t]{0.48\linewidth}
-\centering
-\includegraphics[width=\linewidth,height=0.33\textheight,keepaspectratio]{../report-assets/screens/ui-assets-hub.png}
-\caption{顾客资产中心与新增功能入口}
-\end{minipage}
-\end{figure}
+顾客通过资产中心进入钱包、积分和会员页，结算页提供积分抵扣与现金切换；商家从店铺详情进入经营钱包；管理员在运营中心维护策略、商品与事件。骑手不直接修改钱包，配送状态通过原有订单流程触发后续结算。页面入口服务于同一条业务链，我们没有为了展示而重复建立资产操作。
+
 
 前端路由按 meta.role 检查会话角色，服务端继续执行实际授权；店铺钱包还须验证经营者归属。退出登录只清理认证数据，保留主题等本地偏好。客户端校验用于提前反馈，金额、可用积分、库存和会员额度仍在服务端重新判断。路由与环境变量明细集中于附录 C、D。
+
+
+改版后的页面又在 1280、390 和 360 像素三个视口做了检查：桌面端保留四列资产明细和完整表单，手机端按“概览—操作—记录”的顺序纵向排列，表格在自身容器内滚动，页面没有出现横向溢出。我们还确认返回按钮在每个页面只有一处，避免旧版全局返回与页面标题栏重复。这些检查不改变业务规则，却直接影响验收时能否快速找到金额、状态和操作入口。
+
+
+\section{本章小结}
+
+\begin{table}[htbp]
+\centering
+\caption{总体设计中的关键边界}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{L{0.22\linewidth}L{0.28\linewidth}L{0.44\linewidth}}
+\toprule
+\textbf{边界} & \textbf{我们的做法} & \textbf{仍未覆盖} \\
+\midrule
+事务 & 订单、钱包、积分与待处理事件同库提交，双账户按编号加锁 & 跨服务事务 \\
+异步 & points\_\allowbreak event 记录状态，Rabbit\allowbreak MQ 传递编号，消费者回查并幂等落账 & 消息跨重启持久化未实测 \\
+权限 & 前端按 meta.\allowbreak role 隐藏入口，服务端校验角色与资源归属 & 细粒度操作审计仍依赖日志 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+本章我们把一次支付请求拆成前端、控制器、应用服务、领域对象和持久化五段，再分别落到模块划分、事务边界、表结构和接口权限上。设计过程中，我们逐步明确了各模块的责任：订单提出结算需求，钱包和积分各自维护账本，消息与缓存负责加速处理。这样的划分让后续调整页面时有稳定的结算入口，也让我们能围绕不变量设计测试。接口命名、错误码和权限注解按同一套约定整理，联调时可以区分认证、参数和业务状态问题。本次验证以单库单体为前提，跨服务事务及消息跨重启恢复仍需补测；后续章节分别说明已验证的事务、异步回退与故障边界。

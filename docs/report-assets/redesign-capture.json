@@ -1,0 +1,394 @@
+[
+  {
+    "path": "docs/report-assets/screens/ui-refresh-wallet-loans.png",
+    "date": "2026-12-07",
+    "environment": "isolated H2 with synthetic fixtures; current compiled source",
+    "timezone": "UTC",
+    "cursor_free": true,
+    "viewport_css": {
+      "width": 680,
+      "height": 960
+    },
+    "capture_method": "headless Chromium native element or viewport screenshot; animations disabled",
+    "description": "H2 服务层支付产生的透支借款记录",
+    "sha256": "62e3bb0f50faefbcd24e2ee204b0d856ae540921979914359737cde1846cb52e"
+  },
+  {
+    "path": "docs/report-assets/screens/ui-refresh-wallet-recharge.png",
+    "date": "2026-12-07",
+    "environment": "isolated H2 with synthetic fixtures; current compiled source",
+    "timezone": "UTC",
+    "cursor_free": true,
+    "viewport_css": {
+      "width": 680,
+      "height": 960
+    },
+    "capture_method": "headless Chromium native element or viewport screenshot; animations disabled",
+    "description": "H2：真实充值 1000 元后余额 1100 元，包含 100 元奖励",
+    "sha256": "9870e3687ae60d0e6b4599f53da680f29cb8498445faa2416f771acab4e20346"
+  },
+  {
+    "path": "docs/report-assets/screens/ui-refresh-wallet-metrics.png",
+    "date": "2026-12-07",
+    "environment": "isolated H2 with synthetic fixtures; current compiled source",
+    "timezone": "UTC",
+    "cursor_free": true,
+    "viewport_css": {
+      "width": 680,
+      "height": 960
+    },
+    "capture_method": "headless Chromium native element or viewport screenshot; animations disabled",
+    "description": "H2：奖励金、冻结款、可用额度与待还本金分别呈现",
+    "sha256": "eaca9d407219a241979854555f123c1a245e18c89f2543bfea95c18f64e31835"
+  },
+  {
+    "path": "docs/report-assets/screens/ui-refresh-wallet-withdraw.png",
+    "date": "2026-12-07",
+    "environment": "isolated H2 with synthetic fixtures; current compiled source",
+    "timezone": "UTC",
+    "cursor_free": true,
+    "viewport_css": {
+      "width": 680,
+      "height": 960
+    },
+    "capture_method": "headless Chromium native element or viewport screenshot; animations disabled",
+    "description": "H2：提现 1000 元的手续费、奖励回收与预计到账预估",
+    "sha256": "78e970b7f18d851a8f1e0cd8c00736cd5a65517aede82b90fa13cd04a8607bb6"
+  },
+  {
+    "path": "docs/report-assets/screens/ui-refresh-wallet-withdraw-result.png",
+    "date": "2026-12-07",
+    "environment": "isolated H2 with synthetic fixtures; current compiled source",
+    "timezone": "UTC",
+    "cursor_free": true,
+    "viewport_css": {
+      "width": 680,
+      "height": 960
+    },
+    "capture_method": "headless Chromium native element or viewport screenshot; animations disabled",
+    "description": "H2：真实提现后的余额；与本机原生账户分开记录",
+    "sha256": "14f6553d8b523139a28eb15dc031f41d517a39a7adcb5ccc54beca3297509b33"
+  },
+  {
+    "path": "docs/report-assets/screens/ui-refresh-wallet-desktop.png",
+    "date": "2026-12-07",
+    "environment": "isolated H2 with synthetic fixtures; current compiled source",
+    "timezone": "UTC",
+    "cursor_free": true,
+    "viewport_css": {
+      "width": 1280,
+      "height": 900
+    },
+    "capture_method": "headless Chromium native element or viewport screenshot; animations disabled",
+    "description": "1280×900 桌面视口，真实钱包界面与四列资产明细",
+    "sha256": "54cb7f03b5bcb8aecf4212250ee7079e9cee219d9907f9f51e6231f78a77131a"
+  },
+  {
+    "path": "docs/report-assets/screens/ui-refresh-wallet-mobile.png",
+    "date": "2026-12-07",
+    "environment": "isolated H2 with synthetic fixtures; current compiled source",
+    "timezone": "UTC",
+    "cursor_free": true,
+    "viewport_css": {
+      "width": 390,
+      "height": 844
+    },
+    "capture_method": "headless Chromium native element or viewport screenshot; animations disabled",
+    "description": "390×844 手机视口，真实钱包界面，原生浏览器截图",
+    "sha256": "8b9bd1814d8f4df49f19fa2bc3e5957c32e3f88302ffab4aad9f33cb318d1012"
+  },
+  {
+    "path": "docs/report-assets/screens/ui-refresh-wallet-dark.png",
+    "date": "2026-12-07",
+    "environment": "isolated H2 with synthetic fixtures; current compiled source",
+    "timezone": "UTC",
+    "cursor_free": true,
+    "viewport_css": {
+      "width": 680,
+      "height": 960
+    },
+    "capture_method": "headless Chromium native element or viewport screenshot; animations disabled",
+    "description": "深色主题真实钱包概览",
+    "sha256": "c3591290fc05adb1a4e25c735fa8f0c2c7cb10d76cac86d5995b31b688e7d79c"
+  },
+  {
+    "path": "docs/report-assets/screens/ui-refresh-points-account.png",
+    "date": "2026-12-07",
+    "environment": "isolated H2 with synthetic fixtures; current compiled source",
+    "timezone": "UTC",
+    "cursor_free": true,
+    "viewport_css": {
+      "width": 680,
+      "height": 960
+    },
+    "capture_method": "headless Chromium native element or viewport screenshot; animations disabled",
+    "description": "H2：可用积分与冻结积分的实际账户快照",
+    "sha256": "a4b0f45dd288875c7ecddad8fd8f46bfed289189a3c0413565c84d8312a57cfc"
+  },
+  {
+    "path": "docs/report-assets/screens/ui-refresh-points-batches.png",
+    "date": "2026-12-07",
+    "environment": "isolated H2 with synthetic fixtures; current compiled source",
+    "timezone": "UTC",
+    "cursor_free": true,
+    "viewport_css": {
+      "width": 680,
+      "height": 960
+    },
+    "capture_method": "headless Chromium native element or viewport screenshot; animations disabled",
+    "description": "H2：临期优先的实际积分批次与到期时间",
+    "sha256": "07d1c954b0106039722db488fdeb2df9c6776e2741da2ca5d864b7b8475d627a"
+  },
+  {
+    "path": "docs/report-assets/screens/ui-refresh-mall-before.png",
+    "date": "2026-12-07",
+    "environment": "isolated H2 with synthetic fixtures; current compiled source",
+    "timezone": "UTC",
+    "cursor_free": true,
+    "viewport_css": {
+      "width": 390,
+      "height": 844
+    },
+    "capture_method": "headless Chromium native element or viewport screenshot; animations disabled",
+    "description": "H2：兑换前商品所需积分与库存；手机商品卡片",
+    "sha256": "2a53e83d23ec5ddd8c4c7c7d27642481b0e7ddccc88deccc1562c1c3cec2b991"
+  },
+  {
+    "path": "docs/report-assets/screens/ui-refresh-mall-after.png",
+    "date": "2026-12-07",
+    "environment": "isolated H2 with synthetic fixtures; current compiled source",
+    "timezone": "UTC",
+    "cursor_free": true,
+    "viewport_css": {
+      "width": 390,
+      "height": 844
+    },
+    "capture_method": "headless Chromium native element or viewport screenshot; animations disabled",
+    "description": "H2：真实兑换后库存减一；手机商品卡片",
+    "sha256": "3cf167e042419bb55ab71a754e9a08a7a3400612b419f515b4926c0e28c5c2c3"
+  },
+  {
+    "path": "docs/report-assets/screens/ui-refresh-redemption.png",
+    "date": "2026-12-07",
+    "environment": "isolated H2 with synthetic fixtures; current compiled source",
+    "timezone": "UTC",
+    "cursor_free": true,
+    "viewport_css": {
+      "width": 680,
+      "height": 960
+    },
+    "capture_method": "headless Chromium native element or viewport screenshot; animations disabled",
+    "description": "H2：真实业务兑换记录，包含地址快照",
+    "sha256": "2d00f9b979c11c39c2ca4fddcaf93c45c912e39cc63ec2e4d7df4a58bbfab19f"
+  },
+  {
+    "path": "docs/report-assets/screens/ui-refresh-membership-before.png",
+    "date": "2026-12-07",
+    "environment": "isolated H2 with synthetic fixtures; current compiled source",
+    "timezone": "UTC",
+    "cursor_free": true,
+    "viewport_css": {
+      "width": 680,
+      "height": 960
+    },
+    "capture_method": "headless Chromium native element or viewport screenshot; animations disabled",
+    "description": "H2：白银会员等级及实际剩余抽奖额度",
+    "sha256": "f6ef3f24abc2ed8ec44080d082542135a56c314b92c5f6750dbe976eac52cf0f"
+  },
+  {
+    "path": "docs/report-assets/screens/ui-refresh-membership-tiers.png",
+    "date": "2026-12-07",
+    "environment": "isolated H2 with synthetic fixtures; current compiled source",
+    "timezone": "UTC",
+    "cursor_free": true,
+    "viewport_css": {
+      "width": 680,
+      "height": 960
+    },
+    "capture_method": "headless Chromium native element or viewport screenshot; animations disabled",
+    "description": "H2：分组展示各等级价格、积分与透支权益",
+    "sha256": "9254d52a5c6cfe35dd98a725d502d62a8efab08c3b1e49bae36ab473407e1bdd"
+  },
+  {
+    "path": "docs/report-assets/screens/ui-refresh-membership-after.png",
+    "date": "2026-12-07",
+    "environment": "isolated H2 with synthetic fixtures; current compiled source",
+    "timezone": "UTC",
+    "cursor_free": true,
+    "viewport_css": {
+      "width": 680,
+      "height": 960
+    },
+    "capture_method": "headless Chromium native element or viewport screenshot; animations disabled",
+    "description": "H2：真实购卡后的黄金会员与抽奖额度",
+    "sha256": "00fa63ad3b056ba107d5f8042205ad0fb54e7853818a550f8f71fe9f6c02948e"
+  },
+  {
+    "path": "docs/report-assets/screens/ui-refresh-membership-lottery.png",
+    "date": "2026-12-07",
+    "environment": "isolated H2 with synthetic fixtures; current compiled source",
+    "timezone": "UTC",
+    "cursor_free": true,
+    "viewport_css": {
+      "width": 680,
+      "height": 960
+    },
+    "capture_method": "headless Chromium native element or viewport screenshot; animations disabled",
+    "description": "H2：实际抽奖结果、剩余次数与奖池规则",
+    "sha256": "6e686ce1f47787551e61cec7d4a8193e6c1ef1c9ce9736548b97024c1600b034"
+  },
+  {
+    "path": "docs/report-assets/screens/ui-refresh-membership-birthday.png",
+    "date": "2026-12-07",
+    "environment": "isolated H2 with synthetic fixtures; current compiled source",
+    "timezone": "UTC",
+    "cursor_free": true,
+    "viewport_css": {
+      "width": 680,
+      "height": 960
+    },
+    "capture_method": "headless Chromium native element or viewport screenshot; animations disabled",
+    "description": "H2：生日绑定与年度奖励操作界面",
+    "sha256": "ccc5b505af96a4166472176eb5c0e813fc4b8145006e098aadf8a3f92c9ff2ae"
+  },
+  {
+    "path": "docs/report-assets/screens/ui-refresh-payment-cash.png",
+    "date": "2026-12-07",
+    "environment": "isolated H2 with synthetic fixtures; current compiled source",
+    "timezone": "UTC",
+    "cursor_free": true,
+    "viewport_css": {
+      "width": 680,
+      "height": 960
+    },
+    "capture_method": "headless Chromium native element or viewport screenshot; animations disabled",
+    "description": "H2：实际待支付订单选择零积分，服务端报价后截图",
+    "sha256": "579ac6976606f5f9850e74138e47e49834d87ca03eaf715b1f21904c5aaed0a4"
+  },
+  {
+    "path": "docs/report-assets/screens/ui-refresh-payment-points.png",
+    "date": "2026-12-07",
+    "environment": "isolated H2 with synthetic fixtures; current compiled source",
+    "timezone": "UTC",
+    "cursor_free": true,
+    "viewport_css": {
+      "width": 680,
+      "height": 960
+    },
+    "capture_method": "headless Chromium native element or viewport screenshot; animations disabled",
+    "description": "H2：同一实际待支付订单选择积分抵扣，服务端报价后截图",
+    "sha256": "a83bd2ef7a44788f1d1081f02bed250bedcb904d0333491bb5d34eec885c40af"
+  },
+  {
+    "path": "docs/report-assets/screens/ui-refresh-admin-wallet.png",
+    "date": "2026-12-07",
+    "environment": "isolated H2 with synthetic fixtures; current compiled source",
+    "timezone": "UTC",
+    "cursor_free": true,
+    "viewport_css": {
+      "width": 680,
+      "height": 960
+    },
+    "capture_method": "headless Chromium native element or viewport screenshot; animations disabled",
+    "description": "H2：实际运营端钱包策略表单",
+    "sha256": "60e39a05a373a0d62d52d62e3be9ee867b4f0b2b5c3361f1933f9179aaccc03f"
+  },
+  {
+    "path": "docs/report-assets/screens/ui-refresh-admin-points.png",
+    "date": "2026-12-07",
+    "environment": "isolated H2 with synthetic fixtures; current compiled source",
+    "timezone": "UTC",
+    "cursor_free": true,
+    "viewport_css": {
+      "width": 680,
+      "height": 960
+    },
+    "capture_method": "headless Chromium native element or viewport screenshot; animations disabled",
+    "description": "H2：实际运营端积分抵扣比例与上限设置",
+    "sha256": "8418f0945006fb48b1892ed4bff22d89b79a51def6a51c910a1703fe877bb9ea"
+  },
+  {
+    "path": "docs/report-assets/screens/ui-refresh-outbox.png",
+    "date": "2026-12-07",
+    "environment": "isolated H2 with synthetic fixtures; current compiled source",
+    "timezone": "UTC",
+    "cursor_free": true,
+    "viewport_css": {
+      "width": 680,
+      "height": 960
+    },
+    "capture_method": "headless Chromium native element or viewport screenshot; animations disabled",
+    "description": "H2：实际 DONE 与 PENDING 事件，状态样式清晰区分",
+    "sha256": "7591fab279c59bd5737e0855359ab6107b8f0cb8b2851262e6e9f67f7360a702"
+  },
+  {
+    "path": "docs/report-assets/screens/ui-refresh-admin-monitor.png",
+    "date": "2026-12-07",
+    "environment": "isolated H2 with synthetic fixtures; current compiled source",
+    "timezone": "UTC",
+    "cursor_free": true,
+    "viewport_css": {
+      "width": 680,
+      "height": 960
+    },
+    "capture_method": "headless Chromium native element or viewport screenshot; animations disabled",
+    "description": "H2：真实 HTTP 请求形成的监控指标",
+    "sha256": "36df41e2eec9889841ceee91438d07977d471ef1057fcefd76d96047e1220468"
+  },
+  {
+    "path": "docs/report-assets/screens/ui-refresh-admin-alert-rules.png",
+    "date": "2026-12-07",
+    "environment": "isolated H2 with synthetic fixtures; current compiled source",
+    "timezone": "UTC",
+    "cursor_free": true,
+    "viewport_css": {
+      "width": 680,
+      "height": 960
+    },
+    "capture_method": "headless Chromium native element or viewport screenshot; animations disabled",
+    "description": "H2：按字段分组的告警规则编辑界面",
+    "sha256": "b25f11d13054ec26c60ed5f86e748775f864b146b5ab690ef61d2605a4b1ed1c"
+  },
+  {
+    "path": "docs/report-assets/screens/ui-refresh-admin-promotion.png",
+    "date": "2026-12-07",
+    "environment": "isolated H2 with synthetic fixtures; current compiled source",
+    "timezone": "UTC",
+    "cursor_free": true,
+    "viewport_css": {
+      "width": 680,
+      "height": 960
+    },
+    "capture_method": "headless Chromium native element or viewport screenshot; animations disabled",
+    "description": "H2：实际组合促销编辑表单",
+    "sha256": "48d35f70ef3d2df8760e3018e5a65d2d05748758d78615587a8544bdfafa4347"
+  },
+  {
+    "path": "docs/report-assets/screens/ui-refresh-expiry-warning.png",
+    "date": "2026-12-07",
+    "environment": "isolated H2 with synthetic fixtures; current compiled source",
+    "timezone": "UTC",
+    "cursor_free": true,
+    "viewport_css": {
+      "width": 680,
+      "height": 960
+    },
+    "capture_method": "headless Chromium native element or viewport screenshot; animations disabled",
+    "description": "H2：积分到期通知的实际策略设置",
+    "sha256": "9e95218531ec283162983f5d58f5606bc4fe2ea6c9f2735ec1d46ff58d2a710e"
+  },
+  {
+    "path": "docs/report-assets/screens/ui-refresh-merchant-frozen.png",
+    "date": "2026-12-07",
+    "environment": "isolated H2 with synthetic fixtures; current compiled source",
+    "timezone": "UTC",
+    "cursor_free": true,
+    "viewport_css": {
+      "width": 680,
+      "height": 960
+    },
+    "capture_method": "headless Chromium native element or viewport screenshot; animations disabled",
+    "description": "H2：实际支付产生的商家冻结货款 1200 元",
+    "sha256": "56d71eac3ae88c49495013598085312125cc87381cdb4cfcca643db4518ea1f5"
+  }
+]

@@ -5,14 +5,14 @@
     "svg": "docs/report-assets/diagrams/diag-api-auth-security.svg",
     "pdf": "docs/report-assets/diagrams/diag-api-auth-security.pdf",
     "png": "docs/report-assets/diagrams/diag-api-auth-security.png",
-    "width_pt": 480.54,
-    "height_pt": 421.04,
-    "minimum_font_pt": 14.0,
+    "width_pt": 532.04,
+    "height_pt": 161.04,
+    "minimum_font_pt": 16.0,
     "style": "black text and thin black lines on white; no embedded title banner",
     "sha256": {
-      "svg": "24cdb5695a38332888361b4bae5393c3e0b0d1e47ce31dbb5e36eb25415f22a7",
-      "pdf": "b76b5d10012b651919514b2ae98d6e8a7fbf5641141538bdae0c06fbff029448",
-      "png": "a95bc64f8abc44053350e137da5ad4fa3c50bc4cb496f7d86b746590cee26354"
+      "svg": "9a5ac4073d17df38d7c439156d6a68e1b3da43f517c573d69458fa7b1873e1cc",
+      "pdf": "d4d8b7a84dc6d6b04c117036eb6da38929a7e5777e144d5ee101b9997199a6a2",
+      "png": "67cca067a1bf6b24fe4b86cb3e37c949e640b68c351cc116fe392803c1593f41"
     }
   },
   {
@@ -27,7 +27,7 @@
     "style": "black text and thin black lines on white; no embedded title banner",
     "sha256": {
       "svg": "de6d953c29dd56173a2896366897685285010d7868c96231a5832dc6321e7c5e",
-      "pdf": "718d85f3e7fa9ee4dafb15b4a3cef8389cb6aecc34f4fa33dd60dd89485e2414",
+      "pdf": "4c16b2878b7f979ba26b98e6144d16663b647b36e503ac1f52fbe45788e63e7a",
       "png": "0131466e56c999468267a65542d0cc353a59fdd1eb827b501cb36fee8e4e50e0"
     }
   },
@@ -43,7 +43,7 @@
     "style": "black text and thin black lines on white; no embedded title banner",
     "sha256": {
       "svg": "666ee3b24f66479314d57e32f5b620f16f4c421a3859ea9c9c329e5a21d6b4c4",
-      "pdf": "45436cc2587af832d7b8cbe1f68aa64b7272c52ca9025dae3a375cb3502f2619",
+      "pdf": "b4e87c0eedcc80ab825c4aff708d9e3f0a86f1fc821d646efb313fa44a5b9867",
       "png": "0eaca254a7ba9600c8cdc271c4a850fb22fe988aafcd833a39917ab96d9354d5"
     }
   },
@@ -59,7 +59,7 @@
     "style": "black text and thin black lines on white; no embedded title banner",
     "sha256": {
       "svg": "195605ca9f74c833182b35be80acd53ad31bf12c6ecfb24cfb069e110f2b1df7",
-      "pdf": "9554325e4899109bb7ca5dc19e385f282348cba44d6a363d88818eba98566d2f",
+      "pdf": "131ea56221caa772970d8a101bacaaecccb6e2fdc6ed1568735094f14c6ba8ef",
       "png": "d11669f8b477f5eca198939bb952f2c7ec5317aeb99a94f725fbe2bf0dded1df"
     }
   },
@@ -75,7 +75,7 @@
     "style": "black text and thin black lines on white; no embedded title banner",
     "sha256": {
       "svg": "d89543fcf0032e7bb2496265a2b91bad7e6c4047fefac341e3f5ddefb3594860",
-      "pdf": "9445408d33a767f06629c376eef3494475c4eb6fff908e247c2ce0ea056b5779",
+      "pdf": "038928be230dc0e825c46f9c166a3f00b2c8d843540e3d8980012d07cd1ffd74",
       "png": "b50ca2adaaedc426d2a5f2f1cba01d7b55905b16a25b76eed7d88e92292b5050"
     }
   },
@@ -91,7 +91,7 @@
     "style": "black text and thin black lines on white; no embedded title banner",
     "sha256": {
       "svg": "0987843e96d85adbb6ad9f3d11e77286d145d83a13fe5fda7e56b0c3bee7ac05",
-      "pdf": "295089378252e5c07a8bc426f33834d163b3a943b64f1f9db102c936ec29dfc8",
+      "pdf": "bba444f2e7ae07742fd89e52cb21fa44ea07ea1572dec842de5ba9a079e0fbe3",
       "png": "e515cf1deb8551f6c84472b2f84d0496e47f8f84db72d5c0caa613f919d60e4e"
     }
   },
@@ -107,7 +107,7 @@
     "style": "black text and thin black lines on white; no embedded title banner",
     "sha256": {
       "svg": "579eab3d55f4eeb9caf699719ed3295d681c8e88df38ff693cfc9dddd48791b2",
-      "pdf": "df30dc1a25d5c0a98b4bb38c4b2374b3c2ba493fb6d8867a1de9d3f0072f141e",
+      "pdf": "d50eb1bb7469499ab8d037858256aa55887c920729fe8bb76cc8b6024c69e3f6",
       "png": "faac9a3a650b6891ac04d312f35f9dcebd807bcc6d3680922200ef9f77d45e87"
     }
   },
@@ -123,7 +123,7 @@
     "style": "black text and thin black lines on white; no embedded title banner",
     "sha256": {
       "svg": "454ce9bb49f5867e86bc628dfd9c3d3c70d133f34aba8278de70a20161c343c5",
-      "pdf": "be435a8cb65219a4ff2f6a7aad56ebae5d1f0b24e509f31e4c1cf40482c75bc7",
+      "pdf": "9a3d44afa7fc64c87271471b6caf6531128fc2df731d47171d5c94ea03bc7c73",
       "png": "a1fb2f77c122400ce16cfa057df50a913e511ead0df5fe1760399fb67eb69e16"
     }
   },
@@ -139,7 +139,7 @@
     "style": "black text and thin black lines on white; no embedded title banner",
     "sha256": {
       "svg": "b1e2ca3e1215350c6d889e42dbdba65aae36f0e5e1d9ea0e857a910e66315ae5",
-      "pdf": "6d3ae690599beba8893b6fe4a367a18c18223cdcb8f63c4ef0e0e53d91e4d6eb",
+      "pdf": "f9b81889885af14e469de68c8d8849b20536087380608d385beb4f22a3ea9265",
       "png": "9fb4f4a34661e4d827235df1bf5bcbf56e384572fd85e5ed9a406df53658dd67"
     }
   },
@@ -155,7 +155,7 @@
     "style": "black text and thin black lines on white; no embedded title banner",
     "sha256": {
       "svg": "835523a9fd565e6223374d42ffdd99ad90b5024255eb171864b6f2a57187bcf6",
-      "pdf": "910ecee86faacb2a2ee41b437611259e6ec33b4883c4b464e3f316de615a4311",
+      "pdf": "577d45b6af6b5f59152eec272ff9d4a59848c4fee5517de19ef024a080914e01",
       "png": "f4d9580040d655d3a90683e3635dd892be74facab08aea2f4143f94c4d9df92d"
     }
   },
@@ -171,7 +171,7 @@
     "style": "black text and thin black lines on white; no embedded title banner",
     "sha256": {
       "svg": "da6eb1165e2127bb5519f699a24af0d2c716b3476ed5852d6cc5f025bec8ac60",
-      "pdf": "2bc2d2c66009df06afef5e463051c531c666c5a79dc8338e4dbcaf5288ff8ed3",
+      "pdf": "e7e928aa3c92a5b3a2cd296fd16a4c6bc743d87e1436e1aa6884970ad5219d4c",
       "png": "361c0886a594caac9497673e25d15a46bf9d9f415f22bccad8d7cb378ace49e3"
     }
   },
@@ -181,14 +181,14 @@
     "svg": "docs/report-assets/diagrams/diag-order-state-machine.svg",
     "pdf": "docs/report-assets/diagrams/diag-order-state-machine.pdf",
     "png": "docs/report-assets/diagrams/diag-order-state-machine.png",
-    "width_pt": 312.54,
-    "height_pt": 415.04,
-    "minimum_font_pt": 14.0,
+    "width_pt": 549.04,
+    "height_pt": 149.04,
+    "minimum_font_pt": 13.0,
     "style": "black text and thin black lines on white; no embedded title banner",
     "sha256": {
-      "svg": "e539a657c2727223e7c8cb2eeee5f271ef7246b18fdf90f86861aadd2eb07b94",
-      "pdf": "53024602af80615ce1942a291c671dd0a6698a937fa9ea1d8e89dc04bc6b2448",
-      "png": "e0078e3040b9385ababa51f2900f0d024c8cea389dd2ddabfd66fe0ff035ad18"
+      "svg": "30995a9d4fd9ef099dea0f8b3049d638eb3714f8339736e43a790f5d3610305c",
+      "pdf": "441bf3f7cf466441a47545a58b702c8dcfa6b1571e4d5e2bbcb69442c3626f9b",
+      "png": "150f9581bcae83bdd9c02bb4d9e90f26ab26bc5c7081740aed673daf563d84bd"
     }
   },
   {
@@ -203,7 +203,7 @@
     "style": "black text and thin black lines on white; no embedded title banner",
     "sha256": {
       "svg": "2934c5cfe8586a130aae555bf243c6df3bfbf7358c31f5da72a53d9e03a10c28",
-      "pdf": "b4e4b07500adf0857768ad578bd6d382eccabc214e8c9c49ea99104190e8d365",
+      "pdf": "83798e39ceedfcfffb8ced36ec114109d3beee1d6400598fb269dd99cd0d0623",
       "png": "1902e4c6fc377e09dbf674f475ed4c9b0e0740805ed8a1ca645d02cb05ad75b6"
     }
   },
@@ -219,7 +219,7 @@
     "style": "black text and thin black lines on white; no embedded title banner",
     "sha256": {
       "svg": "85384b0367e8e30d8f5fa316904051bf447ea757da3366f98be2d48719a0a8ad",
-      "pdf": "1a5cbb2e9650791668ccdd976a3a6a846d28b47da2383216f7a78ed950122541",
+      "pdf": "5c2f800cc6be1aaa47b8b7fd4a2bbc98d45e29135316f1afbc183e69bd718c91",
       "png": "ebe91877c3e60671c9c8de2d5b9a65d86968a1917160b2941ecb4b5006bda965"
     }
   },
@@ -229,14 +229,14 @@
     "svg": "docs/report-assets/diagrams/diag-points-expiry-activity.svg",
     "pdf": "docs/report-assets/diagrams/diag-points-expiry-activity.pdf",
     "png": "docs/report-assets/diagrams/diag-points-expiry-activity.png",
-    "width_pt": 268.04,
-    "height_pt": 424.04,
+    "width_pt": 219.04,
+    "height_pt": 349.04,
     "minimum_font_pt": 16.0,
     "style": "black text and thin black lines on white; no embedded title banner",
     "sha256": {
-      "svg": "b31af7e88ead0e18e4a54329d4508c38dc84bc479005de980f0380b7db73fb73",
-      "pdf": "3dcebf9f51e715005140b39abceb86235a2e69bb8fc4283f5553a0566a9bdf16",
-      "png": "cc160212882e24107d16b194d44f75ae4034cdbc4c1f38fe5d066d17702e9dbc"
+      "svg": "4b4c02e97d9d6b5941f8b03df662f8f46cd0822bf029fd022ca241295f630348",
+      "pdf": "4063d1d9ee33e5346d6cb4967f028af960a403976d5647e15a3c195bab834ef4",
+      "png": "9a2c8a90db76ad2fcb58c2455d09ba4229f3a09910a6cf48c31ae04a494446da"
     }
   },
   {
@@ -245,14 +245,14 @@
     "svg": "docs/report-assets/diagrams/diag-points-fifo-activity.svg",
     "pdf": "docs/report-assets/diagrams/diag-points-fifo-activity.pdf",
     "png": "docs/report-assets/diagrams/diag-points-fifo-activity.png",
-    "width_pt": 334.04,
-    "height_pt": 538.64,
+    "width_pt": 342.54,
+    "height_pt": 418.64,
     "minimum_font_pt": 14.0,
     "style": "black text and thin black lines on white; no embedded title banner",
     "sha256": {
-      "svg": "2b2dc2f44f33bb531a3802ddc93569f1e621efdce2fb0091201774d30d404b73",
-      "pdf": "62e2d7e1bb5d915677d6196c05d119675a74de5a551d7b13d58474c4a355c5b8",
-      "png": "89153cf2c8c10c36a948d5b900181f872b8d19c207348bf1803fcd0d30d01f0c"
+      "svg": "e8d885fab26027ba9fb20b7844f13e5437875af39c25513bac35da183db20e46",
+      "pdf": "1c9da8fb51e6f9b938a249ebda94600aac0dca19adad7e1dd53fdaa0238d76cf",
+      "png": "654a7aa8078b2836276663eac6b0e8b5955b0681288cec886ff5601c778a420c"
     }
   },
   {
@@ -267,7 +267,7 @@
     "style": "black text and thin black lines on white; no embedded title banner",
     "sha256": {
       "svg": "8ad5027fbdeb70ddba6e83dec2f53c7a74b0e2b201cfc26a6aac83b55ceb675e",
-      "pdf": "71a3d2e747bd75e4ccba8aba337b9be1176324991dd789e46051ebb5c18fe6dc",
+      "pdf": "0fa573d7a7512064d7c3bfce85fe4a1a39975d63f345d3f61aeaaff361ff263c",
       "png": "afe192b0181f473070eed7030223c8ee665bc231f8787de4bed6186c64851042"
     }
   },
@@ -283,7 +283,7 @@
     "style": "black text and thin black lines on white; no embedded title banner",
     "sha256": {
       "svg": "91ab0e666582a3f1688f55008a408ee21370bfe9f94ae455ef4e76879c55dc42",
-      "pdf": "0c43f68651dc3ddc913f3250ac4abac59153872cafd73f3d1cfd76b10cd46667",
+      "pdf": "63811be409af4308c09094bde18a24c53bf2767286b9f7df3690450d9c2ec8be",
       "png": "d3799dfcdf30927c01a7a02269ac51a8067ea837d8664be65a81764e4cec11af"
     }
   },
@@ -293,14 +293,14 @@
     "svg": "docs/report-assets/diagrams/diag-rabbitmq-outbox-topology.svg",
     "pdf": "docs/report-assets/diagrams/diag-rabbitmq-outbox-topology.pdf",
     "png": "docs/report-assets/diagrams/diag-rabbitmq-outbox-topology.png",
-    "width_pt": 333.54,
-    "height_pt": 427.04,
+    "width_pt": 318.54,
+    "height_pt": 365.04,
     "minimum_font_pt": 14.0,
     "style": "black text and thin black lines on white; no embedded title banner",
     "sha256": {
-      "svg": "6fb5258c8bd368e24ac0a8a13cfbf3309268dabb8828dfa5d1813c69aef5a767",
-      "pdf": "d3694dfefc0ce083e49c9973678b50f4620c478ae4e97aa20a6b205b769830eb",
-      "png": "020a3269255867fc211863da6b4d4c335ca2a2e724a4fc7011ad1dae2ca0fd1c"
+      "svg": "f50108e616c81159bf4ca1d7f85d07a77ff990b1e4cfe9314c4c481da29fe68c",
+      "pdf": "8f545376c86767d9de232955c683bfe40e35c818292f35a838fa16dd30634b4e",
+      "png": "c5dff2fe8df290d214cf166686c1c327b413c0456a5d3819ca6d17a899c57641"
     }
   },
   {
@@ -309,14 +309,14 @@
     "svg": "docs/report-assets/diagrams/diag-redis-cache-aside.svg",
     "pdf": "docs/report-assets/diagrams/diag-redis-cache-aside.pdf",
     "png": "docs/report-assets/diagrams/diag-redis-cache-aside.png",
-    "width_pt": 416.04,
-    "height_pt": 451.04,
+    "width_pt": 383.04,
+    "height_pt": 347.04,
     "minimum_font_pt": 14.0,
     "style": "black text and thin black lines on white; no embedded title banner",
     "sha256": {
-      "svg": "3093a5892904903283142225c054f5c01f855c87727f12059391b959c025411a",
-      "pdf": "9a80ebde2dccc671ea2c28b08b7e7133927fb83e0b417c31969bb4a738824865",
-      "png": "ddd41e10a24943e6cf7a4f358af54ed3b59c32bb1c7eed76e75a3e66ba75a655"
+      "svg": "77cc110f6170b11756ca8245614c8d75bb5779c5e481c00c580032a875e41845",
+      "pdf": "2cf14c681b74dab36be0f62d1390d509c4ea42e61e1000ad62d7a47e2e8b6c22",
+      "png": "7463599ad0636eb548b34905cd12fcac14b4010f9d8c54e0837331ae2044be47"
     }
   },
   {
@@ -331,7 +331,7 @@
     "style": "black text and thin black lines on white; no embedded title banner",
     "sha256": {
       "svg": "bc90f976833de96b7da69024f26e55c1e9b1751fef8a222a26bd5e3ea436755e",
-      "pdf": "084df90a785843730b153fa3bcd9a2d6c17a006269add0da1fdbae6c5171fb8b",
+      "pdf": "2f2a98f567b7398229fe535b6a9f36c594abbc112819b4c184658e85789c5651",
       "png": "88ae134a747cc0b6170490e45a9f35f7c51d60d0af95fd9f63d9f463995f70ef"
     }
   },
@@ -347,8 +347,24 @@
     "style": "black text and thin black lines on white; no embedded title banner",
     "sha256": {
       "svg": "22be6ca5184ea96a5843e40c322b0035ab683b343c548c956fa9e7a3a55f057b",
-      "pdf": "5e46132c46eccb174538db489b4c07da98fc08185a646aa05e3e890df2e4874e",
+      "pdf": "e7aead6d7a1e8c4b2a38a2401cc5dba86bc2f35f9e0d33a6b4fd2f4c0953bb7f",
       "png": "d92981c1ffe0af61a8098cada5c144e5c7d9825726bdab40c8ca4b128e192997"
+    }
+  },
+  {
+    "name": "diag-repo-structure",
+    "source": "docs/report-assets/diagram-sources/diag-repo-structure.dot",
+    "svg": "docs/report-assets/diagrams/diag-repo-structure.svg",
+    "pdf": "docs/report-assets/diagrams/diag-repo-structure.pdf",
+    "png": "docs/report-assets/diagrams/diag-repo-structure.png",
+    "width_pt": 545.54,
+    "height_pt": 207.04,
+    "minimum_font_pt": 16.0,
+    "style": "black text and thin black lines on white; no embedded title banner",
+    "sha256": {
+      "svg": "56994597c6240e169df1cc77214b12b7f44cd7d59e1047bc6e7f9f3b11063314",
+      "pdf": "d982fbb18f34477a673a951cd771c8214afdd610c0be9f3c81e2b77e3b4db904",
+      "png": "ad655dd2ac65074b3abbc4891a7e5c49a9ee9a1f9c50a967a884f518b7409048"
     }
   },
   {
@@ -363,7 +379,7 @@
     "style": "black text and thin black lines on white; no embedded title banner",
     "sha256": {
       "svg": "a456f2acd0c5d4b4a2d7a2d23b18b559d721daac4353a9d0ed7a45cd7989b8a8",
-      "pdf": "0a1716f5706db0b3aba4b44d580ac0aac14d3dc93eb5abd03a3459b58306a335",
+      "pdf": "0851f6aed55643436bd53bd69c67265742d5027b01a15512706bed9b6471007f",
       "png": "52224af5b2a441aaa2c2ba311ec6fbc98b967efcc1083026e391800c741953a2"
     }
   },
@@ -379,7 +395,7 @@
     "style": "black text and thin black lines on white; no embedded title banner",
     "sha256": {
       "svg": "6dc983e514fda39742d1c76138a074a4e4351d1cc3bb52e06e740c349fc62060",
-      "pdf": "782b1221ea20632d8bb22f67db90140687b3fc1e5b88b13ae122b79e555aa108",
+      "pdf": "a326ec29fba7267c5b0dcbff648347cb77d9ed8500ea1bb599430272cc475370",
       "png": "d921eb61376cf0edd76ff952c3237c516ab965c098ffd65620fe9f1e5e782a26"
     }
   },
@@ -395,7 +411,7 @@
     "style": "black text and thin black lines on white; no embedded title banner",
     "sha256": {
       "svg": "37dc3099fcd4ab74ff0367973e6871ee0437ee6b43dfb69303b92fb03bda4651",
-      "pdf": "0c961f39cd65d87c9785cf7a653b4d551a2ab6b4f9c86982c7e46ec07f307a0b",
+      "pdf": "636ebe0db6ec94f1f5bd4f6e5e02c3e5ea4a03ae81e971b50355956fc2eef03b",
       "png": "b8104f029efd361c74d718fcd763f2b4aca5b16aa9b57c030fd0f61123de1d72"
     }
   },
@@ -411,7 +427,7 @@
     "style": "black text and thin black lines on white; no embedded title banner",
     "sha256": {
       "svg": "08e3106f0103e8bd8501623d9adc79e932e7d87d6e9a18ad19faf0c6be809dc2",
-      "pdf": "a2e95d23d5a14210633962ef449905df1f8c7094ee3428d2a279e100a5838dcc",
+      "pdf": "8ce720aa7aec826e5a5f7a2a24c8b1f31a54a5430b1a633c7fded8ed8066227e",
       "png": "f24ae671f33874656ef67a16f01dda8c08fcf5b86a457b40f7420da2031715c7"
     }
   },
@@ -427,7 +443,7 @@
     "style": "black text and thin black lines on white; no embedded title banner",
     "sha256": {
       "svg": "64fb9667a5c23b72f4981d00204b9048d81d05a2ef6e18374ff69fdee5405252",
-      "pdf": "2fc7a9b4d8c0a9c274aff28630f64fff90a4fc0f3ea850f215d4ab043f8ce7fe",
+      "pdf": "9455abc2d78d1ca6b2f09c1cf52f4f102f57941215b40e883ccbbf113559c35c",
       "png": "b81037a4d5ea9980142b6041ed893708b711d7bf5931654372d48f4434b48fea"
     }
   },
@@ -443,7 +459,7 @@
     "style": "black text and thin black lines on white; no embedded title banner",
     "sha256": {
       "svg": "1d57f94ce3812f6cd74b7fff086d43d335aa544cc76206a21062a3092a53ed63",
-      "pdf": "790f0467d1dbcf7c79f7fcf63bfe86f88c1e1d8be6329e4221decb47032af1d2",
+      "pdf": "48cfccda432e37cf3b15d0876425ba5bbaef7e518c76f5eae188fe441f3d12b6",
       "png": "87551c0b9e28c48df53e1d9cf190646646bde5adfe5d674099a837254101fedd"
     }
   }
