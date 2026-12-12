@@ -1,12 +1,11 @@
 {
-  "date": "2026-12-07",
-  "business_source_commit": "3e2374b089f8c311c937790aa19f7d64a48cd4d8",
+  "date": "2026-12-12",
   "backend": {
-    "tests": 398,
-    "failures": 0,
-    "errors": 0,
+    "tests": 402,
+    "passed": 398,
     "skipped": 4,
-    "passed": 394
+    "errors": 0,
+    "failures": 0
   },
   "frontend": {
     "tests": 243,
@@ -32,12 +31,14 @@
     "skipped": 0,
     "passed": 4,
     "executed": true,
-    "date": "2026-12-07"
+    "date": "2026-12-12"
   },
   "input_sha256": {
-    "backend": "4861d471012d84f6c47a9d615efd5022e48e681286170996112fdacb41d9b8bb",
-    "frontend": "2536bc5b166891297673b1634b4924c06026c50f3c1c5226eded7c04c6abb915",
-    "build": "965909cecfc417edc923f4b8479aaabe3a7d0b63ad35a74e392e131b9cd63074",
-    "checks": "a7853a7260628b0142844f64fa95e6278a9a3482fc3213de88d5f4d145886ed4"
+    "backend": "4fe0afdf960524d2aec885023c62575361e5abaf4f13bcd9a7a32a148ac364f8",
+    "frontend": "f3314fdaad16be16f8ec150d9b5d3dc72b338d54a751b091acfa44928b96bc3c",
+    "build": "616579e5e81137a59dcaf6b10afbdf48416fbc7fabd3738ac491b104866855bc",
+    "checks": "0dc30a497432cbaaeb7e5474cd506450de21f186c0ace9facdd372e5f9f977b2",
+    "native": "29bff55c00b98e1368dd3f5973af346e0625fc862254cb9054dc008bb337969f",
+    "scripts": "b04acaf386843761137a72deb7099f0e9b2f6c2a7ad1436f66358b5867b5c82f"
   }
 }

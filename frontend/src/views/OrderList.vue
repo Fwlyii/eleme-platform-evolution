@@ -75,7 +75,7 @@
           <article v-for="order in group.orders" :key="order.id" class="order-card" @click="goDetail(order.id)">
             <OrderMain :order="order" :detail="orderDetail(order)" :delivery="deliveryFor(order)" />
 
-            <div v-if="isOngoing(order)" class="rider-row">
+            <div v-if="isOngoing(order) && !isWaitingMerchant(order)" class="rider-row">
               <div class="rider-avatar"><i class="fa fa-user"></i></div>
               <span>骑手 {{ deliveryFor(order)?.riderName || '信息更新中' }}<b v-if="deliveryFor(order)?.riderName"> · 配送中</b></span>
               <button v-if="deliveryFor(order)?.riderPhone" type="button" class="call-rider" aria-label="联系骑手" @click.stop="callRider(deliveryFor(order).riderPhone)"><i class="fa fa-phone"></i></button>
@@ -108,6 +108,10 @@
               <template v-else-if="isDelivered(order)">
                 <button type="button" class="outline-button" @click.stop="goDetail(order.id)">查看详情</button>
                 <button type="button" class="primary-button" @click.stop="confirmOrder(order.id)">确认收货</button>
+              </template>
+              <template v-else-if="isWaitingMerchant(order)">
+                <button type="button" class="outline-button" @click.stop="goDetail(order.id)">查看详情</button>
+                <button type="button" class="outline-button" @click.stop="cancelOrder(order.id)">取消订单</button>
               </template>
               <template v-else-if="isOngoing(order)">
                 <button type="button" class="outline-button" @click.stop="goDetail(order.id)">查看详情</button>
@@ -180,7 +184,7 @@
         <p>{{ showConfirmCanceledModal ? '取消后订单将无法恢复' : '确认收货后可以对本次订单进行评价' }}</p>
         <div class="modal-actions">
           <button type="button" class="outline-button" @click="closeModal">再想想</button>
-          <button type="button" class="primary-button" @click="showConfirmCanceledModal ? confirmCanceled() : confirmFinished()">确认</button>
+          <button type="button" class="primary-button" :disabled="cancelling" @click="showConfirmCanceledModal ? confirmCanceled() : confirmFinished()">确认</button>
         </div>
       </div>
     </div>
@@ -193,7 +197,7 @@ import { useRouter } from 'vue-router';
 import request from '../utils/request';
 import { toast } from '../utils/toast';
 import { createRealtimeConnection } from '../services/realtimeService';
-import { CUSTOMER_ORDER_GROUPS, ORDER_STATUS } from '../utils/orderPresentation';
+import { CUSTOMER_ORDER_GROUPS, ORDER_STATUS, orderStatusText } from '../utils/orderPresentation';
 import { formatDateTime } from '../utils/formatters';
 
 const TABS = [
@@ -230,10 +234,7 @@ const OrderMain = defineComponent({
     const isOngoing = computed(() => ONGOING_STATES.includes(getOrderState(props.order)) || getOrderState(props.order) === ORDER_STATUS.WAITING_MERCHANT_ACCEPT);
     const label = computed(() => {
       if (isPayment.value) return '待付款';
-      if (isAfterSale.value) return getOrderState(props.order) === ORDER_STATUS.DELIVERY_EXCEPTION ? '配送异常' : '售后处理中';
-      if (isCompleted.value) return '已完成';
-      if (isOngoing.value) return '配送中';
-      return '订单处理中';
+      return orderStatusText(getOrderState(props.order), props.order);
     });
     const stateClass = computed(() => isPayment.value ? 'state-payment' : isAfterSale.value ? 'state-cancelled' : isCompleted.value ? 'state-completed' : 'state-ongoing');
     const stateIcon = computed(() => isPayment.value ? 'fa-clock-o' : isAfterSale.value ? 'fa-info-circle' : isCompleted.value ? 'fa-check-circle' : 'fa-truck');
@@ -245,6 +246,7 @@ const OrderMain = defineComponent({
     });
     const sideText = computed(() => {
       if (isPayment.value) return `剩余 ${paymentCountdown.value} 自动取消`;
+      if (getOrderState(props.order) === ORDER_STATUS.WAITING_MERCHANT_ACCEPT) return '商家接单前可取消';
       if (isCompleted.value) return '已送达';
       if (isOngoing.value) return props.delivery?.deliveredTime ? '已送达待确认' : '预计尽快送达';
       return '';
@@ -290,7 +292,8 @@ export default defineComponent({
     const money = getMoney;
     const businessId = order => order?.businessId || order?.business?.id;
     const isWaitingPayment = order => state(order) === ORDER_STATUS.WAITING_PAYMENT;
-    const isOngoing = order => ONGOING_STATES.includes(state(order)) || state(order) === ORDER_STATUS.WAITING_MERCHANT_ACCEPT;
+    const isWaitingMerchant = order => state(order) === ORDER_STATUS.WAITING_MERCHANT_ACCEPT;
+    const isOngoing = order => ONGOING_STATES.includes(state(order)) || isWaitingMerchant(order);
     const isDelivered = order => state(order) === ORDER_STATUS.DELIVERED || (state(order) === ORDER_STATUS.WAITING_PICKUP && String(order?.serviceMode || '').toUpperCase() === 'PICKUP');
     const isCompleted = order => state(order) === ORDER_STATUS.COMPLETED;
     const isAfterSale = order => AFTER_SALE_STATES.includes(state(order));
@@ -392,12 +395,14 @@ export default defineComponent({
     const cancelOrder = id => { selectId.value = id; showConfirmCanceledModal.value = true; };
     const confirmOrder = id => { selectId.value = id; showConfirmFinishedModal.value = true; };
     const closeModal = () => { showConfirmFinishedModal.value = false; showConfirmCanceledModal.value = false; selectId.value = 0; };
+    const cancelling = ref(false);
     const confirmCanceled = async () => {
-      if (!selectId.value) return;
+      if (!selectId.value || cancelling.value) return;
+      cancelling.value = true;
       try {
         const response = await request.put('/api/orders/status', null, { params: { orderState: ORDER_STATUS.CANCELLED, orderId: selectId.value } });
         if (response?.success) { toast.success('订单取消成功'); await fetchOrders(); } else toast.error(response?.message || '取消失败，请重试');
-      } catch (_) { toast.error('取消失败，请重试'); } finally { closeModal(); }
+      } catch (_) { toast.error('取消失败，请重试'); } finally { cancelling.value = false; closeModal(); }
     };
     const confirmFinished = async () => {
       if (!selectId.value) return;
@@ -441,7 +446,7 @@ export default defineComponent({
 
     return {
       tabs, activeTab, searchKeyword, loading, displayedOrders, groupedOrders, orderCounts, groupSummaryLabel,
-      recommendations, afterSaleFaqs, isWaitingPayment, isOngoing, isDelivered, isCompleted, orderDetail, deliveryFor,
+      recommendations, afterSaleFaqs, cancelling, isWaitingPayment, isWaitingMerchant, isOngoing, isDelivered, isCompleted, orderDetail, deliveryFor,
       businessName, businessImage, orderSummary, money, progressIndex, progressSteps, changeTab, cancelOrder, confirmOrder,
       confirmCanceled, confirmFinished, closeModal, showConfirmFinishedModal, showConfirmCanceledModal, payOrder, goDetail,
       reviewOrder, reorder, callRider, contactRider, contactSupport, urgeOrder, showPaymentHelp, showAfterSaleHelp, showFaq,

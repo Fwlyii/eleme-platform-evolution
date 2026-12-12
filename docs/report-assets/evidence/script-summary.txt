@@ -1,0 +1,11 @@
+✔ cloud deployment checks its backend and never starts local Docker (1611.434ms)
+✔ unreachable cloud backend stops deployment without local fallback (352.7721ms)
+✔ cloud backend rejects non-HTTPS URLs and injection characters (1216.9654ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3334.1446

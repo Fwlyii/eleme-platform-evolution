@@ -1,8 +1,10 @@
 <?xml version='1.0' encoding='utf-8'?>
-<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="elm_bk.evolution.MonitoringTest" time="0.584" tests="5" errors="0" skipped="0" failures="0">
-  <testcase name="filterGroupsResourceIdsAndBoundsUnknownRoutesAndMethods" classname="elm_bk.evolution.MonitoringTest" time="0.016" />
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="elm_bk.evolution.MonitoringTest" time="0.711" tests="6" errors="0" skipped="0" failures="0">
+  <testcase name="filterGroupsResourceIdsAndBoundsUnknownRoutesAndMethods" classname="elm_bk.evolution.MonitoringTest" time="0.005" />
+  <testcase name="delayedEvaluationChecksSkippedSecondsAndIsolatesFailingChannels" classname="elm_bk.evolution.MonitoringTest" time="0.279">
+    </testcase>
   <testcase name="currentTrafficDoesNotRemoveTheOldestOfSixtyCompletedSeconds" classname="elm_bk.evolution.MonitoringTest" time="0.002" />
   <testcase name="completedSecondTpsAndWindowExpireWithoutLosingCumulativeTotals" classname="elm_bk.evolution.MonitoringTest" time="0.001" />
-  <testcase name="standaloneServerServesHtmlAndJsonOnItsOwnPort" classname="elm_bk.evolution.MonitoringTest" time="0.327" />
-  <testcase name="alertUsesStrictThresholdAndCooldownAndAllowsAdditionalChannels" classname="elm_bk.evolution.MonitoringTest" time="0.236" />
+  <testcase name="standaloneServerServesHtmlAndJsonOnItsOwnPort" classname="elm_bk.evolution.MonitoringTest" time="0.407" />
+  <testcase name="alertUsesStrictThresholdAndCooldownAndAllowsAdditionalChannels" classname="elm_bk.evolution.MonitoringTest" time="0.009" />
 </testsuite>

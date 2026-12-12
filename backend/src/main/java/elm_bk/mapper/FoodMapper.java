@@ -44,7 +44,16 @@ public interface FoodMapper {
     int decrementStock(@Param("foodId") Long foodId, @Param("quantity") Integer quantity);
 
     /** 订单取消/超时后一次性恢复该订单预占的库存。 */
-    @Update("UPDATE food f JOIN (SELECT food_id, SUM(quantity) quantity FROM orderdetailet WHERE order_id = #{orderId} AND is_deleted = 0 GROUP BY food_id) d ON d.food_id = f.id SET f.stock = f.stock + d.quantity, f.update_time = NOW()")
+    @Update("""
+            UPDATE food
+               SET stock = stock + (
+                   SELECT SUM(d.quantity) FROM orderdetailet d
+                    WHERE d.order_id = #{orderId} AND d.is_deleted = 0 AND d.food_id = food.id
+               ), update_time = CURRENT_TIMESTAMP
+             WHERE id IN (
+                   SELECT food_id FROM orderdetailet WHERE order_id = #{orderId} AND is_deleted = 0
+             )
+            """)
     int restoreStockByOrder(@Param("orderId") Long orderId);
 
     @Update("update food set update_time = #{updateTime}, updater = #{updater}, food_explain = #{foodExplain}, food_img = #{foodImg}, food_name = #{foodName}, food_price = #{foodPrice}, remarks = #{remarks}, stock = #{stock}, category = #{category}, purchase_limit = #{purchaseLimit} where id = #{id}")

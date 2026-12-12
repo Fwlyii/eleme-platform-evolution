@@ -131,6 +131,24 @@ def word_navigation():
     for section in document.sections:
         section.page_width = docx.shared.Cm(21)
         section.page_height = docx.shared.Cm(29.7)
+    # Word 自动适应内容时，长 Java 标识符会把旁边的中文列挤成单字竖排。
+    for table in document.tables:
+        if table.cell(0, 0).text.strip() != "测试类":
+            continue
+        table.autofit = False
+        widths = [docx.shared.Cm(cm) for cm in (4.1, 7.1, 5.3)]
+        for column, width in zip(table.columns, widths):
+            column.width = width
+            for cell in column.cells:
+                cell.width = width
+                for paragraph in cell.paragraphs:
+                    for run in paragraph.runs:
+                        run.text = re.sub(r"(?<=[a-z])(?=[A-Z])", "\u200b", run.text)
+    for level in ("TOC 1", "TOC 2"):
+        fmt = document.styles[level].paragraph_format
+        fmt.space_after = docx.shared.Pt(0)
+        fmt.space_before = docx.shared.Pt(2 if level == "TOC 1" else 0)
+        fmt.line_spacing = docx.shared.Pt(14)
     document.save(base.OUT_DOCX)
 
 
@@ -178,7 +196,7 @@ def main():
             continue
         for path, caption in pairs:
             figures.append({
-                'path': str(path.relative_to(ROOT)),
+                'path': path.relative_to(ROOT).as_posix(),
                 'caption': caption,
                 'sha256': hashlib.sha256(path.read_bytes()).hexdigest(),
                 'kind': '运行页面截图' if '/screens/' in str(path) else '日志与实录图' if path.name.startswith('ev-') else '架构与UML图',

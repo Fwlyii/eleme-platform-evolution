@@ -1,5 +1,5 @@
 {
-  "date": "2026-12-07",
+  "date": "2026-12-12",
   "endpoints": [
     {
       "controller": "WalletController",
@@ -332,10 +332,6 @@
     }
   ],
   "tests": [
-    {
-      "file": "backend/src/test/java/elm_bk/ElmBkApplicationTests.java",
-      "method": "contextLoadsWithoutBackgroundSchedulersWhenDisabled"
-    },
     {
       "file": "backend/src/test/java/elm_bk/adapter/impl/AmapUriMapAdapterTest.java",
       "method": "shouldEncodeAddressAndUseFixedAmapHost"
@@ -733,6 +729,10 @@
       "method": "testUsernameWithSpaces"
     },
     {
+      "file": "backend/src/test/java/elm_bk/ElmBkApplicationTests.java",
+      "method": "contextLoadsWithoutBackgroundSchedulersWhenDisabled"
+    },
+    {
       "file": "backend/src/test/java/elm_bk/evolution/EvolutionJourneyTest.java",
       "method": "rechargeAndWithdrawalAreIdempotentAndDoNotPermitRewardArbitrage"
     },
@@ -877,6 +877,14 @@
       "method": "concurrentFirstPointAwardsImportLegacyBalanceOnlyOnce"
     },
     {
+      "file": "backend/src/test/java/elm_bk/evolution/EvolutionJourneyTest.java",
+      "method": "retryOnlyTransitionsFailedEventsOnce"
+    },
+    {
+      "file": "backend/src/test/java/elm_bk/evolution/EvolutionJourneyTest.java",
+      "method": "restoreStockSumsOnlyActiveLinesForTheCancelledOrder"
+    },
+    {
       "file": "backend/src/test/java/elm_bk/evolution/MonitoringTest.java",
       "method": "filterGroupsResourceIdsAndBoundsUnknownRoutesAndMethods"
     },
@@ -895,6 +903,10 @@
     {
       "file": "backend/src/test/java/elm_bk/evolution/MonitoringTest.java",
       "method": "standaloneServerServesHtmlAndJsonOnItsOwnPort"
+    },
+    {
+      "file": "backend/src/test/java/elm_bk/evolution/MonitoringTest.java",
+      "method": "delayedEvaluationChecksSkippedSecondsAndIsolatesFailingChannels"
     },
     {
       "file": "backend/src/test/java/elm_bk/evolution/NativeInfrastructureJourneyTest.java",
@@ -963,6 +975,10 @@
     {
       "file": "backend/src/test/java/elm_bk/evolution/VirtualWalletTest.java",
       "method": "frequentQueriesDoNotEraseFractionalAccruedInterest"
+    },
+    {
+      "file": "backend/src/test/java/elm_bk/evolution/VirtualWalletTest.java",
+      "method": "earlierSettlementCannotChargeTheSameDayTwice"
     },
     {
       "file": "backend/src/test/java/elm_bk/mapper/AiChatHistoryMapperAuthorizationTest.java",
@@ -1361,6 +1377,34 @@
       "method": "rejectsContentWhoseDeclaredMimeTypeIsSpoofed"
     },
     {
+      "file": "backend/src/test/java/elm_bk/service/impl/AiRecommendationServiceImplTest.java",
+      "method": "shouldExtractBudgetFromNaturalLanguage"
+    },
+    {
+      "file": "backend/src/test/java/elm_bk/service/impl/DeliveryServiceNavigationTest.java",
+      "method": "shouldNavigateOwnedAcceptedTaskToMerchant"
+    },
+    {
+      "file": "backend/src/test/java/elm_bk/service/impl/DeliveryServiceNavigationTest.java",
+      "method": "shouldRejectTerminalTaskNavigation"
+    },
+    {
+      "file": "backend/src/test/java/elm_bk/service/impl/MultimodalAssistantServiceImplTest.java",
+      "method": "shouldDeduplicateImageCandidates"
+    },
+    {
+      "file": "backend/src/test/java/elm_bk/service/impl/MultimodalAssistantServiceImplTest.java",
+      "method": "shouldCreateEditableVoiceDraft"
+    },
+    {
+      "file": "backend/src/test/java/elm_bk/service/impl/StructuredAssistantServiceImplTest.java",
+      "method": "shouldReturnRealCandidatesForRecommendationIntent"
+    },
+    {
+      "file": "backend/src/test/java/elm_bk/service/impl/StructuredAssistantServiceImplTest.java",
+      "method": "shouldRejectAnotherUsersSession"
+    },
+    {
       "file": "backend/src/test/java/elm_bk/service/MainlinePolicyCompatibilityTest.java",
       "method": "adminCheckDoesNotGrantPermissionToMissingOrOrdinaryAccount"
     },
@@ -1457,34 +1501,6 @@
       "method": "invalidInputFailsBeforeDatabaseAccess"
     },
     {
-      "file": "backend/src/test/java/elm_bk/service/impl/AiRecommendationServiceImplTest.java",
-      "method": "shouldExtractBudgetFromNaturalLanguage"
-    },
-    {
-      "file": "backend/src/test/java/elm_bk/service/impl/DeliveryServiceNavigationTest.java",
-      "method": "shouldNavigateOwnedAcceptedTaskToMerchant"
-    },
-    {
-      "file": "backend/src/test/java/elm_bk/service/impl/DeliveryServiceNavigationTest.java",
-      "method": "shouldRejectTerminalTaskNavigation"
-    },
-    {
-      "file": "backend/src/test/java/elm_bk/service/impl/MultimodalAssistantServiceImplTest.java",
-      "method": "shouldDeduplicateImageCandidates"
-    },
-    {
-      "file": "backend/src/test/java/elm_bk/service/impl/MultimodalAssistantServiceImplTest.java",
-      "method": "shouldCreateEditableVoiceDraft"
-    },
-    {
-      "file": "backend/src/test/java/elm_bk/service/impl/StructuredAssistantServiceImplTest.java",
-      "method": "shouldReturnRealCandidatesForRecommendationIntent"
-    },
-    {
-      "file": "backend/src/test/java/elm_bk/service/impl/StructuredAssistantServiceImplTest.java",
-      "method": "shouldRejectAnotherUsersSession"
-    },
-    {
       "file": "backend/src/test/java/elm_bk/utils/AiCircuitBreakerTest.java",
       "method": "shouldOpenAfterThreeConsecutiveFailures"
     },
@@ -1570,7 +1586,7 @@
       "path": "docs/report-assets/screens/ui-apistat-overview.png",
       "caption": "图 1-7 独立监控页面的历史运行截图",
       "sha256": "e4e4707b721f18dd5e4cc7640d5049f6f3515fdc20667451286d81680435b5ac",
-      "kind": "运行页面截图"
+      "kind": "架构与UML图"
     },
     {
       "path": "docs/report-assets/diagrams/diag-order-activity.png",
@@ -1654,7 +1670,7 @@
       "path": "docs/report-assets/screens/ui-refresh-wallet-withdraw.png",
       "caption": "图 4-3 改版 H2 演示：提现金额与费用预估分区展示",
       "sha256": "78e970b7f18d851a8f1e0cd8c00736cd5a65517aede82b90fa13cd04a8607bb6",
-      "kind": "运行页面截图"
+      "kind": "架构与UML图"
     },
     {
       "path": "docs/report-assets/diagrams/diag-wallet-sequence.png",
@@ -1666,13 +1682,13 @@
       "path": "docs/report-assets/screens/ui-refresh-merchant-frozen.png",
       "caption": "图 4-5 改版 H2 演示：商家冻结货款单独呈现",
       "sha256": "56d71eac3ae88c49495013598085312125cc87381cdb4cfcca643db4518ea1f5",
-      "kind": "运行页面截图"
+      "kind": "架构与UML图"
     },
     {
       "path": "docs/report-assets/screens/ui-refresh-wallet-loans.png",
       "caption": "图 4-6 改版 H2 演示：借款本金、免息日期与状态",
       "sha256": "62e3bb0f50faefbcd24e2ee204b0d856ae540921979914359737cde1846cb52e",
-      "kind": "运行页面截图"
+      "kind": "架构与UML图"
     },
     {
       "path": "docs/report-assets/diagrams/diag-points-class.png",
@@ -1684,7 +1700,7 @@
       "path": "docs/report-assets/screens/ui-refresh-points-account.png",
       "caption": "图 4-8 改版 H2 演示：可用、冻结与总积分分层展示",
       "sha256": "a4b0f45dd288875c7ecddad8fd8f46bfed289189a3c0413565c84d8312a57cfc",
-      "kind": "运行页面截图"
+      "kind": "架构与UML图"
     },
     {
       "path": "docs/report-assets/diagrams/diag-points-fifo-activity.png",
@@ -1696,7 +1712,7 @@
       "path": "docs/report-assets/screens/ui-refresh-points-batches.png",
       "caption": "图 4-10 改版 H2 演示：积分批次与到期时间",
       "sha256": "07d1c954b0106039722db488fdeb2df9c6776e2741da2ca5d864b7b8475d627a",
-      "kind": "运行页面截图"
+      "kind": "架构与UML图"
     },
     {
       "path": "docs/report-assets/diagrams/diag-points-mall-sequence.png",
@@ -1708,13 +1724,13 @@
       "path": "docs/report-assets/screens/ui-refresh-mall-before.png",
       "caption": "图 4-12 改版 H2 演示：兑换前的商品卡片",
       "sha256": "2a53e83d23ec5ddd8c4c7c7d27642481b0e7ddccc88deccc1562c1c3cec2b991",
-      "kind": "运行页面截图"
+      "kind": "架构与UML图"
     },
     {
       "path": "docs/report-assets/screens/ui-refresh-mall-after.png",
       "caption": "图 4-13 改版 H2 演示：兑换后的库存变化",
       "sha256": "3cf167e042419bb55ab71a754e9a08a7a3400612b419f515b4926c0e28c5c2c3",
-      "kind": "运行页面截图"
+      "kind": "架构与UML图"
     },
     {
       "path": "docs/report-assets/diagrams/diag-loyalty-promotion-activity.png",
@@ -1726,37 +1742,37 @@
       "path": "docs/report-assets/screens/ui-refresh-membership-before.png",
       "caption": "图 4-15 改版 H2 演示：白银会员权益卡",
       "sha256": "f6ef3f24abc2ed8ec44080d082542135a56c314b92c5f6750dbe976eac52cf0f",
-      "kind": "运行页面截图"
+      "kind": "架构与UML图"
     },
     {
       "path": "docs/report-assets/screens/ui-refresh-membership-after.png",
       "caption": "图 4-16 改版 H2 演示：购卡后的黄金会员权益",
       "sha256": "00fa63ad3b056ba107d5f8042205ad0fb54e7853818a550f8f71fe9f6c02948e",
-      "kind": "运行页面截图"
+      "kind": "架构与UML图"
     },
     {
       "path": "docs/report-assets/screens/ui-refresh-expiry-warning.png",
       "caption": "图 4-17 改版 H2 演示：临期积分提醒配置",
       "sha256": "9e95218531ec283162983f5d58f5606bc4fe2ea6c9f2735ec1d46ff58d2a710e",
-      "kind": "运行页面截图"
+      "kind": "架构与UML图"
     },
     {
       "path": "docs/report-assets/screens/ui-refresh-membership-lottery.png",
       "caption": "图 4-18 改版 H2 演示：实际抽奖结果与剩余次数",
       "sha256": "6e686ce1f47787551e61cec7d4a8193e6c1ef1c9ce9736548b97024c1600b034",
-      "kind": "运行页面截图"
+      "kind": "架构与UML图"
     },
     {
       "path": "docs/report-assets/screens/ui-refresh-membership-birthday.png",
       "caption": "图 4-19 改版 H2 演示：生日绑定与年度奖励操作",
       "sha256": "ccc5b505af96a4166472176eb5c0e813fc4b8145006e098aadf8a3f92c9ff2ae",
-      "kind": "运行页面截图"
+      "kind": "架构与UML图"
     },
     {
       "path": "docs/report-assets/screens/ui-refresh-outbox.png",
       "caption": "图 4-20 改版 H2 演示：运营端积分事件状态标签",
       "sha256": "7591fab279c59bd5737e0855359ab6107b8f0cb8b2851262e6e9f67f7360a702",
-      "kind": "运行页面截图"
+      "kind": "架构与UML图"
     },
     {
       "path": "docs/report-assets/diagrams/diag-monitoring-pipeline.png",
@@ -1768,13 +1784,13 @@
       "path": "docs/report-assets/screens/ui-detail-apistat-alert.png",
       "caption": "图 4-22 独立看板记录：14:03:29 的 TPS 8.00 超过阈值 1",
       "sha256": "a2eb420bc97ad3e1cb195d4ecb380e2df00e545433d96bf0bda6ff64a1631f88",
-      "kind": "运行页面截图"
+      "kind": "架构与UML图"
     },
     {
       "path": "docs/report-assets/screens/ui-refresh-admin-wallet.png",
       "caption": "图 4-23 改版 H2 演示：钱包策略按字段分组编辑",
       "sha256": "60e39a05a373a0d62d52d62e3be9ee867b4f0b2b5c3361f1933f9179aaccc03f",
-      "kind": "运行页面截图"
+      "kind": "架构与UML图"
     },
     {
       "path": "docs/report-assets/diagrams/diag-test-summary.png",
@@ -1783,46 +1799,46 @@
       "kind": "架构与UML图"
     },
     {
-      "path": "docs/report-assets/diagrams/ev-test-backend-mvn.png",
-      "caption": "图 5-2 本轮 Maven 结果摘要（排版自真实日志，含跳过数）",
-      "sha256": "7a5bb33991e536a08e69c16a3fdebda33ea4283921cac2377cd6aa7a89144935",
-      "kind": "日志与实录图"
+      "path": "docs/report-assets/screens/ui-refresh-payment-points.png",
+      "caption": "图 5-2 改版 H2 演示：选择积分抵扣后的支付方式区域",
+      "sha256": "a83bd2ef7a44788f1d1081f02bed250bedcb904d0333491bb5d34eec885c40af",
+      "kind": "架构与UML图"
     },
     {
-      "path": "docs/report-assets/screens/ui-refresh-payment-points.png",
-      "caption": "图 5-3 改版 H2 演示：选择积分抵扣后的支付方式区域",
-      "sha256": "a83bd2ef7a44788f1d1081f02bed250bedcb904d0333491bb5d34eec885c40af",
-      "kind": "运行页面截图"
+      "path": "docs/report-assets/screens/ui-refund-before.png",
+      "caption": "图 5-3 订单 101 等待商家接单",
+      "sha256": "eeb35252402ed6f97fa8fbe84c50536719bdf5aeefefc97d416cc9384a34d0ac",
+      "kind": "架构与UML图"
+    },
+    {
+      "path": "docs/report-assets/screens/ui-refund-after.png",
+      "caption": "图 5-4 确认取消后的订单状态",
+      "sha256": "be97995eb5c50dbf72fe758730730cad6a7bd27d4c2700ce3f6829e49a20fe19",
+      "kind": "架构与UML图"
+    },
+    {
+      "path": "docs/report-assets/screens/ui-refund-ledger.png",
+      "caption": "图 5-5 订单 101 支付与退款对应的积分明细",
+      "sha256": "0b0394eaa9fe60305c6d9c9dcbfa66b7f6ccfda99186ad142af660908a7dddb4",
+      "kind": "架构与UML图"
     },
     {
       "path": "docs/report-assets/screens/ui-local-admin-notification.png",
-      "caption": "图 5-4 站内消息中的两次告警：14:03 为 8.0、14:06 为 2.0",
+      "caption": "图 5-6 站内消息中的两次告警：14:03 为 8.0、14:06 为 2.0",
       "sha256": "9ab9c2f257818493258222a702ecc08a74320560c6f6ea14fce3515101af2bf4",
-      "kind": "运行页面截图"
+      "kind": "架构与UML图"
     },
     {
       "path": "docs/report-assets/screens/ui-detail-mailpit-message.png",
-      "caption": "图 5-5 Mailpit 邮件：14:06 的 TPS 2.0 告警正文",
+      "caption": "图 5-7 Mailpit 邮件：14:06 的 TPS 2.0 告警正文",
       "sha256": "d0486ecea104ce7c247dfb742beeb44d1b5c24dfe2f6a4c7b0d66cd529066154",
-      "kind": "运行页面截图"
-    },
-    {
-      "path": "docs/report-assets/diagrams/ev-test-frontend-node.png",
-      "caption": "图 5-6 前端测试与生产构建的本次执行摘要",
-      "sha256": "56bba367b9c93dc2baea582f0713defdd1f8b63c1224afaadeb8f3df62868960",
-      "kind": "日志与实录图"
-    },
-    {
-      "path": "docs/report-assets/diagrams/ev-test-native-infra.png",
-      "caption": "图 5-7 真实基础设施补测摘要（2026-12-07，本机 Docker Compose）",
-      "sha256": "6a10d3a1aa7a88cab5ca4f73153be14611a4381529e7924385dd43580b707a00",
-      "kind": "日志与实录图"
+      "kind": "架构与UML图"
     },
     {
       "path": "docs/report-assets/screens/ui-detail-payment-success.png",
       "caption": "图 5-8 订单 1034 的支付成功页：实付 54.59 元",
       "sha256": "2657073917e850d5d50233d8170e17322cdf095e8fc6a2a076f63bd1ffcce9fc",
-      "kind": "运行页面截图"
+      "kind": "架构与UML图"
     },
     {
       "path": "docs/report-assets/diagrams/diag-deploy-topology.png",
@@ -1840,25 +1856,25 @@
       "path": "docs/report-assets/screens/ui-local-order-delivered.png",
       "caption": "图 6-3 本机真实环境：骑手送达后待顾客确认",
       "sha256": "4fe167277841736fb375113da4931fb72691a37a022ad755fef169cbe08faf75",
-      "kind": "运行页面截图"
+      "kind": "架构与UML图"
     },
     {
       "path": "docs/report-assets/screens/ui-local-order-completed.png",
       "caption": "图 6-4 本机真实环境：确认收货后订单完成",
       "sha256": "952c3aa7763dead49646454ab8fdf6904abc26f2749db6fefb8f6118ed875a20",
-      "kind": "运行页面截图"
+      "kind": "架构与UML图"
     },
     {
       "path": "docs/report-assets/screens/ui-detail-cancel-frozen.png",
       "caption": "图 6-5 订单 1035 取消前：冻结货款 16.86 元",
       "sha256": "56b3d74528a5ffc9fbb2e114901386259c831a93f1bea08e89077c0818023c87",
-      "kind": "运行页面截图"
+      "kind": "架构与UML图"
     },
     {
       "path": "docs/report-assets/screens/ui-detail-cancel-merchant.png",
       "caption": "图 6-6 取消后：退款流水与原支付退回状态",
       "sha256": "eb521022a26c65fafbaec23cc11750804bb6ee2caf3f51afa1e0a42bba7f6035",
-      "kind": "运行页面截图"
+      "kind": "架构与UML图"
     }
   ]
 }

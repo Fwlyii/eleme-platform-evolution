@@ -452,7 +452,7 @@ def generate_docx(blocks):
         ("3024232129", "李承文"),
         ("3024244137", "赵紫怡"),
         ("3024244140", "仲禹潼"),
-        ("修订日期", "2026 年 12 月 7 日"),
+        ("修订日期", "2026 年 12 月 12 日"),
     ]
     ctbl = doc.add_table(rows=len(cover_rows), cols=2)
     ctbl.alignment = WD_TABLE_ALIGNMENT.CENTER
@@ -493,10 +493,9 @@ def generate_docx(blocks):
     for b in blocks:
         kind = b[0]
         if kind == "h1":
-            if not first_h1:
-                doc.add_page_break()
-            first_h1 = False
             p = doc.add_heading(b[1], level=1)
+            p.paragraph_format.page_break_before = not first_h1
+            first_h1 = False
             for run in p.runs:
                 set_run_font(run, size=16, bold=True, color=RGBColor(0, 0, 0))
             add_p_bottom_border(p)

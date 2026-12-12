@@ -1,6 +1,6 @@
 <?xml version='1.0' encoding='utf-8'?>
-<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="elm_bk.controller.NotificationControllerTest" time="0.255" tests="3" errors="0" skipped="0" failures="0">
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="elm_bk.controller.NotificationControllerTest" time="0.228" tests="3" errors="0" skipped="0" failures="0">
   <testcase name="historyIgnoresCallerSuppliedOwnerAndNeedsNoRealtimeTransport" classname="elm_bk.controller.NotificationControllerTest" time="0.002" />
-  <testcase name="missingIdentityCannotQueryOrUpdateNotifications" classname="elm_bk.controller.NotificationControllerTest" time="0.002" />
-  <testcase name="readUpdateAlwaysIncludesAuthenticatedOwner" classname="elm_bk.controller.NotificationControllerTest" time="0.003" />
+  <testcase name="missingIdentityCannotQueryOrUpdateNotifications" classname="elm_bk.controller.NotificationControllerTest" time="0.003" />
+  <testcase name="readUpdateAlwaysIncludesAuthenticatedOwner" classname="elm_bk.controller.NotificationControllerTest" time="0.001" />
 </testsuite>

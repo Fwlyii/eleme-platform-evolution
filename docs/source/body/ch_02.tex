@@ -56,8 +56,25 @@ OrderSettlementService 收敛 settlePayment、cancelOrder 和 awardCompletionPoi
 
 \paragraph{资产入口的衔接}
 
-我们通过 AssetServiceImpl 把资产中心的查询与充值入口接到钱包、积分服务，页面沿统一接口读取余额和积分。当前仍是单体内模块化，订单与资产可以共享本地事务；联调时，我们同时打开资产中心、钱包页和结算页，确认三个入口读到的是同一份账户状态。这一步看起来琐碎，却帮助我们发现了页面缓存与接口返回值不一致的问题。
+我们先从原项目的充值方法入手。旧版 AssetServiceImpl.recharge 在同一方法内校验单次充值 1 至 500 元、判断余额是否超过 2000 元、更新余额并插入流水。新需求允许管理员修改返利门槛，且提现时需要知道余额中还有多少奖励金。我们把充值、提现的计算移入 VirtualWallet，由 WalletService 加锁并保存账户和流水。这样，单独测试返利规则时只需构造钱包和策略。
 
+
+\begin{table}[htbp]
+\centering
+\caption{重构前后的职责对照}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{L{0.22\linewidth}L{0.28\linewidth}L{0.44\linewidth}}
+\toprule
+\textbf{操作} & \textbf{原有处理} & \textbf{重构后的处理} \\
+\midrule
+充值 & 资产服务检查固定金额上限并写库 & 领域对象根据策略计算奖励，应用服务统一记账 \\
+积分商城 & 控制器直接查询商品和兑换表 & 商城服务读取商品并组装展示信息，兑换与扣分共用事务 \\
+事件重试 & 提交更新后直接提示成功 & 仅允许失败事件重试，按更新行数判断结果 \\
+\bottomrule
+\end{tabular}
+\end{table}
 
 \section{面向对象设计原则的应用}
 
@@ -93,7 +110,7 @@ VirtualWallet 负责资金状态及其约束，WalletService 负责加锁、事�
 横向分层仍保持 Controller—Service—Repository。Controller 使用请求 DTO 承接参数校验，Service 编排应用用例，Repository 将数据行转换为领域对象或记录类型。VirtualWallet 同时包含状态与行为，是钱包充血模型；PointsRule 和 Promotion 封装规则计算，积分账务主要由应用服务协调。
 
 
-整理过程中，我们也保留了没有一次做完的地方：钱包快照和部分查询仍直接复用了领域或仓储对象，个别运营查询由 Controller 直接调用仓储。这些边界被列为后续整理重点——先让应用服务收敛用例，再用稳定的响应对象隔离页面与持久化变化。我们在报告中写出这一点，是因为它们同样属于本次重构的真实结果。
+以顾客查询钱包为例，WalletRepository 根据数据行构造 VirtualWallet，WalletService 计算当日利息和可用额度，再由 WalletView 返回页面所需的金额、日期和策略。我们把商家身份核对提取到 BusinessWalletAccess，商家查余额、查流水和提现时都要经过同一项归属检查。积分商城也采用相同的分层方式，商品列表和兑换记录分别用 ProductView 和 RedemptionView 表示。
 
 
 \section{设计模式与架构方案的取舍}
@@ -101,7 +118,7 @@ VirtualWallet 负责资金状态及其约束，WalletService 负责加锁、事�
 本次实现中，结算服务承担门面，资产入口完成适配，监控条件与通知通道体现策略和依赖注入，积分事件采用生产者与消费者协作。Cache-Aside、事务发件箱和 DDD 充血模型分别解决缓存、可靠消息和领域建模问题。我们没有为了“用模式”而增加层次，而是先确认问题，再选择能解释问题的方案。
 
 
-这些方案也带来代价：门面仍需控制体积，否则会变成新的“大服务”；Outbox 引入重试、补偿与积压管理；缓存会出现短暂过期窗口；异步消费只能以至少一次投递配合幂等落账实现最终一致，不能承诺消息天然只投递一次。详细对照置于附录 D，正文保留我们在设计时的判断依据。
+我们把同步和异步操作的分界放在订单金额上。积分抵扣会影响本次实付金额，需要立即得出结果。订单奖励则可以稍后发放，支付事务只需写入待处理事件。这样既能保证扣款和扣分一起提交，也便于单独处理暂时失败的奖励事件。
 
 
 \section{编码约定与回归检查}

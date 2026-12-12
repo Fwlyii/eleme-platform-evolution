@@ -1,0 +1,9 @@
+{
+  "order": 101,
+  "environment": "H2",
+  "payment": "wallet",
+  "payable": 24,
+  "spent": 600,
+  "availableAfterRefund": 600,
+  "cancelled": true
+}

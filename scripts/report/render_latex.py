@@ -485,7 +485,7 @@ def compile_latex_pdf(blocks):
     write_latex_sources(blocks)
     build_dir = Path(os.environ.get('REPORT_LATEX_BUILD', '/tmp/eleme-report-latex-build'))
     build_dir.mkdir(parents=True, exist_ok=True)
-    tectonic = find_tectonic()
+    tectonic = None if os.environ.get('REPORT_ENGINE') == 'xelatex' else find_tectonic()
     if tectonic:
         cmd = [tectonic]
         if os.environ.get('REPORT_TECTONIC_OFFLINE', '1') == '1':

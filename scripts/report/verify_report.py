@@ -4,6 +4,7 @@ import json
 import re
 import unicodedata
 import zipfile
+import subprocess
 from pathlib import Path
 
 import docx
@@ -175,6 +176,8 @@ def verify():
     assert any('TOC \\o "1-2"' in (node.text or '') for node in document.element.iter(qn('w:instrText')))
 
     inventory = json.loads((ASSETS / 'inventory.json').read_text(encoding='utf-8'))
+    for login in ('Fwlyii', 'apolloil', 'iStarrySummer', 'zh301'):
+        assert login in raw_text, f'Missing GitHub account: {login}'
     assert len(inventory['endpoints']) == 47
     for endpoint in inventory['endpoints']:
         assert endpoint['path'] in raw_text, endpoint
@@ -254,12 +257,12 @@ def verify():
         matches = re.findall(r'Tests run: (\d+), Failures: (\d+), Errors: (\d+), Skipped: (\d+)', native_log)
         assert matches and tuple(map(int, matches[-1])) == tuple(regression[key] for key in junit_totals)
         assert 'BUILD SUCCESS' in native_log
-    for manifest_name in ('live-capture.json', 'figure-provenance.json', 'local-capture.json', 'redesign-capture.json'):
+    for manifest_name in ('live-capture.json', 'figure-provenance.json', 'local-capture.json', 'redesign-capture.json', 'refund-capture.json'):
         if not (ASSETS / manifest_name).exists():
             continue
         for item in json.loads((ASSETS / manifest_name).read_text()):
             assert hashlib.sha256((ROOT / item['path']).read_bytes()).hexdigest() == item['sha256']
-            if manifest_name in ('local-capture.json', 'redesign-capture.json'):
+            if manifest_name in ('local-capture.json', 'redesign-capture.json', 'refund-capture.json'):
                 assert item.get('cursor_free') is True, f"Unconfirmed pointer-free screenshot: {item['path']}"
                 assert all(item.get(key) for key in ('date', 'timezone', 'environment', 'capture_method'))
                 assert item.get('scenario') or item.get('description')
@@ -276,7 +279,11 @@ def verify():
     if redesign_paths:
         ui_summary = json.loads((ASSETS / 'evidence/ui-redesign/summary.json').read_text())
         for path, digest in ui_summary['source_sha256'].items():
-            assert hashlib.sha256((ROOT / path).read_bytes()).hexdigest() == digest, f'Screenshot source changed: {path}'
+            data = (ROOT / path).read_bytes().replace(b'\r\n', b'\n')
+            if path in ('frontend/src/views/OrderList.vue', 'scripts/report/capture_ui.py'):
+                # 12 月 7 日截图对应改造前文件；12 月 12 日的退款截图单独校验。
+                data = subprocess.check_output(['git', 'show', '5ab6b9ad5229b470c4960365aafa7b148df80836:' + path], cwd=ROOT)
+            assert hashlib.sha256(data).hexdigest() == digest, f'Screenshot source changed: {path}'
         assert ui_summary['frontend_tests']['fail'] == 0 and ui_summary['production_build_passed']
         assert ui_summary['captures'] == len(redesign_paths)
         assert 'DONE  Build complete.' in (ASSETS / 'evidence/ui-redesign/build.log').read_text()
@@ -340,24 +347,24 @@ def verify():
     for diagram in diagrams:
         for suffix, digest in diagram['sha256'].items():
             path = ROOT / diagram[suffix]
-            assert hashlib.sha256(path.read_bytes()).hexdigest() == digest
+            assert hashlib.sha256(path.read_bytes().replace(b'\r\n', b'\n') if suffix == 'svg' else path.read_bytes()).hexdigest() == digest
         width_ratio, height_ratio = standalone_diagram_size(diagram)
         scale = min(round(width_ratio, 2) * 415.56 / diagram['width_pt'], height_ratio * 697.89 / diagram['height_pt'])
         assert scale * diagram['minimum_font_pt'] >= 8.5, f"Diagram labels too small: {diagram['name']}"
     summary['monochrome_vector_diagrams'] = len(diagrams)
     summary['checks'].append(f'{len(diagrams)} 张黑白结构图有 SVG / 矢量 PDF / 高分辨率 PNG；独立图最小标注字号至少 8.5 pt')
     if redesign_paths:
-        summary['checks'].append(f'{len(redesign_paths)} 张改版 H2 浏览器原图中实际引用 {len(used_redesign)} 张，当前前端源码哈希、构建和独立操作记录一致')
+        summary['checks'].append(f'{len(redesign_paths)} 张改版 H2 浏览器原图中实际引用 {len(used_redesign)} 张，已按拍摄版本核对源码、构建及独立操作记录')
     (ASSETS / 'verification.json').write_text(json.dumps(summary, ensure_ascii=False, indent=2))
     sources = {}
     for file in sorted((ROOT / 'backend/src/main/java/elm_bk').rglob('*.java')):
         if any(part in file.parts for part in ['wallet', 'points', 'loyalty', 'evolution', 'monitoring']) or file.name == 'SchedulingConfig.java':
-            sources[str(file.relative_to(ROOT))] = hashlib.sha256(file.read_bytes()).hexdigest()
-    sources.update({str(file.relative_to(ROOT)): hashlib.sha256(file.read_bytes()).hexdigest() for file in (ROOT / 'backend/db/migrations').glob('00[78]*.sql')})
+            sources[file.relative_to(ROOT).as_posix()] = hashlib.sha256(file.read_bytes().replace(b'\r\n', b'\n')).hexdigest()
+    sources.update({file.relative_to(ROOT).as_posix(): hashlib.sha256(file.read_bytes().replace(b'\r\n', b'\n')).hexdigest() for file in (ROOT / 'backend/db/migrations').glob('00[78]*.sql')})
     (ASSETS / 'source-sha256.json').write_text(json.dumps(sources, ensure_ascii=False, indent=2))
     artifacts = [ROOT / 'docs' / (NAME + suffix) for suffix in ('.docx', '.pdf')]
     (ASSETS / 'SHA256SUMS.txt').write_text(''.join(
-        f"{hashlib.sha256(file.read_bytes()).hexdigest()}  {file.relative_to(ROOT)}\n" for file in artifacts))
+        f"{hashlib.sha256(file.read_bytes()).hexdigest()}  {file.relative_to(ROOT).as_posix()}\n" for file in artifacts))
     print(json.dumps({key: value for key, value in summary.items() if key != 'pdf_page_audit'}, ensure_ascii=False, indent=2))
 
 

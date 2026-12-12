@@ -2,7 +2,7 @@
 
 \section{总体架构与模块划分}
 
-画总体架构时，我们没有从分层名词出发，而是跟着一次支付请求走：浏览器发起请求，Spring MVC 完成认证和参数校验，应用服务编排钱包与积分，领域对象判断金额和状态，Repository 写入 MySQL；需要异步处理的部分交给 RabbitMQ，查询加速交给 Redis。把这条路径画清楚之后，各层的职责也就确定了。
+顾客点击确认支付后，前端提交订单编号、支付方式、积分数量和优惠券编号。后端根据登录用户查询订单，核对金额和状态，再分别调用钱包、积分和优惠券模块。
 
 
 \begin{figure}[htb]
@@ -104,11 +104,11 @@ points\_event 保存 PENDING、DONE、FAILED 状态、尝试次数与下一次�
 \renewcommand{\arraystretch}{1.15}
 \begin{tabular}{L{0.22\linewidth}L{0.28\linewidth}L{0.44\linewidth}}
 \toprule
-\textbf{边界} & \textbf{我们的做法} & \textbf{仍未覆盖} \\
+\textbf{模块} & \textbf{我们的做法} & \textbf{适用范围} \\
 \midrule
-事务 & 订单、钱包、积分与待处理事件同库提交，双账户按编号加锁 & 跨服务事务 \\
-异步 & points\_\allowbreak event 记录状态，Rabbit\allowbreak MQ 传递编号，消费者回查并幂等落账 & 消息跨重启持久化未实测 \\
-权限 & 前端按 meta.\allowbreak role 隐藏入口，服务端校验角色与资源归属 & 细粒度操作审计仍依赖日志 \\
+事务 & 订单、钱包、积分与待处理事件同库提交，双账户按编号加锁 & 同一数据库中的结算操作 \\
+异步 & points\_\allowbreak event 记录状态，Rabbit\allowbreak MQ 传递编号，消费者回查并幂等落账 & 支付后发放奖励与失败重试 \\
+权限 & 前端按 meta.\allowbreak role 显示入口，服务端校验角色与资源归属 & 顾客本人账户及商家所属店铺 \\
 \bottomrule
 \end{tabular}
 \end{table}

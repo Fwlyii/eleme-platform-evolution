@@ -1,7 +1,8 @@
- WARNING  Compiled with 2 warnings13:43:35
- warning  
-asset size limit: The following asset(s) exceed the recommended size limit (244 KiB).
- warning  
-entrypoint size limit: The following entrypoint(s) combined asset size exceeds the recommended limit (244 KiB). This can impact web performance.
-  Build at: 2026-12-07T05:43:35.646Z - Hash: 3b79e87b8180038d - Time: 12387ms
+  dist\css\322.d459e11e.css              0.92 KiB          0.40 KiB
+  dist\css\557.d459e11e.css              0.92 KiB          0.40 KiB
+
+  Images and other types of assets omitted.
+  Build at: 2026-12-12T10:19:41.656Z - Hash: 44cd995242d269d0 - Time: 25520ms
+
  DONE  Build complete. The dist directory is ready to be deployed.
+ INFO  Check out deployment instructions at https://cli.vuejs.org/guide/deployment.html

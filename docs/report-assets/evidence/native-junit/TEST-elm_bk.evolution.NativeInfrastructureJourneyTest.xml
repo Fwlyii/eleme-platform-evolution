@@ -1,10 +1,10 @@
 <?xml version='1.0' encoding='utf-8'?>
-<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="elm_bk.evolution.NativeInfrastructureJourneyTest" time="5.526" tests="4" errors="0" skipped="0" failures="0">
-  <testcase name="realRedisCacheInvalidatesAfterPointWritesAndPolicyChanges" classname="elm_bk.evolution.NativeInfrastructureJourneyTest" time="1.306">
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="elm_bk.evolution.NativeInfrastructureJourneyTest" time="6.324" tests="4" errors="0" skipped="0" failures="0">
+  <testcase name="realRedisCacheInvalidatesAfterPointWritesAndPolicyChanges" classname="elm_bk.evolution.NativeInfrastructureJourneyTest" time="0.962">
     </testcase>
-  <testcase name="malformedMessageIsRoutedToRealDeadLetterQueue" classname="elm_bk.evolution.NativeInfrastructureJourneyTest" time="0.073">
+  <testcase name="malformedMessageIsRoutedToRealDeadLetterQueue" classname="elm_bk.evolution.NativeInfrastructureJourneyTest" time="0.078">
     </testcase>
-  <testcase name="failedConsumerTransactionRollsBackAndCanBeRetriedAfterRepair" classname="elm_bk.evolution.NativeInfrastructureJourneyTest" time="0.199">
+  <testcase name="failedConsumerTransactionRollsBackAndCanBeRetriedAfterRepair" classname="elm_bk.evolution.NativeInfrastructureJourneyTest" time="0.865">
     </testcase>
-  <testcase name="confirmedRabbitPublicationIsConsumedAndDuplicateDeliveryCannotAwardTwice" classname="elm_bk.evolution.NativeInfrastructureJourneyTest" time="0.185" />
+  <testcase name="confirmedRabbitPublicationIsConsumedAndDuplicateDeliveryCannotAwardTwice" classname="elm_bk.evolution.NativeInfrastructureJourneyTest" time="0.386" />
 </testsuite>

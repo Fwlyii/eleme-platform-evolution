@@ -1,12 +1,12 @@
 <?xml version='1.0' encoding='utf-8'?>
-<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="elm_bk.ai.AssistantIntegrationTest" time="4.826" tests="8" errors="0" skipped="0" failures="0">
-  <testcase name="anotherUsersStructuredSessionIsRejectedBeforeGeneration" classname="elm_bk.ai.AssistantIntegrationTest" time="0.062">
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="elm_bk.ai.AssistantIntegrationTest" time="3.834" tests="8" errors="0" skipped="0" failures="0">
+  <testcase name="anotherUsersStructuredSessionIsRejectedBeforeGeneration" classname="elm_bk.ai.AssistantIntegrationTest" time="0.061">
     </testcase>
-  <testcase name="structuredRecommendationsUseRealAvailableInventoryAndPersistOnce" classname="elm_bk.ai.AssistantIntegrationTest" time="0.111" />
+  <testcase name="structuredRecommendationsUseRealAvailableInventoryAndPersistOnce" classname="elm_bk.ai.AssistantIntegrationTest" time="0.081" />
   <testcase name="storageFailureCannotBeReportedAsASuccessfulConversation" classname="elm_bk.ai.AssistantIntegrationTest" time="0.029" />
-  <testcase name="blankMessagesAndInvalidQuantitiesAreRejected" classname="elm_bk.ai.AssistantIntegrationTest" time="0.061" />
-  <testcase name="allLocalStructuredRepliesUseTheSharedHistorySource" classname="elm_bk.ai.AssistantIntegrationTest" time="0.028" />
-  <testcase name="anonymousStructuredRequestsCannotReadPreferencesOrWriteHistory" classname="elm_bk.ai.AssistantIntegrationTest" time="0.013" />
-  <testcase name="unconfiguredMediaCapabilitiesAreNotPresentedAsAvailable" classname="elm_bk.ai.AssistantIntegrationTest" time="0.023" />
-  <testcase name="recommendationQuantityParticipatesInBudgetFiltering" classname="elm_bk.ai.AssistantIntegrationTest" time="0.024" />
+  <testcase name="blankMessagesAndInvalidQuantitiesAreRejected" classname="elm_bk.ai.AssistantIntegrationTest" time="0.035" />
+  <testcase name="allLocalStructuredRepliesUseTheSharedHistorySource" classname="elm_bk.ai.AssistantIntegrationTest" time="0.027" />
+  <testcase name="anonymousStructuredRequestsCannotReadPreferencesOrWriteHistory" classname="elm_bk.ai.AssistantIntegrationTest" time="0.014" />
+  <testcase name="unconfiguredMediaCapabilitiesAreNotPresentedAsAvailable" classname="elm_bk.ai.AssistantIntegrationTest" time="0.022" />
+  <testcase name="recommendationQuantityParticipatesInBudgetFiltering" classname="elm_bk.ai.AssistantIntegrationTest" time="0.032" />
 </testsuite>

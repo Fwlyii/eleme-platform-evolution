@@ -2,10 +2,10 @@
 
 \section{项目背景与文档范围}
 
-接到任务书后，我们没有急着写新页面，而是先把四项要求放回同一条业务链上：一笔订单从下单、支付、配送到确认收货，资金和积分分别在什么时候变化，失败时又该退回到哪里。沿着这条线索，我们完成了代码重构、虚拟钱包、积分管理和 API 监控告警，并把新增能力接入顾客、商家、骑手和管理员的日常流程。
+在软件工程综合实践中，我们小组开发了饿了吧外卖平台，完成了从顾客选餐到骑手送达的主要流程。当时的资产中心已经可以模拟充值、查询积分，但顾客支付后，商家何时能够提取货款、顾客取消订单时如何退还不同有效期的积分，这些问题还需要进一步解决。
 
 
-需求分析阶段，我们反复讨论的三个问题是：订单支付后，货款何时可以提现、取消后如何返还；积分从何而来、何时可用，过期与退款怎样处理；接口流量超过阈值时，系统怎样记录和通知。它们分别对应\textbf{资金与积分可追溯、关键变更可回滚、监控能力可扩展}三项目标，也成为后续设计和验收的共同尺度。
+本次实践中，我们以原有订单模块为基础，重新划分了订单、钱包和积分模块的职责，并增加接口监控与告警。下面我们结合下单、付款、取消和确认收货几个过程，介绍各项功能的需求、设计及实现。
 
 
 \begin{figure}[htb]
@@ -19,7 +19,7 @@
 
 \section{小组成员与任务分工}
 
-我们第十组的四位成员共同完成本次实践，在模块开发、交叉检查和文档整理中协作推进。代码与报告统一保存在 \code{https:\allowbreak /\allowbreak /\allowbreak github.\allowbreak com/\allowbreak Fwlyii/\allowbreak eleme-\allowbreak platform-\allowbreak evolution.\allowbreak git}。表 1-1 列出成员姓名、学号与主要承担的工作，联调和回归验证由我们共同参与。
+我们沿用综合实践时的分组，代码和文档保存在 \code{https:\allowbreak /\allowbreak /\allowbreak github.\allowbreak com/\allowbreak Fwlyii/\allowbreak eleme-\allowbreak platform-\allowbreak evolution.\allowbreak git}。表 1-1 列出了各成员的 GitHub 账号和主要工作。各模块完成后，我们共同进行订单流程的联调。
 
 
 \begin{table}[htbp]
@@ -28,14 +28,14 @@
 \footnotesize
 \setlength{\tabcolsep}{3pt}
 \renewcommand{\arraystretch}{1.15}
-\begin{tabular}{L{0.22\linewidth}L{0.28\linewidth}L{0.44\linewidth}}
+\begin{tabular}{L{0.14\linewidth}L{0.16\linewidth}L{0.24\linewidth}L{0.34\linewidth}}
 \toprule
-\textbf{成员姓名} & \textbf{学号} & \textbf{主要分工} \\
+\textbf{成员姓名} & \textbf{学号} & \textbf{Git\allowbreak Hub 账号} & \textbf{主要分工} \\
 \midrule
-范文丽 & 3024244438 & 四端页面与集成部署\newline 报告整理 \\
-李承文 & 3024232129 & 代码重构与统一结算\newline 钱包领域模型与透支 \\
-赵紫怡 & 3024244137 & 数据库迁移与积分批次\newline 商城与促销规则 \\
-仲禹潼 & 3024244140 & 缓存消息与监控告警\newline 自动化测试与联调 \\
+范文丽 & 3024244438 & Fwlyii & 四端页面、集成部署与报告整理 \\
+李承文 & 3024232129 & apolloil & 代码重构、统一结算与钱包透支 \\
+赵紫怡 & 3024244137 & i\allowbreak Starry\allowbreak Summer & 数据库迁移、积分批次、商城与促销 \\
+仲禹潼 & 3024244140 & zh301 & 缓存消息、监控告警与自动化测试 \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -47,7 +47,7 @@
 
 \subsection{代码重构}
 
-重构部分，我们从“改一处会不会牵动全身”这个朴素问题出发，检查职责划分、公共结算入口、角色归属和可测试性。每一处拆分都对应具体用例：金额规则放进钱包领域对象，跨资产操作交给结算服务编排，监控变化通过小接口隔离。拆分完成后，我们再用回归检查确认组织方式变了、业务结果没有变。
+原项目中，资产服务同时负责查询账户、充值、领取优惠券和开通会员。增加商家收款及积分批次后，修改一种业务规则往往会影响其他功能。为此，我们将账户内部的计算交给领域对象，由结算服务协调一次订单涉及的各项操作，原资产接口继续供已有页面调用。
 
 
 \subsection{虚拟钱包}
@@ -133,6 +133,33 @@
 
 除功能本身外，我们列出金额精度、事务原子性、重复请求幂等、并发库存保护、角色归属校验和中间件故障回退六项约束。课程演示采用本地模拟充值与支付，不接入真实支付机构，因此我们在报告中始终把“演示结果”和“生产支付能力”分开表述。完整用例规约、术语与需求到测试的对应关系置于附录 D、E，正文只保留影响设计取舍的部分。
 
+
+\paragraph{用例说明：顾客取消已支付的订单}
+
+{
+\small
+\setlength{\tabcolsep}{2.8pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{longtable}{L{0.28\linewidth}L{0.66\linewidth}}
+\caption{接单前取消订单用例}\\
+\toprule
+\textbf{用例要素} & \textbf{具体说明} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{用例要素} & \textbf{具体说明} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+参与者 & 顾客、商家，系统自动完成退款与库存恢复。 \\
+前置条件 & 顾客已登录，订单属于本人，付款已完成，商家尚未接单。 \\
+基本流程 & 顾客选择订单并确认取消。系统核对状态，撤销冻结货款，恢复库存和有效积分，更新订单列表。 \\
+备选流程 & 顾客在确认框选择“再想想”，页面返回订单列表，保留原订单及支付状态。 \\
+异常流程 & 若商家已接单，后台拒绝取消。若退款过程中发生错误，事务回滚，订单保持原状态。 \\
+后置条件 & 成功后订单显示已取消，商家无法再次接单。已过期积分不再退回，退款保留原支付关联。 \\
+\end{longtable}
+}
 
 \section{本章小结}
 

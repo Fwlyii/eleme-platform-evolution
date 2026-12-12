@@ -1,10 +1,10 @@
 <?xml version='1.0' encoding='utf-8'?>
-<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="elm_bk.controller.PreferenceControllerTest" time="0.139" tests="7" errors="0" skipped="0" failures="0">
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="elm_bk.controller.PreferenceControllerTest" time="0.127" tests="7" errors="0" skipped="0" failures="0">
   <testcase name="rejectsMissingPayloadInvalidSpiceAndOversizedTags" classname="elm_bk.controller.PreferenceControllerTest" time="0.108" />
-  <testcase name="rejectsUnknownThemeInsteadOfSilentlyPersistingIt" classname="elm_bk.controller.PreferenceControllerTest" time="0.003" />
-  <testcase name="missingPreferenceReturnsDefaultsAndClearUsesCurrentAccount" classname="elm_bk.controller.PreferenceControllerTest" time="0.006" />
-  <testcase name="acceptsEveryThemeOfferedByTheFrontend(String)[1]" classname="elm_bk.controller.PreferenceControllerTest" time="0.003" />
-  <testcase name="acceptsEveryThemeOfferedByTheFrontend(String)[2]" classname="elm_bk.controller.PreferenceControllerTest" time="0.003" />
-  <testcase name="acceptsEveryThemeOfferedByTheFrontend(String)[3]" classname="elm_bk.controller.PreferenceControllerTest" time="0.006" />
-  <testcase name="acceptsEveryThemeOfferedByTheFrontend(String)[4]" classname="elm_bk.controller.PreferenceControllerTest" time="0.004" />
+  <testcase name="rejectsUnknownThemeInsteadOfSilentlyPersistingIt" classname="elm_bk.controller.PreferenceControllerTest" time="0.001" />
+  <testcase name="missingPreferenceReturnsDefaultsAndClearUsesCurrentAccount" classname="elm_bk.controller.PreferenceControllerTest" time="0.001" />
+  <testcase name="acceptsEveryThemeOfferedByTheFrontend(String)[1]" classname="elm_bk.controller.PreferenceControllerTest" time="0.002" />
+  <testcase name="acceptsEveryThemeOfferedByTheFrontend(String)[2]" classname="elm_bk.controller.PreferenceControllerTest" time="0.004" />
+  <testcase name="acceptsEveryThemeOfferedByTheFrontend(String)[3]" classname="elm_bk.controller.PreferenceControllerTest" time="0.002" />
+  <testcase name="acceptsEveryThemeOfferedByTheFrontend(String)[4]" classname="elm_bk.controller.PreferenceControllerTest" time="0.002" />
 </testsuite>

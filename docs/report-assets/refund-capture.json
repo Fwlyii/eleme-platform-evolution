@@ -1,0 +1,44 @@
+[
+  {
+    "path": "docs/report-assets/screens/ui-refund-before.png",
+    "date": "2026-12-12",
+    "environment": "isolated H2 with synthetic fixtures; current compiled source",
+    "timezone": "UTC",
+    "cursor_free": true,
+    "viewport_css": {
+      "width": 520,
+      "height": 960
+    },
+    "capture_method": "headless Chromium native element or viewport screenshot; animations disabled",
+    "description": "订单 101 支付 24 元并抵扣 600 分，等待接单",
+    "sha256": "eeb35252402ed6f97fa8fbe84c50536719bdf5aeefefc97d416cc9384a34d0ac"
+  },
+  {
+    "path": "docs/report-assets/screens/ui-refund-after.png",
+    "date": "2026-12-12",
+    "environment": "isolated H2 with synthetic fixtures; current compiled source",
+    "timezone": "UTC",
+    "cursor_free": true,
+    "viewport_css": {
+      "width": 520,
+      "height": 960
+    },
+    "capture_method": "headless Chromium native element or viewport screenshot; animations disabled",
+    "description": "同一笔订单取消后列表刷新",
+    "sha256": "be97995eb5c50dbf72fe758730730cad6a7bd27d4c2700ce3f6829e49a20fe19"
+  },
+  {
+    "path": "docs/report-assets/screens/ui-refund-ledger.png",
+    "date": "2026-12-12",
+    "environment": "isolated H2 with synthetic fixtures; current compiled source",
+    "timezone": "UTC",
+    "cursor_free": true,
+    "viewport_css": {
+      "width": 520,
+      "height": 960
+    },
+    "capture_method": "headless Chromium native element or viewport screenshot; animations disabled",
+    "description": "取消后积分明细与退回记录",
+    "sha256": "0b0394eaa9fe60305c6d9c9dcbfa66b7f6ccfda99186ad142af660908a7dddb4"
+  }
+]

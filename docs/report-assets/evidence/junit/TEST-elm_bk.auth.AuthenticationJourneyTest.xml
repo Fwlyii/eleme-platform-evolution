@@ -1,50 +1,50 @@
 <?xml version='1.0' encoding='utf-8'?>
-<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="elm_bk.auth.AuthenticationJourneyTest" time="4.616" tests="46" errors="0" skipped="0" failures="0">
-  <testcase name="riderWithLegacyBaseUserAuthorityStillCannotEnterCustomerPortal" classname="elm_bk.auth.AuthenticationJourneyTest" time="0.16">
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="elm_bk.auth.AuthenticationJourneyTest" time="7.444" tests="46" errors="0" skipped="0" failures="0">
+  <testcase name="riderWithLegacyBaseUserAuthorityStillCannotEnterCustomerPortal" classname="elm_bk.auth.AuthenticationJourneyTest" time="0.216">
     </testcase>
-  <testcase name="wrongPasswordAndUnknownAccountReturnTheSameAuthenticationFailure" classname="elm_bk.auth.AuthenticationJourneyTest" time="0.135" />
-  <testcase name="duplicateUsernameIsRejectedWithoutCreatingAnotherAccount" classname="elm_bk.auth.AuthenticationJourneyTest" time="0.214" />
-  <testcase name="invalidPasswordDoesNotWriteAnAccount(String)[1]" classname="elm_bk.auth.AuthenticationJourneyTest" time="0.022" />
-  <testcase name="invalidPasswordDoesNotWriteAnAccount(String)[2]" classname="elm_bk.auth.AuthenticationJourneyTest" time="0.019" />
-  <testcase name="invalidPasswordDoesNotWriteAnAccount(String)[3]" classname="elm_bk.auth.AuthenticationJourneyTest" time="0.008" />
-  <testcase name="invalidPasswordDoesNotWriteAnAccount(String)[4]" classname="elm_bk.auth.AuthenticationJourneyTest" time="0.01" />
-  <testcase name="invalidPasswordDoesNotWriteAnAccount(String)[5]" classname="elm_bk.auth.AuthenticationJourneyTest" time="0.01" />
-  <testcase name="invalidPasswordDoesNotWriteAnAccount(String)[6]" classname="elm_bk.auth.AuthenticationJourneyTest" time="0.026" />
-  <testcase name="registrationCanBeFollowedByARealLoginAndAuthenticatedRequest" classname="elm_bk.auth.AuthenticationJourneyTest" time="0.281" />
-  <testcase name="failureToAssignBaseAuthorityRollsBackTheWholeRegistration" classname="elm_bk.auth.AuthenticationJourneyTest" time="0.12" />
-  <testcase name="invalidPhoneDoesNotWriteAnAccount(String)[1]" classname="elm_bk.auth.AuthenticationJourneyTest" time="0.014" />
-  <testcase name="invalidPhoneDoesNotWriteAnAccount(String)[2]" classname="elm_bk.auth.AuthenticationJourneyTest" time="0.017" />
-  <testcase name="invalidPhoneDoesNotWriteAnAccount(String)[3]" classname="elm_bk.auth.AuthenticationJourneyTest" time="0.008" />
-  <testcase name="invalidPhoneDoesNotWriteAnAccount(String)[4]" classname="elm_bk.auth.AuthenticationJourneyTest" time="0.013" />
-  <testcase name="invalidPhoneDoesNotWriteAnAccount(String)[5]" classname="elm_bk.auth.AuthenticationJourneyTest" time="0.009" />
-  <testcase name="invalidPhoneDoesNotWriteAnAccount(String)[6]" classname="elm_bk.auth.AuthenticationJourneyTest" time="0.008" />
-  <testcase name="multipartRegistrationAlsoAllowsOmittingTheAvatar" classname="elm_bk.auth.AuthenticationJourneyTest" time="0.143" />
-  <testcase name="changingTheAccountStatusInvalidatesAnAlreadyIssuedToken" classname="elm_bk.auth.AuthenticationJourneyTest" time="0.034" />
-  <testcase name="duplicatePhoneIsRejectedWithoutCreatingAnOrphanAccount" classname="elm_bk.auth.AuthenticationJourneyTest" time="0.139" />
-  <testcase name="registrationTrimsUsernameBeforeCheckingUniqueness" classname="elm_bk.auth.AuthenticationJourneyTest" time="0.112" />
-  <testcase name="missingOrUnknownPortalIsRejected(String)[1]" classname="elm_bk.auth.AuthenticationJourneyTest" time="0.011" />
-  <testcase name="missingOrUnknownPortalIsRejected(String)[2]" classname="elm_bk.auth.AuthenticationJourneyTest" time="0.009" />
-  <testcase name="missingOrUnknownPortalIsRejected(String)[3]" classname="elm_bk.auth.AuthenticationJourneyTest" time="0.012" />
-  <testcase name="missingOrUnknownPortalIsRejected(String)[4]" classname="elm_bk.auth.AuthenticationJourneyTest" time="0.011" />
-  <testcase name="registrationWithoutAvatarStoresDefaultAvatarAndHashedPassword" classname="elm_bk.auth.AuthenticationJourneyTest" time="0.28" />
-  <testcase name="expiredTokensAreRejectedEvenWhenTheirSignatureIsCorrect" classname="elm_bk.auth.AuthenticationJourneyTest" time="0.023" />
-  <testcase name="registeredPhoneCanAlsoBeUsedToLogInAsRequiredByTheSrs" classname="elm_bk.auth.AuthenticationJourneyTest" time="0.227" />
-  <testcase name="clientCannotAssignAdministrativeAuthorityOrAnArbitraryAvatarUrl" classname="elm_bk.auth.AuthenticationJourneyTest" time="0.107" />
-  <testcase name="eachApprovedRoleLogsInThroughItsOwnPortalWithOneSignedAuthority(String, String)[1]" classname="elm_bk.auth.AuthenticationJourneyTest" time="0.02" />
-  <testcase name="eachApprovedRoleLogsInThroughItsOwnPortalWithOneSignedAuthority(String, String)[2]" classname="elm_bk.auth.AuthenticationJourneyTest" time="0.023" />
-  <testcase name="eachApprovedRoleLogsInThroughItsOwnPortalWithOneSignedAuthority(String, String)[3]" classname="elm_bk.auth.AuthenticationJourneyTest" time="0.02" />
-  <testcase name="eachApprovedRoleLogsInThroughItsOwnPortalWithOneSignedAuthority(String, String)[4]" classname="elm_bk.auth.AuthenticationJourneyTest" time="0.02" />
-  <testcase name="disabledAccountCannotReceiveAToken" classname="elm_bk.auth.AuthenticationJourneyTest" time="0.015" />
-  <testcase name="customerCanOnlyGetApplicantPermissionAtAnOperationalPortal(String, String)[1]" classname="elm_bk.auth.AuthenticationJourneyTest" time="0.029" />
-  <testcase name="customerCanOnlyGetApplicantPermissionAtAnOperationalPortal(String, String)[2]" classname="elm_bk.auth.AuthenticationJourneyTest" time="0.024" />
-  <testcase name="serverRejectsAValidPasswordUsedAtTheWrongPortal(String, String)[1]" classname="elm_bk.auth.AuthenticationJourneyTest" time="0.022" />
-  <testcase name="serverRejectsAValidPasswordUsedAtTheWrongPortal(String, String)[2]" classname="elm_bk.auth.AuthenticationJourneyTest" time="0.014" />
-  <testcase name="serverRejectsAValidPasswordUsedAtTheWrongPortal(String, String)[3]" classname="elm_bk.auth.AuthenticationJourneyTest" time="0.019" />
-  <testcase name="serverRejectsAValidPasswordUsedAtTheWrongPortal(String, String)[4]" classname="elm_bk.auth.AuthenticationJourneyTest" time="0.019" />
-  <testcase name="serverRejectsAValidPasswordUsedAtTheWrongPortal(String, String)[5]" classname="elm_bk.auth.AuthenticationJourneyTest" time="0.022" />
-  <testcase name="serverRejectsAValidPasswordUsedAtTheWrongPortal(String, String)[6]" classname="elm_bk.auth.AuthenticationJourneyTest" time="0.014" />
-  <testcase name="invalidUsernameIsRejected(String)[1]" classname="elm_bk.auth.AuthenticationJourneyTest" time="0.01" />
-  <testcase name="invalidUsernameIsRejected(String)[2]" classname="elm_bk.auth.AuthenticationJourneyTest" time="0.009" />
-  <testcase name="invalidUsernameIsRejected(String)[3]" classname="elm_bk.auth.AuthenticationJourneyTest" time="0.014" />
-  <testcase name="invalidUsernameIsRejected(String)[4]" classname="elm_bk.auth.AuthenticationJourneyTest" time="0.011" />
+  <testcase name="wrongPasswordAndUnknownAccountReturnTheSameAuthenticationFailure" classname="elm_bk.auth.AuthenticationJourneyTest" time="0.185" />
+  <testcase name="duplicateUsernameIsRejectedWithoutCreatingAnotherAccount" classname="elm_bk.auth.AuthenticationJourneyTest" time="0.201" />
+  <testcase name="invalidPasswordDoesNotWriteAnAccount(String)[1]" classname="elm_bk.auth.AuthenticationJourneyTest" time="0.024" />
+  <testcase name="invalidPasswordDoesNotWriteAnAccount(String)[2]" classname="elm_bk.auth.AuthenticationJourneyTest" time="0.017" />
+  <testcase name="invalidPasswordDoesNotWriteAnAccount(String)[3]" classname="elm_bk.auth.AuthenticationJourneyTest" time="0.014" />
+  <testcase name="invalidPasswordDoesNotWriteAnAccount(String)[4]" classname="elm_bk.auth.AuthenticationJourneyTest" time="0.015" />
+  <testcase name="invalidPasswordDoesNotWriteAnAccount(String)[5]" classname="elm_bk.auth.AuthenticationJourneyTest" time="0.015" />
+  <testcase name="invalidPasswordDoesNotWriteAnAccount(String)[6]" classname="elm_bk.auth.AuthenticationJourneyTest" time="0.018" />
+  <testcase name="registrationCanBeFollowedByARealLoginAndAuthenticatedRequest" classname="elm_bk.auth.AuthenticationJourneyTest" time="0.344" />
+  <testcase name="failureToAssignBaseAuthorityRollsBackTheWholeRegistration" classname="elm_bk.auth.AuthenticationJourneyTest" time="0.159" />
+  <testcase name="invalidPhoneDoesNotWriteAnAccount(String)[1]" classname="elm_bk.auth.AuthenticationJourneyTest" time="0.017" />
+  <testcase name="invalidPhoneDoesNotWriteAnAccount(String)[2]" classname="elm_bk.auth.AuthenticationJourneyTest" time="0.014" />
+  <testcase name="invalidPhoneDoesNotWriteAnAccount(String)[3]" classname="elm_bk.auth.AuthenticationJourneyTest" time="0.014" />
+  <testcase name="invalidPhoneDoesNotWriteAnAccount(String)[4]" classname="elm_bk.auth.AuthenticationJourneyTest" time="0.014" />
+  <testcase name="invalidPhoneDoesNotWriteAnAccount(String)[5]" classname="elm_bk.auth.AuthenticationJourneyTest" time="0.012" />
+  <testcase name="invalidPhoneDoesNotWriteAnAccount(String)[6]" classname="elm_bk.auth.AuthenticationJourneyTest" time="0.012" />
+  <testcase name="multipartRegistrationAlsoAllowsOmittingTheAvatar" classname="elm_bk.auth.AuthenticationJourneyTest" time="0.131" />
+  <testcase name="changingTheAccountStatusInvalidatesAnAlreadyIssuedToken" classname="elm_bk.auth.AuthenticationJourneyTest" time="0.031" />
+  <testcase name="duplicatePhoneIsRejectedWithoutCreatingAnOrphanAccount" classname="elm_bk.auth.AuthenticationJourneyTest" time="0.146" />
+  <testcase name="registrationTrimsUsernameBeforeCheckingUniqueness" classname="elm_bk.auth.AuthenticationJourneyTest" time="0.141" />
+  <testcase name="missingOrUnknownPortalIsRejected(String)[1]" classname="elm_bk.auth.AuthenticationJourneyTest" time="0.03" />
+  <testcase name="missingOrUnknownPortalIsRejected(String)[2]" classname="elm_bk.auth.AuthenticationJourneyTest" time="0.016" />
+  <testcase name="missingOrUnknownPortalIsRejected(String)[3]" classname="elm_bk.auth.AuthenticationJourneyTest" time="0.014" />
+  <testcase name="missingOrUnknownPortalIsRejected(String)[4]" classname="elm_bk.auth.AuthenticationJourneyTest" time="0.015" />
+  <testcase name="registrationWithoutAvatarStoresDefaultAvatarAndHashedPassword" classname="elm_bk.auth.AuthenticationJourneyTest" time="0.286" />
+  <testcase name="expiredTokensAreRejectedEvenWhenTheirSignatureIsCorrect" classname="elm_bk.auth.AuthenticationJourneyTest" time="0.027" />
+  <testcase name="registeredPhoneCanAlsoBeUsedToLogInAsRequiredByTheSrs" classname="elm_bk.auth.AuthenticationJourneyTest" time="0.274" />
+  <testcase name="clientCannotAssignAdministrativeAuthorityOrAnArbitraryAvatarUrl" classname="elm_bk.auth.AuthenticationJourneyTest" time="0.138" />
+  <testcase name="eachApprovedRoleLogsInThroughItsOwnPortalWithOneSignedAuthority(String, String)[1]" classname="elm_bk.auth.AuthenticationJourneyTest" time="0.046" />
+  <testcase name="eachApprovedRoleLogsInThroughItsOwnPortalWithOneSignedAuthority(String, String)[2]" classname="elm_bk.auth.AuthenticationJourneyTest" time="0.041" />
+  <testcase name="eachApprovedRoleLogsInThroughItsOwnPortalWithOneSignedAuthority(String, String)[3]" classname="elm_bk.auth.AuthenticationJourneyTest" time="0.039" />
+  <testcase name="eachApprovedRoleLogsInThroughItsOwnPortalWithOneSignedAuthority(String, String)[4]" classname="elm_bk.auth.AuthenticationJourneyTest" time="0.037" />
+  <testcase name="disabledAccountCannotReceiveAToken" classname="elm_bk.auth.AuthenticationJourneyTest" time="0.025" />
+  <testcase name="customerCanOnlyGetApplicantPermissionAtAnOperationalPortal(String, String)[1]" classname="elm_bk.auth.AuthenticationJourneyTest" time="0.04" />
+  <testcase name="customerCanOnlyGetApplicantPermissionAtAnOperationalPortal(String, String)[2]" classname="elm_bk.auth.AuthenticationJourneyTest" time="0.034" />
+  <testcase name="serverRejectsAValidPasswordUsedAtTheWrongPortal(String, String)[1]" classname="elm_bk.auth.AuthenticationJourneyTest" time="0.024" />
+  <testcase name="serverRejectsAValidPasswordUsedAtTheWrongPortal(String, String)[2]" classname="elm_bk.auth.AuthenticationJourneyTest" time="0.02" />
+  <testcase name="serverRejectsAValidPasswordUsedAtTheWrongPortal(String, String)[3]" classname="elm_bk.auth.AuthenticationJourneyTest" time="0.022" />
+  <testcase name="serverRejectsAValidPasswordUsedAtTheWrongPortal(String, String)[4]" classname="elm_bk.auth.AuthenticationJourneyTest" time="0.023" />
+  <testcase name="serverRejectsAValidPasswordUsedAtTheWrongPortal(String, String)[5]" classname="elm_bk.auth.AuthenticationJourneyTest" time="0.021" />
+  <testcase name="serverRejectsAValidPasswordUsedAtTheWrongPortal(String, String)[6]" classname="elm_bk.auth.AuthenticationJourneyTest" time="0.023" />
+  <testcase name="invalidUsernameIsRejected(String)[1]" classname="elm_bk.auth.AuthenticationJourneyTest" time="0.015" />
+  <testcase name="invalidUsernameIsRejected(String)[2]" classname="elm_bk.auth.AuthenticationJourneyTest" time="0.013" />
+  <testcase name="invalidUsernameIsRejected(String)[3]" classname="elm_bk.auth.AuthenticationJourneyTest" time="0.011" />
+  <testcase name="invalidUsernameIsRejected(String)[4]" classname="elm_bk.auth.AuthenticationJourneyTest" time="0.012" />
 </testsuite>

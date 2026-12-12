@@ -37,7 +37,7 @@ def main():
     parser.add_argument('--java-home', type=Path)
     parser.add_argument('--port', type=int, default=18090)
     parser.add_argument('--monitor-port', type=int, default=18889)
-    parser.add_argument('--capture-profile', choices=['standard', 'redesign'], default='standard')
+    parser.add_argument('--capture-profile', choices=['standard', 'redesign', 'refund'], default='standard')
     parser.add_argument('--frontend-log', type=Path)
     parser.add_argument('--build-log', type=Path)
     args = parser.parse_args()
@@ -51,10 +51,10 @@ def main():
     backend_base = f'http://127.0.0.1:{args.port}'
     manifest = []
     with tempfile.TemporaryDirectory(prefix='eleme-ui-capture-') as temporary:
-        subprocess.run([javac, '-cp', classpath, '-d', temporary,
+        subprocess.run([javac, '-encoding', 'UTF-8', '-cp', classpath, '-d', temporary,
                         str(ROOT / 'scripts/report/PreviewApplication.java')], check=True)
         environment = dict(os.environ, REPORT_PREVIEW_PASSWORD=password,
-                           REPORT_PREVIEW_REDESIGN=str(args.capture_profile == 'redesign').lower())
+                           REPORT_PREVIEW_REDESIGN=str(args.capture_profile in ('redesign', 'refund')).lower())
         command = [java, '-cp', temporary + os.pathsep + classpath, 'PreviewApplication',
                    '--spring.profiles.active=auth-test', f'--server.port={args.port}',
                    '--server.address=127.0.0.1', '--app.demo.enabled=true',
@@ -67,7 +67,7 @@ def main():
                    '--spring.sql.init.mode=always',
                    '--spring.sql.init.schema-locations=classpath:auth-schema.sql,classpath:order-snapshot-schema.sql,classpath:db/migrations/007_platform_evolution.sql,classpath:db/migrations/008_optional_features.sql',
                    '--jwt.secret=' + secrets.token_hex(64)]
-        with open(Path(temporary) / 'backend.log', 'w+') as log:
+        with open(Path(temporary) / 'backend.log', 'w+', encoding='utf-8', errors='replace') as log:
             process = subprocess.Popen(command, cwd=ROOT, env=environment, stdout=log, stderr=subprocess.STDOUT)
             server = None
             try:
@@ -91,7 +91,7 @@ def main():
                         if args.capture_profile == 'redesign':
                             roles.append(('merchant', 'report_seller'))
                         for role, username in roles:
-                            context = browser.new_context(viewport={'width': 680 if args.capture_profile == 'redesign' else 1280, 'height': 960}, device_scale_factor=1.5, locale='zh-CN', timezone_id='UTC')
+                            context = browser.new_context(viewport={'width': 520 if args.capture_profile == 'refund' else 680 if args.capture_profile == 'redesign' else 1280, 'height': 960}, device_scale_factor=1.5, locale='zh-CN', timezone_id='UTC')
                             def proxy_api(route):
                                 parsed = urlsplit(route.request.url)
                                 destination = backend_base + parsed.path + ('?' + parsed.query if parsed.query else '')
@@ -108,7 +108,7 @@ def main():
                                 page.mouse.move(0, 0)
                                 page.evaluate('document.fonts.ready')
                                 locator.screenshot(path=str(path), animations='disabled')
-                                manifest.append({'path': str(path.relative_to(ROOT)), 'date': '2026-12-07',
+                                manifest.append({'path': path.relative_to(ROOT).as_posix(), 'date': time.strftime('%Y-%m-%d'),
                                                  'environment': 'isolated H2 with synthetic fixtures; current compiled source',
                                                  'timezone': 'UTC', 'cursor_free': True,
                                                  'viewport_css': page.viewport_size,
@@ -116,6 +116,10 @@ def main():
                                                  'description': description, 'sha256': hashlib.sha256(path.read_bytes()).hexdigest()})
                                 print('Captured', filename)
 
+                            if args.capture_profile == 'refund':
+                                from refund_scenario import capture_refund
+                                capture_refund(page, frontend_base, capture, ASSETS)
+                                break
                             if args.capture_profile == 'redesign':
                                 from redesign_scenarios import capture_redesign
                                 capture_redesign(page, frontend_base, role, capture, ASSETS)
@@ -170,6 +174,8 @@ def main():
                     process.kill()
                     process.wait()
     filename = 'redesign-capture.json' if args.capture_profile == 'redesign' else 'live-capture.json'
+    if args.capture_profile == 'refund':
+        filename = 'refund-capture.json'
     (ASSETS / filename).write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + '\n')
     if args.capture_profile == 'redesign':
         from redesign_scenarios import archive_validation

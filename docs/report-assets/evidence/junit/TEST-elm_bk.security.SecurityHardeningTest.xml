@@ -1,12 +1,12 @@
 <?xml version='1.0' encoding='utf-8'?>
-<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="elm_bk.security.SecurityHardeningTest" time="0.151" tests="9" errors="0" skipped="0" failures="0">
-  <testcase name="websocketRejectsConnectionWithoutAuthenticationToken" classname="elm_bk.security.SecurityHardeningTest" time="0.103" />
-  <testcase name="adminAndAccountStatusEndpointsRequireAdminAuthority" classname="elm_bk.security.SecurityHardeningTest" time="0.003" />
-  <testcase name="uploadRejectsSpoofedMimeTypeUsingActualFileSignature(Path)" classname="elm_bk.security.SecurityHardeningTest" time="0.012" />
-  <testcase name="portalSpecificEndpointsRequireTheirSessionAuthority" classname="elm_bk.security.SecurityHardeningTest" time="0.005" />
-  <testcase name="roleBoundTokenCarriesOnlyTheSelectedPortalAuthority" classname="elm_bk.security.SecurityHardeningTest" time="0.014" />
-  <testcase name="demoMoneyCreationIsDisabledByDefault" classname="elm_bk.security.SecurityHardeningTest" time="0.004" />
-  <testcase name="securityHandlersKeepUnauthorizedAndForbiddenDistinct" classname="elm_bk.security.SecurityHardeningTest" time="0.001" />
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="elm_bk.security.SecurityHardeningTest" time="0.24" tests="9" errors="0" skipped="0" failures="0">
+  <testcase name="websocketRejectsConnectionWithoutAuthenticationToken" classname="elm_bk.security.SecurityHardeningTest" time="0.189" />
+  <testcase name="adminAndAccountStatusEndpointsRequireAdminAuthority" classname="elm_bk.security.SecurityHardeningTest" time="0.001" />
+  <testcase name="uploadRejectsSpoofedMimeTypeUsingActualFileSignature(Path)" classname="elm_bk.security.SecurityHardeningTest" time="0.006" />
+  <testcase name="portalSpecificEndpointsRequireTheirSessionAuthority" classname="elm_bk.security.SecurityHardeningTest" time="0.006" />
+  <testcase name="roleBoundTokenCarriesOnlyTheSelectedPortalAuthority" classname="elm_bk.security.SecurityHardeningTest" time="0.013" />
+  <testcase name="demoMoneyCreationIsDisabledByDefault" classname="elm_bk.security.SecurityHardeningTest" time="0.006" />
+  <testcase name="securityHandlersKeepUnauthorizedAndForbiddenDistinct" classname="elm_bk.security.SecurityHardeningTest" time="0.002" />
   <testcase name="unreasonableFoodValuesAreRejected" classname="elm_bk.security.SecurityHardeningTest" time="0.001" />
-  <testcase name="accountChangeInvalidatesPreviouslyIssuedToken" classname="elm_bk.security.SecurityHardeningTest" time="0.007" />
+  <testcase name="accountChangeInvalidatesPreviouslyIssuedToken" classname="elm_bk.security.SecurityHardeningTest" time="0.013" />
 </testsuite>

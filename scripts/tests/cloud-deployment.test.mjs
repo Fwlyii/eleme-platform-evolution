@@ -25,9 +25,11 @@ function runDeployment(origin, curlStatus = 0) {
     for (const [name, body] of Object.entries(stubs)) {
       fs.writeFileSync(path.join(root, 'bin', name), body, { mode: 0o700 });
     }
-    const result = spawnSync('bash', [path.join(root, 'scripts/deploy-cloudflare-pages.sh'), 'qa'], {
+    // Git Bash 启动时会重排 PATH，在子 shell 中优先选用临时目录的桩程序。
+    const result = spawnSync('bash', ['-c',
+      'export PATH="$PWD/bin:$PATH"; exec bash scripts/deploy-cloudflare-pages.sh qa'], {
       cwd: root, encoding: 'utf8',
-      env: { ...process.env, PATH: path.join(root, 'bin') + path.delimiter + process.env.PATH,
+      env: { ...process.env,
         PAGES_PROJECT: 'test-project', PUBLIC_DEMO_URL: '', BACKEND_ORIGIN: origin,
         DEPLOY_TEST_LOG: log, DEPLOY_TEST_CURL_STATUS: String(curlStatus) },
     });

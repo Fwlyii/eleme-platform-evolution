@@ -559,4 +559,18 @@ class EvolutionJourneyTest {
         assertEquals(0, event.attempts());
         assertThrows(APIException.class, () -> adminService.retry(id));
     }
+
+    @Autowired elm_bk.mapper.FoodMapper foodMapper;
+
+    @Test
+    void restoreStockSumsOnlyActiveLinesForTheCancelledOrder() {
+        jdbc.update("INSERT INTO food(id,business_id,food_name,food_price,stock) VALUES(310,10,'米饭',2,5),(311,10,'汤',3,8)");
+        jdbc.update("INSERT INTO orders(id,business_id,customer_id,address_id,order_state,order_total,delivery_price) "
+                + "VALUES(101,10,1,20,0,6,0),(102,10,1,20,0,2,0)");
+        jdbc.update("INSERT INTO orderdetailet(order_id,food_id,quantity,food_price,food_name_snapshot,is_deleted) "
+                + "VALUES(101,310,1,2,'米饭',0),(101,310,2,2,'米饭',0),(101,311,4,3,'汤',1),(102,310,1,2,'米饭',0)");
+        assertEquals(1, foodMapper.restoreStockByOrder(101L));
+        assertEquals(8, jdbc.queryForObject("SELECT stock FROM food WHERE id=310", Integer.class));
+        assertEquals(8, jdbc.queryForObject("SELECT stock FROM food WHERE id=311", Integer.class));
+    }
 }

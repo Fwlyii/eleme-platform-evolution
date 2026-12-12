@@ -1,7 +1,9 @@
-# tests 243
-# pass 243
-# fail 0
-# cancelled 0
-# skipped 0
-# todo 0
-# duration_ms 3445.7478
+✔ theme utilities also work without browser globals (0.4671ms)
+ℹ tests 243
+ℹ suites 0
+ℹ pass 243
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3161.2618

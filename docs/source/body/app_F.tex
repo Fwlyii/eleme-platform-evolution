@@ -28,6 +28,10 @@ package elm_bk.monitoring;
 public interface AlertCondition {
     String metric();
     double value(ApiMetrics.Snapshot snapshot);
+
+    default double valueSince(ApiMetrics.Snapshot snapshot, int completedSeconds) {
+        return value(snapshot);
+    }
 }
 
 package elm_bk.monitoring;
@@ -38,7 +42,7 @@ public interface AlertChannel {
 \end{lstlisting}
 
 \needspace{6\baselineskip}
-\begin{lstlisting}[caption={backend/\allowbreak src/\allowbreak main/\allowbreak java/\allowbreak elm\_\allowbreak bk/\allowbreak monitoring/\allowbreak Monitoring\allowbreak Configuration.\allowbreak java（完整源码）}]
+\begin{lstlisting}[caption={Monitoring\allowbreak Configuration.\allowbreak java（TPS 策略与指标注册）}]
 package elm_bk.monitoring;
 
 import lombok.extern.slf4j.Slf4j;
@@ -50,8 +54,20 @@ import java.util.function.ToDoubleFunction;
 @Slf4j
 public class MonitoringConfiguration {
     @Bean
-    AlertCondition tpsCondition() {
-        return condition("TPS", ApiMetrics.Snapshot::tps);
+    public AlertCondition tpsCondition() {
+        return new AlertCondition() {
+            public String metric() { return "TPS"; }
+
+            public double value(ApiMetrics.Snapshot snapshot) { return snapshot.tps(); }
+
+            @Override
+            public double valueSince(ApiMetrics.Snapshot snapshot, int completedSeconds) {
+                // 调度延迟时只检查尚未评估的完整秒，避免旧峰值反复触发告警。
+                var history = snapshot.history();
+                int start = Math.max(0, history.size() - completedSeconds);
+                return history.subList(start, history.size()).stream().mapToLong(Long::longValue).max().orElse(0);
+            }
+        };
     }
 
     @Bean
@@ -63,18 +79,4 @@ public class MonitoringConfiguration {
     AlertCondition latencyCondition() {
         return condition("LATENCY_MS", ApiMetrics.Snapshot::averageLatencyMs);
     }
-
-    @Bean
-    AlertChannel loggingAlertChannel() {
-        return alert -> log.warn("API告警 endpoint={} metric={} actual={} threshold={}",
-                alert.endpoint(), alert.metric(), alert.actual(), alert.threshold());
-    }
-
-    private AlertCondition condition(String metric, ToDoubleFunction<ApiMetrics.Snapshot> measurement) {
-        return new AlertCondition() {
-            public String metric() { return metric; }
-            public double value(ApiMetrics.Snapshot snapshot) { return measurement.applyAsDouble(snapshot); }
-        };
-    }
-}
 \end{lstlisting}

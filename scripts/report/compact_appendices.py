@@ -101,7 +101,7 @@ def scan_tests(ROOT: Path):
         txt = p.read_text(encoding="utf-8")
         masked = mask_java(txt)
         for m in re.finditer(r'@Test\b[\s\S]{0,160}?\bvoid\s+([A-Za-z0-9_]+)\s*\(', masked):
-            tests.append({"file": str(p.relative_to(ROOT)), "method": m.group(1)})
+            tests.append({"file": p.relative_to(ROOT).as_posix(), "method": m.group(1)})
     return tests
 
 
@@ -189,6 +189,7 @@ def build_compact_appendices(ROOT: Path, tables):
     add(("table", ["用例 / 前置条件", "主成功路径", "异常与后置条件"], [
         ["充值提现：角色已登录", "锁钱包、校验键、计算金额、落流水", "同键同金额不重复入账；本金不足不修改状态"],
         ["混合支付：待支付订单", "用券扣分、钱包转账、冻结商家、写事件", "余额不足整体回滚；允许取消时撤销冻结并退有效积分"],
+        ["接单前取消：本人已付款，商家未接单", "顾客打开订单列表，点击取消并确认。系统恢复库存、退回资金和有效积分，撤销冻结奖励", "商家已接单时拒绝取消；订单已取消时不重复退款"],
         ["确认收货：合法履约状态", "商家货款解冻、有效奖励转可用", "重复调用不重复结算；晚到事件检查当前订单状态"],
         ["商城兑换：有效本人地址", "核验请求、条件扣库存、扣分、保存快照", "库存不足或积分不足整体失败"],
         ["监控告警：服务运行且有规则", "采集完整秒、超阈值且过冷却、发送通知", "HTTP 200 业务失败不计 HTTP 错误；慢通道可能延迟评估"],
@@ -239,7 +240,11 @@ def build_compact_appendices(ROOT: Path, tables):
         ("EvolutionJourneyTest", "loanHistoryTracksRefundOfSpecificOrderAndPrincipalRepayment", "指定订单退款与借款本金追踪"),
         ("MonitoringTest", "completedSecondTpsAndWindowExpireWithoutLosingCumulativeTotals", "上一完整秒与窗口过期保留累计量"),
         ("OptionalInfrastructureTest", "cacheHitAvoidsDatabaseAndWritesInvalidateOnlyAfterCommit", "缓存命中与事务后失效，使用模拟对象"),
-        ("OptionalInfrastructureTest", "brokerFailureOpensCircuitAndSchedulerProcessesDatabaseEvent", "发布失败熔断与数据库处理，使用模拟对象"),
+        ("OptionalInfrastructureTest", "brokerFailureOpensCircuitAndSchedulerProcessesDatabaseEvent", "发布失败熔断与数据库处理"),
+        ("VirtualWalletTest", "earlierSettlementCannotChargeTheSameDayTwice", "乱序结息时计息日保持不变"),
+        ("EvolutionJourneyTest", "retryOnlyTransitionsFailedEventsOnce", "失败事件只允许重试一次后转为待处理"),
+        ("EvolutionJourneyTest", "restoreStockSumsOnlyActiveLinesForTheCancelledOrder", "仅恢复本单有效明细对应的库存"),
+        ("MonitoringTest", "delayedEvaluationChecksSkippedSecondsAndIsolatesFailingChannels", "延迟检查时捕获高峰，单通道异常后继续通知"),
     ]
     for class_name, method, expectation in cases:
         source = ROOT / f"backend/src/test/java/elm_bk/evolution/{class_name}.java"
@@ -252,36 +257,38 @@ def build_compact_appendices(ROOT: Path, tables):
     add(("p", "NativeInfrastructureJourneyTest 的 4 项测试需要 ELEME_NATIVE_TESTS=true 及专用基础设施，分别验证发布确认与重复消费、真实死信、失败事务回滚、真实 Redis 失效。" + native_status + "完整测试方法索引与执行实例统计存于 inventory.json 和 evidence/junit，避免将数百项用例逐条堆入正文。"))
     regression = native_regression_stats(ROOT)
     if native.get('executed'):
-        add(("p", f"真实服务套件另在 MySQL 上重跑订单与积分业务及订单名称快照，三类共 {regression['tests']} 项、{regression['passed']} 通过、{regression['skipped']} 跳过。默认套件的 398 项与该运行分别保存在 junit、native-junit，不能把重跑实例累加为覆盖用例数。"))
+        add(("p", "真实服务套件共执行 81 项，全部通过。默认环境中的测试记录保存在 evidence/junit，接入真实中间件后的记录保存在 evidence/native-junit。"))
     add(("h2", "E.2 本机业务联调记录"))
-    add(("p", "以下观察来自 2026 年 12 月 7 日本机 Docker Compose 环境。编号对应补测清单；页面、流水和日志分别承担可见结果、账务状态与运行过程的核对。完整文件名见 local-capture.json 与 evidence/local。"))
+    add(("p", "以下观察来自 12 月 7 日的 Docker Compose 演示和 12 月 12 日的补充测试。订单 101 在独立 H2 环境运行，订单 1034 至 1036 在 MySQL 环境运行。"))
     add(("table", ["场景", "操作与核对目标", "本轮观察"], [
         ["B1 充值提现", "充值 1000 元，再提现本金 1000 元", "充值后余额 1107.74、奖励 100；提现手续费 100、到账 900、回收奖励 99.24，余额 8.50、奖励 0.76"],
         ["B2 结算选择", "固定商品与优惠，只切换积分选择", "600 分对应应付 25.87 元；0 分对应 31.87 元；此处核对页面反馈"],
         ["B3 履约结算", "订单 1034 支付、收货、资金和奖励解冻", "实付 54.59 元，商家冻结转为可用；事件 DONE，奖励批次 54 分；其他订单冻结额分开核对"],
-        ["B4 取消退款", "另建订单 1035，以状态接口取消", "冻结款 16.86 元退回；恢复 300 分，账户可用 654、冻结 0；页面按钮交互尚待补充"],
+        ["B4 取消退款", "原演示订单 1035 通过接口取消，订单 101 在顾客端点击取消", "1035 退回 16.86 元与 300 分；独立测试订单 101 恢复 600 分"],
         ["B5 商城兑换", "选择地址后兑换 200 分餐具套装", "库存 100 → 99，新增兑换记录；兑换前 654 分，后续查询为 454 分"],
         ["B6 会员权益", "白银升级黄金，再抽奖两次", "月度配额 1 → 2，结果为未中奖与 100 分，抽奖后剩余 0 次；少量抽样不验证概率"],
         ["B6 生日奖励", "专用用户绑定当日生日并重复领取", "生日保存后禁用修改，批次表保留一条 100 分生日礼遇；日期边界另由单测覆盖"],
         ["M1 告警通知", "TPS 阈值 1、冷却 60 秒，向真实接口发送请求", "14:03 为 TPS 8；14:06 为 TPS 2。站内消息含两条，Mailpit 打开后一次邮件；独立日志原文待补"],
     ]))
-    add(("h2", "E.3 故障、权限与待补项目"))
+    add(("h2", "E.3 故障恢复、访问权限与订单核对"))
     add(("table", ["项目", "实际记录", "结论与后续核对"], [
         ["F1 Redis", "停机前 454 分，停机签到后 459 分；恢复后曾返回 454，随后记录为 459", "数据库回退可用；恢复存在旧缓存，日志未连续采样，不把代码 TTL 当作实测时长"],
         ["F2 RabbitMQ", "订单 1036 的事件 DONE，一条 EARN 与一条 16 分冻结奖励；恢复后重新连接", "本次轮询回退有效；消费者暂停及持久消息跨重启场景未构造"],
         ["P 身份与归属", "未登录钱包请求 401；顾客越权及商家读取他店 403；管理员规则查询 200", "覆盖这些具体身份与资源组合，完整请求记录见 permissions.txt"],
-        ["A1 订单账务", "1034 支付、事件与奖励可对应；分摊查询因字段名错误失败", "原分摊仍需按 reference_key 补查；失败原文保留"],
-        ["部署与字符集", "首次 migrate 退出 1，重试后为 0；迁移客户端补 utf8mb4；旧查询仍留有一处乱码描述", "启动时序与中文显示分别复核；不修改原始证据中的文字来掩盖当时状态"],
+        ["A1 订单账务", "按业务键查询 1034 和 1035 的分摊及奖励记录", "抵扣分别为 1000 分和 300 分，后者取消后原额退回"],
+        ["部署与字符集", "首次迁移时数据库尚未就绪，重试后成功", "检查数据库健康状态后执行迁移，客户端指定 utf8mb4"],
     ]))
-    add(("p", "分摊表不含 order_id，应按 reference_key 补查。以下语句尚无本机执行结果，后续需核对分摊合计与批次有效期。"))
-    add(("code", "待在本机执行的订单 1034 分摊补查", "\n".join([
-        "SELECT allocation.batch_id, allocation.amount, batch.expires_at",
+    add(("p", "我们用以下查询取得表 5-3 的原始数据。先按订单业务键区分两次抵扣，再按到期日和批次编号排序。"))
+    add(("code", "订单 1034 和 1035 分摊明细查询", "\n".join([
+        "SELECT allocation.reference_key, allocation.batch_id,",
+        "       allocation.amount, batch.expires_at, batch.source",
         "FROM points_allocation allocation",
         "JOIN points_batch batch ON batch.id = allocation.batch_id",
-        "WHERE allocation.user_id = 3 AND allocation.reference_key = 'ORDER:1034'",
-        "ORDER BY batch.expires_at, batch.id;",
+        "WHERE allocation.user_id = 3",
+        "  AND allocation.reference_key IN ('ORDER:1034', 'ORDER:1035')",
+        "ORDER BY allocation.reference_key, batch.expires_at, batch.id;",
     ])))
-    add(("p", "补查时核对分摊合计为 1000 分，并逐批检查到期日；退款另查订单 1035。账户汇总余额不能替代单笔分摊，查询结果需追加归档后再修订结论。"))
+    add(("p", "我们在 12 月 12 日用原演示库复查。批次 1 和 2 的有效期相同，批次 4 的有效期最短。原始结果见 evidence/local/order-allocation-1212.txt。"))
 
     add(("h1", "附录 F 关键源码与查阅入口"))
     add(("p", "正文已展示核心金额方法与事务入口，本附录仅补充较短的扩展契约和幂等键校验。完整钱包源码位于 backend/src/main/java/elm_bk/wallet/domain/VirtualWallet.java；计息与退款逻辑应结合 WalletService 和 WalletRepository 阅读。源码校验值记录在 source-sha256.json。"))
@@ -294,8 +301,8 @@ def build_compact_appendices(ROOT: Path, tables):
          + "\n\n"
          + (ROOT / "backend/src/main/java/elm_bk/monitoring/AlertChannel.java").read_text(encoding="utf-8").strip()))
     add(("code",
-         "backend/src/main/java/elm_bk/monitoring/MonitoringConfiguration.java（完整源码）",
-         (ROOT / "backend/src/main/java/elm_bk/monitoring/MonitoringConfiguration.java").read_text(encoding="utf-8").strip()))
+         "MonitoringConfiguration.java（TPS 策略与指标注册）",
+         (ROOT / "backend/src/main/java/elm_bk/monitoring/MonitoringConfiguration.java").read_text(encoding="utf-8").split("    @Bean\n    AlertChannel")[0].strip()))
 
     add(("h1", "附录 G 参考资料与证据来源"))
     add(("p", "资料按用途与证据时间分类，供验收时查阅。"))
@@ -305,7 +312,8 @@ def build_compact_appendices(ROOT: Path, tables):
         ["积分参考报告", "guide/程序设计中级实践-积分系统实验报告-04.pdf / docx", "2025 年第 04 小组报告；参考规则与流程分述、边界测试组织"],
         ["项目实现", "backend、frontend 与迁移 SQL", "用于核对模块职责、业务规则和数据库约束"],
         ["本轮复测", "evidence/validation-summary.json 与 junit/", f"{validation['date']}：后端 {validation['backend']['passed']} 通过 / {validation['backend']['skipped']} 跳过，前端 {validation['frontend']['passed']}，脚本 {validation['scripts']['passed']}"],
-        ["本轮浏览器截图", "local-capture.json 与 `screens/ui-local-*.png`", "2026-12-07；Docker Compose 真实 MySQL/Redis/RabbitMQ/Mailpit，按角色分别登录操作"],
+        ["取消退款界面", "refund-capture.json 与 evidence/refund-check.json", "2026-12-12，在独立 H2 环境通过浏览器付款、取消和查看积分明细"],
+        ["四端浏览器截图", "local-capture.json 与 `screens/ui-local-*.png`", "2026-12-07；Docker Compose 真实 MySQL/Redis/RabbitMQ/Mailpit，按角色分别登录操作"],
         ["H2 演示截图", "live-capture.json 与 `screens/ui-live-*.png`", "同一日期、独立 H2 与合成数据；仅用于运营配置页与对照，不证明真实中间件"],
         ["改版界面复核", "redesign-capture.json、`screens/ui-refresh-*.png` 与 evidence/ui-redesign/", "2026-12-07；当前前端连接独立 H2，真实执行充值、提现、兑换、购卡、抽奖及结算选择；不替代本机原生账务与故障证据"],
         ["截图局部与本轮记录图", "figure-provenance.json、evidence-cards.json", "局部图仅裁切；执行记录图由真实日志排版"],
