@@ -1554,7 +1554,7 @@
     },
     {
       "path": "docs/report-assets/diagrams/diag-wallet-usecase.png",
-      "caption": "图 1-2 钱包业务的角色与操作边界",
+      "caption": "图 1-2 钱包的使用者和主要功能",
       "sha256": "87551c0b9e28c48df53e1d9cf190646646bde5adfe5d674099a837254101fedd",
       "kind": "架构与UML图"
     },
@@ -1602,13 +1602,13 @@
     },
     {
       "path": "docs/report-assets/diagrams/diag-refactoring-before-after.png",
-      "caption": "图 2-1 本次结算职责与调用入口",
+      "caption": "图 2-1 重构前后的订单结算",
       "sha256": "88ae134a747cc0b6170490e45a9f35f7c51d60d0af95fd9f63d9f463995f70ef",
       "kind": "架构与UML图"
     },
     {
       "path": "docs/report-assets/diagrams/diag-class-domain-overview.png",
-      "caption": "图 2-2 核心模块依赖与协作边界",
+      "caption": "图 2-2 订单、钱包和积分模块之间的关系",
       "sha256": "0eaca254a7ba9600c8cdc271c4a850fb22fe988aafcd833a39917ab96d9354d5",
       "kind": "架构与UML图"
     },
@@ -1668,7 +1668,7 @@
     },
     {
       "path": "docs/report-assets/screens/ui-refresh-wallet-withdraw.png",
-      "caption": "图 4-3 改版 H2 演示：提现金额与费用预估分区展示",
+      "caption": "图 4-3 提现金额与费用预估分区展示",
       "sha256": "78e970b7f18d851a8f1e0cd8c00736cd5a65517aede82b90fa13cd04a8607bb6",
       "kind": "架构与UML图"
     },
@@ -1680,25 +1680,25 @@
     },
     {
       "path": "docs/report-assets/screens/ui-refresh-merchant-frozen.png",
-      "caption": "图 4-5 改版 H2 演示：商家冻结货款单独呈现",
+      "caption": "图 4-5 商家冻结货款单独呈现",
       "sha256": "56d71eac3ae88c49495013598085312125cc87381cdb4cfcca643db4518ea1f5",
       "kind": "架构与UML图"
     },
     {
       "path": "docs/report-assets/screens/ui-refresh-wallet-loans.png",
-      "caption": "图 4-6 改版 H2 演示：借款本金、免息日期与状态",
+      "caption": "图 4-6 借款本金、免息日期与状态",
       "sha256": "62e3bb0f50faefbcd24e2ee204b0d856ae540921979914359737cde1846cb52e",
       "kind": "架构与UML图"
     },
     {
       "path": "docs/report-assets/diagrams/diag-points-class.png",
-      "caption": "图 4-7 积分规则、批次、审计与商城的协作关系",
+      "caption": "图 4-7 积分规则、批次和商城兑换的关系",
       "sha256": "ebe91877c3e60671c9c8de2d5b9a65d86968a1917160b2941ecb4b5006bda965",
       "kind": "架构与UML图"
     },
     {
       "path": "docs/report-assets/screens/ui-refresh-points-account.png",
-      "caption": "图 4-8 改版 H2 演示：可用、冻结与总积分分层展示",
+      "caption": "图 4-8 可用、冻结与总积分分层展示",
       "sha256": "a4b0f45dd288875c7ecddad8fd8f46bfed289189a3c0413565c84d8312a57cfc",
       "kind": "架构与UML图"
     },
@@ -1710,7 +1710,7 @@
     },
     {
       "path": "docs/report-assets/screens/ui-refresh-points-batches.png",
-      "caption": "图 4-10 改版 H2 演示：积分批次与到期时间",
+      "caption": "图 4-10 积分批次与到期时间",
       "sha256": "07d1c954b0106039722db488fdeb2df9c6776e2741da2ca5d864b7b8475d627a",
       "kind": "架构与UML图"
     },
@@ -1722,13 +1722,13 @@
     },
     {
       "path": "docs/report-assets/screens/ui-refresh-mall-before.png",
-      "caption": "图 4-12 改版 H2 演示：兑换前的商品卡片",
+      "caption": "图 4-12 兑换前的商品卡片",
       "sha256": "2a53e83d23ec5ddd8c4c7c7d27642481b0e7ddccc88deccc1562c1c3cec2b991",
       "kind": "架构与UML图"
     },
     {
       "path": "docs/report-assets/screens/ui-refresh-mall-after.png",
-      "caption": "图 4-13 改版 H2 演示：兑换后的库存变化",
+      "caption": "图 4-13 兑换后的库存变化",
       "sha256": "3cf167e042419bb55ab71a754e9a08a7a3400612b419f515b4926c0e28c5c2c3",
       "kind": "架构与UML图"
     },
@@ -1740,37 +1740,37 @@
     },
     {
       "path": "docs/report-assets/screens/ui-refresh-membership-before.png",
-      "caption": "图 4-15 改版 H2 演示：白银会员权益卡",
+      "caption": "图 4-15 白银会员权益卡",
       "sha256": "f6ef3f24abc2ed8ec44080d082542135a56c314b92c5f6750dbe976eac52cf0f",
       "kind": "架构与UML图"
     },
     {
       "path": "docs/report-assets/screens/ui-refresh-membership-after.png",
-      "caption": "图 4-16 改版 H2 演示：购卡后的黄金会员权益",
+      "caption": "图 4-16 购卡后的黄金会员权益",
       "sha256": "00fa63ad3b056ba107d5f8042205ad0fb54e7853818a550f8f71fe9f6c02948e",
       "kind": "架构与UML图"
     },
     {
       "path": "docs/report-assets/screens/ui-refresh-expiry-warning.png",
-      "caption": "图 4-17 改版 H2 演示：临期积分提醒配置",
+      "caption": "图 4-17 临期积分提醒配置",
       "sha256": "9e95218531ec283162983f5d58f5606bc4fe2ea6c9f2735ec1d46ff58d2a710e",
       "kind": "架构与UML图"
     },
     {
       "path": "docs/report-assets/screens/ui-refresh-membership-lottery.png",
-      "caption": "图 4-18 改版 H2 演示：实际抽奖结果与剩余次数",
+      "caption": "图 4-18 实际抽奖结果与剩余次数",
       "sha256": "6e686ce1f47787551e61cec7d4a8193e6c1ef1c9ce9736548b97024c1600b034",
       "kind": "架构与UML图"
     },
     {
       "path": "docs/report-assets/screens/ui-refresh-membership-birthday.png",
-      "caption": "图 4-19 改版 H2 演示：生日绑定与年度奖励操作",
+      "caption": "图 4-19 生日绑定与年度奖励操作",
       "sha256": "ccc5b505af96a4166472176eb5c0e813fc4b8145006e098aadf8a3f92c9ff2ae",
       "kind": "架构与UML图"
     },
     {
       "path": "docs/report-assets/screens/ui-refresh-outbox.png",
-      "caption": "图 4-20 改版 H2 演示：运营端积分事件状态标签",
+      "caption": "图 4-20 运营端积分事件状态标签",
       "sha256": "7591fab279c59bd5737e0855359ab6107b8f0cb8b2851262e6e9f67f7360a702",
       "kind": "架构与UML图"
     },
@@ -1788,7 +1788,7 @@
     },
     {
       "path": "docs/report-assets/screens/ui-refresh-admin-wallet.png",
-      "caption": "图 4-23 改版 H2 演示：钱包策略按字段分组编辑",
+      "caption": "图 4-23 钱包策略按字段分组编辑",
       "sha256": "60e39a05a373a0d62d52d62e3be9ee867b4f0b2b5c3361f1933f9179aaccc03f",
       "kind": "架构与UML图"
     },
@@ -1800,7 +1800,7 @@
     },
     {
       "path": "docs/report-assets/screens/ui-refresh-payment-points.png",
-      "caption": "图 5-2 改版 H2 演示：选择积分抵扣后的支付方式区域",
+      "caption": "图 5-2 选择积分抵扣后的支付方式区域",
       "sha256": "a83bd2ef7a44788f1d1081f02bed250bedcb904d0333491bb5d34eec885c40af",
       "kind": "架构与UML图"
     },
@@ -1854,13 +1854,13 @@
     },
     {
       "path": "docs/report-assets/screens/ui-local-order-delivered.png",
-      "caption": "图 6-3 本机真实环境：骑手送达后待顾客确认",
+      "caption": "图 6-3 骑手送达后待顾客确认",
       "sha256": "4fe167277841736fb375113da4931fb72691a37a022ad755fef169cbe08faf75",
       "kind": "架构与UML图"
     },
     {
       "path": "docs/report-assets/screens/ui-local-order-completed.png",
-      "caption": "图 6-4 本机真实环境：确认收货后订单完成",
+      "caption": "图 6-4 确认收货后订单完成",
       "sha256": "952c3aa7763dead49646454ab8fdf6904abc26f2749db6fefb8f6118ed875a20",
       "kind": "架构与UML图"
     },

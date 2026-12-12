@@ -1,6 +1,6 @@
 \chapter{业务规约与设计对照}
 
-本附录集中整理正文使用的业务术语、验收规约和设计方案。算例为按代码规则进行的数值推演，不是界面截图中的连续操作记录；验收时应先核对当次策略配置，再比较账务结果。
+我们用两个例子说明钱包和积分的计算过程。为了看清每一步的变化，钱包从零余额开始，积分账户中只放入两批到期时间不同的积分。
 
 
 \section{术语与用例规约}
@@ -126,7 +126,7 @@ Cache-\allowbreak Aside & \code{Points\allowbreak Cache} & 降低查询压力；
 \end{longtable}
 }
 
-会员默认权益的事实来源为 LoyaltyPolicy.defaults；运营页面可以在线修改，验收应以当次读取的策略为准。顾客入口为 /\allowbreak assets、/\allowbreak wallet、/\allowbreak points、/\allowbreak membership 与 /\allowbreak promotions，商家入口为 /\allowbreak merchant/\allowbreak wallet?businessId=...，管理员入口为 /\allowbreak admin/\allowbreak evolution 与 /\allowbreak admin/\allowbreak loyalty。
+表中列出的是程序的初始设置。管理员可以在运营中心修改会员价格、透支额度和积分倍率。我们在顾客端开通会员后，通过会员页查看到期日期和剩余抽奖次数，在钱包页查看可用的透支额度。
 
 
 {

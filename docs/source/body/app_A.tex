@@ -5,10 +5,10 @@
 \renewcommand{\postchaptername}{}
 \chapter{增量数据库表结构字典}
 
-这里汇总第 3.3 节所述 \code{007\_\allowbreak platform\_\allowbreak evolution.\allowbreak sql} 与 \code{008\_\allowbreak optional\_\allowbreak features.\allowbreak sql} 两个增量迁移脚本创建的全部 19 张数据表字段定义，类型、约束与默认值均直接从仓库建表 SQL 提取核对。
+本次实践一共新增了 19 张表。下面按建表脚本中的顺序列出字段和约束，方便对照第 3 章的数据库设计。
 
 
-\textbf{演进数据表} \code{platform\_\allowbreak policy}（来源脚本：\code{007\_\allowbreak platform\_\allowbreak evolution.\allowbreak sql}；约束：\code{主键单列约束}）
+\textbf{数据表名称} \code{platform\_\allowbreak policy}（来源脚本：\code{007\_\allowbreak platform\_\allowbreak evolution.\allowbreak sql}；约束：\code{主键单列约束}）
 
 
 {
@@ -31,7 +31,7 @@
 \end{longtable}
 }
 
-\textbf{演进数据表} \code{virtual\_\allowbreak wallet}（来源脚本：\code{007\_\allowbreak platform\_\allowbreak evolution.\allowbreak sql}；约束：\code{UNIQUE KEY uk\_\allowbreak wallet\_\allowbreak owner (\allowbreak owner\_\allowbreak type,\allowbreak owner\_\allowbreak id)}）
+\textbf{数据表名称} \code{virtual\_\allowbreak wallet}（来源脚本：\code{007\_\allowbreak platform\_\allowbreak evolution.\allowbreak sql}；约束：\code{UNIQUE KEY uk\_\allowbreak wallet\_\allowbreak owner (\allowbreak owner\_\allowbreak type,\allowbreak owner\_\allowbreak id)}）
 
 
 {
@@ -62,7 +62,7 @@
 \end{longtable}
 }
 
-\textbf{演进数据表} \code{wallet\_\allowbreak transaction}（来源脚本：\code{007\_\allowbreak platform\_\allowbreak evolution.\allowbreak sql}；约束：\code{KEY idx\_\allowbreak wallet\_\allowbreak from (\allowbreak from\_\allowbreak wallet\_\allowbreak id,\allowbreak id)；KEY idx\_\allowbreak wallet\_\allowbreak to (\allowbreak to\_\allowbreak wallet\_\allowbreak id,\allowbreak id)；KEY idx\_\allowbreak wallet\_\allowbreak order (\allowbreak order\_\allowbreak id,\allowbreak type)；FOREIGN KEY (\allowbreak from\_\allowbreak wallet\_\allowbreak id) REFERENCES virtual\_\allowbreak wallet(\allowbreak id)；FOREIGN KEY (\allowbreak to\_\allowbreak wallet\_\allowbreak id) REFERENCES virtual\_\allowbreak wallet(\allowbreak id)}）
+\textbf{数据表名称} \code{wallet\_\allowbreak transaction}（来源脚本：\code{007\_\allowbreak platform\_\allowbreak evolution.\allowbreak sql}；约束：\code{KEY idx\_\allowbreak wallet\_\allowbreak from (\allowbreak from\_\allowbreak wallet\_\allowbreak id,\allowbreak id)；KEY idx\_\allowbreak wallet\_\allowbreak to (\allowbreak to\_\allowbreak wallet\_\allowbreak id,\allowbreak id)；KEY idx\_\allowbreak wallet\_\allowbreak order (\allowbreak order\_\allowbreak id,\allowbreak type)；FOREIGN KEY (\allowbreak from\_\allowbreak wallet\_\allowbreak id) REFERENCES virtual\_\allowbreak wallet(\allowbreak id)；FOREIGN KEY (\allowbreak to\_\allowbreak wallet\_\allowbreak id) REFERENCES virtual\_\allowbreak wallet(\allowbreak id)}）
 
 
 {
@@ -95,7 +95,7 @@
 \end{longtable}
 }
 
-\textbf{演进数据表} \code{points\_\allowbreak account}（来源脚本：\code{007\_\allowbreak platform\_\allowbreak evolution.\allowbreak sql}；约束：\code{FOREIGN KEY (\allowbreak user\_\allowbreak id) REFERENCES users(\allowbreak id)}）
+\textbf{数据表名称} \code{points\_\allowbreak account}（来源脚本：\code{007\_\allowbreak platform\_\allowbreak evolution.\allowbreak sql}；约束：\code{FOREIGN KEY (\allowbreak user\_\allowbreak id) REFERENCES users(\allowbreak id)}）
 
 
 {
@@ -117,7 +117,7 @@
 \end{longtable}
 }
 
-\textbf{演进数据表} \code{points\_\allowbreak batch}（来源脚本：\code{007\_\allowbreak platform\_\allowbreak evolution.\allowbreak sql}；约束：\code{KEY idx\_\allowbreak points\_\allowbreak expiry (\allowbreak user\_\allowbreak id,\allowbreak expires\_\allowbreak at,\allowbreak id)；FOREIGN KEY (\allowbreak user\_\allowbreak id) REFERENCES points\_\allowbreak account(\allowbreak user\_\allowbreak id)}）
+\textbf{数据表名称} \code{points\_\allowbreak batch}（来源脚本：\code{007\_\allowbreak platform\_\allowbreak evolution.\allowbreak sql}；约束：\code{KEY idx\_\allowbreak points\_\allowbreak expiry (\allowbreak user\_\allowbreak id,\allowbreak expires\_\allowbreak at,\allowbreak id)；FOREIGN KEY (\allowbreak user\_\allowbreak id) REFERENCES points\_\allowbreak account(\allowbreak user\_\allowbreak id)}）
 
 
 {
@@ -145,7 +145,7 @@
 \end{longtable}
 }
 
-\textbf{演进数据表} \code{points\_\allowbreak operation}（来源脚本：\code{007\_\allowbreak platform\_\allowbreak evolution.\allowbreak sql}；约束：\code{UNIQUE KEY uk\_\allowbreak points\_\allowbreak operation (\allowbreak user\_\allowbreak id,\allowbreak kind,\allowbreak reference\_\allowbreak key)；KEY idx\_\allowbreak points\_\allowbreak history (\allowbreak user\_\allowbreak id,\allowbreak id)}）
+\textbf{数据表名称} \code{points\_\allowbreak operation}（来源脚本：\code{007\_\allowbreak platform\_\allowbreak evolution.\allowbreak sql}；约束：\code{UNIQUE KEY uk\_\allowbreak points\_\allowbreak operation (\allowbreak user\_\allowbreak id,\allowbreak kind,\allowbreak reference\_\allowbreak key)；KEY idx\_\allowbreak points\_\allowbreak history (\allowbreak user\_\allowbreak id,\allowbreak id)}）
 
 
 {
@@ -173,7 +173,7 @@
 \end{longtable}
 }
 
-\textbf{演进数据表} \code{points\_\allowbreak allocation}（来源脚本：\code{007\_\allowbreak platform\_\allowbreak evolution.\allowbreak sql}；约束：\code{PRIMARY KEY (\allowbreak user\_\allowbreak id,\allowbreak reference\_\allowbreak key,\allowbreak batch\_\allowbreak id)；FOREIGN KEY (\allowbreak batch\_\allowbreak id) REFERENCES points\_\allowbreak batch(\allowbreak id)}）
+\textbf{数据表名称} \code{points\_\allowbreak allocation}（来源脚本：\code{007\_\allowbreak platform\_\allowbreak evolution.\allowbreak sql}；约束：\code{PRIMARY KEY (\allowbreak user\_\allowbreak id,\allowbreak reference\_\allowbreak key,\allowbreak batch\_\allowbreak id)；FOREIGN KEY (\allowbreak batch\_\allowbreak id) REFERENCES points\_\allowbreak batch(\allowbreak id)}）
 
 
 {
@@ -198,7 +198,7 @@
 \end{longtable}
 }
 
-\textbf{演进数据表} \code{points\_\allowbreak rule}（来源脚本：\code{007\_\allowbreak platform\_\allowbreak evolution.\allowbreak sql}；约束：\code{主键单列约束}）
+\textbf{数据表名称} \code{points\_\allowbreak rule}（来源脚本：\code{007\_\allowbreak platform\_\allowbreak evolution.\allowbreak sql}；约束：\code{主键单列约束}）
 
 
 {
@@ -230,7 +230,7 @@
 \end{longtable}
 }
 
-\textbf{演进数据表} \code{points\_\allowbreak event}（来源脚本：\code{007\_\allowbreak platform\_\allowbreak evolution.\allowbreak sql}；约束：\code{KEY idx\_\allowbreak event\_\allowbreak pending (\allowbreak status,\allowbreak id)}）
+\textbf{数据表名称} \code{points\_\allowbreak event}（来源脚本：\code{007\_\allowbreak platform\_\allowbreak evolution.\allowbreak sql}；约束：\code{KEY idx\_\allowbreak event\_\allowbreak pending (\allowbreak status,\allowbreak id)}）
 
 
 {
@@ -261,7 +261,7 @@
 \end{longtable}
 }
 
-\textbf{演进数据表} \code{points\_\allowbreak product}（来源脚本：\code{007\_\allowbreak platform\_\allowbreak evolution.\allowbreak sql}；约束：\code{主键单列约束}）
+\textbf{数据表名称} \code{points\_\allowbreak product}（来源脚本：\code{007\_\allowbreak platform\_\allowbreak evolution.\allowbreak sql}；约束：\code{主键单列约束}）
 
 
 {
@@ -287,7 +287,7 @@
 \end{longtable}
 }
 
-\textbf{演进数据表} \code{points\_\allowbreak redemption}（来源脚本：\code{007\_\allowbreak platform\_\allowbreak evolution.\allowbreak sql}；约束：\code{UNIQUE KEY uk\_\allowbreak redemption\_\allowbreak request (\allowbreak user\_\allowbreak id,\allowbreak request\_\allowbreak key)}）
+\textbf{数据表名称} \code{points\_\allowbreak redemption}（来源脚本：\code{007\_\allowbreak platform\_\allowbreak evolution.\allowbreak sql}；约束：\code{UNIQUE KEY uk\_\allowbreak redemption\_\allowbreak request (\allowbreak user\_\allowbreak id,\allowbreak request\_\allowbreak key)}）
 
 
 {
@@ -317,7 +317,7 @@
 \end{longtable}
 }
 
-\textbf{演进数据表} \code{loyalty\_\allowbreak profile}（来源脚本：\code{008\_\allowbreak optional\_\allowbreak features.\allowbreak sql}；约束：\code{FOREIGN KEY (\allowbreak user\_\allowbreak id) REFERENCES users(\allowbreak id)}）
+\textbf{数据表名称} \code{loyalty\_\allowbreak profile}（来源脚本：\code{008\_\allowbreak optional\_\allowbreak features.\allowbreak sql}；约束：\code{FOREIGN KEY (\allowbreak user\_\allowbreak id) REFERENCES users(\allowbreak id)}）
 
 
 {
@@ -341,7 +341,7 @@
 \end{longtable}
 }
 
-\textbf{演进数据表} \code{loyalty\_\allowbreak reward\_\allowbreak claim}（来源脚本：\code{008\_\allowbreak optional\_\allowbreak features.\allowbreak sql}；约束：\code{PRIMARY KEY(\allowbreak user\_\allowbreak id,\allowbreak source,\allowbreak reference\_\allowbreak key)}）
+\textbf{数据表名称} \code{loyalty\_\allowbreak reward\_\allowbreak claim}（来源脚本：\code{008\_\allowbreak optional\_\allowbreak features.\allowbreak sql}；约束：\code{PRIMARY KEY(\allowbreak user\_\allowbreak id,\allowbreak source,\allowbreak reference\_\allowbreak key)}）
 
 
 {
@@ -365,7 +365,7 @@
 \end{longtable}
 }
 
-\textbf{演进数据表} \code{membership\_\allowbreak purchase}（来源脚本：\code{008\_\allowbreak optional\_\allowbreak features.\allowbreak sql}；约束：\code{PRIMARY KEY(\allowbreak user\_\allowbreak id,\allowbreak request\_\allowbreak key)}）
+\textbf{数据表名称} \code{membership\_\allowbreak purchase}（来源脚本：\code{008\_\allowbreak optional\_\allowbreak features.\allowbreak sql}；约束：\code{PRIMARY KEY(\allowbreak user\_\allowbreak id,\allowbreak request\_\allowbreak key)}）
 
 
 {
@@ -391,7 +391,7 @@
 \end{longtable}
 }
 
-\textbf{演进数据表} \code{points\_\allowbreak frozen\_\allowbreak reward}（来源脚本：\code{008\_\allowbreak optional\_\allowbreak features.\allowbreak sql}；约束：\code{FOREIGN KEY (\allowbreak user\_\allowbreak id) REFERENCES points\_\allowbreak account(\allowbreak user\_\allowbreak id)；KEY idx\_\allowbreak frozen\_\allowbreak user(\allowbreak user\_\allowbreak id,\allowbreak expires\_\allowbreak at)}）
+\textbf{数据表名称} \code{points\_\allowbreak frozen\_\allowbreak reward}（来源脚本：\code{008\_\allowbreak optional\_\allowbreak features.\allowbreak sql}；约束：\code{FOREIGN KEY (\allowbreak user\_\allowbreak id) REFERENCES points\_\allowbreak account(\allowbreak user\_\allowbreak id)；KEY idx\_\allowbreak frozen\_\allowbreak user(\allowbreak user\_\allowbreak id,\allowbreak expires\_\allowbreak at)}）
 
 
 {
@@ -418,7 +418,7 @@
 \end{longtable}
 }
 
-\textbf{演进数据表} \code{points\_\allowbreak expiry\_\allowbreak notice}（来源脚本：\code{008\_\allowbreak optional\_\allowbreak features.\allowbreak sql}；约束：\code{PRIMARY KEY(\allowbreak user\_\allowbreak id,\allowbreak batch\_\allowbreak id)}）
+\textbf{数据表名称} \code{points\_\allowbreak expiry\_\allowbreak notice}（来源脚本：\code{008\_\allowbreak optional\_\allowbreak features.\allowbreak sql}；约束：\code{PRIMARY KEY(\allowbreak user\_\allowbreak id,\allowbreak batch\_\allowbreak id)}）
 
 
 {
@@ -441,7 +441,7 @@
 \end{longtable}
 }
 
-\textbf{演进数据表} \code{wallet\_\allowbreak loan}（来源脚本：\code{008\_\allowbreak optional\_\allowbreak features.\allowbreak sql}；约束：\code{KEY idx\_\allowbreak loan\_\allowbreak wallet(\allowbreak wallet\_\allowbreak id,\allowbreak id)；FOREIGN KEY(\allowbreak wallet\_\allowbreak id) REFERENCES virtual\_\allowbreak wallet(\allowbreak id)}）
+\textbf{数据表名称} \code{wallet\_\allowbreak loan}（来源脚本：\code{008\_\allowbreak optional\_\allowbreak features.\allowbreak sql}；约束：\code{KEY idx\_\allowbreak loan\_\allowbreak wallet(\allowbreak wallet\_\allowbreak id,\allowbreak id)；FOREIGN KEY(\allowbreak wallet\_\allowbreak id) REFERENCES virtual\_\allowbreak wallet(\allowbreak id)}）
 
 
 {
@@ -471,7 +471,7 @@
 \end{longtable}
 }
 
-\textbf{演进数据表} \code{points\_\allowbreak lottery\_\allowbreak draw}（来源脚本：\code{008\_\allowbreak optional\_\allowbreak features.\allowbreak sql}；约束：\code{UNIQUE KEY uk\_\allowbreak lottery\_\allowbreak request(\allowbreak user\_\allowbreak id,\allowbreak request\_\allowbreak key)；KEY idx\_\allowbreak lottery\_\allowbreak quota(\allowbreak user\_\allowbreak id,\allowbreak month\_\allowbreak key)}）
+\textbf{数据表名称} \code{points\_\allowbreak lottery\_\allowbreak draw}（来源脚本：\code{008\_\allowbreak optional\_\allowbreak features.\allowbreak sql}；约束：\code{UNIQUE KEY uk\_\allowbreak lottery\_\allowbreak request(\allowbreak user\_\allowbreak id,\allowbreak request\_\allowbreak key)；KEY idx\_\allowbreak lottery\_\allowbreak quota(\allowbreak user\_\allowbreak id,\allowbreak month\_\allowbreak key)}）
 
 
 {
@@ -500,7 +500,7 @@
 \end{longtable}
 }
 
-\textbf{演进数据表} \code{points\_\allowbreak promotion}（来源脚本：\code{008\_\allowbreak optional\_\allowbreak features.\allowbreak sql}；约束：\code{主键单列约束}）
+\textbf{数据表名称} \code{points\_\allowbreak promotion}（来源脚本：\code{008\_\allowbreak optional\_\allowbreak features.\allowbreak sql}；约束：\code{主键单列约束}）
 
 
 {

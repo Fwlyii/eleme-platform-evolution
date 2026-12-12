@@ -1,6 +1,6 @@
 \chapter{核心接口明细}
 
-本附录列出平台演进五大业务控制器暴露的 47 个 Spring MVC 接口及独立 \code{Simple\allowbreak Http\allowbreak Server} 提供的 2 个监控只读端点。统一响应外层结构为 \code{Http\allowbreak Result<T>\{success,\allowbreak  code,\allowbreak  message,\allowbreak  data\}}。
+下表列出了本次新增的 47 个业务接口和 2 个监控接口。业务接口统一返回 HttpResult，其中 success 表示操作是否成功，code 和 message 说明处理结果，data 保存返回的数据。
 
 
 {

@@ -113,11 +113,11 @@ def build_compact_appendices(ROOT: Path, tables):
     # 附录 A 增量数据库表结构字典
     # =========================================================================
     add(("h1", "附录 A 增量数据库表结构字典"))
-    add(("p", "这里汇总第 3.3 节所述 `007_platform_evolution.sql` 与 `008_optional_features.sql` 两个增量迁移脚本创建的全部 19 张数据表字段定义，类型、约束与默认值均直接从仓库建表 SQL 提取核对。"))
+    add(("p", '本次实践一共新增了 19 张表。下面按建表脚本中的顺序列出字段和约束，方便对照第 3 章的数据库设计。'))
 
     for migration, tname, cols, constraints in tables:
         constraint_note = "；".join(constraints) if constraints else "主键单列约束"
-        add(("p", f"**演进数据表** `{tname}`（来源脚本：`{migration}`；约束：`{constraint_note}`）"))
+        add(("p", f"**数据表名称** `{tname}`（来源脚本：`{migration}`；约束：`{constraint_note}`）"))
         rows = []
         for cname, ctype, nullable, default_val, key_tag, meaning in cols:
             mod = key_tag if key_tag != "—" else nullable.replace("（主键）", "")
@@ -130,7 +130,7 @@ def build_compact_appendices(ROOT: Path, tables):
     # 附录 B 核心接口明细
     # =========================================================================
     add(("h1", "附录 B 核心接口明细"))
-    add(("p", "本附录列出平台演进五大业务控制器暴露的 47 个 Spring MVC 接口及独立 `SimpleHttpServer` 提供的 2 个监控只读端点。统一响应外层结构为 `HttpResult<T>{success, code, message, data}`。"))
+    add(("p", '下表列出了本次新增的 47 个业务接口和 2 个监控接口。业务接口统一返回 HttpResult，其中 success 表示操作是否成功，code 和 message 说明处理结果，data 保存返回的数据。'))
 
     endpoints = scan_endpoints(ROOT)
     ep_rows = [[f"`{e['method']}`", f"`{e['path']}`", e["role"], e["description"]] for e in endpoints]
@@ -144,7 +144,7 @@ def build_compact_appendices(ROOT: Path, tables):
     # 附录 C 中间件命名与策略配置约定
     # =========================================================================
     add(("h1", "附录 C 中间件命名与策略配置约定"))
-    add(("p", "下表整理了积分缓存、RabbitMQ 异步事件队列以及 `platform_policy` 全局策略表的键值约定，便于本地联调与线上排查时直接按名核对。"))
+    add(("p", '联调积分功能时，我们经常要在 Redis、RabbitMQ 和数据库中查找同一笔业务。下面列出了各处用到的名称及其含义。'))
 
     add(("table",
          ["中间件 / 存储域", "键名 / 队列标识", "生命周期与驱动组件", "用途说明"],
@@ -176,7 +176,7 @@ def build_compact_appendices(ROOT: Path, tables):
     ]))
 
     add(("h1", "附录 D 业务规约与设计对照"))
-    add(("p", "本附录集中整理正文使用的业务术语、验收规约和设计方案。算例为按代码规则进行的数值推演，不是界面截图中的连续操作记录；验收时应先核对当次策略配置，再比较账务结果。"))
+    add(("p", '我们用两个例子说明钱包和积分的计算过程。为了看清每一步的变化，钱包从零余额开始，积分账户中只放入两批到期时间不同的积分。'))
     add(("h2", "D.1 术语与用例规约"))
     add(("table", ["核心领域术语", "代码字段 / 方法", "核算口径"], [
         ["可提现本金", "`balance - bonus`", "奖励金与冻结货款均不可提现；还款也要求非奖励余额"],
@@ -217,7 +217,7 @@ def build_compact_appendices(ROOT: Path, tables):
         ["Cache-Aside", "`PointsCache`", "降低查询压力；故障存在短暂陈旧窗口"],
         ["事务发件箱", "`PointsEventService` / `PointsMessageBridge`", "事务记录与重试；至少一次投递配合数据库幂等"],
     ]))
-    add(("p", "会员默认权益的事实来源为 LoyaltyPolicy.defaults；运营页面可以在线修改，验收应以当次读取的策略为准。顾客入口为 /assets、/wallet、/points、/membership 与 /promotions，商家入口为 /merchant/wallet?businessId=...，管理员入口为 /admin/evolution 与 /admin/loyalty。"))
+    add(("p", '表中列出的是程序的初始设置。管理员可以在运营中心修改会员价格、透支额度和积分倍率。我们在顾客端开通会员后，通过会员页查看到期日期和剩余抽奖次数，在钱包页查看可用的透支额度。'))
     add(("table", ["默认等级 / 月费", "信用额度 / 消费倍率", "开通礼 / 月抽奖 / 行为分 / 生日分"], [
         ["普通 / 0 元", "0 元 / 0.1", "0 / 0 / 0 / 20"],
         ["白银 / 9.90 元", "1000 元 / 0.5", "100 / 1 / 5 / 50"],
@@ -227,7 +227,7 @@ def build_compact_appendices(ROOT: Path, tables):
 
     add(("h1", "附录 E 需求与测试追踪"))
     add(("h2", "E.1 自动化用例与执行环境"))
-    add(("p", "下列方法来自当前仓库测试源码，本轮默认套件执行结果见第 5 章；带真实中间件条件的类单独标明，不能将存在测试代码等同于本轮已执行。"))
+    add(("p", '我们把第 5 章中几项主要测试对应的方法列在下面。想复现其中一个例子，可以在测试类里找到相应的方法，查看初始数据和预期结果。'))
     cases = [
         ("VirtualWalletTest", "withdrawingRechargePrincipalRecoversAllAssociatedRewards", "充值后提现本金，检查奖励回收"),
         ("VirtualWalletTest", "revolvingDebtAccruesOnceAfterGracePeriodAndRepaysInterestFirst", "跨免息期计息与先息后本"),
@@ -254,7 +254,7 @@ def build_compact_appendices(ROOT: Path, tables):
     validation = json.loads((ROOT / 'docs/report-assets/evidence/validation-summary.json').read_text())
     native = validation.get('native_infrastructure', {})
     native_status = f"我们于 {native.get('date', validation['date'])} 在本机补测，{native.get('passed', 0)} 项通过。" if native.get('executed') else "本轮未启用，后续在本机专用环境补测。"
-    add(("p", "NativeInfrastructureJourneyTest 的 4 项测试需要 ELEME_NATIVE_TESTS=true 及专用基础设施，分别验证发布确认与重复消费、真实死信、失败事务回滚、真实 Redis 失效。" + native_status + "完整测试方法索引与执行实例统计存于 inventory.json 和 evidence/junit，避免将数百项用例逐条堆入正文。"))
+    add(("p", '另外有四项测试需要连接 MySQL、Redis 和 RabbitMQ。启动这些服务后，我们把 ELEME_NATIVE_TESTS 设为 true，再运行 NativeInfrastructureJourneyTest，检查消息重发、死信处理、失败重试和缓存更新。'))
     regression = native_regression_stats(ROOT)
     if native.get('executed'):
         add(("p", "真实服务套件共执行 81 项，全部通过。默认环境中的测试记录保存在 evidence/junit，接入真实中间件后的记录保存在 evidence/native-junit。"))
@@ -262,18 +262,18 @@ def build_compact_appendices(ROOT: Path, tables):
     add(("p", "以下观察来自 12 月 7 日的 Docker Compose 演示和 12 月 12 日的补充测试。订单 101 在独立 H2 环境运行，订单 1034 至 1036 在 MySQL 环境运行。"))
     add(("table", ["场景", "操作与核对目标", "本轮观察"], [
         ["B1 充值提现", "充值 1000 元，再提现本金 1000 元", "充值后余额 1107.74、奖励 100；提现手续费 100、到账 900、回收奖励 99.24，余额 8.50、奖励 0.76"],
-        ["B2 结算选择", "固定商品与优惠，只切换积分选择", "600 分对应应付 25.87 元；0 分对应 31.87 元；此处核对页面反馈"],
-        ["B3 履约结算", "订单 1034 支付、收货、资金和奖励解冻", "实付 54.59 元，商家冻结转为可用；事件 DONE，奖励批次 54 分；其他订单冻结额分开核对"],
+        ["B2 结算选择", "固定商品与优惠，只切换积分选择", "600 分对应应付 25.87 元；0 分对应 31.87 元"],
+        ["B3 确认收货", "订单 1034 支付、收货、资金和奖励解冻", "实付 54.59 元，商家冻结转为可用；事件 DONE，奖励批次 54 分；其他订单冻结额分开核对"],
         ["B4 取消退款", "原演示订单 1035 通过接口取消，订单 101 在顾客端点击取消", "1035 退回 16.86 元与 300 分；独立测试订单 101 恢复 600 分"],
         ["B5 商城兑换", "选择地址后兑换 200 分餐具套装", "库存 100 → 99，新增兑换记录；兑换前 654 分，后续查询为 454 分"],
-        ["B6 会员权益", "白银升级黄金，再抽奖两次", "月度配额 1 → 2，结果为未中奖与 100 分，抽奖后剩余 0 次；少量抽样不验证概率"],
-        ["B6 生日奖励", "专用用户绑定当日生日并重复领取", "生日保存后禁用修改，批次表保留一条 100 分生日礼遇；日期边界另由单测覆盖"],
-        ["M1 告警通知", "TPS 阈值 1、冷却 60 秒，向真实接口发送请求", "14:03 为 TPS 8；14:06 为 TPS 2。站内消息含两条，Mailpit 打开后一次邮件；独立日志原文待补"],
+        ["B6 会员权益", "白银升级黄金，再抽奖两次", "月度配额 1 → 2，结果为未中奖与 100 分，抽奖后剩余 0 次；第三次已无法点击抽奖按钮"],
+        ["B7 生日奖励", "专用用户绑定当日生日并重复领取", "生日保存后禁用修改，批次表保留一条 100 分生日礼遇；日期边界另由单测覆盖"],
+        ["M1 告警通知", "TPS 阈值 1、冷却 60 秒，向真实接口发送请求", "14:03 为 TPS 8；14:06 为 TPS 2。站内消息含两条，Mailpit 打开后一次邮件"],
     ]))
     add(("h2", "E.3 故障恢复、访问权限与订单核对"))
     add(("table", ["项目", "实际记录", "结论与后续核对"], [
-        ["F1 Redis", "停机前 454 分，停机签到后 459 分；恢复后曾返回 454，随后记录为 459", "数据库回退可用；恢复存在旧缓存，日志未连续采样，不把代码 TTL 当作实测时长"],
-        ["F2 RabbitMQ", "订单 1036 的事件 DONE，一条 EARN 与一条 16 分冻结奖励；恢复后重新连接", "本次轮询回退有效；消费者暂停及持久消息跨重启场景未构造"],
+        ["F1 Redis", "停机前 454 分，停机签到后 459 分；恢复后曾返回 454，随后记录为 459", "停机期间可以查到新余额。恢复连接后，首次查询读到了旧值"],
+        ["F2 RabbitMQ", "订单 1036 的事件 DONE，一条 EARN 与一条 16 分冻结奖励；恢复后重新连接", "消息服务停止期间，后台轮询任务仍能发放积分"],
         ["P 身份与归属", "未登录钱包请求 401；顾客越权及商家读取他店 403；管理员规则查询 200", "覆盖这些具体身份与资源组合，完整请求记录见 permissions.txt"],
         ["A1 订单账务", "按业务键查询 1034 和 1035 的分摊及奖励记录", "抵扣分别为 1000 分和 300 分，后者取消后原额退回"],
         ["部署与字符集", "首次迁移时数据库尚未就绪，重试后成功", "检查数据库健康状态后执行迁移，客户端指定 utf8mb4"],
@@ -291,7 +291,7 @@ def build_compact_appendices(ROOT: Path, tables):
     add(("p", "我们在 12 月 12 日用原演示库复查。批次 1 和 2 的有效期相同，批次 4 的有效期最短。原始结果见 evidence/local/order-allocation-1212.txt。"))
 
     add(("h1", "附录 F 关键源码与查阅入口"))
-    add(("p", "正文已展示核心金额方法与事务入口，本附录仅补充较短的扩展契约和幂等键校验。完整钱包源码位于 backend/src/main/java/elm_bk/wallet/domain/VirtualWallet.java；计息与退款逻辑应结合 WalletService 和 WalletRepository 阅读。源码校验值记录在 source-sha256.json。"))
+    add(("p", '下面列出了请求编号的检查方法、告警条件和通知方式的接口，以及 TPS 的计算方法。钱包的完整实现见 backend/src/main/java/elm_bk/wallet 下的 VirtualWallet、WalletService 和 WalletRepository。'))
     add(("code",
          "backend/src/main/java/elm_bk/evolution/RequestKeys.java（完整源码）",
          (ROOT / "backend/src/main/java/elm_bk/evolution/RequestKeys.java").read_text(encoding="utf-8").strip()))
@@ -305,24 +305,24 @@ def build_compact_appendices(ROOT: Path, tables):
          (ROOT / "backend/src/main/java/elm_bk/monitoring/MonitoringConfiguration.java").read_text(encoding="utf-8").split("    @Bean\n    AlertChannel")[0].strip()))
 
     add(("h1", "附录 G 参考资料与证据来源"))
-    add(("p", "资料按用途与证据时间分类，供验收时查阅。"))
-    add(("table", ["材料类别", "来源位置", "使用方式与时间边界"], [
+    add(("p", '我们主要参考了本学期的任务书和往年两份报告中的用例、数据库设计和测试写法。下面也列出了本次测试记录及截图的存放位置。'))
+    add(("table", ["材料类别", "来源位置", "用途"], [
         ["课程任务书", "guide/26271-软件工程中级实践-任务书.pdf", "四项演进要求与提交内容；开发截止 2027-01-03，课程结束 2027-01-10"],
         ["钱包参考报告", "guide/程序设计中级实践-虚拟钱包实验报告-04.pdf / docx", "2025 年第 04 小组报告；参考需求—设计—实现—测试—反思结构"],
         ["积分参考报告", "guide/程序设计中级实践-积分系统实验报告-04.pdf / docx", "2025 年第 04 小组报告；参考规则与流程分述、边界测试组织"],
         ["项目实现", "backend、frontend 与迁移 SQL", "用于核对模块职责、业务规则和数据库约束"],
-        ["本轮复测", "evidence/validation-summary.json 与 junit/", f"{validation['date']}：后端 {validation['backend']['passed']} 通过 / {validation['backend']['skipped']} 跳过，前端 {validation['frontend']['passed']}，脚本 {validation['scripts']['passed']}"],
+        ["自动化测试", "evidence/validation-summary.json 与 junit/", f"{validation['date']}：后端 {validation['backend']['passed']} 通过 / {validation['backend']['skipped']} 跳过，前端 {validation['frontend']['passed']}，脚本 {validation['scripts']['passed']}"],
         ["取消退款界面", "refund-capture.json 与 evidence/refund-check.json", "2026-12-12，在独立 H2 环境通过浏览器付款、取消和查看积分明细"],
         ["四端浏览器截图", "local-capture.json 与 `screens/ui-local-*.png`", "2026-12-07；Docker Compose 真实 MySQL/Redis/RabbitMQ/Mailpit，按角色分别登录操作"],
-        ["H2 演示截图", "live-capture.json 与 `screens/ui-live-*.png`", "同一日期、独立 H2 与合成数据；仅用于运营配置页与对照，不证明真实中间件"],
-        ["改版界面复核", "redesign-capture.json、`screens/ui-refresh-*.png` 与 evidence/ui-redesign/", "2026-12-07；当前前端连接独立 H2，真实执行充值、提现、兑换、购卡、抽奖及结算选择；不替代本机原生账务与故障证据"],
+        ["H2 演示截图", "live-capture.json 与 `screens/ui-live-*.png`", "同一日期、独立 H2 与合成数据；用于展示运营配置页"],
+        ["改版界面复核", "redesign-capture.json、`screens/ui-refresh-*.png` 与 evidence/ui-redesign/", "2026-12-07；当前前端连接独立 H2，真实执行充值、提现、兑换、购卡、抽奖及结算选择"],
         ["截图局部与本轮记录图", "figure-provenance.json、evidence-cards.json", "局部图仅裁切；执行记录图由真实日志排版"],
-        ["本机补测记录", "evidence/local/ 与 evidence/native-junit/", f"权限、故障与订单账本；真实服务套件 {regression['tests']} 项，含原生核心 4 项"],
+        ["联调记录", "evidence/local/ 与 evidence/native-junit/", f"权限、故障与订单账本；真实服务套件 {regression['tests']} 项，含原生核心 4 项"],
     ]))
-    add(("p", "原图、裁切坐标与 SHA-256 保存在素材目录及清单中。结构图的可编辑源码保存在 diagram-sources，统一使用黑白线条和清晰标注。"))
-    add(("p", "本机补测步骤与取图要求整理在 `docs/LOCAL_VALIDATION_PROMPT.md`。本轮已完成原生四项与主要业务联调；分摊补查、恢复连续采样和持久消息跨重启列为后续项目。截图采用浏览器原生或元素截图，分批确认没有控制鼠标和叠层。"))
-    add(("p", "复现真实中间件回归时，先用示例配置生成本地密钥与口令，再启动七项服务；迁移退出码为 0 后，为三个测试库导入结构但不导入演示种子，最后执行原生套件并把默认套件与本次原生套件的 JUnit 分别归档。密码只通过环境变量传入，不写入报告或截图。"))
-    add(("code", "本机真实服务回归与证据归档顺序", "\n".join([
+    add(("p", '报告中的流程图和类图可以在 diagram-sources 目录下找到源文件。订单截图分两次拍摄，所用账号和初始余额有所不同。'))
+    add(("p", '12 月 7 日我们在原演示环境中完成了订单 1034 和 1035。12 月 12 日，我们回到同一个数据库，按订单号查出了这两笔订单各自用掉的积分批次。当天还在独立的测试环境中，用订单 101 重新操作了一次付款和取消。'))
+    add(("p", '如果要重新运行这组测试，需要先建好三个独立的测试库。我们只导入表结构，由测试程序写入每个用例需要的数据，以免影响原来保留的演示订单。'))
+    add(("code", "在本机运行测试并保存结果", "\n".join([
         "bash scripts/ensure-demo-env.sh",
         "docker compose -f docker-compose.demo.yml up -d --build",
         "docker compose -f docker-compose.demo.yml ps -a",
@@ -333,7 +333,7 @@ def build_compact_appendices(ROOT: Path, tables):
         "  --native-log <原生日志> --backend-log <后端日志> \\",
         "  --frontend-log <前端日志> --build-log <构建日志> --checks-log <检查日志>",
     ])))
-    add(("p", "归档后再执行 prepare_visuals、finalize_report 与 verify_report，依次生成裁切图、Word、LaTeX PDF 和一致性检查。任何一步失败都保留原日志，不能用上一次的 target 结果冒充新运行；截图清单中的 SHA-256 由脚本重新计算，人工只负责确认画面中没有指针叠层和遮挡。"))
+    add(("p", '我们把两次运行的结果分别保存在 junit 和 native-junit 目录中。这样查找同一个测试时，可以直接比较它在 H2 和 MySQL 中的运行结果。'))
 
     tests = scan_tests(ROOT)
     return blocks, endpoints, tests

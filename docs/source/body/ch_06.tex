@@ -1,8 +1,8 @@
-\chapter{部署与运行说明}
+\chapter{部署与运行}
 
 \section{演示环境与启动顺序}
 
-仓库提供 Docker Compose 演示编排，包括 MySQL、Redis、RabbitMQ、Mailpit、一次性迁移、后端和前端共七项服务。运行时持续驻留六项服务，migrate 完成后退出。数据库健康检查通过后执行迁移，后端再等待数据库、迁移任务及中间件就绪，尽量降低启动先后造成的失败。
+我们用 Docker Compose 启动演示环境。第一次运行前，先在项目根目录执行下面的命令，生成本地配置，再启动数据库、消息队列和前后端。Mailpit 用来收取测试邮件，在本机就可以查看告警内容。
 
 
 \begin{figure}[htb]
@@ -25,13 +25,13 @@ docker compose -f docker-compose.demo.yml ps
 docker compose -f docker-compose.demo.yml logs backend
 \end{lstlisting}
 
-ensure-demo-env.sh 生成本地随机 JWT\_SECRET 并限制配置文件权限。默认前端入口为 localhost:18081，业务 API 为 localhost:18080，监控页为 127.0.0.1:8888/\allowbreak apistat，演示邮件箱为 localhost:18025。具体端口、环境变量和队列命名整理于附录 C，避免把查阅表占据部署正文。
+浏览器打开 localhost:18081 就能进入点餐页面，后端使用 18080 端口。接口监控页的地址是 127.0.0.1:8888/\allowbreak apistat，测试邮件在 localhost:18025 查看。登录所用的密钥由 ensure-demo-env.sh 在本机生成。
 
 
-本机第一次启动并不顺利：migrate 在 MySQL 初始化脚本结束前就尝试连接，退出码为 1；等数据库就绪后重新执行 compose up，migrate 退出码变为 0，其余六项服务保持运行。我们保留了两次退出码，没有只记录成功的一次。随后又发现迁移客户端未指定字符集，007 写入的中文规则与商品名被二次编码，页面显示为乱码。我们在 Compose 的迁移命令中补上 --default-character-set=utf8mb4，并按原始字节还原已写入的三张表，之后页面名称与账本一致。这两个问题让我们把部署检查从“容器是否起来”扩展到退出码、初始化完成情况和页面文字。
+第一次启动时，前端页面能打开，数据库的迁移任务却已经报错退出了。我们查看启动日志，发现这时 MySQL 还在执行初始化脚本。等它执行完再运行一次 compose up，迁移任务就正常结束了。这个任务只负责更新表结构，成功后退出码为 0，其余六个服务继续运行。
 
 
-\section{分离开发与已有数据库升级}
+\section{分别启动前后端和升级旧数据库}
 
 分离开发时，我们先配置 Java 17、Node、MySQL 和环境变量，再启动前后端。数据源、JWT\_SECRET 和 APP\_DEMO\_ENABLED 按 backend/\allowbreak .env.example 设置，前端根据锁文件安装依赖。Redis 或 RabbitMQ 未启用时，查询和事件处理可以回退数据库；完整联调则需要同时启用对应服务。
 
@@ -46,17 +46,14 @@ npm ci
 npm run serve
 \end{lstlisting}
 
-已有数据库先备份并核对当前结构。007 与 008 在本次演进中新增账务、积分与营销表，较早版本还可能缺少订单名称快照、购物车备注等迁移。详细升级命令以 docs/\allowbreak DEPLOYMENT.md 和 docs/\allowbreak DEVELOPMENT.md 为准；不能对已有库重新导入演示种子来替代迁移。
+如果沿用上次实践的数据库，先备份，再检查已经执行过哪些迁移脚本。我们这次新增的钱包、积分和营销相关表由 007 和 008 两份脚本创建。更早的版本还要检查订单中的商品名称和购物车备注字段是否齐全。具体命令见 docs/\allowbreak DEPLOYMENT.md 和 docs/\allowbreak DEVELOPMENT.md。
 
 
-走查订单时，我们沿用第 1 章图 1-9 的状态划分，重点观察支付、接单、送达和确认收货四个时点。同一张状态图已经说明了资产触发关系，部署章节只需核对实际页面与账本是否沿这些时点变化，没有再重复插入。
+\section{四个角色如何配合完成一次点餐}
 
+\paragraph{从付款到确认收货}
 
-\section{四端验收与故障观察}
-
-\paragraph{顾客与商家协同}
-
-顾客充值后观察奖励金，使用积分和钱包支付一笔订单；商家查看冻结货款。按原流程接单、配送并确认收货，再核对商家可用余额与顾客可用奖励积分。另建一笔允许取消的订单，检查退款流水、冻结款撤销和原批次积分恢复。所有数字都使用同一订单编号关联核对。
+我们分别登录顾客和商家账号。顾客先充值，再选好商品，用积分抵扣一部分，剩下的钱从钱包里付。商家在后台接单前，先到店铺钱包看一次冻结货款。等骑手送达、顾客确认收货后，再回到同一个页面刷新。
 
 
 \begin{figure}[htb]
@@ -64,21 +61,21 @@ npm run serve
 \begin{minipage}[t]{0.48\linewidth}
 \centering
 \includegraphics[width=\linewidth,height=0.33\textheight,keepaspectratio]{../report-assets/screens/ui-local-order-delivered.png}
-\caption{本机真实环境：骑手送达后待顾客确认}
+\caption{骑手送达后待顾客确认}
 \end{minipage}\hfill
 \begin{minipage}[t]{0.48\linewidth}
 \centering
 \includegraphics[width=\linewidth,height=0.33\textheight,keepaspectratio]{../report-assets/screens/ui-local-order-completed.png}
-\caption{本机真实环境：确认收货后订单完成}
+\caption{确认收货后订单完成}
 \end{minipage}
 \end{figure}
 
-我们用订单 1034 串联支付、商家接单、送达待确认和收货完成：对应支付为 54.59 元，收货后商家货款解冻，54 分奖励转为可用。顾客与商家截图再同订单查询相互核对。归档中的骑手操作页另外展示订单 1036，只用于说明取送地址和配送入口，没有把它混作订单 1034 的截图。
+上面两张图记录了顾客收到餐品前后的变化。骑手标记送达后，顾客还需要点击“确认收货”。点完以后，订单 1034 才显示为已完成，商家的 54.59 元货款和顾客的 54 分奖励也在这一步解冻。
 
 
-\paragraph{运营与异常恢复}
+\paragraph{取消订单和查看告警}
 
-管理员调整获分比例或告警阈值，再执行新业务观察生效情况；查看 Outbox 失败状态，排除原因后重试。监控验收同时查看 /\allowbreak apistat 表格、趋势和站内通知，启用 SMTP 时检查 Mailpit。容器停止使用 compose down 保留数据卷；再次验收应说明是否复用历史数据，避免把旧告警误认为新结果。
+再下一单时，先让商家暂时不接单。顾客付款后回到订单列表，这时应该能看到“取消订单”。点击取消并确认，再分别查看顾客和商家的钱包。管理员可以在运营中心查看这笔订单的奖励处理记录，也可以打开监控页，观察刚才几次操作调用了哪些接口。
 
 
 \begin{figure}[htb]
@@ -95,7 +92,7 @@ npm run serve
 \end{minipage}
 \end{figure}
 
-我们另建订单 1035 验证接单前取消。支付后商家冻结 16.86 元；取消后冻结归零，页面新增一条出账钱包 4、入账钱包 1 的退款，原支付显示已退款，抵扣的 300 分恢复。取消后账户为可用 654 分、冻结 0 分。正常履约与取消分别使用不同订单，可以检查两种结果各自对应的资金和积分变化。
+下图是订单 1035 取消前后的商家钱包。退款完成后，原来冻结的 16.86 元退回顾客账户。顾客用掉的 300 分也退了回来，可用积分恢复到 654 分。
 
 
 \begin{table}[htbp]
@@ -106,7 +103,7 @@ npm run serve
 \renewcommand{\arraystretch}{1.15}
 \begin{tabular}{L{0.22\linewidth}L{0.28\linewidth}L{0.44\linewidth}}
 \toprule
-\textbf{参与角色} & \textbf{本轮实际操作} & \textbf{核对结果} \\
+\textbf{参与角色} & \textbf{操作步骤} & \textbf{核对结果} \\
 \midrule
 顾客 & 充值、积分抵扣支付、确认收货、发起取消 & 实付 54.59 元；取消后 300 分恢复，可用 654 分、冻结 0 分 \\
 商家 & 查看冻结货款、接单配送、观察解冻 & 订单 1034 的 54.59 元由冻结转为可用 \\
@@ -115,5 +112,3 @@ npm run serve
 \bottomrule
 \end{tabular}
 \end{table}
-
-订单 1035 用来核对演示库中的资金和积分。修改订单列表后，我们又在 H2 环境用订单 101 走了一遍顾客端取消流程，图示见第 5 章。两次测试分别检查了后台记账和顾客实际操作。

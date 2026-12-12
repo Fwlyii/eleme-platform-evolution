@@ -119,7 +119,7 @@ def audit_report_layout(report, document, first_chapter_index):
     appendix_title = next(span for span in toc_spans if span['text'] == '增量数据库表结构字典')
     assert body_title['flags'] & 16, 'Main chapter titles must be bold in the PDF TOC'
     assert appendix_title['flags'] & 16, 'Appendix chapter titles must be bold in the PDF TOC'
-    section_title = next(span for span in toc_spans if span['text'] == '项目背景与文档范围')
+    section_title = next(span for span in toc_spans if span['text'] == '项目背景')
     assert not section_title['flags'] & 16, 'Section titles must use regular weight in the PDF TOC'
     assert all(span['color'] == 0 for span in toc_spans), 'TOC must remain monochrome'
     assert all(not span['flags'] & 16 for span in toc_spans if span['text'].strip().isdigit()), 'TOC page numbers must use regular weight'

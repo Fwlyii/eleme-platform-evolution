@@ -1,6 +1,6 @@
 \chapter{关键源码与查阅入口}
 
-正文已展示核心金额方法与事务入口，本附录仅补充较短的扩展契约和幂等键校验。完整钱包源码位于 backend/\allowbreak src/\allowbreak main/\allowbreak java/\allowbreak elm\_bk/\allowbreak wallet/\allowbreak domain/\allowbreak VirtualWallet.java；计息与退款逻辑应结合 WalletService 和 WalletRepository 阅读。源码校验值记录在 source-sha256.json。
+下面列出了请求编号的检查方法、告警条件和通知方式的接口，以及 TPS 的计算方法。钱包的完整实现见 backend/\allowbreak src/\allowbreak main/\allowbreak java/\allowbreak elm\_bk/\allowbreak wallet 下的 VirtualWallet、WalletService 和 WalletRepository。
 
 
 \needspace{6\baselineskip}

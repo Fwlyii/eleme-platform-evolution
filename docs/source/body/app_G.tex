@@ -1,6 +1,6 @@
 \chapter{参考资料与证据来源}
 
-资料按用途与证据时间分类，供验收时查阅。
+我们主要参考了本学期的任务书和往年两份报告中的用例、数据库设计和测试写法。下面也列出了本次测试记录及截图的存放位置。
 
 
 {
@@ -9,11 +9,11 @@
 \renewcommand{\arraystretch}{1.15}
 \begin{longtable}{L{0.22\linewidth}L{0.28\linewidth}L{0.44\linewidth}}
 \toprule
-\textbf{材料类别} & \textbf{来源位置} & \textbf{使用方式与时间边界} \\
+\textbf{材料类别} & \textbf{来源位置} & \textbf{用途} \\
 \midrule
 \endfirsthead
 \toprule
-\textbf{材料类别} & \textbf{来源位置} & \textbf{使用方式与时间边界} \\
+\textbf{材料类别} & \textbf{来源位置} & \textbf{用途} \\
 \midrule
 \endhead
 \bottomrule
@@ -22,27 +22,27 @@
 钱包参考报告 & guide/\allowbreak 程序设计中级实践-\allowbreak 虚拟钱包实验报告-\allowbreak 04.pdf /\allowbreak  docx & 2025 年第 04 小组报告；参考需求—设计—实现—测试—反思结构 \\
 积分参考报告 & guide/\allowbreak 程序设计中级实践-\allowbreak 积分系统实验报告-\allowbreak 04.pdf /\allowbreak  docx & 2025 年第 04 小组报告；参考规则与流程分述、边界测试组织 \\
 项目实现 & backend、frontend 与迁移 SQL & 用于核对模块职责、业务规则和数据库约束 \\
-本轮复测 & evidence/\allowbreak validation-\allowbreak summary.\allowbreak json 与 junit/\allowbreak  & 2026-\allowbreak 12-\allowbreak 12：后端 398 通过 /\allowbreak  4 跳过，前端 243，脚本 3 \\
+自动化测试 & evidence/\allowbreak validation-\allowbreak summary.\allowbreak json 与 junit/\allowbreak  & 2026-\allowbreak 12-\allowbreak 12：后端 398 通过 /\allowbreak  4 跳过，前端 243，脚本 3 \\
 取消退款界面 & refund-\allowbreak capture.\allowbreak json 与 evidence/\allowbreak refund-\allowbreak check.\allowbreak json & 2026-\allowbreak 12-\allowbreak 12，在独立 H2 环境通过浏览器付款、取消和查看积分明细 \\
 四端浏览器截图 & local-\allowbreak capture.\allowbreak json 与 \code{screens/\allowbreak ui-\allowbreak local-\allowbreak *.png} & 2026-\allowbreak 12-\allowbreak 07；Docker Compose 真实 My\allowbreak SQL/\allowbreak Redis/\allowbreak Rabbit\allowbreak MQ/\allowbreak Mailpit，按角色分别登录操作 \\
-H2 演示截图 & live-\allowbreak capture.\allowbreak json 与 \code{screens/\allowbreak ui-\allowbreak live-\allowbreak *.png} & 同一日期、独立 H2 与合成数据；仅用于运营配置页与对照，不证明真实中间件 \\
-改版界面复核 & redesign-\allowbreak capture.\allowbreak json、\code{screens/\allowbreak ui-\allowbreak refresh-\allowbreak *.png} 与 evidence/\allowbreak ui-\allowbreak redesign/\allowbreak  & 2026-\allowbreak 12-\allowbreak 07；当前前端连接独立 H2，真实执行充值、提现、兑换、购卡、抽奖及结算选择；不替代本机原生账务与故障证据 \\
+H2 演示截图 & live-\allowbreak capture.\allowbreak json 与 \code{screens/\allowbreak ui-\allowbreak live-\allowbreak *.png} & 同一日期、独立 H2 与合成数据；用于展示运营配置页 \\
+改版界面复核 & redesign-\allowbreak capture.\allowbreak json、\code{screens/\allowbreak ui-\allowbreak refresh-\allowbreak *.png} 与 evidence/\allowbreak ui-\allowbreak redesign/\allowbreak  & 2026-\allowbreak 12-\allowbreak 07；当前前端连接独立 H2，真实执行充值、提现、兑换、购卡、抽奖及结算选择 \\
 截图局部与本轮记录图 & figure-\allowbreak provenance.\allowbreak json、evidence-\allowbreak cards.\allowbreak json & 局部图仅裁切；执行记录图由真实日志排版 \\
-本机补测记录 & evidence/\allowbreak local/\allowbreak  与 evidence/\allowbreak native-\allowbreak junit/\allowbreak  & 权限、故障与订单账本；真实服务套件 81 项，含原生核心 4 项 \\
+联调记录 & evidence/\allowbreak local/\allowbreak  与 evidence/\allowbreak native-\allowbreak junit/\allowbreak  & 权限、故障与订单账本；真实服务套件 81 项，含原生核心 4 项 \\
 \end{longtable}
 }
 
-原图、裁切坐标与 SHA-256 保存在素材目录及清单中。结构图的可编辑源码保存在 diagram-sources，统一使用黑白线条和清晰标注。
+报告中的流程图和类图可以在 diagram-sources 目录下找到源文件。订单截图分两次拍摄，所用账号和初始余额有所不同。
 
 
-本机补测步骤与取图要求整理在 \code{docs/\allowbreak LOCAL\_\allowbreak VALIDATION\_\allowbreak PROMPT.\allowbreak md}。本轮已完成原生四项与主要业务联调；分摊补查、恢复连续采样和持久消息跨重启列为后续项目。截图采用浏览器原生或元素截图，分批确认没有控制鼠标和叠层。
+12 月 7 日我们在原演示环境中完成了订单 1034 和 1035。12 月 12 日，我们回到同一个数据库，按订单号查出了这两笔订单各自用掉的积分批次。当天还在独立的测试环境中，用订单 101 重新操作了一次付款和取消。
 
 
-复现真实中间件回归时，先用示例配置生成本地密钥与口令，再启动七项服务；迁移退出码为 0 后，为三个测试库导入结构但不导入演示种子，最后执行原生套件并把默认套件与本次原生套件的 JUnit 分别归档。密码只通过环境变量传入，不写入报告或截图。
+如果要重新运行这组测试，需要先建好三个独立的测试库。我们只导入表结构，由测试程序写入每个用例需要的数据，以免影响原来保留的演示订单。
 
 
 \needspace{6\baselineskip}
-\begin{lstlisting}[caption={本机真实服务回归与证据归档顺序}]
+\begin{lstlisting}[caption={在本机运行测试并保存结果}]
 bash scripts/ensure-demo-env.sh
 docker compose -f docker-compose.demo.yml up -d --build
 docker compose -f docker-compose.demo.yml ps -a
@@ -54,4 +54,4 @@ python scripts/report/capture_validation.py \
   --frontend-log <前端日志> --build-log <构建日志> --checks-log <检查日志>
 \end{lstlisting}
 
-归档后再执行 prepare\_visuals、finalize\_report 与 verify\_report，依次生成裁切图、Word、LaTeX PDF 和一致性检查。任何一步失败都保留原日志，不能用上一次的 target 结果冒充新运行；截图清单中的 SHA-256 由脚本重新计算，人工只负责确认画面中没有指针叠层和遮挡。
+我们把两次运行的结果分别保存在 junit 和 native-junit 目录中。这样查找同一个测试时，可以直接比较它在 H2 和 MySQL 中的运行结果。

@@ -1,25 +1,25 @@
 \chapter{代码组织与重构实践}
 
-\section{代码组织与结算职责重构}
+\section{支付和退款代码的调整}
 
-重构时，我们先沿着“下单—支付—取消—确认收货”逐一梳理调用入口，记录金额、优惠券、库存和积分在每个时点的变化，再确定这些操作之间的依赖。我们按业务域组织模块，在模块内区分接口、应用服务、领域对象和数据访问，并把跨模块的结算动作收进同一个门面。这样走查一笔订单时，可以先看流程编排，再进入对应的资产模块核对规则。
+重构前，我们先从订单状态更新的方法往下看。顾客付款、取消和确认收货都会经过这里。以取消为例，待付款和待接单的订单都能取消，但前一种只需恢复预占的库存，后一种还得把已经扣掉的钱和积分退回。只看取消后的状态，已经分不清这两种情况了。
 
 
 \begin{figure}[htb]
 \centering
 \includegraphics[width=0.72\linewidth,height=0.54\textheight,keepaspectratio]{../report-assets/diagrams/diag-refactoring-before-after.pdf}
-\caption{本次结算职责与调用入口}
+\caption{重构前后的订单结算}
 \end{figure}
 
 \begin{figure}[htb]
 \centering
 \includegraphics[width=0.70\linewidth,height=0.54\textheight,keepaspectratio]{../report-assets/diagrams/diag-class-domain-overview.pdf}
-\caption{核心模块依赖与协作边界}
+\caption{订单、钱包和积分模块之间的关系}
 \end{figure}
 
 \paragraph{统一结算入口}
 
-OrderSettlementService 收敛 settlePayment、cancelOrder 和 awardCompletionPoints。支付先校验优惠券与积分，计算实付，再调用钱包服务；取消和完成分别调用对应的资产逆操作或结算操作。这样订单服务保留流程判断，账务规则集中在资产模块；以后增加支付方式时，也可以沿既有入口扩展，而不是再复制一套流程。
+我们让订单服务先判断顾客能否取消，并记下取消前是否已经付款，再交给 OrderSettlementService 处理。这个类里有三个主要方法，分别负责支付、取消和确认收货。下面是支付方法的实现，可以看到优惠券和积分的扣减顺序，以及最后传给钱包的金额是怎么算出来的。
 
 
 \needspace{6\baselineskip}
@@ -54,7 +54,7 @@ OrderSettlementService 收敛 settlePayment、cancelOrder 和 awardCompletionPoi
     }
 \end{lstlisting}
 
-\paragraph{资产入口的衔接}
+\paragraph{原来资产中心的充值功能怎么改}
 
 我们先从原项目的充值方法入手。旧版 AssetServiceImpl.recharge 在同一方法内校验单次充值 1 至 500 元、判断余额是否超过 2000 元、更新余额并插入流水。新需求允许管理员修改返利门槛，且提现时需要知道余额中还有多少奖励金。我们把充值、提现的计算移入 VirtualWallet，由 WalletService 加锁并保存账户和流水。这样，单独测试返利规则时只需构造钱包和策略。
 
@@ -80,12 +80,12 @@ OrderSettlementService 收敛 settlePayment、cancelOrder 和 awardCompletionPoi
 
 \paragraph{单一职责与封装}
 
-VirtualWallet 负责资金状态及其约束，WalletService 负责加锁、事务和流水编排，WalletRepository 负责 SQL。积分的查询、商城兑换和异步事件处理也分别由独立服务承担。这样划分之后，纯金额规则可以脱离数据库单独测试，数据库行为则交给集成测试验证，不必让一类测试承担所有目标。
+商家提现时，有一项检查是“这家店是不是当前用户的”，另一项是“钱包里的钱够不够提”。前一项要查店铺资料，后一项只需要钱包自己的余额和奖励金。我们把店铺归属检查放在 BusinessWalletAccess 里，把可提现金额的计算放在 VirtualWallet 里。这样就能单独测试提现规则了。
 
 
 \paragraph{开闭原则与依赖倒置}
 
-监控模块是我们练习“对扩展开放”的地方。我们把判断条件和通知方式抽成 AlertCondition、AlertChannel 接口，再把实现类集合交给 MonitoringService：增加指标时实现条件接口，增加通知方式时注册新通道，评估流程本身不用改。为了验证这一点，我们还用模拟通道检查告警是否按预期触发。
+最初要监控的是 TPS，后来我们还想知道接口的错误率和平均耗时。如果把三种计算方法和三种通知方式全写在一起，每增加一项就要改原来的判断。我们把计算指标的方法放在 AlertCondition 接口里，把发送通知的方法放在 AlertChannel 接口里。比如增加邮件通知时，只需实现发送邮件的部分，判断是否超出阈值的代码可以原样使用。
 
 
 \begin{figure}[htb]
@@ -102,20 +102,20 @@ VirtualWallet 负责资金状态及其约束，WalletService 负责加锁、事�
 
 \paragraph{合成复用与最少知识}
 
-钱包、积分和会员能力通过组合复用，各服务只调用完成当前用例所需的接口。前端用 evolutionService 封装请求，服务端从认证上下文取得身份，再核对店铺或地址归属。监控接口的方法数量保持精简，不同条件和通道能够在同一评估流程中替换使用，调用方不需要了解内部实现。
+订单结算要用到钱包和积分，但订单服务没有必要知道哪张表存了奖励金，也不必自己逐批扣积分。我们让结算服务调用钱包和积分服务，再由它们各自完成计算和保存。这样积分商城也可以直接使用同一套扣分方法，兑换商品和点餐抵扣就不会出现两种扣分顺序。
 
 
-\section{分层与数据对象边界}
+\section{从页面请求到数据库查询}
 
-横向分层仍保持 Controller—Service—Repository。Controller 使用请求 DTO 承接参数校验，Service 编排应用用例，Repository 将数据行转换为领域对象或记录类型。VirtualWallet 同时包含状态与行为，是钱包充血模型；PointsRule 和 Promotion 封装规则计算，积分账务主要由应用服务协调。
+前端和后端联调时，我们发现，同一个“余额”在不同地方的用法并不相同。数据库要存下账户的各项金额，计算利息时还要用到上次结息日期，而页面上最先要告诉顾客的是现在能花多少钱。我们以查询钱包为例，说明这几个步骤分别写在哪里。
 
 
 以顾客查询钱包为例，WalletRepository 根据数据行构造 VirtualWallet，WalletService 计算当日利息和可用额度，再由 WalletView 返回页面所需的金额、日期和策略。我们把商家身份核对提取到 BusinessWalletAccess，商家查余额、查流水和提现时都要经过同一项归属检查。积分商城也采用相同的分层方式，商品列表和兑换记录分别用 ProductView 和 RedemptionView 表示。
 
 
-\section{设计模式与架构方案的取舍}
+\section{设计模式的使用}
 
-本次实现中，结算服务承担门面，资产入口完成适配，监控条件与通知通道体现策略和依赖注入，积分事件采用生产者与消费者协作。Cache-Aside、事务发件箱和 DDD 充血模型分别解决缓存、可靠消息和领域建模问题。我们没有为了“用模式”而增加层次，而是先确认问题，再选择能解释问题的方案。
+这次用到的门面模式可以从订单服务的调用过程看出来。订单服务调用一次结算方法，结算服务再依次处理优惠券、积分和钱包。原来的资产中心则保留了旧接口，由 AssetServiceImpl 把原来的请求转交给新服务，这是适配器模式在项目中的用法。监控模块里，几种指标可以换用不同的计算方法，我们采用了策略模式。
 
 
 我们把同步和异步操作的分界放在订单金额上。积分抵扣会影响本次实付金额，需要立即得出结果。订单奖励则可以稍后发放，支付事务只需写入待处理事件。这样既能保证扣款和扣分一起提交，也便于单独处理暂时失败的奖励事件。
@@ -123,7 +123,7 @@ VirtualWallet 负责资金状态及其约束，WalletService 负责加锁、事�
 
 \section{编码约定与回归检查}
 
-开发中，我们统一使用 BigDecimal 处理金额，通过参数绑定执行 SQL，并把关键账务放在服务层事务中。权限判断同时检查登录角色与资源归属。为减少联调后的重复问题，我们把接口调用、状态常量和登录态等约束整理成检查脚本；本次 18 项架构检查与仓库检查均通过。
+处理金额时，我们统一用 BigDecimal，并在计算奖励、手续费和利息时分别指定保留的小数位数。订单状态也尽量使用有含义的常量。比如在页面里看到 WAITING\_MERCHANT\_ACCEPT，就知道这笔订单已经付款、正在等商家接单，不必再翻表查数字 1 代表什么。
 
 
 \begin{table}[htbp]
@@ -143,4 +143,4 @@ VirtualWallet 负责资金状态及其约束，WalletService 负责加锁、事�
 \end{tabular}
 \end{table}
 
-检查脚本帮我们挡住已知写法的回归，领域和集成测试则检查金额与状态是否正确，两类方法相互补充。对于对象边界、复杂规则和接口命名，我们仍结合代码走查继续整理。每一次修改后重新执行这些检查，已经成为我们提交前的固定动作。
+这些检查能帮我们找出页面里直接用数字判断订单状态的写法。至于待接单时页面上应该出现哪些按钮，还得实际下一笔订单才能看出来。我们后来就是在补做取消订单测试时发现了这个问题。
