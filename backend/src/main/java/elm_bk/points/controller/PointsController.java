@@ -1,7 +1,7 @@
 package elm_bk.points.controller;
 
-import elm_bk.points.repository.PointsMallRepository;
-import elm_bk.points.repository.PointsRepository;
+import elm_bk.points.service.PointsQueryService;
+import elm_bk.points.domain.PointsRule;
 import elm_bk.points.service.PointsEventService;
 import elm_bk.points.service.PointsMallService;
 import elm_bk.points.service.PointsService;
@@ -14,6 +14,8 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
+import elm_bk.points.domain.PointsPolicy;
 import java.util.List;
 
 @RestController
@@ -23,26 +25,32 @@ import java.util.List;
 public class PointsController {
     private final CurrentUserService current;
     private final PointsService points;
-    private final PointsRepository rules;
-    private final PointsMallRepository mall;
     private final PointsMallService redemptions;
     private final PointsEventService events;
-    private final elm_bk.points.service.PointsQueryService queries;
+    private final PointsQueryService queries;
 
     @GetMapping("/me")
-    public HttpResult<PointsService.Snapshot> me() {
-        return HttpResult.success(queries.snapshot(current.requireUserId()));
+    public HttpResult<AccountView> me() {
+        var snapshot = queries.snapshot(current.requireUserId());
+        var batches = snapshot.batches().stream()
+                .map(b -> new BatchView(b.id(), b.userId(), b.remaining(), b.expiresAt(), b.source())).toList();
+        var frozen = snapshot.frozenBatches().stream()
+                .map(b -> new FrozenView(b.id(), b.amount(), b.source(), b.referenceKey(), b.expiresAt())).toList();
+        return HttpResult.success(new AccountView(snapshot.available(), snapshot.expiringSoon(), batches,
+                snapshot.policy(), snapshot.frozen(), snapshot.total(), frozen));
     }
 
     @GetMapping("/transactions")
-    public HttpResult<?> history(@RequestParam(required=false) String kind, @RequestParam(required=false) String source,
+    public HttpResult<List<OperationView>> history(@RequestParam(required=false) String kind, @RequestParam(required=false) String source,
                                   @RequestParam(defaultValue="30") int limit) {
-        return HttpResult.success(points.history(current.requireUserId(), kind, source, limit));
+        return HttpResult.success(points.history(current.requireUserId(), kind, source, limit).stream()
+                .map(row -> new OperationView(row.id(), row.kind(), row.pointsDelta(), row.description(), row.createdAt()))
+                .toList());
     }
 
     @GetMapping("/rules")
-    public HttpResult<?> rules() {
-        return HttpResult.success(rules.rules().stream().filter(elm_bk.points.domain.PointsRule::enabled).toList());
+    public HttpResult<List<PointsRule>> rules() {
+        return HttpResult.success(points.enabledRules());
     }
 
     @PostMapping("/check-in")
@@ -53,19 +61,28 @@ public class PointsController {
     }
 
     @GetMapping("/products")
-    public HttpResult<?> products() {
-        return HttpResult.success(mall.products(false));
+    public HttpResult<List<PointsMallService.ProductView>> products() {
+        return HttpResult.success(redemptions.products(false));
     }
 
     @PostMapping("/redemptions")
-    public HttpResult<?> redeem(@Valid @RequestBody RedemptionRequest request) {
+    public HttpResult<PointsMallService.RedemptionView> redeem(@Valid @RequestBody RedemptionRequest request) {
         return HttpResult.success(redemptions.redeem(current.requireUserId(), request.productId(), request.addressId(), request.requestKey()));
     }
 
     @GetMapping("/redemptions")
-    public HttpResult<?> redemptions() {
-        return HttpResult.success(mall.history(current.requireUserId()));
+    public HttpResult<List<PointsMallService.RedemptionView>> redemptions() {
+        return HttpResult.success(redemptions.history(current.requireUserId()));
     }
+
+    public record AccountView(long available, long expiringSoon, List<BatchView> batches, PointsPolicy policy,
+                              long frozen, long total, List<FrozenView> frozenBatches) {}
+
+    public record BatchView(long id, long userId, int remaining, LocalDateTime expiresAt, String source) {}
+
+    public record FrozenView(long id, int amount, String source, String referenceKey, LocalDateTime expiresAt) {}
+
+    public record OperationView(long id, String kind, int pointsDelta, String description, LocalDateTime createdAt) {}
 
     public record RedemptionRequest(@Positive long productId, @Positive long addressId, String requestKey) {}
 }

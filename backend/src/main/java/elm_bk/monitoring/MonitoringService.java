@@ -11,7 +11,6 @@ import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import java.time.Instant;
 import java.util.*;
-import java.util.concurrent.ConcurrentHashMap;
 
 @Service
 @RequiredArgsConstructor
@@ -22,7 +21,8 @@ public class MonitoringService {
     private final List<AlertChannel> channels;
     private final PolicyRepository policies;
     private volatile List<Rule> rules = List.of(new Rule("*", "TPS", 100, 60, true));
-    private final Map<String, Long> lastSent = new ConcurrentHashMap<>();
+    private final Map<String, Long> lastSent = new HashMap<>();
+    private Long lastEvaluation;
     private final Deque<Alert> alerts = new ArrayDeque<>();
 
     @EventListener(ApplicationReadyEvent.class)
@@ -37,7 +37,7 @@ public class MonitoringService {
 
     public List<Rule> rules() { return rules; }
 
-    public void configure(List<Rule> next) {
+    public synchronized void configure(List<Rule> next) {
         if (next.size() > 100) throw new APIException("告警规则不能超过100条");
         Set<String> keys = new HashSet<>();
         for (Rule rule : next) {
@@ -50,34 +50,51 @@ public class MonitoringService {
         policies.save("monitoring", next);
         rules = List.copyOf(next);
         lastSent.clear();
+        lastEvaluation = metrics.sample().second();
     }
 
     @Scheduled(initialDelay=5000, fixedDelay=1000)
     public void evaluate() {
-        long now = Instant.now().getEpochSecond();
-        for (var snapshot : metrics.snapshots()) {
+        // 外部通知可能阻塞，发送期间允许运营端更新规则。
+        for (var alert : collectAlerts()) {
+            for (var channel : channels) {
+                try {
+                    channel.send(alert);
+                } catch (RuntimeException exception) {
+                    log.error("API告警通道失败", exception);
+                }
+            }
+        }
+    }
+
+    private synchronized List<Alert> collectAlerts() {
+        List<Alert> pending = new ArrayList<>();
+        var sample = metrics.sample();
+        long now = sample.second();
+        long elapsed = lastEvaluation == null ? 60 : now - lastEvaluation;
+        if (elapsed <= 0) return List.of();
+        lastEvaluation = now;
+        int completedSeconds = (int) Math.min(60, elapsed);
+        for (var snapshot : sample.snapshots()) {
             for (Rule rule : rules) {
                 if (!rule.enabled() || !("*".equals(rule.endpoint()) || rule.endpoint().equals(snapshot.endpoint()))) continue;
                 var condition = conditions.stream().filter(candidate -> candidate.metric().equals(rule.metric())).findFirst().orElse(null);
                 if (condition == null) continue;
-                double actual = condition.value(snapshot);
+                double actual = condition.valueSince(snapshot, completedSeconds);
                 if (actual <= rule.threshold()) continue;
                 String key = snapshot.endpoint() + ":" + rule.metric();
-                Long previous = lastSent.putIfAbsent(key, now);
-                if (previous != null) {
-                    if (now - previous < rule.cooldownSeconds() || !lastSent.replace(key, previous, now)) continue;
-                }
-                var alert = new Alert(Instant.now(), snapshot.endpoint(), rule.metric(), actual, rule.threshold());
+                Long previous = lastSent.get(key);
+                if (previous != null && now - previous < rule.cooldownSeconds()) continue;
+                lastSent.put(key, now);
+                var alert = new Alert(Instant.ofEpochSecond(now), snapshot.endpoint(), rule.metric(), actual, rule.threshold());
                 synchronized (alerts) {
                     alerts.addFirst(alert);
                     while (alerts.size() > 200) alerts.removeLast();
                 }
-                for (var channel : channels) {
-                    try { channel.send(alert); }
-                    catch (RuntimeException exception) { log.error("API告警通道失败", exception); }
-                }
+                pending.add(alert);
             }
         }
+        return pending;
     }
 
     public Dashboard dashboard() {

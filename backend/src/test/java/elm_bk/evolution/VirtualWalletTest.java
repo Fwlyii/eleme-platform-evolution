@@ -69,4 +69,17 @@ class VirtualWalletTest {
         for(int day=1;day<=70;day++) wallet.accrueInterest(policy,start.plusDays(day));
         assertEquals(new BigDecimal("0.02"),wallet.getInterest());
     }
+
+    @Test
+    void earlierSettlementCannotChargeTheSameDayTwice() {
+        var wallet = empty();
+        var start = LocalDate.of(2026, 1, 1);
+        wallet.pay(new BigDecimal("100.00"), new BigDecimal("100.00"), start);
+        var policy = WalletPolicy.defaults();
+        wallet.accrueInterest(policy, start.plusDays(32));
+        wallet.accrueInterest(policy, start.plusDays(31));
+        wallet.accrueInterest(policy, start.plusDays(32));
+        assertEquals(new BigDecimal("0.10"), wallet.getInterest());
+        assertEquals(start.plusDays(32), wallet.getInterestDate());
+    }
 }

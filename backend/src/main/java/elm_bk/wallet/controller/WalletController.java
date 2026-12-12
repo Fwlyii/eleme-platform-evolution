@@ -1,7 +1,9 @@
 package elm_bk.wallet.controller;
 
-import elm_bk.exception.APIException;
-import elm_bk.mapper.BusinessMapper;
+import elm_bk.wallet.domain.WalletPolicy;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import elm_bk.wallet.service.BusinessWalletAccess;
 import elm_bk.result.HttpResult;
 import elm_bk.service.CurrentUserService;
 import elm_bk.wallet.repository.WalletRepository;
@@ -13,7 +15,6 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import java.math.BigDecimal;
 import java.util.List;
-import java.util.Objects;
 
 @RestController
 @RequestMapping("/api/v1/wallet")
@@ -21,67 +22,91 @@ import java.util.Objects;
 public class WalletController {
     private final WalletService wallets;
     private final CurrentUserService current;
-    private final BusinessMapper businesses;
+    private final BusinessWalletAccess access;
 
     @GetMapping("/me")
     @PreAuthorize("hasAuthority('USER')")
-    public HttpResult<WalletService.Snapshot> me() {
-        return HttpResult.success(wallets.snapshot("USER", current.requireUserId()));
+    public HttpResult<WalletView> me() {
+        return HttpResult.success(WalletView.from(wallets.snapshot("USER", current.requireUserId())));
     }
 
     @GetMapping("/transactions")
     @PreAuthorize("hasAuthority('USER')")
-    public HttpResult<List<WalletRepository.Transaction>> transactions(@RequestParam(defaultValue="30") int limit) {
-        return HttpResult.success(wallets.history("USER", current.requireUserId(), limit));
+    public HttpResult<List<TransactionView>> transactions(@RequestParam(defaultValue="30") int limit) {
+        return HttpResult.success(wallets.history("USER", current.requireUserId(), limit).stream()
+                .map(TransactionView::from).toList());
     }
 
     @GetMapping("/loans")
     @PreAuthorize("hasAuthority('USER')")
-    public HttpResult<?> loans(){return HttpResult.success(wallets.loans(current.requireUserId()));}
+    public HttpResult<List<LoanView>> loans() {
+        return HttpResult.success(wallets.loans(current.requireUserId()).stream()
+                .map(row -> new LoanView(row.id(), row.paymentKey(), row.principal(), row.outstanding(),
+                        row.borrowedOn(), row.dueDate(), row.dailyRate(), row.status())).toList());
+    }
 
     @PostMapping("/recharge")
     @PreAuthorize("hasAuthority('USER')")
-    public HttpResult<WalletService.Snapshot> recharge(@Valid @RequestBody MoneyRequest request) {
-        return HttpResult.success(wallets.recharge(current.requireUserId(), request.amount(), request.requestKey()));
+    public HttpResult<WalletView> recharge(@Valid @RequestBody MoneyRequest request) {
+        return HttpResult.success(WalletView.from(wallets.recharge(current.requireUserId(), request.amount(), request.requestKey())));
     }
 
     @PostMapping("/withdraw")
     @PreAuthorize("hasAuthority('USER')")
-    public HttpResult<WalletService.Snapshot> withdraw(@Valid @RequestBody MoneyRequest request) {
-        return HttpResult.success(wallets.withdraw("USER", current.requireUserId(), request.amount(), request.requestKey()));
+    public HttpResult<WalletView> withdraw(@Valid @RequestBody MoneyRequest request) {
+        return HttpResult.success(WalletView.from(wallets.withdraw("USER", current.requireUserId(), request.amount(), request.requestKey())));
     }
 
     @PostMapping("/repay")
     @PreAuthorize("hasAuthority('USER')")
-    public HttpResult<WalletService.Snapshot> repay(@Valid @RequestBody MoneyRequest request) {
-        return HttpResult.success(wallets.repay(current.requireUserId(), request.amount(), request.requestKey()));
+    public HttpResult<WalletView> repay(@Valid @RequestBody MoneyRequest request) {
+        return HttpResult.success(WalletView.from(wallets.repay(current.requireUserId(), request.amount(), request.requestKey())));
     }
 
     @GetMapping("/business/{businessId}")
     @PreAuthorize("hasAuthority('BUSINESS')")
-    public HttpResult<WalletService.Snapshot> business(@PathVariable long businessId) {
-        requireOwner(businessId);
-        return HttpResult.success(wallets.snapshot("BUSINESS", businessId));
+    public HttpResult<WalletView> business(@PathVariable long businessId) {
+        access.requireOwner(businessId, current.requireUserId());
+        return HttpResult.success(WalletView.from(wallets.snapshot("BUSINESS", businessId)));
     }
 
     @GetMapping("/business/{businessId}/transactions")
     @PreAuthorize("hasAuthority('BUSINESS')")
-    public HttpResult<List<WalletRepository.Transaction>> businessHistory(@PathVariable long businessId) {
-        requireOwner(businessId);
-        return HttpResult.success(wallets.history("BUSINESS", businessId, 50));
+    public HttpResult<List<TransactionView>> businessHistory(@PathVariable long businessId) {
+        access.requireOwner(businessId, current.requireUserId());
+        return HttpResult.success(wallets.history("BUSINESS", businessId, 50).stream()
+                .map(TransactionView::from).toList());
     }
 
     @PostMapping("/business/{businessId}/withdraw")
     @PreAuthorize("hasAuthority('BUSINESS')")
-    public HttpResult<WalletService.Snapshot> businessWithdraw(@PathVariable long businessId, @Valid @RequestBody MoneyRequest request) {
-        requireOwner(businessId);
-        return HttpResult.success(wallets.withdraw("BUSINESS", businessId, request.amount(), request.requestKey()));
+    public HttpResult<WalletView> businessWithdraw(@PathVariable long businessId, @Valid @RequestBody MoneyRequest request) {
+        access.requireOwner(businessId, current.requireUserId());
+        return HttpResult.success(WalletView.from(wallets.withdraw("BUSINESS", businessId, request.amount(), request.requestKey())));
     }
 
-    private void requireOwner(long businessId) {
-        var business = businesses.selectBusinessById(businessId);
-        if (business == null || !Objects.equals(business.getUserId(), current.requireUserId())) {
-            throw new org.springframework.security.access.AccessDeniedException("只能查看自己的商家钱包");
+    public record LoanView(long id, String paymentKey, BigDecimal principal, BigDecimal outstanding,
+                           LocalDate borrowedOn, LocalDate dueDate, BigDecimal dailyRate, String status) {}
+
+    public record TransactionView(long id, String businessKey, String type, Long fromWalletId, Long toWalletId,
+                                  BigDecimal amount, BigDecimal fee, BigDecimal bonus, BigDecimal borrowed,
+                                  Long orderId, String status, LocalDateTime createdAt) {
+        static TransactionView from(WalletRepository.Transaction row) {
+            return new TransactionView(row.id(), row.businessKey(), row.type(), row.fromWalletId(), row.toWalletId(),
+                    row.amount(), row.fee(), row.bonus(), row.borrowed(), row.orderId(), row.status(), row.createdAt());
+        }
+    }
+
+    public record BalanceView(long id, BigDecimal balance, BigDecimal frozen, BigDecimal bonus,
+                              BigDecimal debt, BigDecimal interest, LocalDate debtSince, LocalDate interestDate) {}
+
+    public record WalletView(BalanceView wallet, BigDecimal creditLimit, BigDecimal availableCredit,
+                             WalletPolicy policy) {
+        static WalletView from(WalletService.Snapshot snapshot) {
+            var wallet = snapshot.wallet();
+            var balance = new BalanceView(wallet.getId(), wallet.getBalance(), wallet.getFrozen(), wallet.getBonus(),
+                    wallet.getDebt(), wallet.getInterest(), wallet.getDebtSince(), wallet.getInterestDate());
+            return new WalletView(balance, snapshot.creditLimit(), snapshot.availableCredit(), snapshot.policy());
         }
     }
 

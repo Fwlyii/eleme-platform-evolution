@@ -9,8 +9,20 @@ import java.util.function.ToDoubleFunction;
 @Slf4j
 public class MonitoringConfiguration {
     @Bean
-    AlertCondition tpsCondition() {
-        return condition("TPS", ApiMetrics.Snapshot::tps);
+    public AlertCondition tpsCondition() {
+        return new AlertCondition() {
+            public String metric() { return "TPS"; }
+
+            public double value(ApiMetrics.Snapshot snapshot) { return snapshot.tps(); }
+
+            @Override
+            public double valueSince(ApiMetrics.Snapshot snapshot, int completedSeconds) {
+                // 调度延迟时只检查尚未评估的完整秒，避免旧峰值反复触发告警。
+                var history = snapshot.history();
+                int start = Math.max(0, history.size() - completedSeconds);
+                return history.subList(start, history.size()).stream().mapToLong(Long::longValue).max().orElse(0);
+            }
+        };
     }
 
     @Bean

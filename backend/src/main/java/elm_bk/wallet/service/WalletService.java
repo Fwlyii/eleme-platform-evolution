@@ -34,10 +34,11 @@ public class WalletService {
     @Transactional
     public Snapshot snapshot(String ownerType, long ownerId) {
         var wallet = wallets.lock(wallets.ensure(ownerType, ownerId));
-        wallet.accrueInterest(policy(), LocalDate.now());
+        WalletPolicy policy = policy();
+        wallet.accrueInterest(policy, LocalDate.now());
         wallets.save(wallet);
         BigDecimal credit = "USER".equals(ownerType) ? creditLimit(ownerId) : BigDecimal.ZERO;
-        return new Snapshot(wallet, credit, credit.subtract(wallet.getDebt()).max(BigDecimal.ZERO), policy());
+        return new Snapshot(wallet, credit, credit.subtract(wallet.getDebt()).max(BigDecimal.ZERO), policy);
     }
 
     @Transactional
@@ -79,7 +80,7 @@ public class WalletService {
         switch (type) {
             case "RECHARGE" -> bonus = wallet.recharge(amount, policy);
             case "WITHDRAW" -> {
-                var result = withdrawFrom(wallet, amount, policy);
+                var result = wallet.withdraw(amount, policy);
                 fee = result.fee();
                 bonus = result.reclaimedBonus();
             }
@@ -94,18 +95,14 @@ public class WalletService {
         return snapshot(ownerType, ownerId);
     }
 
-    private VirtualWallet.Withdrawal withdrawFrom(VirtualWallet wallet, BigDecimal amount, WalletPolicy policy) {
-        return wallet.withdraw(amount, policy);
-    }
-
     @Transactional
     public void payOrder(long userId, long businessId, long orderId, BigDecimal amount) {
         if (amount.signum() == 0) return;
         long buyerId = wallets.ensure("USER", userId);
         long sellerId = wallets.ensure("BUSINESS", businessId);
         var pair = wallets.lockPair(buyerId, sellerId);
-        var buyer = pair.stream().filter(wallet -> wallet.getId() == buyerId).findFirst().orElseThrow();
-        var seller = pair.stream().filter(wallet -> wallet.getId() == sellerId).findFirst().orElseThrow();
+        var buyer = byId(pair, buyerId);
+        var seller = byId(pair, sellerId);
         String key = "ORDER:" + orderId;
         var previous = wallets.findLocked(key);
         if (previous != null) {
@@ -113,9 +110,14 @@ public class WalletService {
                     || !previous.toWalletId().equals(sellerId)) throw new APIException("订单支付信息不一致");
             return;
         }
-        buyer.accrueInterest(policy(), LocalDate.now());
-        var debit = buyer.pay(amount, creditLimit(userId), LocalDate.now());
-        if(debit.borrowed().signum()>0)wallets.openLoan(buyerId,key,debit.borrowed(),buyer.getDebtSince().plusDays(policy().graceDays()),policy().dailyInterestRate());
+        WalletPolicy policy = policy();
+        LocalDate today = LocalDate.now();
+        buyer.accrueInterest(policy, today);
+        var debit = buyer.pay(amount, creditLimit(userId), today);
+        if (debit.borrowed().signum() > 0) {
+            wallets.openLoan(buyerId, key, debit.borrowed(), buyer.getDebtSince().plusDays(policy.graceDays()),
+                    policy.dailyInterestRate());
+        }
         seller.receiveFrozen(amount);
         wallets.save(buyer);
         wallets.save(seller);

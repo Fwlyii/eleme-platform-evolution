@@ -3,6 +3,7 @@ package elm_bk.points.service;
 import elm_bk.evolution.PolicyRepository;
 import elm_bk.exception.APIException;
 import elm_bk.points.domain.PointsPolicy;
+import elm_bk.points.domain.PointsRule;
 import elm_bk.points.repository.PointsRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -19,6 +20,10 @@ public class PointsService {
     private final PolicyRepository policies;
     private final elm_bk.points.cache.PointsCache cache;
 
+    public List<PointsRule> enabledRules() {
+        return points.rules().stream().filter(PointsRule::enabled).toList();
+    }
+
     public PointsPolicy policy() {
         return cache.policy(()->policies.get("points", PointsPolicy.class, PointsPolicy.defaults()));
     }
@@ -28,7 +33,8 @@ public class PointsService {
         lockAndExpire(userId);
         var batches = points.batches(userId);
         long available = batches.stream().mapToLong(PointsRepository.Batch::remaining).sum();
-        long expiring = batches.stream().filter(batch -> !batch.expiresAt().isAfter(LocalDateTime.now().plusDays(3)))
+        LocalDateTime cutoff = LocalDateTime.now().plusDays(3);
+        long expiring = batches.stream().filter(batch -> !batch.expiresAt().isAfter(cutoff))
                 .mapToLong(PointsRepository.Batch::remaining).sum();
         var frozenBatches=points.frozen(userId);
         long frozen=frozenBatches.stream().mapToLong(PointsRepository.FrozenBatch::amount).sum();
@@ -112,49 +118,59 @@ public class PointsService {
 
     private void lockAndExpire(long userId) {
         int legacy = points.ensureAndLock(userId);
+        LocalDateTime now = LocalDateTime.now();
+        boolean changed = legacy > 0;
         if (legacy > 0) {
             String key = "LEGACY:" + userId;
-            points.add(userId, legacy, LocalDateTime.now().plusDays(30), "LEGACY", key);
+            points.add(userId, legacy, now.plusDays(30), "LEGACY", key);
             points.log(userId, "EARN", key, legacy, "迁入原有积分，有效期30天");
-            cache.evict(userId);
         }
         for (var batch : points.batches(userId)) {
-            if (!batch.expiresAt().isAfter(LocalDateTime.now())) {
+            if (!batch.expiresAt().isAfter(now)) {
                 points.change(batch.id(), -batch.remaining());
                 points.log(userId, "EXPIRE", "BATCH:" + batch.id(), -batch.remaining(), "积分到期作废");
-                cache.evict(userId);
+                changed = true;
             }
         }
-        for(var frozen:points.frozen(userId)) {
-            if(!frozen.expiresAt().isAfter(LocalDateTime.now())) {
+        for (var frozen : points.frozen(userId)) {
+            if (!frozen.expiresAt().isAfter(now)) {
                 points.deleteFrozen(frozen.id());
-                points.log(userId,"EXPIRE","FROZEN:"+frozen.id(),-frozen.amount(),"冻结积分到期作废");
-                cache.evict(userId);
+                points.log(userId, "EXPIRE", "FROZEN:" + frozen.id(), -frozen.amount(), "冻结积分到期作废");
+                changed = true;
             }
         }
+        if (changed) cache.evict(userId);
     }
 
     @Transactional
-    public void awardFrozen(long userId,int amount,int validityDays,String source,String reference,String description) {
+    public void awardFrozen(long userId, int amount, int validityDays, String source,
+                            String reference, String description) {
         lockAndExpire(userId);
-        if(amount<=0||points.operation(userId,"EARN",reference)!=null)return;
-        points.freeze(userId,amount,LocalDateTime.now().plusDays(validityDays),source,reference);
-        points.log(userId,"EARN",reference,amount,description+"（确认收货后解冻）");
+        if (amount <= 0 || points.operation(userId, "EARN", reference) != null) return;
+        points.freeze(userId, amount, LocalDateTime.now().plusDays(validityDays), source, reference);
+        points.log(userId, "EARN", reference, amount, description + "（确认收货后解冻）");
         cache.evict(userId);
     }
 
     @Transactional
-    public void settleReward(long userId,long orderId,boolean completed) {
+    public void settleReward(long userId, long orderId, boolean completed) {
         lockAndExpire(userId);
-        String reference="ORDER_REWARD:"+orderId;
-        String kind=completed?"UNFREEZE":"REVOKE";
-        if(points.operation(userId,kind,reference)!=null)return;
-        int amount=0;
-        for(var batch:points.frozen(userId))if(batch.referenceKey().equals(reference)) {
-            if(completed)points.add(userId,batch.amount(),batch.expiresAt(),batch.source(),reference);
-            points.deleteFrozen(batch.id());amount+=batch.amount();
+        String reference = "ORDER_REWARD:" + orderId;
+        String kind = completed ? "UNFREEZE" : "REVOKE";
+        if (points.operation(userId, kind, reference) != null) return;
+
+        int amount = 0;
+        for (var batch : points.frozen(userId)) {
+            if (!batch.referenceKey().equals(reference)) continue;
+            if (completed) {
+                points.add(userId, batch.amount(), batch.expiresAt(), batch.source(), reference);
+            }
+            points.deleteFrozen(batch.id());
+            amount += batch.amount();
         }
-        if(amount>0)points.log(userId,kind,reference,completed?0:-amount,completed?"确认收货，积分解冻":"取消订单，撤销冻结奖励");
+        if (amount == 0) return;
+        points.log(userId, kind, reference, completed ? 0 : -amount,
+                completed ? "确认收货，积分解冻" : "取消订单，撤销冻结奖励");
         cache.evict(userId);
     }
 

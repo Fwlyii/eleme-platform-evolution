@@ -121,6 +121,12 @@ class EvolutionJourneyTest {
         points.award(1,100,30,"ORDER","grant_later","长期积分");
         points.award(1,80,1,"REVIEW","grant_early","短期积分");
         points.consume(1,120,"ORDER:504","抵扣");
+        var allocations = rules.allocations(1, "ORDER:504");
+        assertEquals(2, allocations.size());
+        assertEquals("REVIEW", allocations.get(0).source());
+        assertEquals(80, allocations.get(0).remaining());
+        assertEquals("ORDER", allocations.get(1).source());
+        assertEquals(40, allocations.get(1).remaining());
         assertEquals(60,points.snapshot(1).available());
         assertEquals("ORDER",points.snapshot(1).batches().get(0).source());
         jdbc.update("UPDATE points_batch SET expires_at=? WHERE reference_key='grant_early'",LocalDateTime.now().minusHours(1));
@@ -536,5 +542,21 @@ class EvolutionJourneyTest {
             assertEquals(120,points.snapshot(1).available());
             assertEquals(1,jdbc.queryForObject("SELECT COUNT(*) FROM points_operation WHERE reference_key='LEGACY:1'",Integer.class));
         }finally{executor.shutdownNow();}
+    }
+
+    @Autowired EvolutionAdminService adminService;
+
+    @Test
+    void retryOnlyTransitionsFailedEventsOnce() {
+        eventService.enqueue(1, "ACTIVITY", "retry-test", BigDecimal.ZERO);
+        long id = events.nextId();
+        assertThrows(APIException.class, () -> adminService.retry(id));
+        assertThrows(APIException.class, () -> adminService.retry(-1));
+        jdbc.update("UPDATE points_event SET status='FAILED', attempts=10 WHERE id=?", id);
+        adminService.retry(id);
+        var event = adminService.statuses().get(0);
+        assertEquals("PENDING", event.status());
+        assertEquals(0, event.attempts());
+        assertThrows(APIException.class, () -> adminService.retry(id));
     }
 }

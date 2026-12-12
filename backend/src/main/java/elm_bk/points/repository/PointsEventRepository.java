@@ -42,8 +42,8 @@ public class PointsEventRepository {
                         row.getInt("attempts"), row.getString("last_error")));
     }
 
-    public void retry(long id) {
-        jdbc.update("UPDATE points_event SET status='PENDING',attempts=0,last_error=NULL,next_attempt_at=CURRENT_TIMESTAMP WHERE id=? AND status='FAILED'", id);
+    public boolean retry(long id) {
+        return jdbc.update("UPDATE points_event SET status='PENDING',attempts=0,last_error=NULL,next_attempt_at=CURRENT_TIMESTAMP WHERE id=? AND status='FAILED'", id) == 1;
     }
 
     public java.util.Map<String,Object> order(long orderId) {

@@ -98,4 +98,24 @@ class MonitoringTest {
         public Clock withZone(ZoneId zone){return this;}
         public Instant instant(){return current;}
     }
+
+    @Test
+    void delayedEvaluationChecksSkippedSecondsAndIsolatesFailingChannels() {
+        var clock = new MutableClock();
+        var metrics = new ApiMetrics(clock);
+        AlertChannel broken = alert -> { throw new IllegalStateException("simulated channel failure"); };
+        var healthy = mock(AlertChannel.class);
+        var service = new MonitoringService(metrics, List.of(new MonitoringConfiguration().tpsCondition()),
+                List.of(broken, healthy), mock(PolicyRepository.class));
+        service.configure(List.of(new MonitoringService.Rule("*", "TPS", 1, 1, true)));
+        metrics.record("GET /api/test", 200, 1);
+        metrics.record("GET /api/test", 200, 1);
+        clock.advance(3);
+        service.evaluate();
+        assertEquals(0, service.dashboard().endpoints().get(0).tps());
+        assertEquals(2, service.dashboard().alerts().get(0).actual());
+        clock.advance(2);
+        service.evaluate();
+        verify(healthy, times(1)).send(any());
+    }
 }

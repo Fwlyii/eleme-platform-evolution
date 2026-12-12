@@ -98,7 +98,8 @@ public class VirtualWallet {
     }
 
     public void accrueInterest(WalletPolicy policy, LocalDate today) {
-        if (debt.signum() == 0) return;
+        // 时钟回拨或晚到的结算不能将计息游标向前重置。
+        if (debt.signum() == 0 || (interestDate != null && !today.isAfter(interestDate))) return;
         LocalDate from = debtSince.plusDays(policy.graceDays());
         if (interestDate != null && interestDate.isAfter(from)) from = interestDate;
         long days = Math.max(0, ChronoUnit.DAYS.between(from, today));

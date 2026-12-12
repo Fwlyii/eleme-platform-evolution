@@ -23,7 +23,17 @@ public class ApiMetrics {
     }
 
     public List<Snapshot> snapshots() {
+        return sample().snapshots();
+    }
+
+    public Sample sample() {
         long second = clock.instant().getEpochSecond();
+        return new Sample(second, snapshotsAt(second));
+    }
+
+    public record Sample(long second, List<Snapshot> snapshots) {}
+
+    private List<Snapshot> snapshotsAt(long second) {
         return windows.entrySet().stream().map(entry -> entry.getValue().snapshot(entry.getKey(), second))
                 .sorted(Comparator.comparing(Snapshot::endpoint)).toList();
     }
