@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="660" height="412" viewBox="0 0 660 412" font-family="Arial, Microsoft YaHei, Noto Sans CJK SC, sans-serif" fill="#252525" stroke-width="1.5" stroke-linejoin="round">
+<rect x="0" y="0" width="660" height="412" rx="0" fill="#ffffff" stroke="none"/>
+<rect x="140.0" y="8.0" width="380" height="56" rx="4" fill="#eeeeee" stroke="#505050"/>
+<text x="330" y="42.30" text-anchor="middle" font-weight="700" font-size="18" data-limit="368">锁定账户，清理过期批次</text>
+<polyline points="330,64 330,100" fill="none" stroke="#505050"/>
+<path transform="translate(330 100) rotate(90)" d="M-9 -4 L0 0 L-9 4 Z" fill="#505050"/>
+<rect x="140.0" y="100.0" width="380" height="68" rx="4" fill="#ffffff" stroke="#505050"/>
+<text x="330" y="128.30" text-anchor="middle" font-weight="700" font-size="18" data-limit="368">按到期时间和编号逐批扣分</text>
+<text x="330" y="152.30" text-anchor="middle" font-weight="400" font-size="18" data-limit="368">记录每个批次的扣分明细</text>
+<polyline points="330,168 330,198" fill="none" stroke="#505050"/>
+<path transform="translate(330 198) rotate(90)" d="M-9 -4 L0 0 L-9 4 Z" fill="#505050"/>
+<polygon points="209.0,238 330,198.0 451.0,238 330,278.0" fill="#eeeeee" stroke="#505050"/>
+<text x="330" y="244.30" text-anchor="middle" font-weight="700" font-size="18" data-limit="154.88">取消时批次有效？</text>
+<polyline points="209,238 168,238 168,322" fill="none" stroke="#505050"/>
+<path transform="translate(168 322) rotate(90)" d="M-9 -4 L0 0 L-9 4 Z" fill="#505050"/>
+<polyline points="451,238 492,238 492,322" fill="none" stroke="#505050"/>
+<path transform="translate(492 322) rotate(90)" d="M-9 -4 L0 0 L-9 4 Z" fill="#505050"/>
+<rect x="13.0" y="322.0" width="310" height="80" rx="10" fill="#ffffff" stroke="#505050"/>
+<text x="168" y="356.30" text-anchor="middle" font-weight="700" font-size="18" data-limit="298">仍有效</text>
+<text x="168" y="380.30" text-anchor="middle" font-weight="400" font-size="18" data-limit="298">按原有效期退回积分</text>
+<rect x="337.0" y="322.0" width="310" height="80" rx="10" fill="#ffffff" stroke="#505050"/>
+<text x="492" y="356.30" text-anchor="middle" font-weight="700" font-size="18" data-limit="298">已过期</text>
+<text x="492" y="380.30" text-anchor="middle" font-weight="400" font-size="18" data-limit="298">过期部分不再退回</text>
+</svg>

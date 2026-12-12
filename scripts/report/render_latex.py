@@ -3,6 +3,7 @@ import re
 import shutil
 import subprocess
 from pathlib import Path
+from PIL import Image
 from content import standalone_diagram_size
 import json
 
@@ -302,17 +303,35 @@ def render_block(block):
         ])
     if kind == 'fig_pair':
         _, p1, c1, p2, c2 = block
+        screenshots = all(Path(p).name.startswith('ui-') for p in (p1,p2))
+        ratios = []
+        for image in (p1, p2):
+            with Image.open(image) as im:
+                ratios.append(im.height / im.width)
+        height = max(ratios)
+
+        def paired_image(image):
+            path = fig_rel_path(image)
+            if not screenshots:
+                return rf'\includegraphics[width=\linewidth,height=0.33\textheight,keepaspectratio]{{{path}}}'
+            # Keep both screenshots at the same scale and center within equal frames.
+            return (r'\setlength{\fboxsep}{2pt}\setlength{\fboxrule}{0.35pt}'
+                    r'\fcolorbox{black!22}{white}{'
+                    rf'\begin{{minipage}}[c][{height*.97:.4f}\linewidth][c]{{0.97\linewidth}}'
+                    rf'\centering\includegraphics[width=\linewidth]{{{path}}}'
+                    r'\end{minipage}}')
+
         return '\n'.join([
             r'\begin{figure}[htb]',
             r'\centering',
             r'\begin{minipage}[t]{0.48\linewidth}',
             r'\centering',
-            rf'\includegraphics[width=\linewidth,height=0.33\textheight,keepaspectratio]{{{fig_rel_path(p1)}}}',
+            paired_image(p1),
             rf'\caption{{{format_inline(strip_fig_prefix(c1))}}}',
             r'\end{minipage}\hfill',
             r'\begin{minipage}[t]{0.48\linewidth}',
             r'\centering',
-            rf'\includegraphics[width=\linewidth,height=0.33\textheight,keepaspectratio]{{{fig_rel_path(p2)}}}',
+            paired_image(p2),
             rf'\caption{{{format_inline(strip_fig_prefix(c2))}}}',
             r'\end{minipage}',
             r'\end{figure}',

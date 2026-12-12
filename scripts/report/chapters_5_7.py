@@ -97,7 +97,7 @@ def build_chapters_5_7(ROOT: Path, DIAG: Path, SCRN: Path, source_method):
     add('h1', '第 6 章 部署与运行')
     add('h2', '6.1 演示环境与启动顺序')
     add('p', '我们用 Docker Compose 启动演示环境。第一次运行前，先在项目根目录执行下面的命令，生成本地配置，再启动数据库、消息队列和前后端。Mailpit 用来收取测试邮件，在本机就可以查看告警内容。')
-    report.pair('diag-deploy-topology.png', '演示服务、依赖关系与端口映射', 'ev-compose-yaml-overview.png', 'Compose 健康检查与一次性迁移配置')
+    report.pair('diag-deploy-topology.png', '演示环境中的服务依赖', 'ev-compose-yaml-overview.png', 'Compose 健康检查与一次性迁移配置')
     add('code', '仓库根目录启动与观察演示环境', '\n'.join([
         'bash scripts/ensure-demo-env.sh',
         'docker compose -f docker-compose.demo.yml up -d --build',
@@ -120,7 +120,7 @@ def build_chapters_5_7(ROOT: Path, DIAG: Path, SCRN: Path, source_method):
     add('p', '上面两张图记录了顾客收到餐品前后的变化。骑手标记送达后，顾客还需要点击“确认收货”。点完以后，订单 1034 才显示为已完成，商家的 54.59 元货款和顾客的 54 分奖励也在这一步解冻。')
     add('h4', '取消订单和查看告警')
     add('p', '再下一单时，先让商家暂时不接单。顾客付款后回到订单列表，这时应该能看到“取消订单”。点击取消并确认，再分别查看顾客和商家的钱包。管理员可以在运营中心查看这笔订单的奖励处理记录，也可以打开监控页，观察刚才几次操作调用了哪些接口。')
-    report.pair('ui-detail-cancel-frozen.png', '订单 1035 取消前：冻结货款 16.86 元', 'ui-detail-cancel-merchant.png', '取消后：退款流水与原支付退回状态')
+    report.pair('ui-detail-cancel-frozen.png', '取消前冻结货款 16.86 元', 'ui-detail-cancel-merchant.png', '取消后的退款流水')
     add('p', '下图是订单 1035 取消前后的商家钱包。退款完成后，原来冻结的 16.86 元退回顾客账户。顾客用掉的 300 分也退了回来，可用积分恢复到 654 分。')
     add('compact_table', ['参与角色', '操作步骤', '核对结果'], [
         ['顾客', '充值、积分抵扣支付、确认收货、发起取消', '实付 54.59 元；取消后 300 分恢复，可用 654 分、冻结 0 分'],

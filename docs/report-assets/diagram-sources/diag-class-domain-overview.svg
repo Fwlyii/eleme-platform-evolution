@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="396" height="356" viewBox="0 0 396 356" font-family="Arial, Microsoft YaHei, Noto Sans CJK SC, sans-serif" fill="#252525" stroke-width="1.5" stroke-linejoin="round">
+<rect x="0" y="0" width="396" height="356" rx="0" fill="#ffffff" stroke="none"/>
+<rect x="48.0" y="8.0" width="300" height="68" rx="4" fill="#eeeeee" stroke="#505050"/>
+<text x="198" y="36.30" text-anchor="middle" font-weight="700" font-size="18" data-limit="288">OrderSettlementService</text>
+<text x="198" y="60.30" text-anchor="middle" font-weight="400" font-size="18" data-limit="288">支付、取消、确认收货</text>
+<polyline points="198,76 198,100" fill="none" stroke="#505050"/>
+<polyline points="100,100 296,100" fill="none" stroke="#505050"/>
+<polyline points="100,100 100,124" fill="none" stroke="#505050"/>
+<path transform="translate(100 124) rotate(90)" d="M-9 -4 L0 0 L-9 4 Z" fill="#505050"/>
+<polyline points="296,100 296,124" fill="none" stroke="#505050"/>
+<path transform="translate(296 124) rotate(90)" d="M-9 -4 L0 0 L-9 4 Z" fill="#505050"/>
+<rect x="12.0" y="124.0" width="176" height="66" rx="4" fill="#ffffff" stroke="#505050"/>
+<text x="100" y="151.30" text-anchor="middle" font-weight="700" font-size="18" data-limit="164">wallet</text>
+<text x="100" y="175.30" text-anchor="middle" font-weight="400" font-size="18" data-limit="164">资金与债务</text>
+<rect x="208.0" y="124.0" width="176" height="66" rx="4" fill="#ffffff" stroke="#505050"/>
+<text x="296" y="151.30" text-anchor="middle" font-weight="700" font-size="18" data-limit="164">points</text>
+<text x="296" y="175.30" text-anchor="middle" font-weight="400" font-size="18" data-limit="164">批次与消费</text>
+<rect x="12.0" y="274.0" width="176" height="72" rx="4" fill="#ffffff" stroke="#505050"/>
+<text x="100" y="304.30" text-anchor="middle" font-weight="700" font-size="18" data-limit="164">evolution</text>
+<text x="100" y="328.30" text-anchor="middle" font-weight="400" font-size="18" data-limit="164">规则配置</text>
+<rect x="208.0" y="274.0" width="176" height="72" rx="4" fill="#ffffff" stroke="#505050"/>
+<text x="296" y="304.30" text-anchor="middle" font-weight="700" font-size="18" data-limit="164">loyalty</text>
+<text x="296" y="328.30" text-anchor="middle" font-weight="400" font-size="18" data-limit="164">会员与促销</text>
+<polyline points="100,190 100,274" fill="none" stroke="#505050"/>
+<path transform="translate(100 274) rotate(90)" d="M-9 -4 L0 0 L-9 4 Z" fill="#505050"/>
+<polyline points="248,190 248,222 152,222 152,274" fill="none" stroke="#505050"/>
+<path transform="translate(152 274) rotate(90)" d="M-9 -4 L0 0 L-9 4 Z" fill="#505050"/>
+<text x="208" y="250.30" text-anchor="middle" font-weight="400" font-size="18" data-limit="0">读取规则</text>
+<polyline points="296,190 296,274" fill="none" stroke="#505050"/>
+<path transform="translate(296 274) rotate(90)" d="M-9 -4 L0 0 L-9 4 Z" fill="#505050"/>
+<text x="340" y="240.30" text-anchor="middle" font-weight="400" font-size="18" data-limit="0">算奖励</text>
+</svg>

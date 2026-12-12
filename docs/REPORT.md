@@ -48,7 +48,7 @@
 
 ## 黑白图表与可编辑来源
 
-钱包、积分、监控、部署和消息流等 29 张结构图统一使用黑白线条、白底与中文字体。Graphviz `.dot` 和时序图 `.svg` 源码存于 [diagram-sources](report-assets/diagram-sources)，输出 SVG、矢量 PDF 和高分辨率 PNG。PDF 优先嵌入矢量图，Word 使用 PNG；`diagram-manifest.json` 保存尺寸、字体与哈希。图字过小的组合会自动改为独立图。
+钱包、积分、监控、部署和消息流等 29 张结构图统一使用黑白线条、白底与中文字体。可编辑的 `.svg` 源码存于 [diagram-sources](report-assets/diagram-sources)，输出 SVG、矢量 PDF 和高分辨率 PNG。PDF 优先嵌入矢量图，Word 使用 PNG；`diagram-manifest.json` 保存尺寸、字体与哈希。图字过小的组合会自动改为独立图。
 
 文字与布局在 `scripts/report/render_monochrome.py` 维护，`diagram-sources/` 为导出的可编辑中间源；整体重绘时先修改生成器，再运行 `python3 scripts/report/render_monochrome.py`，避免覆盖仅在中间源中作出的修改。不要用早期彩色图脚本覆盖这批结构图，也无需调用生图服务制作含有精确文字和箭头的 UML。
 
@@ -67,7 +67,7 @@ python3 scripts/report/finalize_report.py
 python3 scripts/report/verify_report.py
 ```
 
-这些命令重用已保存的证据，不会自动重跑业务测试、访问数据库或发送邮件。结构图需要 Graphviz、`rsvg-convert` 和 `Noto Sans CJK SC`；`prepare_visuals.py` 可通过 `REPORT_CJK_FONT` 指定中文字体文件。
+这些命令重用已保存的证据，不会自动重跑业务测试、访问数据库或发送邮件。重绘结构图需要 Python Playwright 和本机 Edge（其他环境运行 `python -m playwright install chromium`），中文字体使用微软雅黑或 Noto Sans CJK SC。旧版 DOT 只保留作历史参考；`prepare_visuals.py` 可通过 `REPORT_CJK_FONT` 指定中文字体文件。
 
 ## 更新执行证据
 

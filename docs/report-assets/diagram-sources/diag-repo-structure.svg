@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="680" height="278" viewBox="0 0 680 278" font-family="Arial, Microsoft YaHei, Noto Sans CJK SC, sans-serif" fill="#252525" stroke-width="1.5" stroke-linejoin="round">
+<rect x="0" y="0" width="680" height="278" rx="0" fill="#ffffff" stroke="none"/>
+<rect x="190.0" y="10.0" width="300" height="48" rx="4" fill="#eeeeee" stroke="#505050"/>
+<text x="340" y="40.30" text-anchor="middle" font-weight="700" font-size="18" data-limit="288">eleme-platform-evolution</text>
+<polyline points="340,58 340,82" fill="none" stroke="#505050"/>
+<polyline points="132,82 548,82" fill="none" stroke="#505050"/>
+<polyline points="132,82 132,106" fill="none" stroke="#505050"/>
+<path transform="translate(132 106) rotate(90)" d="M-9 -4 L0 0 L-9 4 Z" fill="#505050"/>
+<polyline points="340,82 340,106" fill="none" stroke="#505050"/>
+<path transform="translate(340 106) rotate(90)" d="M-9 -4 L0 0 L-9 4 Z" fill="#505050"/>
+<polyline points="548,82 548,106" fill="none" stroke="#505050"/>
+<path transform="translate(548 106) rotate(90)" d="M-9 -4 L0 0 L-9 4 Z" fill="#505050"/>
+<rect x="37.0" y="106.0" width="190" height="64" rx="4" fill="#ffffff" stroke="#505050"/>
+<text x="132" y="132.30" text-anchor="middle" font-weight="700" font-size="18" data-limit="178">frontend</text>
+<text x="132" y="156.30" text-anchor="middle" font-weight="400" font-size="18" data-limit="178">Vue 3</text>
+<rect x="245.0" y="106.0" width="190" height="64" rx="4" fill="#ffffff" stroke="#505050"/>
+<text x="340" y="132.30" text-anchor="middle" font-weight="700" font-size="18" data-limit="178">backend</text>
+<text x="340" y="156.30" text-anchor="middle" font-weight="400" font-size="18" data-limit="178">Spring Boot 3</text>
+<rect x="453.0" y="106.0" width="190" height="64" rx="4" fill="#ffffff" stroke="#505050"/>
+<text x="548" y="132.30" text-anchor="middle" font-weight="700" font-size="18" data-limit="178">docs</text>
+<text x="548" y="156.30" text-anchor="middle" font-weight="400" font-size="18" data-limit="178">报告与证据</text>
+<polyline points="340,170 340,188" fill="none" stroke="#505050"/>
+<polyline points="76,188 604,188" fill="none" stroke="#505050"/>
+<polyline points="76,188 76,206" fill="none" stroke="#505050"/>
+<path transform="translate(76 206) rotate(90)" d="M-9 -4 L0 0 L-9 4 Z" fill="#505050"/>
+<polyline points="208,188 208,206" fill="none" stroke="#505050"/>
+<path transform="translate(208 206) rotate(90)" d="M-9 -4 L0 0 L-9 4 Z" fill="#505050"/>
+<polyline points="340,188 340,206" fill="none" stroke="#505050"/>
+<path transform="translate(340 206) rotate(90)" d="M-9 -4 L0 0 L-9 4 Z" fill="#505050"/>
+<polyline points="472,188 472,206" fill="none" stroke="#505050"/>
+<path transform="translate(472 206) rotate(90)" d="M-9 -4 L0 0 L-9 4 Z" fill="#505050"/>
+<polyline points="604,188 604,206" fill="none" stroke="#505050"/>
+<path transform="translate(604 206) rotate(90)" d="M-9 -4 L0 0 L-9 4 Z" fill="#505050"/>
+<rect x="14.0" y="206.0" width="124" height="64" rx="4" fill="#ffffff" stroke="#505050"/>
+<text x="76" y="232.30" text-anchor="middle" font-weight="700" font-size="18" data-limit="112">wallet</text>
+<text x="76" y="256.30" text-anchor="middle" font-weight="400" font-size="18" data-limit="112">资金</text>
+<rect x="146.0" y="206.0" width="124" height="64" rx="4" fill="#ffffff" stroke="#505050"/>
+<text x="208" y="232.30" text-anchor="middle" font-weight="700" font-size="18" data-limit="112">points</text>
+<text x="208" y="256.30" text-anchor="middle" font-weight="400" font-size="18" data-limit="112">积分</text>
+<rect x="278.0" y="206.0" width="124" height="64" rx="4" fill="#ffffff" stroke="#505050"/>
+<text x="340" y="232.30" text-anchor="middle" font-weight="700" font-size="18" data-limit="112">loyalty</text>
+<text x="340" y="256.30" text-anchor="middle" font-weight="400" font-size="18" data-limit="112">会员营销</text>
+<rect x="410.0" y="206.0" width="124" height="64" rx="4" fill="#ffffff" stroke="#505050"/>
+<text x="472" y="232.30" text-anchor="middle" font-weight="700" font-size="18" data-limit="112">monitoring</text>
+<text x="472" y="256.30" text-anchor="middle" font-weight="400" font-size="18" data-limit="112">监控告警</text>
+<rect x="542.0" y="206.0" width="124" height="64" rx="4" fill="#ffffff" stroke="#505050"/>
+<text x="604" y="232.30" text-anchor="middle" font-weight="700" font-size="18" data-limit="112">evolution</text>
+<text x="604" y="256.30" text-anchor="middle" font-weight="400" font-size="18" data-limit="112">运营配置</text>
+</svg>

@@ -7,14 +7,16 @@
 
 \begin{figure}[htb]
 \centering
-\includegraphics[width=0.72\linewidth,height=0.54\textheight,keepaspectratio]{../report-assets/diagrams/diag-refactoring-before-after.pdf}
-\caption{重构前后的订单结算}
-\end{figure}
-
-\begin{figure}[htb]
+\begin{minipage}[t]{0.48\linewidth}
 \centering
-\includegraphics[width=0.70\linewidth,height=0.54\textheight,keepaspectratio]{../report-assets/diagrams/diag-class-domain-overview.pdf}
+\includegraphics[width=\linewidth,height=0.33\textheight,keepaspectratio]{../report-assets/diagrams/diag-refactoring-before-after.pdf}
+\caption{重构后的订单结算流程}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.48\linewidth}
+\centering
+\includegraphics[width=\linewidth,height=0.33\textheight,keepaspectratio]{../report-assets/diagrams/diag-class-domain-overview.pdf}
 \caption{订单、钱包和积分模块之间的关系}
+\end{minipage}
 \end{figure}
 
 \paragraph{统一结算入口}
@@ -96,7 +98,7 @@
 
 \begin{figure}[htb]
 \centering
-\includegraphics[width=0.85\linewidth,height=0.54\textheight,keepaspectratio]{../report-assets/diagrams/diag-refactoring-patterns.pdf}
+\includegraphics[width=0.90\linewidth,height=0.54\textheight,keepaspectratio]{../report-assets/diagrams/diag-refactoring-patterns.pdf}
 \caption{领域建模、策略与门面的应用位置}
 \end{figure}
 

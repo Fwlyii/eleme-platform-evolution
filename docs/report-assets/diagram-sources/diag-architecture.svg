@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="680" height="470" viewBox="0 0 680 470" font-family="Arial, Microsoft YaHei, Noto Sans CJK SC, sans-serif" fill="#252525" stroke-width="1.5" stroke-linejoin="round">
+<rect x="0" y="0" width="680" height="470" rx="0" fill="#ffffff" stroke="none"/>
+<rect x="211.0" y="8.0" width="258" height="64" rx="4" fill="#eeeeee" stroke="#505050"/>
+<text x="340" y="34.30" text-anchor="middle" font-weight="700" font-size="18" data-limit="246">Vue 3 页面</text>
+<text x="340" y="58.30" text-anchor="middle" font-weight="400" font-size="18" data-limit="246">顾客、商家、骑手、管理员</text>
+<rect x="211.0" y="102.0" width="258" height="64" rx="4" fill="#eeeeee" stroke="#505050"/>
+<text x="340" y="128.30" text-anchor="middle" font-weight="700" font-size="18" data-limit="246">Controller</text>
+<text x="340" y="152.30" text-anchor="middle" font-weight="400" font-size="18" data-limit="246">身份认证与请求校验</text>
+<polyline points="340,72 340,102" fill="none" stroke="#505050"/>
+<path transform="translate(340 102) rotate(90)" d="M-9 -4 L0 0 L-9 4 Z" fill="#505050"/>
+<rect x="211.0" y="196.0" width="258" height="64" rx="4" fill="#eeeeee" stroke="#505050"/>
+<text x="340" y="222.30" text-anchor="middle" font-weight="700" font-size="18" data-limit="246">应用服务</text>
+<text x="340" y="246.30" text-anchor="middle" font-weight="400" font-size="18" data-limit="246">结算、钱包、积分、营销</text>
+<polyline points="340,166 340,196" fill="none" stroke="#505050"/>
+<path transform="translate(340 196) rotate(90)" d="M-9 -4 L0 0 L-9 4 Z" fill="#505050"/>
+<rect x="486.0" y="102.0" width="184" height="64" rx="4" fill="#ffffff" stroke="#505050"/>
+<text x="578" y="128.30" text-anchor="middle" font-weight="700" font-size="18" data-limit="172">监控模块</text>
+<text x="578" y="152.30" text-anchor="middle" font-weight="400" font-size="18" data-limit="172">指标、告警与看板</text>
+<polyline points="469,134 486,134" fill="none" stroke="#505050"/>
+<path transform="translate(486 134) rotate(0)" d="M-9 -4 L0 0 L-9 4 Z" fill="#505050"/>
+<polyline points="340,260 340,286" fill="none" stroke="#505050"/>
+<polyline points="116,286 564,286" fill="none" stroke="#505050"/>
+<polyline points="116,286 116,312" fill="none" stroke="#505050"/>
+<path transform="translate(116 312) rotate(90)" d="M-9 -4 L0 0 L-9 4 Z" fill="#505050"/>
+<polyline points="340,286 340,312" fill="none" stroke="#505050"/>
+<path transform="translate(340 312) rotate(90)" d="M-9 -4 L0 0 L-9 4 Z" fill="#505050"/>
+<polyline points="564,286 564,312" fill="none" stroke="#505050"/>
+<path transform="translate(564 312) rotate(90)" d="M-9 -4 L0 0 L-9 4 Z" fill="#505050"/>
+<rect x="6.0" y="312.0" width="220" height="64" rx="4" fill="#ffffff" stroke="#505050"/>
+<text x="116" y="338.30" text-anchor="middle" font-weight="700" font-size="18" data-limit="208">领域对象</text>
+<text x="116" y="362.30" text-anchor="middle" font-weight="400" font-size="18" data-limit="208">VirtualWallet / PointsRule</text>
+<rect x="230.0" y="312.0" width="220" height="64" rx="4" fill="#ffffff" stroke="#505050"/>
+<text x="340" y="338.30" text-anchor="middle" font-weight="700" font-size="18" data-limit="208">Repository / Mapper</text>
+<text x="340" y="362.30" text-anchor="middle" font-weight="400" font-size="18" data-limit="208">读写账务与配置</text>
+<rect x="454.0" y="312.0" width="220" height="64" rx="4" fill="#ffffff" stroke="#505050"/>
+<text x="564" y="338.30" text-anchor="middle" font-weight="700" font-size="18" data-limit="208">Redis / RabbitMQ</text>
+<text x="564" y="362.30" text-anchor="middle" font-weight="400" font-size="18" data-limit="208">查询缓存与异步通知</text>
+<polyline points="340,376 340,398" fill="none" stroke="#505050"/>
+<path transform="translate(340 398) rotate(90)" d="M-9 -4 L0 0 L-9 4 Z" fill="#505050"/>
+<rect x="208.0" y="398.0" width="264" height="64" rx="4" fill="#eeeeee" stroke="#505050"/>
+<text x="340" y="424.30" text-anchor="middle" font-weight="700" font-size="18" data-limit="252">MySQL</text>
+<text x="340" y="448.30" text-anchor="middle" font-weight="400" font-size="18" data-limit="252">账户、批次与事务发件箱</text>
+</svg>

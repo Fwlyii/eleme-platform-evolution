@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="660" height="350" viewBox="0 0 660 350" font-family="Arial, Microsoft YaHei, Noto Sans CJK SC, sans-serif" fill="#252525" stroke-width="1.5" stroke-linejoin="round">
+<rect x="0" y="0" width="660" height="350" rx="0" fill="#ffffff" stroke="none"/>
+<rect x="107.0" y="8.0" width="446" height="56" rx="4" fill="#eeeeee" stroke="#505050"/>
+<text x="330" y="42.30" text-anchor="middle" font-weight="700" font-size="18" data-limit="434">进入目标路由</text>
+<polyline points="330,64 330,92" fill="none" stroke="#505050"/>
+<path transform="translate(330 92) rotate(90)" d="M-9 -4 L0 0 L-9 4 Z" fill="#505050"/>
+<polygon points="231.0,130 330,92.0 429.0,130 330,168.0" fill="#eeeeee" stroke="#505050"/>
+<text x="330" y="136.30" text-anchor="middle" font-weight="700" font-size="18" data-limit="126.72">登录态与角色</text>
+<polyline points="231,130 184,130 184,210" fill="none" stroke="#505050"/>
+<path transform="translate(184 210) rotate(90)" d="M-9 -4 L0 0 L-9 4 Z" fill="#505050"/>
+<polyline points="429,130 508,130 508,210" fill="none" stroke="#505050"/>
+<path transform="translate(508 210) rotate(90)" d="M-9 -4 L0 0 L-9 4 Z" fill="#505050"/>
+<text x="226" y="190.30" text-anchor="middle" font-weight="400" font-size="18" data-limit="0">角色符合</text>
+<text x="548" y="190.30" text-anchor="middle" font-weight="400" font-size="18" data-limit="0">未登录</text>
+<rect x="12.0" y="210.0" width="344" height="56" rx="4" fill="#ffffff" stroke="#505050"/>
+<text x="184" y="244.30" text-anchor="middle" font-weight="400" font-size="18" data-limit="332">显示授权页面</text>
+<rect x="377.0" y="210.0" width="262" height="56" rx="4" fill="#ffffff" stroke="#505050"/>
+<text x="508" y="244.30" text-anchor="middle" font-weight="400" font-size="18" data-limit="250">跳转到对应登录页</text>
+<polyline points="184,266 184,286" fill="none" stroke="#505050"/>
+<path transform="translate(184 286) rotate(90)" d="M-9 -4 L0 0 L-9 4 Z" fill="#505050"/>
+<rect x="12.0" y="286.0" width="344" height="56" rx="4" fill="#eeeeee" stroke="#505050"/>
+<text x="184" y="320.30" text-anchor="middle" font-weight="700" font-size="18" data-limit="332">统一发送请求，由服务端再次鉴权</text>
+</svg>

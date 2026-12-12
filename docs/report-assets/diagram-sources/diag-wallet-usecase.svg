@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="396" height="400" viewBox="0 0 396 400" font-family="Arial, Microsoft YaHei, Noto Sans CJK SC, sans-serif" fill="#252525" stroke-width="1.5" stroke-linejoin="round">
+<rect x="0" y="0" width="396" height="400" rx="0" fill="#ffffff" stroke="none"/>
+<rect x="130" y="8" width="258" height="384" rx="0" fill="#ffffff" stroke="#505050"/>
+<rect x="130" y="8" width="258" height="40" rx="0" fill="#eeeeee" stroke="#505050"/>
+<text x="259" y="34.30" text-anchor="middle" font-weight="700" font-size="18" data-limit="0">钱包子系统</text>
+<ellipse cx="259" cy="81.6" rx="114" ry="25" fill="white" stroke="#505050"/>
+<text x="259" y="87.90" text-anchor="middle" font-weight="400" font-size="18" data-limit="0">充值、提现与还款</text>
+<ellipse cx="259" cy="148.8" rx="114" ry="25" fill="white" stroke="#505050"/>
+<text x="259" y="155.10" text-anchor="middle" font-weight="400" font-size="18" data-limit="0">支付与退款</text>
+<ellipse cx="259" cy="216.0" rx="114" ry="25" fill="white" stroke="#505050"/>
+<text x="259" y="222.30" text-anchor="middle" font-weight="400" font-size="18" data-limit="0">查询余额和流水</text>
+<ellipse cx="259" cy="283.20000000000005" rx="114" ry="25" fill="white" stroke="#505050"/>
+<text x="259" y="289.50" text-anchor="middle" font-weight="400" font-size="18" data-limit="0">冻结与解冻货款</text>
+<ellipse cx="259" cy="350.40000000000003" rx="114" ry="25" fill="white" stroke="#505050"/>
+<text x="259" y="356.70" text-anchor="middle" font-weight="400" font-size="18" data-limit="0">维护钱包策略</text>
+<circle cx="48" cy="110.80000000000001" r="9" stroke="#505050" fill="white"/>
+<polyline points="48,119.80000000000001 48,141.8" fill="none" stroke="#505050"/>
+<polyline points="30,128.8 66,128.8" fill="none" stroke="#505050"/>
+<polyline points="34,156.8 48,141.8 62,156.8" fill="none" stroke="#505050"/>
+<text x="48" y="180.10" text-anchor="middle" font-weight="400" font-size="18" data-limit="0">顾客</text>
+<polyline points="70,128.8 145,81.6" fill="none" stroke="#505050"/>
+<polyline points="70,128.8 145,148.8" fill="none" stroke="#505050"/>
+<polyline points="70,128.8 145,216.0" fill="none" stroke="#505050"/>
+<circle cx="48" cy="231.60000000000002" r="9" stroke="#505050" fill="white"/>
+<polyline points="48,240.60000000000002 48,262.6" fill="none" stroke="#505050"/>
+<polyline points="30,249.60000000000002 66,249.60000000000002" fill="none" stroke="#505050"/>
+<polyline points="34,277.6 48,262.6 62,277.6" fill="none" stroke="#505050"/>
+<text x="48" y="300.90" text-anchor="middle" font-weight="400" font-size="18" data-limit="0">商家</text>
+<polyline points="70,249.60000000000002 145,216.0" fill="none" stroke="#505050"/>
+<polyline points="70,249.60000000000002 145,283.20000000000005" fill="none" stroke="#505050"/>
+<circle cx="48" cy="319" r="9" stroke="#505050" fill="white"/>
+<polyline points="48,328 48,350" fill="none" stroke="#505050"/>
+<polyline points="30,337 66,337" fill="none" stroke="#505050"/>
+<polyline points="34,365 48,350 62,365" fill="none" stroke="#505050"/>
+<text x="48" y="388.30" text-anchor="middle" font-weight="400" font-size="18" data-limit="0">管理员</text>
+<polyline points="70,337 145,350.40000000000003" fill="none" stroke="#505050"/>
+</svg>

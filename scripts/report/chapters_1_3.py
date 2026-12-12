@@ -37,7 +37,7 @@ def build_chapters_1_3(ROOT: Path, DIAG: Path, SCRN: Path, source_method):
     add('h3', '1.3.3 积分管理')
     add('p', '下单、评价和签到都能获得积分，获得的数量和有效期可以不同。我们希望顾客打开积分页就能看出自己有多少分可用，哪些分快到期了。结算和兑换商品时，系统自动先扣最早到期的那一批。')
     add('p', '一笔订单里可能同时出现两种积分。顾客这次点餐用掉的是以前攒下来的积分，这次点餐还会产生一笔新奖励。如果订单取消，前者中仍在有效期内的部分要退回，后者要撤销。我们在明细中把这两笔分开显示，方便顾客核对。')
-    report.pair('diag-points-usecase.png', '积分获取、消费与规则维护用例', 'diag-points-expiry-activity.png', '有效期清理与退款恢复边界')
+    report.pair('diag-points-usecase.png', '积分获取、消费与规则维护用例', 'diag-points-expiry-activity.png', '过期积分与冻结奖励的清理')
 
     add('h3', '1.3.4 API 监控告警')
     add('p', '管理员需要知道哪些接口访问量大，哪些响应慢。为此，我们按接口统计每秒完成的请求数（TPS）、平均响应时间和 HTTP 错误率。管理员可以分别设置上限。超出上限时，系统会记日志、发站内信和邮件。')
@@ -67,7 +67,7 @@ def build_chapters_1_3(ROOT: Path, DIAG: Path, SCRN: Path, source_method):
     add('h1', '第 2 章 代码组织与重构实践')
     add('h2', '2.1 支付和退款代码的调整')
     add('p', '重构前，我们先从订单状态更新的方法往下看。顾客付款、取消和确认收货都会经过这里。以取消为例，待付款和待接单的订单都能取消，但前一种只需恢复预占的库存，后一种还得把已经扣掉的钱和积分退回。只看取消后的状态，已经分不清这两种情况了。')
-    report.pair('diag-refactoring-before-after.png', '重构前后的订单结算', 'diag-class-domain-overview.png', '订单、钱包和积分模块之间的关系')
+    report.pair('diag-refactoring-before-after.png', '重构后的订单结算流程', 'diag-class-domain-overview.png', '订单、钱包和积分模块之间的关系')
     add('h4', '统一结算入口')
     add('p', '我们让订单服务先判断顾客能否取消，并记下取消前是否已经付款，再交给 OrderSettlementService 处理。这个类里有三个主要方法，分别负责支付、取消和确认收货。下面是支付方法的实现，可以看到优惠券和积分的扣减顺序，以及最后传给钱包的金额是怎么算出来的。')
     report.method('backend/src/main/java/elm_bk/service/OrderSettlementService.java', 'settlePayment')

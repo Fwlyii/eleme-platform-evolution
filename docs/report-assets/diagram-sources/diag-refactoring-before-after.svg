@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="396" height="356" viewBox="0 0 396 356" font-family="Arial, Microsoft YaHei, Noto Sans CJK SC, sans-serif" fill="#252525" stroke-width="1.5" stroke-linejoin="round">
+<rect x="0" y="0" width="396" height="356" rx="0" fill="#ffffff" stroke="none"/>
+<rect x="48.0" y="8.0" width="300" height="68" rx="4" fill="#ffffff" stroke="#505050"/>
+<text x="198" y="36.30" text-anchor="middle" font-weight="700" font-size="18" data-limit="288">订单流程</text>
+<text x="198" y="60.30" text-anchor="middle" font-weight="400" font-size="18" data-limit="288">校验当前订单状态</text>
+<polyline points="198,76 198,126" fill="none" stroke="#505050"/>
+<path transform="translate(198 126) rotate(90)" d="M-9 -4 L0 0 L-9 4 Z" fill="#505050"/>
+<rect x="48.0" y="126.0" width="300" height="68" rx="4" fill="#eeeeee" stroke="#505050"/>
+<text x="198" y="154.30" text-anchor="middle" font-weight="700" font-size="18" data-limit="288">结算门面</text>
+<text x="198" y="178.30" text-anchor="middle" font-weight="400" font-size="18" data-limit="288">统一管理本地事务</text>
+<polyline points="198,194 198,228" fill="none" stroke="#505050"/>
+<polyline points="70,228 326,228" fill="none" stroke="#505050"/>
+<polyline points="70,228 70,262" fill="none" stroke="#505050"/>
+<path transform="translate(70 262) rotate(90)" d="M-9 -4 L0 0 L-9 4 Z" fill="#505050"/>
+<polyline points="198,228 198,262" fill="none" stroke="#505050"/>
+<path transform="translate(198 262) rotate(90)" d="M-9 -4 L0 0 L-9 4 Z" fill="#505050"/>
+<polyline points="326,228 326,262" fill="none" stroke="#505050"/>
+<path transform="translate(326 262) rotate(90)" d="M-9 -4 L0 0 L-9 4 Z" fill="#505050"/>
+<rect x="10.0" y="262.0" width="120" height="84" rx="4" fill="#ffffff" stroke="#505050"/>
+<text x="70" y="298.30" text-anchor="middle" font-weight="700" font-size="18" data-limit="108">钱包</text>
+<text x="70" y="322.30" text-anchor="middle" font-weight="400" font-size="18" data-limit="108">资金与流水</text>
+<rect x="138.0" y="262.0" width="120" height="84" rx="4" fill="#ffffff" stroke="#505050"/>
+<text x="198" y="298.30" text-anchor="middle" font-weight="700" font-size="18" data-limit="108">积分</text>
+<text x="198" y="322.30" text-anchor="middle" font-weight="400" font-size="18" data-limit="108">扣分与奖励</text>
+<rect x="266.0" y="262.0" width="120" height="84" rx="4" fill="#ffffff" stroke="#505050"/>
+<text x="326" y="298.30" text-anchor="middle" font-weight="700" font-size="18" data-limit="108">库存与券</text>
+<text x="326" y="322.30" text-anchor="middle" font-weight="400" font-size="18" data-limit="108">核销或退回</text>
+</svg>

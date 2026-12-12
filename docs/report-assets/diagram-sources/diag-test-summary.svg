@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="628" height="304" viewBox="0 0 628 304" font-family="Arial, Microsoft YaHei, Noto Sans CJK SC, sans-serif" fill="#252525" stroke-width="1.5" stroke-linejoin="round">
+<rect x="0" y="0" width="628" height="304" rx="0" fill="#ffffff" stroke="none"/>
+<rect x="16.0" y="8.0" width="284" height="72" rx="4" fill="#eeeeee" stroke="#505050"/>
+<text x="158" y="38.30" text-anchor="middle" font-weight="700" font-size="18" data-limit="272">领域规则测试</text>
+<text x="158" y="62.30" text-anchor="middle" font-weight="400" font-size="18" data-limit="272">金额、有效期、完整秒</text>
+<rect x="16.0" y="116.0" width="284" height="72" rx="4" fill="#ffffff" stroke="#505050"/>
+<text x="158" y="146.30" text-anchor="middle" font-weight="700" font-size="18" data-limit="272">H2 集成与并发测试</text>
+<text x="158" y="170.30" text-anchor="middle" font-weight="400" font-size="18" data-limit="272">回滚、幂等、库存和配额</text>
+<polyline points="158,80 158,116" fill="none" stroke="#505050"/>
+<path transform="translate(158 116) rotate(90)" d="M-9 -4 L0 0 L-9 4 Z" fill="#505050"/>
+<rect x="16.0" y="224.0" width="284" height="72" rx="4" fill="#ffffff" stroke="#505050"/>
+<text x="158" y="254.30" text-anchor="middle" font-weight="700" font-size="18" data-limit="272">原生服务测试</text>
+<text x="158" y="278.30" text-anchor="middle" font-weight="400" font-size="18" data-limit="272">MySQL / Redis / RabbitMQ</text>
+<polyline points="158,188 158,224" fill="none" stroke="#505050"/>
+<path transform="translate(158 224) rotate(90)" d="M-9 -4 L0 0 L-9 4 Z" fill="#505050"/>
+<rect x="328.0" y="8.0" width="284" height="72" rx="4" fill="#eeeeee" stroke="#505050"/>
+<text x="470" y="38.30" text-anchor="middle" font-weight="700" font-size="18" data-limit="272">前端测试与构建</text>
+<text x="470" y="62.30" text-anchor="middle" font-weight="400" font-size="18" data-limit="272">交互、权限和接口契约</text>
+<rect x="328.0" y="224.0" width="284" height="72" rx="4" fill="#eeeeee" stroke="#505050"/>
+<text x="470" y="254.30" text-anchor="middle" font-weight="700" font-size="18" data-limit="272">浏览器业务验收</text>
+<text x="470" y="278.30" text-anchor="middle" font-weight="400" font-size="18" data-limit="272">核对页面操作和账本记录</text>
+<polyline points="470,80 470,224" fill="none" stroke="#505050"/>
+<path transform="translate(470 224) rotate(90)" d="M-9 -4 L0 0 L-9 4 Z" fill="#505050"/>
+<polyline points="300,260 328,260" fill="none" stroke="#505050"/>
+<path transform="translate(328 260) rotate(0)" d="M-9 -4 L0 0 L-9 4 Z" fill="#505050"/>
+</svg>

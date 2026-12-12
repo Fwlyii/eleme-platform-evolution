@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="284" viewBox="0 0 640 284" font-family="Arial, Microsoft YaHei, Noto Sans CJK SC, sans-serif" fill="#252525" stroke-width="1.5" stroke-linejoin="round">
+<rect x="0" y="0" width="640" height="284" rx="0" fill="#ffffff" stroke="none"/>
+<rect x="13.0" y="10.0" width="298" height="72" rx="4" fill="#eeeeee" stroke="#505050"/>
+<text x="162" y="40.30" text-anchor="middle" font-weight="700" font-size="18" data-limit="286">结算门面</text>
+<text x="162" y="64.30" text-anchor="middle" font-weight="400" font-size="18" data-limit="286">OrderSettlementService</text>
+<rect x="329.0" y="10.0" width="298" height="72" rx="4" fill="#eeeeee" stroke="#505050"/>
+<text x="478" y="40.30" text-anchor="middle" font-weight="700" font-size="18" data-limit="286">接口适配</text>
+<text x="478" y="64.30" text-anchor="middle" font-weight="400" font-size="18" data-limit="286">AssetServiceImpl</text>
+<rect x="13.0" y="106.0" width="298" height="72" rx="4" fill="#ffffff" stroke="#505050"/>
+<text x="162" y="136.30" text-anchor="middle" font-weight="700" font-size="18" data-limit="286">钱包领域对象</text>
+<text x="162" y="160.30" text-anchor="middle" font-weight="400" font-size="18" data-limit="286">VirtualWallet</text>
+<rect x="329.0" y="106.0" width="298" height="72" rx="4" fill="#ffffff" stroke="#505050"/>
+<text x="478" y="136.30" text-anchor="middle" font-weight="700" font-size="18" data-limit="286">告警策略</text>
+<text x="478" y="160.30" text-anchor="middle" font-weight="400" font-size="18" data-limit="286">AlertCondition / AlertChannel</text>
+<rect x="13.0" y="202.0" width="298" height="72" rx="4" fill="#ffffff" stroke="#505050"/>
+<text x="162" y="232.30" text-anchor="middle" font-weight="700" font-size="18" data-limit="286">事务发件箱</text>
+<text x="162" y="256.30" text-anchor="middle" font-weight="400" font-size="18" data-limit="286">points_event 与幂等消费</text>
+<rect x="329.0" y="202.0" width="298" height="72" rx="4" fill="#ffffff" stroke="#505050"/>
+<text x="478" y="232.30" text-anchor="middle" font-weight="700" font-size="18" data-limit="286">旁路缓存</text>
+<text x="478" y="256.30" text-anchor="middle" font-weight="400" font-size="18" data-limit="286">Cache-Aside 与版本失效</text>
+<polyline points="162,82 162,106" fill="none" stroke="#505050"/>
+<path transform="translate(162 106) rotate(90)" d="M-9 -4 L0 0 L-9 4 Z" fill="#505050"/>
+</svg>

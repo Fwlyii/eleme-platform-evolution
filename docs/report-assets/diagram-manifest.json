@@ -1,466 +1,466 @@
 [
   {
     "name": "diag-api-auth-security",
-    "source": "docs/report-assets/diagram-sources/diag-api-auth-security.dot",
+    "source": "docs/report-assets/diagram-sources/diag-api-auth-security.svg",
+    "width_pt": 495.0,
+    "height_pt": 262.5,
+    "minimum_font_pt": 13.5,
+    "style": "monochrome, aligned nodes and orthogonal connectors",
+    "sha256": {
+      "svg": "1178dd2f6973271bef124661ddcb93cbe39dfd2edfc8f22255918b3ac805d2b4",
+      "pdf": "a885560c223f58a99912ec6df5649cf642cd30363f256f0c6a2d8f83b1005eb9",
+      "png": "a62c6f5cc349167b6f239b98075d66940291d57924f87f74566f85c9eb9539a2"
+    },
     "svg": "docs/report-assets/diagrams/diag-api-auth-security.svg",
     "pdf": "docs/report-assets/diagrams/diag-api-auth-security.pdf",
-    "png": "docs/report-assets/diagrams/diag-api-auth-security.png",
-    "width_pt": 532.04,
-    "height_pt": 161.04,
-    "minimum_font_pt": 16.0,
-    "style": "black text and thin black lines on white; no embedded title banner",
-    "sha256": {
-      "svg": "9a5ac4073d17df38d7c439156d6a68e1b3da43f517c573d69458fa7b1873e1cc",
-      "pdf": "d4d8b7a84dc6d6b04c117036eb6da38929a7e5777e144d5ee101b9997199a6a2",
-      "png": "67cca067a1bf6b24fe4b86cb3e37c949e640b68c351cc116fe392803c1593f41"
-    }
+    "png": "docs/report-assets/diagrams/diag-api-auth-security.png"
   },
   {
     "name": "diag-architecture",
-    "source": "docs/report-assets/diagram-sources/diag-architecture.dot",
+    "source": "docs/report-assets/diagram-sources/diag-architecture.svg",
+    "width_pt": 510.0,
+    "height_pt": 352.5,
+    "minimum_font_pt": 13.5,
+    "style": "monochrome, aligned nodes and orthogonal connectors",
+    "sha256": {
+      "svg": "af1e8feceaf58e66fb46c1122d0e3d289bda388896ff7194f0419fbbff15cc7e",
+      "pdf": "cdf01e88fc5fefdba42897e641fe7dc947f4e6baa45ee45d8f9725a10dc95997",
+      "png": "68d711b6c966697e8d1c4cb09d85eb9bb67b6847ad1e1091b13237652ef9fa01"
+    },
     "svg": "docs/report-assets/diagrams/diag-architecture.svg",
     "pdf": "docs/report-assets/diagrams/diag-architecture.pdf",
-    "png": "docs/report-assets/diagrams/diag-architecture.png",
-    "width_pt": 653.04,
-    "height_pt": 431.04,
-    "minimum_font_pt": 16.0,
-    "style": "black text and thin black lines on white; no embedded title banner",
-    "sha256": {
-      "svg": "de6d953c29dd56173a2896366897685285010d7868c96231a5832dc6321e7c5e",
-      "pdf": "4c16b2878b7f979ba26b98e6144d16663b647b36e503ac1f52fbe45788e63e7a",
-      "png": "0131466e56c999468267a65542d0cc353a59fdd1eb827b501cb36fee8e4e50e0"
-    }
+    "png": "docs/report-assets/diagrams/diag-architecture.png"
   },
   {
     "name": "diag-class-domain-overview",
-    "source": "docs/report-assets/diagram-sources/diag-class-domain-overview.dot",
+    "source": "docs/report-assets/diagram-sources/diag-class-domain-overview.svg",
+    "width_pt": 297.0,
+    "height_pt": 267.0,
+    "minimum_font_pt": 13.5,
+    "style": "monochrome, aligned nodes and orthogonal connectors",
+    "sha256": {
+      "svg": "b38f4ff84ba3b2f0cca9735dd4ec5037bbc513cf56285b7738760a11dbd375ed",
+      "pdf": "c36610b6ea0937f666e65572e8c0775a0911ad9d21132e16c4a6364132ea4f16",
+      "png": "a5ec4429fb6476bdfc27c6964ce0e55dfa6524731a3247cd326d88522f178b0f"
+    },
     "svg": "docs/report-assets/diagrams/diag-class-domain-overview.svg",
     "pdf": "docs/report-assets/diagrams/diag-class-domain-overview.pdf",
-    "png": "docs/report-assets/diagrams/diag-class-domain-overview.png",
-    "width_pt": 388.04,
-    "height_pt": 271.04,
-    "minimum_font_pt": 14.0,
-    "style": "black text and thin black lines on white; no embedded title banner",
-    "sha256": {
-      "svg": "666ee3b24f66479314d57e32f5b620f16f4c421a3859ea9c9c329e5a21d6b4c4",
-      "pdf": "b4e87c0eedcc80ab825c4aff708d9e3f0a86f1fc821d646efb313fa44a5b9867",
-      "png": "0eaca254a7ba9600c8cdc271c4a850fb22fe988aafcd833a39917ab96d9354d5"
-    }
+    "png": "docs/report-assets/diagrams/diag-class-domain-overview.png"
   },
   {
     "name": "diag-deploy-topology",
-    "source": "docs/report-assets/diagram-sources/diag-deploy-topology.dot",
+    "source": "docs/report-assets/diagram-sources/diag-deploy-topology.svg",
+    "width_pt": 495.0,
+    "height_pt": 265.5,
+    "minimum_font_pt": 13.5,
+    "style": "monochrome, aligned nodes and orthogonal connectors",
+    "sha256": {
+      "svg": "4fb2cf9c962ef8513ae8b445303d125df3028db8df87e4e16bcefdd701f15558",
+      "pdf": "a58b767aaa6e2bd0ce8ffc7975622e0ddd4137189d1ffc2526b7f892f1d3da3d",
+      "png": "ff5f863525fe1ef83fdc254dcd91a093d53668f5fc00004a41de4d001097b905"
+    },
     "svg": "docs/report-assets/diagrams/diag-deploy-topology.svg",
     "pdf": "docs/report-assets/diagrams/diag-deploy-topology.pdf",
-    "png": "docs/report-assets/diagrams/diag-deploy-topology.png",
-    "width_pt": 502.54,
-    "height_pt": 360.04,
-    "minimum_font_pt": 14.0,
-    "style": "black text and thin black lines on white; no embedded title banner",
-    "sha256": {
-      "svg": "195605ca9f74c833182b35be80acd53ad31bf12c6ecfb24cfb069e110f2b1df7",
-      "pdf": "131ea56221caa772970d8a101bacaaecccb6e2fdc6ed1568735094f14c6ba8ef",
-      "png": "d11669f8b477f5eca198939bb952f2c7ec5317aeb99a94f725fbe2bf0dded1df"
-    }
+    "png": "docs/report-assets/diagrams/diag-deploy-topology.png"
   },
   {
     "name": "diag-er-schema",
-    "source": "docs/report-assets/diagram-sources/diag-er-schema.dot",
+    "source": "docs/report-assets/diagram-sources/diag-er-schema.svg",
+    "width_pt": 510.0,
+    "height_pt": 402.0,
+    "minimum_font_pt": 12.75,
+    "style": "monochrome, aligned nodes and orthogonal connectors",
+    "sha256": {
+      "svg": "eb976faa9635a04cd4f94fb10d8b93a32c20c81e4606c4b36ef7334729629a99",
+      "pdf": "98127ef30c724dd9929c0f1ad20cfaf09937eececfb047fd1c971b147a1b05a2",
+      "png": "2514d56af6dc561ead5a8accf5c5f0c5ca65bfc92818340fab5937a4bb6717be"
+    },
     "svg": "docs/report-assets/diagrams/diag-er-schema.svg",
     "pdf": "docs/report-assets/diagrams/diag-er-schema.pdf",
-    "png": "docs/report-assets/diagrams/diag-er-schema.png",
-    "width_pt": 576.54,
-    "height_pt": 524.04,
-    "minimum_font_pt": 14.0,
-    "style": "black text and thin black lines on white; no embedded title banner",
-    "sha256": {
-      "svg": "d89543fcf0032e7bb2496265a2b91bad7e6c4047fefac341e3f5ddefb3594860",
-      "pdf": "038928be230dc0e825c46f9c166a3f00b2c8d843540e3d8980012d07cd1ffd74",
-      "png": "b50ca2adaaedc426d2a5f2f1cba01d7b55905b16a25b76eed7d88e92292b5050"
-    }
+    "png": "docs/report-assets/diagrams/diag-er-schema.png"
   },
   {
     "name": "diag-frontend-role-guards",
-    "source": "docs/report-assets/diagram-sources/diag-frontend-role-guards.dot",
+    "source": "docs/report-assets/diagram-sources/diag-frontend-role-guards.svg",
+    "width_pt": 495.0,
+    "height_pt": 262.5,
+    "minimum_font_pt": 13.5,
+    "style": "monochrome, aligned nodes and orthogonal connectors",
+    "sha256": {
+      "svg": "18b92e009554780db3d7e5e2d6740dfa986f69a9407e5d62aba4a750bc773105",
+      "pdf": "c2069d7aa80b093eefc72ea52396fb4fa3e55610cd36c48548aee2fb4c7e34ed",
+      "png": "dc7e3b1a1fa6a6af778a8b688989efd63a551f74ca61fd5d228ed48c379c79b5"
+    },
     "svg": "docs/report-assets/diagrams/diag-frontend-role-guards.svg",
     "pdf": "docs/report-assets/diagrams/diag-frontend-role-guards.pdf",
-    "png": "docs/report-assets/diagrams/diag-frontend-role-guards.png",
-    "width_pt": 294.04,
-    "height_pt": 373.04,
-    "minimum_font_pt": 14.0,
-    "style": "black text and thin black lines on white; no embedded title banner",
-    "sha256": {
-      "svg": "0987843e96d85adbb6ad9f3d11e77286d145d83a13fe5fda7e56b0c3bee7ac05",
-      "pdf": "bba444f2e7ae07742fd89e52cb21fa44ea07ea1572dec842de5ba9a079e0fbe3",
-      "png": "e515cf1deb8551f6c84472b2f84d0496e47f8f84db72d5c0caa613f919d60e4e"
-    }
+    "png": "docs/report-assets/diagrams/diag-frontend-role-guards.png"
   },
   {
     "name": "diag-loyalty-promotion-activity",
-    "source": "docs/report-assets/diagram-sources/diag-loyalty-promotion-activity.dot",
+    "source": "docs/report-assets/diagram-sources/diag-loyalty-promotion-activity.svg",
+    "width_pt": 495.0,
+    "height_pt": 306.0,
+    "minimum_font_pt": 13.5,
+    "style": "monochrome, aligned nodes and orthogonal connectors",
+    "sha256": {
+      "svg": "1aca2ee7dee920f676b4c4b09b17f264f4837949500516aea3e0c874871e5d6f",
+      "pdf": "657d344a8269e5c0ce6273693294206ae9b24bd6628d9e0877272b985ae467e6",
+      "png": "42259dfb42a8b16e34f9daf2ad16fea7f4638e5ac4b0c3e8a8b46b4b7279a0b6"
+    },
     "svg": "docs/report-assets/diagrams/diag-loyalty-promotion-activity.svg",
     "pdf": "docs/report-assets/diagrams/diag-loyalty-promotion-activity.pdf",
-    "png": "docs/report-assets/diagrams/diag-loyalty-promotion-activity.png",
-    "width_pt": 459.54,
-    "height_pt": 310.04,
-    "minimum_font_pt": 16.0,
-    "style": "black text and thin black lines on white; no embedded title banner",
-    "sha256": {
-      "svg": "579eab3d55f4eeb9caf699719ed3295d681c8e88df38ff693cfc9dddd48791b2",
-      "pdf": "d50eb1bb7469499ab8d037858256aa55887c920729fe8bb76cc8b6024c69e3f6",
-      "png": "faac9a3a650b6891ac04d312f35f9dcebd807bcc6d3680922200ef9f77d45e87"
-    }
+    "png": "docs/report-assets/diagrams/diag-loyalty-promotion-activity.png"
   },
   {
     "name": "diag-monitoring-class",
-    "source": "docs/report-assets/diagram-sources/diag-monitoring-class.dot",
+    "source": "docs/report-assets/diagram-sources/diag-monitoring-class.svg",
+    "width_pt": 495.0,
+    "height_pt": 258.0,
+    "minimum_font_pt": 12.75,
+    "style": "monochrome, aligned nodes and orthogonal connectors",
+    "sha256": {
+      "svg": "ef9417194a6b988705f8e9abf887e0147cdae97aaa324693af41ec8994cdee50",
+      "pdf": "58fdae72e75ab669c34c9d44a1c7e40c08229e568b3dc068ef2fbf88bd3f3bb3",
+      "png": "314c85286619270389e819a65b8c27f23a22453d7c10ebecdfdcea1e03f29192"
+    },
     "svg": "docs/report-assets/diagrams/diag-monitoring-class.svg",
     "pdf": "docs/report-assets/diagrams/diag-monitoring-class.pdf",
-    "png": "docs/report-assets/diagrams/diag-monitoring-class.png",
-    "width_pt": 640.04,
-    "height_pt": 254.04,
-    "minimum_font_pt": 16.0,
-    "style": "black text and thin black lines on white; no embedded title banner",
-    "sha256": {
-      "svg": "454ce9bb49f5867e86bc628dfd9c3d3c70d133f34aba8278de70a20161c343c5",
-      "pdf": "9a3d44afa7fc64c87271471b6caf6531128fc2df731d47171d5c94ea03bc7c73",
-      "png": "a1fb2f77c122400ce16cfa057df50a913e511ead0df5fe1760399fb67eb69e16"
-    }
+    "png": "docs/report-assets/diagrams/diag-monitoring-class.png"
   },
   {
     "name": "diag-monitoring-pipeline",
-    "source": "docs/report-assets/diagram-sources/diag-monitoring-pipeline.dot",
+    "source": "docs/report-assets/diagram-sources/diag-monitoring-pipeline.svg",
+    "width_pt": 495.0,
+    "height_pt": 262.5,
+    "minimum_font_pt": 13.5,
+    "style": "monochrome, aligned nodes and orthogonal connectors",
+    "sha256": {
+      "svg": "2f58074f4896bcd4f63ec9d4e2a0985f30ab05aaf5f06ca8670c4f65635aa9f6",
+      "pdf": "4b83097030766bc81b07f6d8f13190b7dec780ea96eaf4b9b2050168ec8b01bd",
+      "png": "f0db301aae67432c3f3a8b339dd90a25608d5a437773850c9cd4ca4c5ed8f992"
+    },
     "svg": "docs/report-assets/diagrams/diag-monitoring-pipeline.svg",
     "pdf": "docs/report-assets/diagrams/diag-monitoring-pipeline.pdf",
-    "png": "docs/report-assets/diagrams/diag-monitoring-pipeline.png",
-    "width_pt": 357.04,
-    "height_pt": 326.04,
-    "minimum_font_pt": 16.0,
-    "style": "black text and thin black lines on white; no embedded title banner",
-    "sha256": {
-      "svg": "b1e2ca3e1215350c6d889e42dbdba65aae36f0e5e1d9ea0e857a910e66315ae5",
-      "pdf": "f9b81889885af14e469de68c8d8849b20536087380608d385beb4f22a3ea9265",
-      "png": "9fb4f4a34661e4d827235df1bf5bcbf56e384572fd85e5ed9a406df53658dd67"
-    }
+    "png": "docs/report-assets/diagrams/diag-monitoring-pipeline.png"
   },
   {
     "name": "diag-monitoring-usecase",
-    "source": "docs/report-assets/diagram-sources/diag-monitoring-usecase.dot",
+    "source": "docs/report-assets/diagram-sources/diag-monitoring-usecase.svg",
+    "width_pt": 297.0,
+    "height_pt": 300.0,
+    "minimum_font_pt": 13.5,
+    "style": "monochrome, aligned nodes and orthogonal connectors",
+    "sha256": {
+      "svg": "c8888c364a552694759259887eceba58564a240f32bedf5d5bc34e11d05c7a19",
+      "pdf": "15851e2f8634b477eb9f985488bcbbf08e45b5642650ddf2268a40df23bf8617",
+      "png": "dbe326c28dbaab644b720ebdc614e833f82037a650c21117c3d3c147c2d7a74e"
+    },
     "svg": "docs/report-assets/diagrams/diag-monitoring-usecase.svg",
     "pdf": "docs/report-assets/diagrams/diag-monitoring-usecase.pdf",
-    "png": "docs/report-assets/diagrams/diag-monitoring-usecase.png",
-    "width_pt": 398.8,
-    "height_pt": 348.04,
-    "minimum_font_pt": 16.0,
-    "style": "black text and thin black lines on white; no embedded title banner",
-    "sha256": {
-      "svg": "835523a9fd565e6223374d42ffdd99ad90b5024255eb171864b6f2a57187bcf6",
-      "pdf": "577d45b6af6b5f59152eec272ff9d4a59848c4fee5517de19ef024a080914e01",
-      "png": "f4d9580040d655d3a90683e3635dd892be74facab08aea2f4143f94c4d9df92d"
-    }
+    "png": "docs/report-assets/diagrams/diag-monitoring-usecase.png"
   },
   {
     "name": "diag-order-activity",
-    "source": "docs/report-assets/diagram-sources/diag-order-activity.dot",
+    "source": "docs/report-assets/diagram-sources/diag-order-activity.svg",
+    "width_pt": 297.0,
+    "height_pt": 300.0,
+    "minimum_font_pt": 13.5,
+    "style": "monochrome, aligned nodes and orthogonal connectors",
+    "sha256": {
+      "svg": "90e443ebc649f4512f8627e3f07d3917fe45ea621874a55a5b578566bf59e697",
+      "pdf": "4b4457707e222405cc48adb9a30b2d41954fd3e409c2298e79c5ff80042fa5e9",
+      "png": "e95f2818862d53892c08b79c2d80fe5f1d892dd17b55ee0eb7c6cc1e19f45e37"
+    },
     "svg": "docs/report-assets/diagrams/diag-order-activity.svg",
     "pdf": "docs/report-assets/diagrams/diag-order-activity.pdf",
-    "png": "docs/report-assets/diagrams/diag-order-activity.png",
-    "width_pt": 428.04,
-    "height_pt": 463.64,
-    "minimum_font_pt": 14.0,
-    "style": "black text and thin black lines on white; no embedded title banner",
-    "sha256": {
-      "svg": "da6eb1165e2127bb5519f699a24af0d2c716b3476ed5852d6cc5f025bec8ac60",
-      "pdf": "e7e928aa3c92a5b3a2cd296fd16a4c6bc743d87e1436e1aa6884970ad5219d4c",
-      "png": "361c0886a594caac9497673e25d15a46bf9d9f415f22bccad8d7cb378ace49e3"
-    }
+    "png": "docs/report-assets/diagrams/diag-order-activity.png"
   },
   {
     "name": "diag-order-state-machine",
-    "source": "docs/report-assets/diagram-sources/diag-order-state-machine.dot",
+    "source": "docs/report-assets/diagram-sources/diag-order-state-machine.svg",
+    "width_pt": 297.0,
+    "height_pt": 300.0,
+    "minimum_font_pt": 13.5,
+    "style": "monochrome, aligned nodes and orthogonal connectors",
+    "sha256": {
+      "svg": "94953f005542330e047803eadcb49323ce4b6c4f928b5eb25a8872e79696e05e",
+      "pdf": "2b14f709b148916ffad84f4de34dbcc3660db3e039755450d585bf6bd4e6e161",
+      "png": "d9dd27d44c99b2c67d466452fdd738c2b4df9c71564a3985cf893c63fda267fd"
+    },
     "svg": "docs/report-assets/diagrams/diag-order-state-machine.svg",
     "pdf": "docs/report-assets/diagrams/diag-order-state-machine.pdf",
-    "png": "docs/report-assets/diagrams/diag-order-state-machine.png",
-    "width_pt": 549.04,
-    "height_pt": 149.04,
-    "minimum_font_pt": 13.0,
-    "style": "black text and thin black lines on white; no embedded title banner",
-    "sha256": {
-      "svg": "30995a9d4fd9ef099dea0f8b3049d638eb3714f8339736e43a790f5d3610305c",
-      "pdf": "441bf3f7cf466441a47545a58b702c8dcfa6b1571e4d5e2bbcb69442c3626f9b",
-      "png": "150f9581bcae83bdd9c02bb4d9e90f26ab26bc5c7081740aed673daf563d84bd"
-    }
+    "png": "docs/report-assets/diagrams/diag-order-state-machine.png"
   },
   {
     "name": "diag-outbox-sequence",
     "source": "docs/report-assets/diagram-sources/diag-outbox-sequence.svg",
+    "width_pt": 567.0,
+    "height_pt": 424.5,
+    "minimum_font_pt": 13.5,
+    "style": "monochrome, aligned nodes and orthogonal connectors",
+    "sha256": {
+      "svg": "bc0395a83e125d48da3ef223f11811de1f71b1dade0edb456ee116039488deb0",
+      "pdf": "e39138f760ca171822557c0e17e592be8217f2e3f97f68246805c3ea2ceb3a44",
+      "png": "6840dd0c729f785992d23a26298ef479750584b7e7c21b26abfc6a533a4e2077"
+    },
     "svg": "docs/report-assets/diagrams/diag-outbox-sequence.svg",
     "pdf": "docs/report-assets/diagrams/diag-outbox-sequence.pdf",
-    "png": "docs/report-assets/diagrams/diag-outbox-sequence.png",
-    "width_pt": 690.0,
-    "height_pt": 573.75,
-    "minimum_font_pt": 15.75,
-    "style": "black text and thin black lines on white; no embedded title banner",
-    "sha256": {
-      "svg": "2934c5cfe8586a130aae555bf243c6df3bfbf7358c31f5da72a53d9e03a10c28",
-      "pdf": "83798e39ceedfcfffb8ced36ec114109d3beee1d6400598fb269dd99cd0d0623",
-      "png": "1902e4c6fc377e09dbf674f475ed4c9b0e0740805ed8a1ca645d02cb05ad75b6"
-    }
+    "png": "docs/report-assets/diagrams/diag-outbox-sequence.png"
   },
   {
     "name": "diag-points-class",
-    "source": "docs/report-assets/diagram-sources/diag-points-class.dot",
+    "source": "docs/report-assets/diagram-sources/diag-points-class.svg",
+    "width_pt": 510.0,
+    "height_pt": 285.0,
+    "minimum_font_pt": 12.75,
+    "style": "monochrome, aligned nodes and orthogonal connectors",
+    "sha256": {
+      "svg": "de7c8aeedf2f719e2512c7ba646feef6a92d7a9b5d2d6b3808aa1ebf3bb63f61",
+      "pdf": "d716d70a36d9496f204d81d6410c491897399842f3d20a064e2d90351f37f45c",
+      "png": "bb7bdffcf69895e88ae7c3c621aced57e39c9b1437c91f9831a75a9b35cce337"
+    },
     "svg": "docs/report-assets/diagrams/diag-points-class.svg",
     "pdf": "docs/report-assets/diagrams/diag-points-class.pdf",
-    "png": "docs/report-assets/diagrams/diag-points-class.png",
-    "width_pt": 636.54,
-    "height_pt": 349.04,
-    "minimum_font_pt": 16.0,
-    "style": "black text and thin black lines on white; no embedded title banner",
-    "sha256": {
-      "svg": "85384b0367e8e30d8f5fa316904051bf447ea757da3366f98be2d48719a0a8ad",
-      "pdf": "5c2f800cc6be1aaa47b8b7fd4a2bbc98d45e29135316f1afbc183e69bd718c91",
-      "png": "ebe91877c3e60671c9c8de2d5b9a65d86968a1917160b2941ecb4b5006bda965"
-    }
+    "png": "docs/report-assets/diagrams/diag-points-class.png"
   },
   {
     "name": "diag-points-expiry-activity",
-    "source": "docs/report-assets/diagram-sources/diag-points-expiry-activity.dot",
+    "source": "docs/report-assets/diagram-sources/diag-points-expiry-activity.svg",
+    "width_pt": 297.0,
+    "height_pt": 300.0,
+    "minimum_font_pt": 13.5,
+    "style": "monochrome, aligned nodes and orthogonal connectors",
+    "sha256": {
+      "svg": "692f0c41ccf3155f3a41bc2fce57146335b625f6d95b1a57ce711286578ee660",
+      "pdf": "bfae90d35464175dfbffb1982ea5e6e113201d4a2fb93bec97629dce4f534bf1",
+      "png": "97d9cb64ac25eac1a8cd60a0ce69ff3b99f1a2983c1db8733a55582d4ff475be"
+    },
     "svg": "docs/report-assets/diagrams/diag-points-expiry-activity.svg",
     "pdf": "docs/report-assets/diagrams/diag-points-expiry-activity.pdf",
-    "png": "docs/report-assets/diagrams/diag-points-expiry-activity.png",
-    "width_pt": 219.04,
-    "height_pt": 349.04,
-    "minimum_font_pt": 16.0,
-    "style": "black text and thin black lines on white; no embedded title banner",
-    "sha256": {
-      "svg": "4b4c02e97d9d6b5941f8b03df662f8f46cd0822bf029fd022ca241295f630348",
-      "pdf": "4063d1d9ee33e5346d6cb4967f028af960a403976d5647e15a3c195bab834ef4",
-      "png": "9a2c8a90db76ad2fcb58c2455d09ba4229f3a09910a6cf48c31ae04a494446da"
-    }
+    "png": "docs/report-assets/diagrams/diag-points-expiry-activity.png"
   },
   {
     "name": "diag-points-fifo-activity",
-    "source": "docs/report-assets/diagram-sources/diag-points-fifo-activity.dot",
+    "source": "docs/report-assets/diagram-sources/diag-points-fifo-activity.svg",
+    "width_pt": 495.0,
+    "height_pt": 309.0,
+    "minimum_font_pt": 13.5,
+    "style": "monochrome, aligned nodes and orthogonal connectors",
+    "sha256": {
+      "svg": "b012ae9193b32adb110fe132a3d73093f698132bc2573a02cfc3c7ee5e6e584f",
+      "pdf": "9344f60269a9241ba64f7845f93acf8bbe091deb05e6ad31465f414c07b414fb",
+      "png": "3f8d5b735ed2da204e750d07f16aeca3febd17bb80b72784d42cb0e7ac9f49e7"
+    },
     "svg": "docs/report-assets/diagrams/diag-points-fifo-activity.svg",
     "pdf": "docs/report-assets/diagrams/diag-points-fifo-activity.pdf",
-    "png": "docs/report-assets/diagrams/diag-points-fifo-activity.png",
-    "width_pt": 342.54,
-    "height_pt": 418.64,
-    "minimum_font_pt": 14.0,
-    "style": "black text and thin black lines on white; no embedded title banner",
-    "sha256": {
-      "svg": "e8d885fab26027ba9fb20b7844f13e5437875af39c25513bac35da183db20e46",
-      "pdf": "1c9da8fb51e6f9b938a249ebda94600aac0dca19adad7e1dd53fdaa0238d76cf",
-      "png": "654a7aa8078b2836276663eac6b0e8b5955b0681288cec886ff5601c778a420c"
-    }
+    "png": "docs/report-assets/diagrams/diag-points-fifo-activity.png"
   },
   {
     "name": "diag-points-mall-sequence",
     "source": "docs/report-assets/diagram-sources/diag-points-mall-sequence.svg",
+    "width_pt": 567.0,
+    "height_pt": 303.0,
+    "minimum_font_pt": 13.5,
+    "style": "monochrome, aligned nodes and orthogonal connectors",
+    "sha256": {
+      "svg": "3c33e06e42092de131658f6b0352ce9c023e6a0f42dd76c53cdfed5aedb00b66",
+      "pdf": "39e6b96dd0e300f8392d03be2e11b7f05c0a6cf66be6e699b44b9e36678da7cf",
+      "png": "021e160c1e4b554e326caa3cd5170516da203d17baf0efc1131f1dbd31df1504"
+    },
     "svg": "docs/report-assets/diagrams/diag-points-mall-sequence.svg",
     "pdf": "docs/report-assets/diagrams/diag-points-mall-sequence.pdf",
-    "png": "docs/report-assets/diagrams/diag-points-mall-sequence.png",
-    "width_pt": 690.0,
-    "height_pt": 416.25,
-    "minimum_font_pt": 15.75,
-    "style": "black text and thin black lines on white; no embedded title banner",
-    "sha256": {
-      "svg": "8ad5027fbdeb70ddba6e83dec2f53c7a74b0e2b201cfc26a6aac83b55ceb675e",
-      "pdf": "0fa573d7a7512064d7c3bfce85fe4a1a39975d63f345d3f61aeaaff361ff263c",
-      "png": "afe192b0181f473070eed7030223c8ee665bc231f8787de4bed6186c64851042"
-    }
+    "png": "docs/report-assets/diagrams/diag-points-mall-sequence.png"
   },
   {
     "name": "diag-points-usecase",
-    "source": "docs/report-assets/diagram-sources/diag-points-usecase.dot",
+    "source": "docs/report-assets/diagram-sources/diag-points-usecase.svg",
+    "width_pt": 297.0,
+    "height_pt": 300.0,
+    "minimum_font_pt": 13.5,
+    "style": "monochrome, aligned nodes and orthogonal connectors",
+    "sha256": {
+      "svg": "29e0b5fc81b6f4da820f6d046f34abadba6b196eb16288a2a6cb8bd4a4415734",
+      "pdf": "7d02f2941f0c2fc966a4232409194db520f98b90b7bc0c427390a7c7f69a1425",
+      "png": "42f9817d079bd7b938ff750684b20db2bf65c68d8527ce8281f690737b69257d"
+    },
     "svg": "docs/report-assets/diagrams/diag-points-usecase.svg",
     "pdf": "docs/report-assets/diagrams/diag-points-usecase.pdf",
-    "png": "docs/report-assets/diagrams/diag-points-usecase.png",
-    "width_pt": 386.97,
-    "height_pt": 348.04,
-    "minimum_font_pt": 16.0,
-    "style": "black text and thin black lines on white; no embedded title banner",
-    "sha256": {
-      "svg": "91ab0e666582a3f1688f55008a408ee21370bfe9f94ae455ef4e76879c55dc42",
-      "pdf": "63811be409af4308c09094bde18a24c53bf2767286b9f7df3690450d9c2ec8be",
-      "png": "d3799dfcdf30927c01a7a02269ac51a8067ea837d8664be65a81764e4cec11af"
-    }
+    "png": "docs/report-assets/diagrams/diag-points-usecase.png"
   },
   {
     "name": "diag-rabbitmq-outbox-topology",
-    "source": "docs/report-assets/diagram-sources/diag-rabbitmq-outbox-topology.dot",
+    "source": "docs/report-assets/diagram-sources/diag-rabbitmq-outbox-topology.svg",
+    "width_pt": 480.0,
+    "height_pt": 306.0,
+    "minimum_font_pt": 13.5,
+    "style": "monochrome, aligned nodes and orthogonal connectors",
+    "sha256": {
+      "svg": "6633b692380f7efab2e5452e6893aad349f61dfbd96dc1a4e738ec8e2444a65d",
+      "pdf": "d4a90dba468e88cfda9f0e78172cfd5191e66710b5d00f98d3bf03e4c59027e7",
+      "png": "bcbe500967d7f636276f04e7317279515f7cb3c63469a50790cb6cf9c696a7a0"
+    },
     "svg": "docs/report-assets/diagrams/diag-rabbitmq-outbox-topology.svg",
     "pdf": "docs/report-assets/diagrams/diag-rabbitmq-outbox-topology.pdf",
-    "png": "docs/report-assets/diagrams/diag-rabbitmq-outbox-topology.png",
-    "width_pt": 318.54,
-    "height_pt": 365.04,
-    "minimum_font_pt": 14.0,
-    "style": "black text and thin black lines on white; no embedded title banner",
-    "sha256": {
-      "svg": "f50108e616c81159bf4ca1d7f85d07a77ff990b1e4cfe9314c4c481da29fe68c",
-      "pdf": "8f545376c86767d9de232955c683bfe40e35c818292f35a838fa16dd30634b4e",
-      "png": "c5dff2fe8df290d214cf166686c1c327b413c0456a5d3819ca6d17a899c57641"
-    }
+    "png": "docs/report-assets/diagrams/diag-rabbitmq-outbox-topology.png"
   },
   {
     "name": "diag-redis-cache-aside",
-    "source": "docs/report-assets/diagram-sources/diag-redis-cache-aside.dot",
+    "source": "docs/report-assets/diagram-sources/diag-redis-cache-aside.svg",
+    "width_pt": 480.0,
+    "height_pt": 292.5,
+    "minimum_font_pt": 13.5,
+    "style": "monochrome, aligned nodes and orthogonal connectors",
+    "sha256": {
+      "svg": "fabcceab4a4559fd55d7722f7294b30bfeaca235d1f167cad366761b1c2dac58",
+      "pdf": "8770919aa8dfbea9f3553c86f5541e8f757b3926252076b6f32a49c0268569da",
+      "png": "907277c2d87df5ed63e21f9a58956ca9a639cdfd119d2b43925c9a664fcef5f3"
+    },
     "svg": "docs/report-assets/diagrams/diag-redis-cache-aside.svg",
     "pdf": "docs/report-assets/diagrams/diag-redis-cache-aside.pdf",
-    "png": "docs/report-assets/diagrams/diag-redis-cache-aside.png",
-    "width_pt": 383.04,
-    "height_pt": 347.04,
-    "minimum_font_pt": 14.0,
-    "style": "black text and thin black lines on white; no embedded title banner",
-    "sha256": {
-      "svg": "77cc110f6170b11756ca8245614c8d75bb5779c5e481c00c580032a875e41845",
-      "pdf": "2cf14c681b74dab36be0f62d1390d509c4ea42e61e1000ad62d7a47e2e8b6c22",
-      "png": "7463599ad0636eb548b34905cd12fcac14b4010f9d8c54e0837331ae2044be47"
-    }
+    "png": "docs/report-assets/diagrams/diag-redis-cache-aside.png"
   },
   {
     "name": "diag-refactoring-before-after",
-    "source": "docs/report-assets/diagram-sources/diag-refactoring-before-after.dot",
+    "source": "docs/report-assets/diagram-sources/diag-refactoring-before-after.svg",
+    "width_pt": 297.0,
+    "height_pt": 267.0,
+    "minimum_font_pt": 13.5,
+    "style": "monochrome, aligned nodes and orthogonal connectors",
+    "sha256": {
+      "svg": "6ca5b63e199607a4bb55b7054d76f7698cd88c51c73e3d884826001382d9e4c6",
+      "pdf": "17e02b5775ada69f44de16eba51d1eeb8b2111a533d94ac75f9194177fb24abc",
+      "png": "3b320cc87068b3bbea1f6f14c854a159f7fecbd48c5e91d475b64fd82b77c353"
+    },
     "svg": "docs/report-assets/diagrams/diag-refactoring-before-after.svg",
     "pdf": "docs/report-assets/diagrams/diag-refactoring-before-after.pdf",
-    "png": "docs/report-assets/diagrams/diag-refactoring-before-after.png",
-    "width_pt": 454.04,
-    "height_pt": 229.04,
-    "minimum_font_pt": 16.0,
-    "style": "black text and thin black lines on white; no embedded title banner",
-    "sha256": {
-      "svg": "bc90f976833de96b7da69024f26e55c1e9b1751fef8a222a26bd5e3ea436755e",
-      "pdf": "2f2a98f567b7398229fe535b6a9f36c594abbc112819b4c184658e85789c5651",
-      "png": "88ae134a747cc0b6170490e45a9f35f7c51d60d0af95fd9f63d9f463995f70ef"
-    }
+    "png": "docs/report-assets/diagrams/diag-refactoring-before-after.png"
   },
   {
     "name": "diag-refactoring-patterns",
-    "source": "docs/report-assets/diagram-sources/diag-refactoring-patterns.dot",
+    "source": "docs/report-assets/diagram-sources/diag-refactoring-patterns.svg",
+    "width_pt": 480.0,
+    "height_pt": 213.0,
+    "minimum_font_pt": 13.5,
+    "style": "monochrome, aligned nodes and orthogonal connectors",
+    "sha256": {
+      "svg": "a0b0748b1384124a8e7f718ed26679c6189434b51c0390499a1db512b2d8e362",
+      "pdf": "6cb571ae48cfc56fe02d856f9fff77d33dd01eff2cda4b05840e9aa27e0d97f3",
+      "png": "b5656fca87e37ab2af660f3ed90d75a71f8ee6ff3ebee4b7821600be9b2ad785"
+    },
     "svg": "docs/report-assets/diagrams/diag-refactoring-patterns.svg",
     "pdf": "docs/report-assets/diagrams/diag-refactoring-patterns.pdf",
-    "png": "docs/report-assets/diagrams/diag-refactoring-patterns.png",
-    "width_pt": 473.54,
-    "height_pt": 271.04,
-    "minimum_font_pt": 14.0,
-    "style": "black text and thin black lines on white; no embedded title banner",
-    "sha256": {
-      "svg": "22be6ca5184ea96a5843e40c322b0035ab683b343c548c956fa9e7a3a55f057b",
-      "pdf": "e7aead6d7a1e8c4b2a38a2401cc5dba86bc2f35f9e0d33a6b4fd2f4c0953bb7f",
-      "png": "d92981c1ffe0af61a8098cada5c144e5c7d9825726bdab40c8ca4b128e192997"
-    }
+    "png": "docs/report-assets/diagrams/diag-refactoring-patterns.png"
   },
   {
     "name": "diag-repo-structure",
-    "source": "docs/report-assets/diagram-sources/diag-repo-structure.dot",
+    "source": "docs/report-assets/diagram-sources/diag-repo-structure.svg",
+    "width_pt": 510.0,
+    "height_pt": 208.5,
+    "minimum_font_pt": 13.5,
+    "style": "monochrome, aligned nodes and orthogonal connectors",
+    "sha256": {
+      "svg": "aa3c54c1856cd26665c86c21e1f58c6b9ef546b8360f8084fbc2d46b7d66d213",
+      "pdf": "f6988d9799f849609d9a98768973b8b26dec77d4fb51e24dc86285c0a18ff3a1",
+      "png": "24eb3333cf22a66f609d265c04a0e522f64edf15e8dae031a3f14ecb4d7e5e14"
+    },
     "svg": "docs/report-assets/diagrams/diag-repo-structure.svg",
     "pdf": "docs/report-assets/diagrams/diag-repo-structure.pdf",
-    "png": "docs/report-assets/diagrams/diag-repo-structure.png",
-    "width_pt": 545.54,
-    "height_pt": 207.04,
-    "minimum_font_pt": 16.0,
-    "style": "black text and thin black lines on white; no embedded title banner",
-    "sha256": {
-      "svg": "56994597c6240e169df1cc77214b12b7f44cd7d59e1047bc6e7f9f3b11063314",
-      "pdf": "d982fbb18f34477a673a951cd771c8214afdd610c0be9f3c81e2b77e3b4db904",
-      "png": "ad655dd2ac65074b3abbc4891a7e5c49a9ee9a1f9c50a967a884f518b7409048"
-    }
+    "png": "docs/report-assets/diagrams/diag-repo-structure.png"
   },
   {
     "name": "diag-test-summary",
-    "source": "docs/report-assets/diagram-sources/diag-test-summary.dot",
+    "source": "docs/report-assets/diagram-sources/diag-test-summary.svg",
+    "width_pt": 471.0,
+    "height_pt": 228.0,
+    "minimum_font_pt": 13.5,
+    "style": "monochrome, aligned nodes and orthogonal connectors",
+    "sha256": {
+      "svg": "54065026a9482cd79374d209c0c0c6bbe38082003ebfd844e05789a9a87830b9",
+      "pdf": "84d9586cee1910ded5997ec955b998c42564064fdb5c12f19aad4cb2fb8fab86",
+      "png": "6b23145b815bafe490f1abea33c9b8a3fd9d63e45715cebad48b932bccc124bb"
+    },
     "svg": "docs/report-assets/diagrams/diag-test-summary.svg",
     "pdf": "docs/report-assets/diagrams/diag-test-summary.pdf",
-    "png": "docs/report-assets/diagrams/diag-test-summary.png",
-    "width_pt": 372.04,
-    "height_pt": 342.04,
-    "minimum_font_pt": 16.0,
-    "style": "black text and thin black lines on white; no embedded title banner",
-    "sha256": {
-      "svg": "a456f2acd0c5d4b4a2d7a2d23b18b559d721daac4353a9d0ed7a45cd7989b8a8",
-      "pdf": "0851f6aed55643436bd53bd69c67265742d5027b01a15512706bed9b6471007f",
-      "png": "52224af5b2a441aaa2c2ba311ec6fbc98b967efcc1083026e391800c741953a2"
-    }
+    "png": "docs/report-assets/diagrams/diag-test-summary.png"
   },
   {
     "name": "diag-wallet-class",
-    "source": "docs/report-assets/diagram-sources/diag-wallet-class.dot",
+    "source": "docs/report-assets/diagram-sources/diag-wallet-class.svg",
+    "width_pt": 510.0,
+    "height_pt": 382.5,
+    "minimum_font_pt": 12.75,
+    "style": "monochrome, aligned nodes and orthogonal connectors",
+    "sha256": {
+      "svg": "4f6af62013d439f855eb9586eb64b9bd042901fe84e439e24852a6c3eb2d72cc",
+      "pdf": "ae9d5023f04951cd5bfaca64427b6a00d1795d2ff3cfad6dfa0c7158810d3461",
+      "png": "95b893abc97f7c5d2f29d810829bbed842f1f15c3bdc7617412b934391532445"
+    },
     "svg": "docs/report-assets/diagrams/diag-wallet-class.svg",
     "pdf": "docs/report-assets/diagrams/diag-wallet-class.pdf",
-    "png": "docs/report-assets/diagrams/diag-wallet-class.png",
-    "width_pt": 479.04,
-    "height_pt": 596.04,
-    "minimum_font_pt": 14.0,
-    "style": "black text and thin black lines on white; no embedded title banner",
-    "sha256": {
-      "svg": "6dc983e514fda39742d1c76138a074a4e4351d1cc3bb52e06e740c349fc62060",
-      "pdf": "a326ec29fba7267c5b0dcbff648347cb77d9ed8500ea1bb599430272cc475370",
-      "png": "d921eb61376cf0edd76ff952c3237c516ab965c098ffd65620fe9f1e5e782a26"
-    }
+    "png": "docs/report-assets/diagrams/diag-wallet-class.png"
   },
   {
     "name": "diag-wallet-overdraft-state",
-    "source": "docs/report-assets/diagram-sources/diag-wallet-overdraft-state.dot",
+    "source": "docs/report-assets/diagram-sources/diag-wallet-overdraft-state.svg",
+    "width_pt": 297.0,
+    "height_pt": 300.0,
+    "minimum_font_pt": 13.5,
+    "style": "monochrome, aligned nodes and orthogonal connectors",
+    "sha256": {
+      "svg": "a4ed0d3866527157c86c060ccd749a0359a7b02f3113fff0756e127990eb0c9e",
+      "pdf": "0a5e9576717abf575ac5a30963d0725093aba1f0e0a514ae36226ae24ae257ed",
+      "png": "1ec81c2b23859c82b2ec82a0c13d9063f0ca9e7cc93433d197235e8bf85bb22e"
+    },
     "svg": "docs/report-assets/diagrams/diag-wallet-overdraft-state.svg",
     "pdf": "docs/report-assets/diagrams/diag-wallet-overdraft-state.pdf",
-    "png": "docs/report-assets/diagrams/diag-wallet-overdraft-state.png",
-    "width_pt": 565.04,
-    "height_pt": 120.04,
-    "minimum_font_pt": 14.0,
-    "style": "black text and thin black lines on white; no embedded title banner",
-    "sha256": {
-      "svg": "37dc3099fcd4ab74ff0367973e6871ee0437ee6b43dfb69303b92fb03bda4651",
-      "pdf": "636ebe0db6ec94f1f5bd4f6e5e02c3e5ea4a03ae81e971b50355956fc2eef03b",
-      "png": "b8104f029efd361c74d718fcd763f2b4aca5b16aa9b57c030fd0f61123de1d72"
-    }
+    "png": "docs/report-assets/diagrams/diag-wallet-overdraft-state.png"
   },
   {
     "name": "diag-wallet-recharge-withdraw-activity",
-    "source": "docs/report-assets/diagram-sources/diag-wallet-recharge-withdraw-activity.dot",
+    "source": "docs/report-assets/diagram-sources/diag-wallet-recharge-withdraw-activity.svg",
+    "width_pt": 495.0,
+    "height_pt": 310.5,
+    "minimum_font_pt": 13.5,
+    "style": "monochrome, aligned nodes and orthogonal connectors",
+    "sha256": {
+      "svg": "5424f6843b2d73f990b87efb6f7cd41946cf52001c2764d35d91e0e6ee52a15d",
+      "pdf": "63d7dbc7819db3dcb67369662aed2fc659c961b272ce6353d69a15cd80a33084",
+      "png": "48238a599d96f2fe7705e7674b620ce91f60e088f83a375d0dbca0e626b54a45"
+    },
     "svg": "docs/report-assets/diagrams/diag-wallet-recharge-withdraw-activity.svg",
     "pdf": "docs/report-assets/diagrams/diag-wallet-recharge-withdraw-activity.pdf",
-    "png": "docs/report-assets/diagrams/diag-wallet-recharge-withdraw-activity.png",
-    "width_pt": 365.54,
-    "height_pt": 372.64,
-    "minimum_font_pt": 14.0,
-    "style": "black text and thin black lines on white; no embedded title banner",
-    "sha256": {
-      "svg": "08e3106f0103e8bd8501623d9adc79e932e7d87d6e9a18ad19faf0c6be809dc2",
-      "pdf": "8ce720aa7aec826e5a5f7a2a24c8b1f31a54a5430b1a633c7fded8ed8066227e",
-      "png": "f24ae671f33874656ef67a16f01dda8c08fcf5b86a457b40f7420da2031715c7"
-    }
+    "png": "docs/report-assets/diagrams/diag-wallet-recharge-withdraw-activity.png"
   },
   {
     "name": "diag-wallet-sequence",
     "source": "docs/report-assets/diagram-sources/diag-wallet-sequence.svg",
+    "width_pt": 567.0,
+    "height_pt": 384.0,
+    "minimum_font_pt": 13.5,
+    "style": "monochrome, aligned nodes and orthogonal connectors",
+    "sha256": {
+      "svg": "553a15dac78392f06d8970f411bb448304fc3c0350626ef31f49723e0f72e72b",
+      "pdf": "e93f731f390a1fa87662ed83a17d31c4a79b167df7c01a44b9b7c6b8e5f9c9a2",
+      "png": "3c08931134dfd42aac1b5394f9b4f7772d16e3036e20575ca4aa65d1a0224038"
+    },
     "svg": "docs/report-assets/diagrams/diag-wallet-sequence.svg",
     "pdf": "docs/report-assets/diagrams/diag-wallet-sequence.pdf",
-    "png": "docs/report-assets/diagrams/diag-wallet-sequence.png",
-    "width_pt": 690.0,
-    "height_pt": 521.25,
-    "minimum_font_pt": 15.75,
-    "style": "black text and thin black lines on white; no embedded title banner",
-    "sha256": {
-      "svg": "64fb9667a5c23b72f4981d00204b9048d81d05a2ef6e18374ff69fdee5405252",
-      "pdf": "9455abc2d78d1ca6b2f09c1cf52f4f102f57941215b40e883ccbbf113559c35c",
-      "png": "b81037a4d5ea9980142b6041ed893708b711d7bf5931654372d48f4434b48fea"
-    }
+    "png": "docs/report-assets/diagrams/diag-wallet-sequence.png"
   },
   {
     "name": "diag-wallet-usecase",
-    "source": "docs/report-assets/diagram-sources/diag-wallet-usecase.dot",
+    "source": "docs/report-assets/diagram-sources/diag-wallet-usecase.svg",
+    "width_pt": 297.0,
+    "height_pt": 300.0,
+    "minimum_font_pt": 13.5,
+    "style": "monochrome, aligned nodes and orthogonal connectors",
+    "sha256": {
+      "svg": "7f790b8138a01f2e116c84af0d030486de30857fcc02d14435a236b6939f0aee",
+      "pdf": "2a4642110847fa72b3df0dee80c88f42100e708014ecda322e9606d3e9385326",
+      "png": "c61fb76a8c85fa114139286448061257ad698db5729fa133264212416001204e"
+    },
     "svg": "docs/report-assets/diagrams/diag-wallet-usecase.svg",
     "pdf": "docs/report-assets/diagrams/diag-wallet-usecase.pdf",
-    "png": "docs/report-assets/diagrams/diag-wallet-usecase.png",
-    "width_pt": 386.97,
-    "height_pt": 421.04,
-    "minimum_font_pt": 16.0,
-    "style": "black text and thin black lines on white; no embedded title banner",
-    "sha256": {
-      "svg": "1d57f94ce3812f6cd74b7fff086d43d335aa544cc76206a21062a3092a53ed63",
-      "pdf": "48cfccda432e37cf3b15d0876425ba5bbaef7e518c76f5eae188fe441f3d12b6",
-      "png": "87551c0b9e28c48df53e1d9cf190646646bde5adfe5d674099a837254101fedd"
-    }
+    "png": "docs/report-assets/diagrams/diag-wallet-usecase.png"
   }
 ]

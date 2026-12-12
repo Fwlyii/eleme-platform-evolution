@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="396" height="400" viewBox="0 0 396 400" font-family="Arial, Microsoft YaHei, Noto Sans CJK SC, sans-serif" fill="#252525" stroke-width="1.5" stroke-linejoin="round">
+<rect x="0" y="0" width="396" height="400" rx="0" fill="#ffffff" stroke="none"/>
+<rect x="130" y="8" width="258" height="384" rx="0" fill="#ffffff" stroke="#505050"/>
+<rect x="130" y="8" width="258" height="40" rx="0" fill="#eeeeee" stroke="#505050"/>
+<text x="259" y="34.30" text-anchor="middle" font-weight="700" font-size="18" data-limit="0">接口监控子系统</text>
+<ellipse cx="259" cy="90.0" rx="114" ry="25" fill="white" stroke="#505050"/>
+<text x="259" y="96.30" text-anchor="middle" font-weight="400" font-size="18" data-limit="0">查看指标和趋势</text>
+<ellipse cx="259" cy="174.0" rx="114" ry="25" fill="white" stroke="#505050"/>
+<text x="259" y="180.30" text-anchor="middle" font-weight="400" font-size="18" data-limit="0">设置阈值和冷却时间</text>
+<ellipse cx="259" cy="258.0" rx="114" ry="25" fill="white" stroke="#505050"/>
+<text x="259" y="264.30" text-anchor="middle" font-weight="400" font-size="18" data-limit="0">接收告警通知</text>
+<ellipse cx="259" cy="342.0" rx="114" ry="25" fill="white" stroke="#505050"/>
+<text x="259" y="348.30" text-anchor="middle" font-weight="400" font-size="18" data-limit="0">记录请求数据</text>
+<circle cx="48" cy="156.0" r="9" stroke="#505050" fill="white"/>
+<polyline points="48,165.0 48,187.0" fill="none" stroke="#505050"/>
+<polyline points="30,174.0 66,174.0" fill="none" stroke="#505050"/>
+<polyline points="34,202.0 48,187.0 62,202.0" fill="none" stroke="#505050"/>
+<text x="48" y="225.30" text-anchor="middle" font-weight="400" font-size="18" data-limit="0">管理员</text>
+<polyline points="70,174.0 145,90.0" fill="none" stroke="#505050"/>
+<polyline points="70,174.0 145,174.0" fill="none" stroke="#505050"/>
+<polyline points="70,174.0 145,258.0" fill="none" stroke="#505050"/>
+<circle cx="48" cy="319" r="9" stroke="#505050" fill="white"/>
+<polyline points="48,328 48,350" fill="none" stroke="#505050"/>
+<polyline points="30,337 66,337" fill="none" stroke="#505050"/>
+<polyline points="34,365 48,350 62,365" fill="none" stroke="#505050"/>
+<text x="48" y="388.30" text-anchor="middle" font-weight="400" font-size="18" data-limit="0">业务接口</text>
+<polyline points="70,337 145,342.0" fill="none" stroke="#505050"/>
+</svg>

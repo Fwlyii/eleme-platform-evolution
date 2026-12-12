@@ -10,7 +10,7 @@
 
 \begin{figure}[htb]
 \centering
-\includegraphics[width=0.86\linewidth,height=0.54\textheight,keepaspectratio]{../report-assets/diagrams/diag-repo-structure.pdf}
+\includegraphics[width=0.92\linewidth,height=0.54\textheight,keepaspectratio]{../report-assets/diagrams/diag-repo-structure.pdf}
 \caption{新增代码在完整仓库中的组织}
 \end{figure}
 
@@ -64,14 +64,16 @@
 
 \begin{figure}[htb]
 \centering
-\includegraphics[width=0.61\linewidth,height=0.54\textheight,keepaspectratio]{../report-assets/diagrams/diag-wallet-usecase.pdf}
-\caption{钱包的使用者和主要功能}
-\end{figure}
-
-\begin{figure}[htb]
+\begin{minipage}[t]{0.48\linewidth}
 \centering
-\includegraphics[width=0.92\linewidth,height=0.54\textheight,keepaspectratio]{../report-assets/diagrams/diag-wallet-overdraft-state.pdf}
+\includegraphics[width=\linewidth,height=0.33\textheight,keepaspectratio]{../report-assets/diagrams/diag-wallet-usecase.pdf}
+\caption{钱包的使用者和主要功能}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.48\linewidth}
+\centering
+\includegraphics[width=\linewidth,height=0.33\textheight,keepaspectratio]{../report-assets/diagrams/diag-wallet-overdraft-state.pdf}
 \caption{透支、计息与还款状态变化}
+\end{minipage}
 \end{figure}
 
 \subsection{积分管理}
@@ -84,14 +86,16 @@
 
 \begin{figure}[htb]
 \centering
-\includegraphics[width=0.61\linewidth,height=0.54\textheight,keepaspectratio]{../report-assets/diagrams/diag-points-usecase.pdf}
-\caption{积分获取、消费与规则维护用例}
-\end{figure}
-
-\begin{figure}[htb]
+\begin{minipage}[t]{0.48\linewidth}
 \centering
-\includegraphics[width=0.35\linewidth,height=0.54\textheight,keepaspectratio]{../report-assets/diagrams/diag-points-expiry-activity.pdf}
-\caption{有效期清理与退款恢复边界}
+\includegraphics[width=\linewidth,height=0.33\textheight,keepaspectratio]{../report-assets/diagrams/diag-points-usecase.pdf}
+\caption{积分获取、消费与规则维护用例}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.48\linewidth}
+\centering
+\includegraphics[width=\linewidth,height=0.33\textheight,keepaspectratio]{../report-assets/diagrams/diag-points-expiry-activity.pdf}
+\caption{过期积分与冻结奖励的清理}
+\end{minipage}
 \end{figure}
 
 \subsection{API 监控告警}
@@ -104,14 +108,16 @@
 
 \begin{figure}[htb]
 \centering
-\includegraphics[width=0.63\linewidth,height=0.54\textheight,keepaspectratio]{../report-assets/diagrams/diag-monitoring-usecase.pdf}
-\caption{监控巡检与规则配置用例}
-\end{figure}
-
-\begin{figure}[htb]
+\begin{minipage}[t]{0.48\linewidth}
 \centering
-\includegraphics[width=0.91\linewidth,height=0.40\textheight,keepaspectratio]{../report-assets/screens/ui-apistat-overview.png}
+\includegraphics[width=\linewidth,height=0.33\textheight,keepaspectratio]{../report-assets/diagrams/diag-monitoring-usecase.pdf}
+\caption{监控巡检与规则配置用例}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.48\linewidth}
+\centering
+\includegraphics[width=\linewidth,height=0.33\textheight,keepaspectratio]{../report-assets/screens/ui-apistat-overview.png}
 \caption{独立监控页面的历史运行截图}
+\end{minipage}
 \end{figure}
 
 \section{核心业务流程与非功能要求}
@@ -121,14 +127,16 @@
 
 \begin{figure}[htb]
 \centering
-\includegraphics[width=0.77\linewidth,height=0.54\textheight,keepaspectratio]{../report-assets/diagrams/diag-order-activity.pdf}
-\caption{订单支付、履约与取消的资产联动}
-\end{figure}
-
-\begin{figure}[htb]
+\begin{minipage}[t]{0.48\linewidth}
 \centering
-\includegraphics[width=0.92\linewidth,height=0.54\textheight,keepaspectratio]{../report-assets/diagrams/diag-order-state-machine.pdf}
+\includegraphics[width=\linewidth,height=0.33\textheight,keepaspectratio]{../report-assets/diagrams/diag-order-activity.pdf}
+\caption{订单支付、履约与取消的资产联动}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.48\linewidth}
+\centering
+\includegraphics[width=\linewidth,height=0.33\textheight,keepaspectratio]{../report-assets/diagrams/diag-order-state-machine.pdf}
 \caption{订单状态与资产结算触发点}
+\end{minipage}
 \end{figure}
 
 我们还考虑了页面上看不出来的几种情况。比如顾客连续点了两次支付，钱包只能扣一次钱。两位顾客同时兑换最后一件商品，也只能有一人成功。还有一种情况是积分已经扣了，钱包余额却不够，这时顾客回到积分页，看到的余额应当和支付前一样。

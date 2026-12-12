@@ -1,36 +1,51 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="920" height="765" viewBox="0 0 920 765">
-<rect width="100%" height="100%" fill="white"/>
-<defs><marker id="arrow" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L9,4 L0,8" fill="none" stroke="black" stroke-width="1.3"/></marker></defs>
-<g font-family="Noto Sans CJK SC" font-size="21" fill="black" stroke-width="1.1">
-<rect x="15" y="15" width="200" height="52" fill="white" stroke="black"/>
-<text x="115" y="48" text-anchor="middle">订单事务</text>
-<line x1="115" y1="67" x2="115" y2="750" stroke="black" stroke-dasharray="7,5"/>
-<rect x="245" y="15" width="200" height="52" fill="white" stroke="black"/>
-<text x="345" y="48" text-anchor="middle">事件调度器</text>
-<line x1="345" y1="67" x2="345" y2="750" stroke="black" stroke-dasharray="7,5"/>
-<rect x="475" y="15" width="200" height="52" fill="white" stroke="black"/>
-<text x="575" y="48" text-anchor="middle">RabbitMQ</text>
-<line x1="575" y1="67" x2="575" y2="750" stroke="black" stroke-dasharray="7,5"/>
-<rect x="705" y="15" width="200" height="52" fill="white" stroke="black"/>
-<text x="805" y="48" text-anchor="middle">积分消费者</text>
-<line x1="805" y1="67" x2="805" y2="750" stroke="black" stroke-dasharray="7,5"/>
-<path d="M115,115 h75 v25 h-75" fill="none" stroke="black" marker-end="url(#arrow)"/>
-<text x="127" y="102" text-anchor="start">同事务写订单与 PENDING</text>
-<line x1="345" y1="185" x2="115" y2="185" stroke="black" marker-end="url(#arrow)"/>
-<text x="230.0" y="172" text-anchor="middle">轮询已提交事件</text>
-<line x1="115" y1="255" x2="345" y2="255" stroke="black" stroke-dasharray="6,4" marker-end="url(#arrow)"/>
-<text x="230.0" y="242" text-anchor="middle">待处理事件编号</text>
-<line x1="345" y1="325" x2="575" y2="325" stroke="black" marker-end="url(#arrow)"/>
-<text x="460.0" y="312" text-anchor="middle">发布事件编号</text>
-<line x1="575" y1="395" x2="345" y2="395" stroke="black" stroke-dasharray="6,4" marker-end="url(#arrow)"/>
-<text x="460.0" y="382" text-anchor="middle">发布确认</text>
-<line x1="575" y1="465" x2="805" y2="465" stroke="black" marker-end="url(#arrow)"/>
-<text x="690.0" y="452" text-anchor="middle">投递事件编号</text>
-<line x1="805" y1="535" x2="115" y2="535" stroke="black" marker-end="url(#arrow)"/>
-<text x="460.0" y="522" text-anchor="middle">加锁回查事件与订单</text>
-<path d="M805,605 h75 v25 h-75" fill="none" stroke="black" marker-end="url(#arrow)"/>
-<text x="793" y="592" text-anchor="end">幂等计算并写积分</text>
-<line x1="805" y1="675" x2="115" y2="675" stroke="black" marker-end="url(#arrow)"/>
-<text x="460.0" y="662" text-anchor="middle">同事务标记 DONE</text>
-</g>
+<svg xmlns="http://www.w3.org/2000/svg" width="756" height="566" viewBox="0 0 756 566" font-family="Arial, Microsoft YaHei, Noto Sans CJK SC, sans-serif" fill="#252525" stroke-width="1.5" stroke-linejoin="round">
+<rect x="0" y="0" width="756" height="566" rx="0" fill="#ffffff" stroke="none"/>
+<polyline points="96,56 96,558" fill="none" stroke="#999999" stroke-dasharray="6 5"/>
+<rect x="11.0" y="8.0" width="170" height="48" rx="0" fill="#eeeeee" stroke="#505050"/>
+<text x="96" y="38.65" text-anchor="middle" font-weight="700" font-size="19" data-limit="158">订单事务</text>
+<polyline points="284,56 284,558" fill="none" stroke="#999999" stroke-dasharray="6 5"/>
+<rect x="199.0" y="8.0" width="170" height="48" rx="0" fill="#eeeeee" stroke="#505050"/>
+<text x="284" y="38.65" text-anchor="middle" font-weight="700" font-size="19" data-limit="158">事件调度器</text>
+<polyline points="472,56 472,558" fill="none" stroke="#999999" stroke-dasharray="6 5"/>
+<rect x="387.0" y="8.0" width="170" height="48" rx="0" fill="#eeeeee" stroke="#505050"/>
+<text x="472" y="38.65" text-anchor="middle" font-weight="700" font-size="19" data-limit="158">RabbitMQ</text>
+<polyline points="660,56 660,558" fill="none" stroke="#999999" stroke-dasharray="6 5"/>
+<rect x="575.0" y="8.0" width="170" height="48" rx="0" fill="#eeeeee" stroke="#505050"/>
+<text x="660" y="38.65" text-anchor="middle" font-weight="700" font-size="19" data-limit="158">积分消费者</text>
+<polyline points="96,98 150,98 150,117 96,117" fill="none" stroke="#505050"/>
+<path transform="translate(96 117) rotate(180)" d="M-9 -4 L0 0 L-9 4 Z" fill="#505050"/>
+<rect x="99.0" y="69" width="182" height="26" rx="0" fill="#ffffff" stroke="none"/>
+<text x="190" y="88.30" text-anchor="middle" font-weight="400" font-size="18" data-limit="182">写订单与待处理事件</text>
+<polyline points="284,152 96,152" fill="none" stroke="#505050"/>
+<path transform="translate(96 152) rotate(180)" d="M-9 -4 L0 0 L-9 4 Z" fill="#505050"/>
+<rect x="99.0" y="123" width="182" height="26" rx="0" fill="#ffffff" stroke="none"/>
+<text x="190.0" y="142.30" text-anchor="middle" font-weight="400" font-size="18" data-limit="182">轮询已提交事件</text>
+<polyline points="96,206 284,206" fill="none" stroke="#505050" stroke-dasharray="6 5"/>
+<path transform="translate(284 206) rotate(0)" d="M-9 -4 L0 0 L-9 4 Z" fill="#505050"/>
+<rect x="99.0" y="177" width="182" height="26" rx="0" fill="#ffffff" stroke="none"/>
+<text x="190.0" y="196.30" text-anchor="middle" font-weight="400" font-size="18" data-limit="182">待处理事件编号</text>
+<polyline points="284,260 472,260" fill="none" stroke="#505050"/>
+<path transform="translate(472 260) rotate(0)" d="M-9 -4 L0 0 L-9 4 Z" fill="#505050"/>
+<rect x="287.0" y="231" width="182" height="26" rx="0" fill="#ffffff" stroke="none"/>
+<text x="378.0" y="250.30" text-anchor="middle" font-weight="400" font-size="18" data-limit="182">发布事件编号</text>
+<polyline points="472,314 284,314" fill="none" stroke="#505050" stroke-dasharray="6 5"/>
+<path transform="translate(284 314) rotate(180)" d="M-9 -4 L0 0 L-9 4 Z" fill="#505050"/>
+<rect x="287.0" y="285" width="182" height="26" rx="0" fill="#ffffff" stroke="none"/>
+<text x="378.0" y="304.30" text-anchor="middle" font-weight="400" font-size="18" data-limit="182">发布确认</text>
+<polyline points="472,368 660,368" fill="none" stroke="#505050"/>
+<path transform="translate(660 368) rotate(0)" d="M-9 -4 L0 0 L-9 4 Z" fill="#505050"/>
+<rect x="475.0" y="339" width="182" height="26" rx="0" fill="#ffffff" stroke="none"/>
+<text x="566.0" y="358.30" text-anchor="middle" font-weight="400" font-size="18" data-limit="182">投递事件编号</text>
+<polyline points="660,422 96,422" fill="none" stroke="#505050"/>
+<path transform="translate(96 422) rotate(180)" d="M-9 -4 L0 0 L-9 4 Z" fill="#505050"/>
+<rect x="99.0" y="393" width="558" height="26" rx="0" fill="#ffffff" stroke="none"/>
+<text x="378.0" y="412.30" text-anchor="middle" font-weight="400" font-size="18" data-limit="558">加锁回查事件与订单</text>
+<polyline points="660,476 606,476 606,495 660,495" fill="none" stroke="#505050"/>
+<path transform="translate(660 495) rotate(0)" d="M-9 -4 L0 0 L-9 4 Z" fill="#505050"/>
+<rect x="475.0" y="447" width="182" height="26" rx="0" fill="#ffffff" stroke="none"/>
+<text x="566" y="466.30" text-anchor="middle" font-weight="400" font-size="18" data-limit="182">幂等计算并写积分</text>
+<polyline points="660,530 96,530" fill="none" stroke="#505050"/>
+<path transform="translate(96 530) rotate(180)" d="M-9 -4 L0 0 L-9 4 Z" fill="#505050"/>
+<rect x="99.0" y="501" width="558" height="26" rx="0" fill="#ffffff" stroke="none"/>
+<text x="378.0" y="520.30" text-anchor="middle" font-weight="400" font-size="18" data-limit="558">同事务标记 DONE</text>
 </svg>

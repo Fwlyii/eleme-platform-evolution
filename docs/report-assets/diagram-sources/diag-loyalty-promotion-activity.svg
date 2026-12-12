@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="660" height="408" viewBox="0 0 660 408" font-family="Arial, Microsoft YaHei, Noto Sans CJK SC, sans-serif" fill="#252525" stroke-width="1.5" stroke-linejoin="round">
+<rect x="0" y="0" width="660" height="408" rx="0" fill="#ffffff" stroke="none"/>
+<rect x="140.0" y="8.0" width="380" height="56" rx="4" fill="#eeeeee" stroke="#505050"/>
+<text x="330" y="42.30" text-anchor="middle" font-weight="700" font-size="18" data-limit="368">钱包购卡或续费，更新等级和有效期</text>
+<polyline points="330,64 330,100" fill="none" stroke="#505050"/>
+<path transform="translate(330 100) rotate(90)" d="M-9 -4 L0 0 L-9 4 Z" fill="#505050"/>
+<rect x="140.0" y="100.0" width="380" height="68" rx="4" fill="#ffffff" stroke="#505050"/>
+<text x="330" y="140.30" text-anchor="middle" font-weight="400" font-size="18" data-limit="368">读取有效会员权益</text>
+<polyline points="330,168 330,190" fill="none" stroke="#505050"/>
+<polyline points="168,190 492,190" fill="none" stroke="#505050"/>
+<polyline points="168,190 168,212" fill="none" stroke="#505050"/>
+<path transform="translate(168 212) rotate(90)" d="M-9 -4 L0 0 L-9 4 Z" fill="#505050"/>
+<polyline points="492,190 492,212" fill="none" stroke="#505050"/>
+<path transform="translate(492 212) rotate(90)" d="M-9 -4 L0 0 L-9 4 Z" fill="#505050"/>
+<rect x="13.0" y="212.0" width="310" height="80" rx="10" fill="#ffffff" stroke="#505050"/>
+<text x="168" y="246.30" text-anchor="middle" font-weight="700" font-size="18" data-limit="298">月度抽奖</text>
+<text x="168" y="270.30" text-anchor="middle" font-weight="400" font-size="18" data-limit="298">锁定档案并检查剩余次数</text>
+<rect x="337.0" y="212.0" width="310" height="80" rx="10" fill="#ffffff" stroke="#505050"/>
+<text x="492" y="246.30" text-anchor="middle" font-weight="700" font-size="18" data-limit="298">订单奖励</text>
+<text x="492" y="270.30" text-anchor="middle" font-weight="400" font-size="18" data-limit="298">匹配时间、金额、等级和商品</text>
+<polyline points="168,292 168,318 492,318 492,292" fill="none" stroke="#505050"/>
+<polyline points="330.0,318 330.0,344" fill="none" stroke="#505050"/>
+<path transform="translate(330.0 344) rotate(90)" d="M-9 -4 L0 0 L-9 4 Z" fill="#505050"/>
+<rect x="140.0" y="344.0" width="380" height="56" rx="4" fill="#eeeeee" stroke="#505050"/>
+<text x="330" y="378.30" text-anchor="middle" font-weight="700" font-size="18" data-limit="368">计算奖励并写入积分批次</text>
+</svg>

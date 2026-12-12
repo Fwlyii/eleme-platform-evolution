@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="390" viewBox="0 0 640 390" font-family="Arial, Microsoft YaHei, Noto Sans CJK SC, sans-serif" fill="#252525" stroke-width="1.5" stroke-linejoin="round">
+<rect x="0" y="0" width="640" height="390" rx="0" fill="#ffffff" stroke="none"/>
+<rect x="18.0" y="8.0" width="296" height="64" rx="4" fill="#eeeeee" stroke="#505050"/>
+<text x="166" y="46.30" text-anchor="middle" font-weight="700" font-size="18" data-limit="284">查询积分快照</text>
+<rect x="326.0" y="8.0" width="296" height="64" rx="4" fill="#ffffff" stroke="#505050"/>
+<text x="474" y="34.30" text-anchor="middle" font-weight="700" font-size="18" data-limit="284">账务或策略变更提交后</text>
+<text x="474" y="58.30" text-anchor="middle" font-weight="400" font-size="18" data-limit="284">递增对应版本号</text>
+<polyline points="166,72 166,108" fill="none" stroke="#505050"/>
+<path transform="translate(166 108) rotate(90)" d="M-9 -4 L0 0 L-9 4 Z" fill="#505050"/>
+<polyline points="474,72 474,135 314,135" fill="none" stroke="#505050" stroke-dasharray="6 5"/>
+<path transform="translate(314 135) rotate(180)" d="M-9 -4 L0 0 L-9 4 Z" fill="#505050"/>
+<text x="395" y="122.30" text-anchor="middle" font-weight="400" font-size="18" data-limit="0">后续查询</text>
+<rect x="18.0" y="108.0" width="296" height="54" rx="4" fill="#ffffff" stroke="#505050"/>
+<text x="166" y="141.30" text-anchor="middle" font-weight="400" font-size="18" data-limit="284">读取用户版本和策略版本</text>
+<polyline points="166,162 166,198" fill="none" stroke="#505050"/>
+<path transform="translate(166 198) rotate(90)" d="M-9 -4 L0 0 L-9 4 Z" fill="#505050"/>
+<polygon points="65.0,236 166,198.0 267.0,236 166,274.0" fill="#eeeeee" stroke="#505050"/>
+<text x="166" y="242.30" text-anchor="middle" font-weight="700" font-size="18" data-limit="129.28">缓存命中？</text>
+<polyline points="166,274 166,316" fill="none" stroke="#505050"/>
+<path transform="translate(166 316) rotate(90)" d="M-9 -4 L0 0 L-9 4 Z" fill="#505050"/>
+<text x="190" y="300.30" text-anchor="middle" font-weight="400" font-size="18" data-limit="0">是</text>
+<rect x="18.0" y="316.0" width="296" height="64" rx="4" fill="#eeeeee" stroke="#505050"/>
+<text x="166" y="354.30" text-anchor="middle" font-weight="700" font-size="18" data-limit="284">返回缓存快照</text>
+<polyline points="267,236 360,236" fill="none" stroke="#505050"/>
+<path transform="translate(360 236) rotate(0)" d="M-9 -4 L0 0 L-9 4 Z" fill="#505050"/>
+<text x="311" y="219.30" text-anchor="middle" font-weight="400" font-size="18" data-limit="0">否</text>
+<rect x="360.0" y="204.0" width="260" height="64" rx="4" fill="#ffffff" stroke="#505050"/>
+<text x="490" y="230.30" text-anchor="middle" font-weight="700" font-size="18" data-limit="248">查询数据库</text>
+<text x="490" y="254.30" text-anchor="middle" font-weight="400" font-size="18" data-limit="248">清理过期批次并汇总</text>
+<polyline points="490,268 490,316" fill="none" stroke="#505050"/>
+<path transform="translate(490 316) rotate(90)" d="M-9 -4 L0 0 L-9 4 Z" fill="#505050"/>
+<rect x="360.0" y="316.0" width="260" height="64" rx="4" fill="#eeeeee" stroke="#505050"/>
+<text x="490" y="342.30" text-anchor="middle" font-weight="700" font-size="18" data-limit="248">版本未变时写入缓存</text>
+<text x="490" y="366.30" text-anchor="middle" font-weight="400" font-size="18" data-limit="248">TTL 不超过最近到期时间</text>
+</svg>

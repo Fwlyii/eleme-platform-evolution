@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="396" height="400" viewBox="0 0 396 400" font-family="Arial, Microsoft YaHei, Noto Sans CJK SC, sans-serif" fill="#252525" stroke-width="1.5" stroke-linejoin="round">
+<rect x="0" y="0" width="396" height="400" rx="0" fill="#ffffff" stroke="none"/>
+<rect x="38.0" y="10.0" width="320" height="48" rx="4" fill="#eeeeee" stroke="#505050"/>
+<text x="198" y="40.30" text-anchor="middle" font-weight="700" font-size="18" data-limit="308">校验订单、优惠券和抵扣积分</text>
+<polyline points="198,58 198,88" fill="none" stroke="#505050"/>
+<path transform="translate(198 88) rotate(90)" d="M-9 -4 L0 0 L-9 4 Z" fill="#505050"/>
+<rect x="38.0" y="88.0" width="320" height="64" rx="4" fill="#ffffff" stroke="#505050"/>
+<text x="198" y="114.30" text-anchor="middle" font-weight="700" font-size="18" data-limit="308">扣款并冻结商家货款</text>
+<text x="198" y="138.30" text-anchor="middle" font-weight="400" font-size="18" data-limit="308">写入积分事件</text>
+<polyline points="198,152 198,185" fill="none" stroke="#505050"/>
+<path transform="translate(198 185) rotate(90)" d="M-9 -4 L0 0 L-9 4 Z" fill="#505050"/>
+<polygon points="113.0,222 198,185.0 283.0,222 198,259.0" fill="#eeeeee" stroke="#505050"/>
+<text x="198" y="228.30" text-anchor="middle" font-weight="700" font-size="18" data-limit="108.8">履约结果</text>
+<polyline points="113,222 98,222 98,292" fill="none" stroke="#505050"/>
+<path transform="translate(98 292) rotate(90)" d="M-9 -4 L0 0 L-9 4 Z" fill="#505050"/>
+<text x="128" y="270.30" text-anchor="middle" font-weight="400" font-size="18" data-limit="0">完成</text>
+<rect x="8.0" y="292.0" width="180" height="100" rx="4" fill="#ffffff" stroke="#505050"/>
+<text x="98" y="324.30" text-anchor="middle" font-weight="700" font-size="18" data-limit="168">确认收货</text>
+<text x="98" y="348.30" text-anchor="middle" font-weight="400" font-size="18" data-limit="168">解冻货款</text>
+<text x="98" y="372.30" text-anchor="middle" font-weight="400" font-size="18" data-limit="168">发放有效奖励</text>
+<polyline points="283,222 298,222 298,292" fill="none" stroke="#505050"/>
+<path transform="translate(298 292) rotate(90)" d="M-9 -4 L0 0 L-9 4 Z" fill="#505050"/>
+<text x="328" y="270.30" text-anchor="middle" font-weight="400" font-size="18" data-limit="0">取消</text>
+<rect x="208.0" y="292.0" width="180" height="100" rx="4" fill="#ffffff" stroke="#505050"/>
+<text x="298" y="324.30" text-anchor="middle" font-weight="700" font-size="18" data-limit="168">退还货款</text>
+<text x="298" y="348.30" text-anchor="middle" font-weight="400" font-size="18" data-limit="168">退回优惠券</text>
+<text x="298" y="372.30" text-anchor="middle" font-weight="400" font-size="18" data-limit="168">恢复有效积分</text>
+</svg>

@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="396" height="400" viewBox="0 0 396 400" font-family="Arial, Microsoft YaHei, Noto Sans CJK SC, sans-serif" fill="#252525" stroke-width="1.5" stroke-linejoin="round">
+<rect x="0" y="0" width="396" height="400" rx="0" fill="#ffffff" stroke="none"/>
+<rect x="45.0" y="12.0" width="162" height="64" rx="12" fill="#eeeeee" stroke="#505050"/>
+<text x="126" y="50.30" text-anchor="middle" font-weight="700" font-size="18" data-limit="150">无欠款</text>
+<rect x="45.0" y="160.0" width="162" height="64" rx="12" fill="#eeeeee" stroke="#505050"/>
+<text x="126" y="186.30" text-anchor="middle" font-weight="700" font-size="18" data-limit="150">免息期内</text>
+<text x="126" y="210.30" text-anchor="middle" font-weight="400" font-size="18" data-limit="150">只需还本金</text>
+<rect x="45.0" y="316.0" width="162" height="64" rx="12" fill="#eeeeee" stroke="#505050"/>
+<text x="126" y="342.30" text-anchor="middle" font-weight="700" font-size="18" data-limit="150">超过免息期</text>
+<text x="126" y="366.30" text-anchor="middle" font-weight="400" font-size="18" data-limit="150">按日计息</text>
+<polyline points="90,76 90,160" fill="none" stroke="#505050"/>
+<path transform="translate(90 160) rotate(90)" d="M-9 -4 L0 0 L-9 4 Z" fill="#505050"/>
+<text x="49" y="124.30" text-anchor="middle" font-weight="400" font-size="18" data-limit="0">透支</text>
+<polyline points="164,160 164,76" fill="none" stroke="#505050"/>
+<path transform="translate(164 76) rotate(-90)" d="M-9 -4 L0 0 L-9 4 Z" fill="#505050"/>
+<text x="218" y="124.30" text-anchor="middle" font-weight="400" font-size="18" data-limit="0">还清本金</text>
+<polyline points="126,224 126,316" fill="none" stroke="#505050"/>
+<path transform="translate(126 316) rotate(90)" d="M-9 -4 L0 0 L-9 4 Z" fill="#505050"/>
+<text x="196" y="276.30" text-anchor="middle" font-weight="400" font-size="18" data-limit="0">免息期结束</text>
+<polyline points="207,348 346,348 346,44 207,44" fill="none" stroke="#505050"/>
+<path transform="translate(207 44) rotate(180)" d="M-9 -4 L0 0 L-9 4 Z" fill="#505050"/>
+<text x="273" y="332.30" text-anchor="middle" font-weight="400" font-size="18" data-limit="0">先息后本还清</text>
+</svg>

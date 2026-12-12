@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Shared report blocks, schema extraction and editable Word rendering."""
 import html
+import json
 import os
 import re
 import subprocess
@@ -401,9 +402,11 @@ def add_docx_fig_row(doc, items, max_each_w, max_each_h):
         aspect = h_px / w_px
         w_in = min(max_each_w, max_each_h / aspect if aspect > 1.15 else max_each_w)
         cell = tbl.rows[0].cells[idx]
+        cell.vertical_alignment = WD_ALIGN_VERTICAL.CENTER
         set_cell_margins(cell, 25, 25, 35, 35)
         cp_img = cell.paragraphs[0]
         cp_img.alignment = WD_ALIGN_PARAGRAPH.CENTER
+        cp_img.paragraph_format.keep_with_next = True
         cp_img.add_run().add_picture(str(ppath), width=Inches(w_in))
         cap_cell = tbl.rows[1].cells[idx]
         set_cell_margins(cap_cell, 15, 35, 35, 35)
@@ -578,7 +581,11 @@ def generate_docx(blocks):
                 w_px, h_px = im.size
             aspect = h_px / w_px
             max_height = 6.3 if Path(path).stem.startswith('diag-') else 4.4
-            w_in = min(max_w, max_height / aspect if aspect > 1.25 else max_w)
+            if Path(path).stem.startswith('diag-'):
+                manifest = json.loads((ASSETS / 'diagram-manifest.json').read_text(encoding='utf8'))
+                diagram = next(item for item in manifest if item['name'] == Path(path).stem)
+                max_w = min(max_w, 10.5 * diagram['width_pt'] / (72 * diagram['minimum_font_pt']))
+            w_in = min(max_w, max_height / aspect)
             p = doc.add_paragraph()
             p.alignment = WD_ALIGN_PARAGRAPH.CENTER
             p.paragraph_format.space_before = Pt(5)

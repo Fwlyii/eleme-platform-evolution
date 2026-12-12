@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="396" height="400" viewBox="0 0 396 400" font-family="Arial, Microsoft YaHei, Noto Sans CJK SC, sans-serif" fill="#252525" stroke-width="1.5" stroke-linejoin="round">
+<rect x="0" y="0" width="396" height="400" rx="0" fill="#ffffff" stroke="none"/>
+<rect x="40.0" y="8.0" width="316" height="46" rx="10" fill="#eeeeee" stroke="#505050"/>
+<text x="198" y="37.30" text-anchor="middle" font-weight="700" font-size="18" data-limit="304">读取账户或定时扫描</text>
+<rect x="40.0" y="75.5" width="316" height="46" rx="10" fill="#ffffff" stroke="#505050"/>
+<text x="198" y="104.80" text-anchor="middle" font-weight="400" font-size="18" data-limit="304">锁定积分账户</text>
+<polyline points="198,54.0 198,75.5" fill="none" stroke="#505050"/>
+<path transform="translate(198 75.5) rotate(90)" d="M-9 -4 L0 0 L-9 4 Z" fill="#505050"/>
+<rect x="40.0" y="143.0" width="316" height="46" rx="10" fill="#ffffff" stroke="#505050"/>
+<text x="198" y="172.30" text-anchor="middle" font-weight="400" font-size="18" data-limit="304">查找过期批次和冻结奖励</text>
+<polyline points="198,121.5 198,143.0" fill="none" stroke="#505050"/>
+<path transform="translate(198 143.0) rotate(90)" d="M-9 -4 L0 0 L-9 4 Z" fill="#505050"/>
+<rect x="40.0" y="210.5" width="316" height="46" rx="10" fill="#ffffff" stroke="#505050"/>
+<text x="198" y="239.80" text-anchor="middle" font-weight="400" font-size="18" data-limit="304">清零过期批次并删除过期奖励</text>
+<polyline points="198,189.0 198,210.5" fill="none" stroke="#505050"/>
+<path transform="translate(198 210.5) rotate(90)" d="M-9 -4 L0 0 L-9 4 Z" fill="#505050"/>
+<rect x="40.0" y="278.0" width="316" height="46" rx="10" fill="#ffffff" stroke="#505050"/>
+<text x="198" y="307.30" text-anchor="middle" font-weight="400" font-size="18" data-limit="304">记录 EXPIRE 流水</text>
+<polyline points="198,256.5 198,278.0" fill="none" stroke="#505050"/>
+<path transform="translate(198 278.0) rotate(90)" d="M-9 -4 L0 0 L-9 4 Z" fill="#505050"/>
+<rect x="40.0" y="345.5" width="316" height="46" rx="10" fill="#eeeeee" stroke="#505050"/>
+<text x="198" y="374.80" text-anchor="middle" font-weight="700" font-size="18" data-limit="304">事务提交后使缓存失效</text>
+<polyline points="198,324.0 198,345.5" fill="none" stroke="#505050"/>
+<path transform="translate(198 345.5) rotate(90)" d="M-9 -4 L0 0 L-9 4 Z" fill="#505050"/>
+</svg>

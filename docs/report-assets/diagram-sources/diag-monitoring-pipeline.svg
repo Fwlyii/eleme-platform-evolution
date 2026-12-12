@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="660" height="350" viewBox="0 0 660 350" font-family="Arial, Microsoft YaHei, Noto Sans CJK SC, sans-serif" fill="#252525" stroke-width="1.5" stroke-linejoin="round">
+<rect x="0" y="0" width="660" height="350" rx="0" fill="#ffffff" stroke="none"/>
+<rect x="107.0" y="8.0" width="446" height="56" rx="4" fill="#eeeeee" stroke="#505050"/>
+<text x="330" y="42.30" text-anchor="middle" font-weight="700" font-size="18" data-limit="434">请求过滤器记录方法、路径模板、状态和耗时</text>
+<polyline points="330,64 330,92" fill="none" stroke="#505050"/>
+<path transform="translate(330 92) rotate(90)" d="M-9 -4 L0 0 L-9 4 Z" fill="#505050"/>
+<rect x="107.0" y="92.0" width="446" height="60" rx="4" fill="#ffffff" stroke="#505050"/>
+<text x="330" y="128.30" text-anchor="middle" font-weight="400" font-size="18" data-limit="434">按完整秒统计 TPS、延迟和错误率</text>
+<polyline points="330,152 330,181" fill="none" stroke="#505050"/>
+<polyline points="184,181 508,181" fill="none" stroke="#505050"/>
+<polyline points="184,181 184,210" fill="none" stroke="#505050"/>
+<path transform="translate(184 210) rotate(90)" d="M-9 -4 L0 0 L-9 4 Z" fill="#505050"/>
+<polyline points="508,181 508,210" fill="none" stroke="#505050"/>
+<path transform="translate(508 210) rotate(90)" d="M-9 -4 L0 0 L-9 4 Z" fill="#505050"/>
+<rect x="12.0" y="210.0" width="344" height="56" rx="4" fill="#ffffff" stroke="#505050"/>
+<text x="184" y="244.30" text-anchor="middle" font-weight="400" font-size="18" data-limit="332">判断阈值和冷却时间</text>
+<rect x="377.0" y="210.0" width="262" height="56" rx="4" fill="#ffffff" stroke="#505050"/>
+<text x="508" y="232.30" text-anchor="middle" font-weight="700" font-size="18" data-limit="250">SimpleHttpServer</text>
+<text x="508" y="256.30" text-anchor="middle" font-weight="400" font-size="18" data-limit="250">展示统计表和趋势图</text>
+<polyline points="184,266 184,286" fill="none" stroke="#505050"/>
+<path transform="translate(184 286) rotate(90)" d="M-9 -4 L0 0 L-9 4 Z" fill="#505050"/>
+<rect x="12.0" y="286.0" width="344" height="56" rx="4" fill="#eeeeee" stroke="#505050"/>
+<text x="184" y="320.30" text-anchor="middle" font-weight="700" font-size="18" data-limit="332">通过日志、站内信或邮件告警</text>
+</svg>

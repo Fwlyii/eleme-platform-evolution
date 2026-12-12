@@ -1,435 +1,475 @@
+"""Render the report's editable SVG drawings at print and screen resolution."""
 import hashlib
 import html
 import json
-import re
-import subprocess
-import xml.etree.ElementTree as ET
 from pathlib import Path
 
+from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parents[2]
 ASSETS = ROOT / 'docs/report-assets'
 SOURCES = ASSETS / 'diagram-sources'
 OUTPUT = ASSETS / 'diagrams'
-FONT = 'Noto Sans CJK SC'
+INK = '#252525'
+LINE = '#505050'
+PALE = '#eeeeee'
+WHITE = '#ffffff'
 
 
-def quote(value):
-    return json.dumps(str(value), ensure_ascii=False)
+class Drawing:
+    def __init__(self, name, width=640, height=340):
+        self.name = 'diag-' + name
+        self.w, self.h = width, height
+        self.parts = []
+        self.smallest = 100
+        self.rect(0, 0, width, height, WHITE, 'none')
+
+    def rect(self, x, y, w, h, fill=WHITE, stroke=LINE, radius=0):
+        self.parts.append(f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="{radius}" fill="{fill}" stroke="{stroke}"/>')
+
+    def text(self, x, y, label, size=18, bold=False, limit=0, anchor='middle'):
+        self.smallest = min(size, self.smallest)
+        weight = 700 if bold else 400
+        self.parts.append(f'<text x="{x}" y="{y + size * .35:.2f}" text-anchor="{anchor}" '
+                          f'font-weight="{weight}" font-size="{size}" data-limit="{limit}">{html.escape(label)}</text>')
+
+    def line(self, *coords, arrow=True, dash=False, color=LINE):
+        points = list(zip(coords[::2], coords[1::2]))
+        path = ' '.join(f'{x},{y}' for x, y in points)
+        pattern = ' stroke-dasharray="6 5"' if dash else ''
+        self.parts.append(f'<polyline points="{path}" fill="none" stroke="{color}"{pattern}/>')
+        if arrow:
+            (a, b), (x, y) = points[-2:]
+            angle = 0 if x > a else 180 if x < a else 90 if y > b else -90
+            self.parts.append(f'<path transform="translate({x} {y}) rotate({angle})" d="M-9 -4 L0 0 L-9 4 Z" fill="{color}"/>')
+
+    def box(self, x, y, w, h, label, key=False, radius=4, size=18):
+        self.rect(x-w/2, y-h/2, w, h, PALE if key else WHITE, radius=radius)
+        rows = label.split('|')
+        for i, row in enumerate(rows):
+            self.text(x, y+(i-(len(rows)-1)/2)*(size+6), row, size, i == 0 and (key or len(rows)>1), w-12)
+
+    def fan(self, x, start, mid, end, *targets):
+        self.line(x, start, x, mid, arrow=False)
+        self.line(min(x, *targets), mid, max(x, *targets), mid, arrow=False)
+        for t in targets:
+            self.line(t, mid, t, end)
+
+    def merge(self, left, right, start, mid, end):
+        self.line(left, start, left, mid, right, mid, right, start, arrow=False)
+        center = (left+right)/2
+        self.line(center, mid, center, end)
+
+    def decision(self, x, y, w, h, label):
+        self.parts.append(f'<polygon points="{x-w/2},{y} {x},{y-h/2} {x+w/2},{y} {x},{y+h/2}" fill="{PALE}" stroke="{LINE}"/>')
+        self.text(x, y, label, 18, True, w*.64)
+
+    def entity(self, x, y, w, title, *rows):
+        left = x-w/2
+        self.rect(left, y, w, 36, PALE)
+        self.text(x, y+18, title, 18, True, w-12)
+        top = y+36
+        for group in rows:
+            items = group.split('|')
+            h = 24*len(items)+12
+            self.rect(left, top, w, h)
+            for i, item in enumerate(items):
+                self.text(left+13, top+18+i*24, item, 17, False, w-22, 'start')
+            top += h
+        return top
+
+    def export(self, page):
+        svg = (f'<svg xmlns="http://www.w3.org/2000/svg" width="{self.w}" height="{self.h}" '
+               f'viewBox="0 0 {self.w} {self.h}" font-family="Arial, Microsoft YaHei, Noto Sans CJK SC, sans-serif" '
+               f'fill="{INK}" stroke-width="1.5" stroke-linejoin="round">' + '\n' +
+               '\n'.join(self.parts) + '\n</svg>\n')
+        out = OUTPUT / self.name
+        source = SOURCES / (self.name + '.svg')
+        for dest in (source, out.with_suffix('.svg')):
+            dest.write_text(svg, encoding='utf8', newline='\n')
+        page.set_viewport_size({'width': self.w, 'height': self.h})
+        page.set_content(f'<style>@page{{size:{self.w}px {self.h}px;margin:0}}body{{margin:0}}svg{{display:block}}</style>'+svg)
+        problems = page.evaluate("""async () => {
+            await document.fonts.ready;
+            const svg = document.querySelector('svg');
+            return [...svg.querySelectorAll('text')].filter(t => {
+                const r = t.getBBox(), max = Number(t.dataset.limit);
+                return r.x < 0 || r.y < 0 || r.x+r.width > svg.clientWidth ||
+                  r.y+r.height > svg.clientHeight || (max && r.width > max);
+            }).map(t => [t.textContent, t.getBBox().width, t.dataset.limit]);
+        }""")
+        if problems:
+            raise ValueError((self.name, problems))
+        page.pdf(path=out.with_suffix('.pdf'), print_background=True, prefer_css_page_size=True)
+        page.screenshot(path=out.with_suffix('.png'))
+        return dict(name=self.name, source=source.relative_to(ROOT).as_posix(),
+                    width_pt=self.w*.75, height_pt=self.h*.75, minimum_font_pt=self.smallest*.75,
+                    style='monochrome, aligned nodes and orthogonal connectors',
+                    sha256={s: hashlib.sha256(out.with_suffix('.'+s).read_bytes()).hexdigest()
+                            for s in ('svg', 'pdf', 'png')},
+                    **{s: out.with_suffix('.'+s).relative_to(ROOT).as_posix() for s in ('svg', 'pdf', 'png')})
 
 
-class Diagram:
-    def __init__(self, name, direction='TB', ranksep='0.52', nodesep='0.35', margin='0.17,0.11', node_font=16, edge_font=14):
-        self.name = name
-        self.lines = [
-            'digraph diagram {',
-            f'graph [rankdir={direction}, bgcolor="white", pad="0.16", nodesep="{nodesep}", ranksep="{ranksep}", splines=polyline, outputorder=edgesfirst, fontname="{FONT}"];',
-            f'node [shape=box, fontname="{FONT}", fontsize={node_font}, color="black", fontcolor="black", penwidth=1.0, margin="{margin}"];',
-            f'edge [fontname="{FONT}", fontsize={edge_font}, color="black", fontcolor="black", arrowsize=0.75, penwidth=0.9];',
-        ]
+def requirements():
+    for name, title, actors, cases in [
+        ('wallet', '钱包', [('顾客', 1, 3), ('商家', 3, 4), ('管理员', 5, 5)],
+         ['充值、提现与还款', '支付与退款', '查询余额和流水', '冻结与解冻货款', '维护钱包策略']),
+        ('points', '积分', [('顾客', 1, 3), ('管理员', 4, 4)],
+         ['获取积分', '订单抵扣与商品兑换', '查询批次和流水', '维护规则和商品']),
+        ('monitoring', '接口监控', [('管理员', 1, 3), ('业务接口', 4, 4)],
+         ['查看指标和趋势', '设置阈值和冷却时间', '接收告警通知', '记录请求数据'])]:
+        g = Drawing(name+'-usecase', 396, 400)
+        g.rect(130, 8, 258, 384)
+        g.rect(130, 8, 258, 40, PALE)
+        g.text(259, 28, title+'子系统', 18, True)
+        step = 336/len(cases)
+        def center(i):
+            return 48+step*(i-.5)
+        for i, label in enumerate(cases, 1):
+            y = center(i)
+            g.parts.append(f'<ellipse cx="259" cy="{y}" rx="114" ry="25" fill="white" stroke="{LINE}"/>')
+            g.text(259, y, label)
+        for actor, a, b in actors:
+            y = min(342, center((a+b)/2)+5)
+            if name == 'wallet' and actor == '顾客':
+                y -= 20
+            g.parts.append(f'<circle cx="48" cy="{y-23}" r="9" stroke="{LINE}" fill="white"/>')
+            g.line(48,y-14,48,y+8,arrow=False)
+            g.line(30,y-5,66,y-5,arrow=False)
+            g.line(34,y+23,48,y+8,62,y+23,arrow=False)
+            g.text(48,y+40,actor)
+            for i in range(a,b+1):
+                g.line(70,y-5,145,center(i),arrow=False)
+        yield g
 
-    def node(self, identifier, label, shape='box', **attributes):
-        values = {'label': label, 'shape': shape, **attributes}
-        self.lines.append(quote(identifier) + ' [' + ','.join(f'{key}={quote(value)}' for key, value in values.items()) + '];')
-        return self
+    g = Drawing('wallet-overdraft-state',396,400)
+    for y, label in [(44,'无欠款'), (192,'免息期内|只需还本金'), (348,'超过免息期|按日计息')]:
+        g.box(126,y,162,64,label,True,12)
+    g.line(90,76,90,160)
+    g.text(49,118,'透支')
+    g.line(164,160,164,76)
+    g.text(218,118,'还清本金')
+    g.line(126,224,126,316)
+    g.text(196,270,'免息期结束')
+    g.line(207,348,346,348,346,44,207,44)
+    g.text(273,326,'先息后本还清')
+    yield g
 
-    def class_box(self, identifier, title, fields=(), methods=(), stereotype=None):
-        heading = (html.escape(stereotype) + '<BR/>' if stereotype else '') + '<B>' + html.escape(title) + '</B>'
-        rows = ['<TR><TD ALIGN="CENTER">' + heading + '</TD></TR>']
-        for items in (fields, methods):
-            if items:
-                rows.append('<TR><TD ALIGN="LEFT">' + '<BR ALIGN="LEFT"/>'.join(html.escape(item) for item in items) + '<BR ALIGN="LEFT"/></TD></TR>')
-        self.lines.append(quote(identifier) + ' [shape=plain, label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="8">' + ''.join(rows) + '</TABLE>>];')
-        return self
+    g = Drawing('points-expiry-activity',396,400)
+    for i,label in enumerate(['读取账户或定时扫描','锁定积分账户','查找过期批次和冻结奖励','清零过期批次并删除过期奖励','记录 EXPIRE 流水','事务提交后使缓存失效']):
+        y = 31+i*67.5
+        g.box(198,y,316,46,label,i in (0,5),10)
+        if i:
+            g.line(198,y-44.5,198,y-23)
+    yield g
 
-    def edge(self, source, target, label='', **attributes):
-        if attributes.get('style') == 'dashed' and 'arrowhead' not in attributes:
-            attributes['arrowhead'] = 'vee'
-        values = {'label': label, **attributes}
-        self.lines.append(quote(source) + ' -> ' + quote(target) + ' [' + ','.join(f'{key}={quote(value)}' for key, value in values.items()) + '];')
-        return self
+    g = Drawing('order-activity',396,400)
+    g.box(198,34,320,48,'校验订单、优惠券和抵扣积分',True)
+    g.line(198,58,198,88)
+    g.box(198,120,320,64,'扣款并冻结商家货款|写入积分事件')
+    g.line(198,152,198,185)
+    g.decision(198,222,170,74,'履约结果')
+    for x,edge,tag,label in [(98,113,'完成','确认收货|解冻货款|发放有效奖励'),(298,283,'取消','退还货款|退回优惠券|恢复有效积分')]:
+        g.line(edge,222,x,222,x,292)
+        g.text(x+30,264,tag)
+        g.box(x,342,180,100,label)
+    yield g
 
-    def rank(self, *identifiers):
-        self.lines.append('{rank=same;' + ';'.join(map(quote, identifiers)) + ';}')
-        return self
-
-    def flow(self, steps):
-        for identifier, label, shape in steps:
-            self.node(identifier, label, shape, **({'style': 'rounded'} if shape == 'box' else {}))
-        for first, second in zip(steps, steps[1:]):
-            self.edge(first[0], second[0])
-        return self
-
-    def write(self):
-        source = SOURCES / (self.name + '.dot')
-        source.write_text('\n'.join(self.lines + ['}']) + '\n')
-        for extension in ('svg', 'pdf', 'png'):
-            command = ['dot', '-T' + extension]
-            if extension == 'png':
-                command.append('-Gdpi=220')
-            subprocess.run([*command, str(source), '-o', str(OUTPUT / (self.name + '.' + extension))], check=True, capture_output=True)
+    g = Drawing('order-state-machine',396,400)
+    for i,label in enumerate(['待支付','已支付，待接单','制作或配送中','已送达','已完成']):
+        y = 30+85*i
+        g.box(90,y,160,44,label,i in (0,4),11)
+        if i:
+            g.line(90,y-63,90,y-22)
+            g.text(106,y-42,['','支付成功','商家接单','配送送达','确认收货或自动完成'][i],anchor='start')
+    g.box(312,200,148,64,'已取消|已付款则退款',True,11)
+    g.line(170,30,348,30,348,168)
+    g.text(254,15,'取消或超时')
+    g.line(170,115,274,115,274,168)
+    g.text(252,98,'接单前取消')
+    yield g
 
 
-def use_case(name, actors, cases, links):
-    diagram = Diagram(name, 'LR')
-    for identifier, label in actors:
-        diagram.node(identifier, '«actor»\n' + label, 'box')
-    diagram.lines.append('subgraph cluster_system { label="系统边界"; color="black"; fontname="' + FONT + '"; fontsize=16;')
-    for identifier, label in cases:
-        diagram.node(identifier, label, 'ellipse')
-    diagram.lines.append('}')
-    for source, target in links:
-        diagram.edge(source, target, arrowhead='none')
-    return diagram
+def structure():
+    g = Drawing('repo-structure',680,278)
+    g.box(340,34,300,48,'eleme-platform-evolution',True)
+    g.fan(340,58,82,106,132,340,548)
+    for x,label in zip([132,340,548],['frontend|Vue 3','backend|Spring Boot 3','docs|报告与证据']):
+        g.box(x,138,190,64,label)
+    xs = [76,208,340,472,604]
+    g.fan(340,170,188,206,*xs)
+    for x,label in zip(xs,['wallet|资金','points|积分','loyalty|会员营销','monitoring|监控告警','evolution|运营配置']):
+        g.box(x,238,124,64,label)
+    yield g
+
+    g = Drawing('architecture',680,470)
+    for y,label in [(40,'Vue 3 页面|顾客、商家、骑手、管理员'),(134,'Controller|身份认证与请求校验'),(228,'应用服务|结算、钱包、积分、营销')]:
+        g.box(340,y,258,64,label,True)
+        if y>40:
+            g.line(340,y-62,340,y-32)
+    g.box(578,134,184,64,'监控模块|指标、告警与看板')
+    g.line(469,134,486,134)
+    g.fan(340,260,286,312,116,340,564)
+    for x,label in zip([116,340,564],['领域对象|VirtualWallet / PointsRule','Repository / Mapper|读写账务与配置','Redis / RabbitMQ|查询缓存与异步通知']):
+        g.box(x,344,220,64,label)
+    g.line(340,376,340,398)
+    g.box(340,430,264,64,'MySQL|账户、批次与事务发件箱',True)
+    yield g
+
+    g = Drawing('refactoring-before-after',396,356)
+    g.box(198,42,300,68,'订单流程|校验当前订单状态')
+    g.line(198,76,198,126)
+    g.box(198,160,300,68,'结算门面|统一管理本地事务',True)
+    g.fan(198,194,228,262,70,198,326)
+    for x,label in zip([70,198,326],['钱包|资金与流水','积分|扣分与奖励','库存与券|核销或退回']):
+        g.box(x,304,120,84,label)
+    yield g
+
+    g = Drawing('class-domain-overview',396,356)
+    g.box(198,42,300,68,'OrderSettlementService|支付、取消、确认收货',True)
+    g.fan(198,76,100,124,100,296)
+    for x,label in [(100,'wallet|资金与债务'),(296,'points|批次与消费')]:
+        g.box(x,157,176,66,label)
+    g.box(100,310,176,72,'evolution|规则配置')
+    g.box(296,310,176,72,'loyalty|会员与促销')
+    g.line(100,190,100,274)
+    g.line(248,190,248,222,152,222,152,274)
+    g.text(208,244,'读取规则')
+    g.line(296,190,296,274)
+    g.text(340,234,'算奖励')
+    yield g
+
+    g = Drawing('refactoring-patterns',640,284)
+    for i,label in enumerate(['结算门面|OrderSettlementService','接口适配|AssetServiceImpl','钱包领域对象|VirtualWallet','告警策略|AlertCondition / AlertChannel','事务发件箱|points_event 与幂等消费','旁路缓存|Cache-Aside 与版本失效']):
+        g.box(162+316*(i%2),46+96*(i//2),298,72,label,i<2)
+    g.line(162,82,162,106)
+    yield g
+
+    g = Drawing('deploy-topology',660,354)
+    for x,label in [(104,'浏览器'),(330,'frontend|Vue 静态资源'),(556,'backend|业务 API 与监控')]:
+        g.box(x,44,184,68,label,True)
+    g.line(196,44,238,44)
+    g.line(422,44,464,44)
+    g.text(444,23,'HTTP')
+    g.fan(556,78,118,158,84,248,412,576)
+    for x,label in zip([84,248,412,576],['mysql|账户与事件','redis|积分缓存','rabbitmq|异步事件','mailpit|演示收件箱']):
+        g.box(x,192,150,68,label)
+    g.box(84,310,150,68,'migrate|增量迁移')
+    g.line(84,276,84,226)
+    g.text(152,251,'执行一次')
+    yield g
+
+
+def classes():
+    g = Drawing('wallet-class',680,510)
+    g.entity(340,8,322,'WalletController','+ me() / transactions()|+ recharge() / withdraw()')
+    g.line(340,104,340,142)
+    g.entity(340,142,322,'WalletService','+ payOrder()|+ completeOrder() / refundOrder()')
+    g.fan(340,238,263,290,174,506)
+    g.entity(174,290,316,'VirtualWallet','- balance / frozen / bonus|- debt / interest','+ recharge() / withdraw()|+ pay() / refund() / repay()')
+    g.entity(506,290,316,'WalletRepository','+ lockPair() / save()|+ record() / findLocked()')
+    g.entity(506,406,316,'WalletPolicy','rewardRate / withdrawalFeeRate|graceDays / dailyInterestRate')
+    g.line(174,446,174,470,348,470,dash=True)
+    yield g
+
+    g = Drawing('points-class',680,380)
+    g.entity(174,8,316,'PointsEventService','+ enqueue() / process()')
+    g.entity(506,8,316,'PointsMallService','+ redeem()')
+    g.entity(174,142,316,'PointsService','+ award() / consume()|+ refundOrder() / settleReward()')
+    g.entity(506,142,316,'PointsMallRepository','+ takeStock() / redeem()')
+    g.entity(506,276,316,'PointsRepository','+ batches() / allocations()|+ change() / log()')
+    g.entity(174,276,316,'PointsRule','+ calculate()')
+    g.line(174,80,174,142,dash=True)
+    g.line(422,80,422,111,260,111,260,142,dash=True)
+    g.line(506,80,506,142,dash=True)
+    g.line(174,238,174,257,506,257,506,276,dash=True)
+    g.line(80,80,80,101,7,101,7,312,16,312,dash=True)
+    yield g
+
+    g = Drawing('monitoring-class',660,344)
+    g.entity(330,8,226,'MonitoringService','+ evaluate()|+ dashboard()')
+    g.box(105,56,188,52,'阈值与冷却规则')
+    g.line(217,56,199,56,dash=True)
+    g.line(110,138,550,138,arrow=False,dash=True)
+    g.line(330,104,330,138,arrow=False,dash=True)
+    for x,title,rows in [(110,'ApiMetrics','+ record()|+ snapshots()'),(330,'AlertCondition','+ metric()|+ value(snapshot)'),(550,'AlertChannel','+ send(alert)')]:
+        g.line(x,138,x,170,dash=True)
+        g.entity(x,170,202,title,rows)
+    g.box(550,316,202,42,'日志、站内信、邮件')
+    g.line(550,295,550,253,dash=True,arrow=False)
+    g.parts.append('<polygon points="542,255 558,255 550,242" fill="white" stroke="#505050"/>')
+    yield g
+
+    g = Drawing('er-schema',680,536)
+    g.entity(340,8,216,'users','PK  id')
+    g.line(292,80,292,104,188,104,188,132,arrow=False,dash=True)
+    g.line(388,80,388,104,512,104,512,132,arrow=False)
+    g.text(114,105,'USER 钱包')
+    g.text(576,105,'积分账户')
+    for x, data in [(188,[('virtual_wallet','PK  id|UK  owner_type, owner_id'),('wallet_transaction','PK  id / UK  business_key|from_wallet_id / to_wallet_id'),('wallet_loan','PK  id / UK  payment_key|wallet_id')]),
+                    (512,[('points_account','PK  user_id'),('points_batch','PK  id|user_id / expires_at'),('points_allocation','user_id / reference_key|batch_id / amount')])]:
+        for i,(title,fields) in enumerate(data):
+            g.entity(x,132+150*i,300,title,fields)
+    g.line(188,228,188,282,arrow=False)
+    g.line(38,180,12,180,12,480,38,480,arrow=False)
+    g.line(512,204,512,282,arrow=False)
+    g.line(512,378,512,432,arrow=False)
+    for x,y,s in [(252,255,'出账或入账'),(65,405,'借款'),(554,243,'批次'),(572,405,'消费分摊')]:
+        g.text(x,y,s)
+    yield g
+
+
+def flows():
+    for name, first, second, decision, left, right, end in [
+        ('wallet-recharge-withdraw-activity','选择钱包操作','','操作类型','充值|达到门槛时增加奖励','提现|校验本金，计算手续费及奖励回收','保存钱包并记录流水'),
+        ('points-fifo-activity','锁定账户，清理过期批次','按到期时间和编号逐批扣分|记录每个批次的扣分明细','取消时批次有效？','仍有效|按原有效期退回积分','已过期|过期部分不再退回',''),
+        ('loyalty-promotion-activity','钱包购卡或续费，更新等级和有效期','读取有效会员权益','','月度抽奖|锁定档案并检查剩余次数','订单奖励|匹配时间、金额、等级和商品','计算奖励并写入积分批次')]:
+        top = 64
+        g = Drawing(name,660, (64 + (104 if second else 0) + (110 if decision else 0) + 134 + (106 if end else 0)))
+        g.box(330,36,380,56,first,True)
+        if second:
+            g.line(330,top,330,top+36)
+            g.box(330,top+70,380,68,second)
+            top += 104
+        if decision:
+            g.line(330,top,330,top+30)
+            g.decision(330,top+70,242,80,decision)
+            for x,edge in [(168,209),(492,451)]:
+                g.line(edge,top+70,x,top+70,x,top+154)
+            top += 110
+        else:
+            g.fan(330,top,top+22,top+44,168,492)
+        for x,label in [(168,left),(492,right)]:
+            g.box(x,top+84,310,80,label,radius=10)
+        if end:
+            g.merge(168,492,top+124,top+150,top+176)
+            g.box(330,top+204,380,56,end,True)
+        yield g
+
+    for name, start, check, yes, no, actions in [
+        ('api-auth-security','请求携带令牌，进行 JWT 认证','角色有权限？','是','否',['校验资源归属','业务服务复核金额','拒绝并返回错误']),
+        ('frontend-role-guards','进入目标路由','登录态与角色','角色符合','未登录',['显示授权页面','统一发送请求，由服务端再次鉴权','跳转到对应登录页']),
+        ('monitoring-pipeline','请求过滤器记录方法、路径模板、状态和耗时','按完整秒统计 TPS、延迟和错误率','','',['判断阈值和冷却时间','通过日志、站内信或邮件告警','SimpleHttpServer|展示统计表和趋势图'])]:
+        g = Drawing(name,660,350)
+        g.box(330,36,446,56,start,True)
+        g.line(330,64,330,92)
+        if yes:
+            g.decision(330,130,198,76,check)
+            g.line(231,130,184,130,184,210)
+            g.line(429,130,508,130,508,210)
+            g.text(226,184,yes)
+            g.text(548,184,no)
+        else:
+            g.box(330,122,446,60,check)
+            g.fan(330,152,181,210,184,508)
+        g.box(184,238,344,56,actions[0])
+        g.box(508,238,262,56,actions[2])
+        g.line(184,266,184,286)
+        g.box(184,314,344,56,actions[1],True)
+        yield g
+
+    g = Drawing('redis-cache-aside',640,390)
+    g.box(166,40,296,64,'查询积分快照',True)
+    g.box(474,40,296,64,'账务或策略变更提交后|递增对应版本号')
+    g.line(166,72,166,108)
+    g.line(474,72,474,135,314,135,dash=True)
+    g.text(395,116,'后续查询')
+    g.box(166,135,296,54,'读取用户版本和策略版本')
+    g.line(166,162,166,198)
+    g.decision(166,236,202,76,'缓存命中？')
+    g.line(166,274,166,316)
+    g.text(190,294,'是')
+    g.box(166,348,296,64,'返回缓存快照',True)
+    g.line(267,236,360,236)
+    g.text(311,213,'否')
+    g.box(490,236,260,64,'查询数据库|清理过期批次并汇总')
+    g.line(490,268,490,316)
+    g.box(490,348,260,64,'版本未变时写入缓存|TTL 不超过最近到期时间',True)
+    yield g
+
+    g = Drawing('rabbitmq-outbox-topology',640,408)
+    g.box(170,40,304,64,'points_event|PENDING / DONE / FAILED',True)
+    g.box(470,150,264,64,'数据库轮询|失败重试与手动恢复')
+    g.line(322,40,470,40,470,118)
+    g.text(550,85,'消息不可用时')
+    for i,(label,tag) in enumerate([('events 交换机|持久化','事件编号与发布确认'),('awards 队列|待消费事件编号','award'),('积分消费者|回查事件并幂等入账','投递')]):
+        y = 150+110*i
+        g.line(170,y-78,170,y-32)
+        g.text(184,y-55,tag,anchor='start')
+        g.box(170,y,264,64,label,i==2)
+    g.box(470,260,220,64,'failed 队列|死信')
+    g.line(302,260,360,260)
+    g.text(470,210,'拒绝且不重入队')
+    g.line(602,150,624,150,624,370,302,370,dash=True)
+    g.text(468,349,'回退处理')
+    yield g
+
+    g = Drawing('test-summary',628,304)
+    for i,label in enumerate(['领域规则测试|金额、有效期、完整秒','H2 集成与并发测试|回滚、幂等、库存和配额','原生服务测试|MySQL / Redis / RabbitMQ']):
+        g.box(158,44+i*108,284,72,label,i==0)
+        if i:
+            g.line(158,i*108+8-36,158,i*108+8)
+    g.box(470,44,284,72,'前端测试与构建|交互、权限和接口契约',True)
+    g.box(470,260,284,72,'浏览器业务验收|核对页面操作和账本记录',True)
+    g.line(470,80,470,224)
+    g.line(300,260,328,260)
+    yield g
 
 
 def sequence(name, participants, messages):
-    width = max(820, len(participants) * 230)
-    height = 135 + len(messages) * 70
-    positions = [115 + index * 230 for index in range(len(participants))]
-    elements = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" viewBox="0 0 {width} {height}">',
-                '<rect width="100%" height="100%" fill="white"/>',
-                '<defs><marker id="arrow" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L9,4 L0,8" fill="none" stroke="black" stroke-width="1.3"/></marker></defs>',
-                f'<g font-family="{FONT}" font-size="21" fill="black" stroke-width="1.1">']
-    for position, label in zip(positions, participants):
-        elements += [f'<rect x="{position-100}" y="15" width="200" height="52" fill="white" stroke="black"/>',
-                     f'<text x="{position}" y="48" text-anchor="middle">{html.escape(label)}</text>',
-                     f'<line x1="{position}" y1="67" x2="{position}" y2="{height-15}" stroke="black" stroke-dasharray="7,5"/>']
-    for index, (source, target, label, reply) in enumerate(messages):
-        left, right = positions[source], positions[target]
-        top = 115 + index * 70
-        dash = ' stroke-dasharray="6,4"' if reply else ''
-        if source == target:
-            elements.append(f'<path d="M{left},{top} h75 v25 h-75" fill="none" stroke="black" marker-end="url(#arrow)"/>')
-            label_x = left - 12 if source == len(participants) - 1 else left + 12
-            anchor = 'end' if source == len(participants) - 1 else 'start'
-            elements.append(f'<text x="{label_x}" y="{top-13}" text-anchor="{anchor}">{html.escape(label)}</text>')
+    g = Drawing(name[5:], 756, 80+54*len(messages))
+    for i, label in enumerate(participants):
+        x = 96+188*i
+        g.line(x,56,x,g.h-8,dash=True,arrow=False,color='#999999')
+        g.box(x,32,170,48,label,True,0,19)
+    for i,(src,dst,label,reply) in enumerate(messages):
+        a,b,y = 96+188*src,96+188*dst,98+i*54
+        if a == b:
+            offset = -54 if src==3 else 54
+            g.line(a,y,a+offset,y,a+offset,y+19,a,y+19)
+            mid = a + (94 if offset>0 else -94)
         else:
-            elements.append(f'<line x1="{left}" y1="{top}" x2="{right}" y2="{top}" stroke="black"{dash} marker-end="url(#arrow)"/>')
-            elements.append(f'<text x="{(left+right)/2}" y="{top-13}" text-anchor="middle">{html.escape(label)}</text>')
-    elements.extend(['</g>', '</svg>'])
-    source = SOURCES / (name + '.svg')
-    source.write_text('\n'.join(elements))
-    (OUTPUT / (name + '.svg')).write_text(source.read_text())
-    subprocess.run(['rsvg-convert', '-f', 'pdf', '-o', str(OUTPUT / (name + '.pdf')), str(source)], check=True)
-    subprocess.run(['rsvg-convert', '-f', 'png', '-z', '2.5', '-o', str(OUTPUT / (name + '.png')), str(source)], check=True)
+            g.line(a,y,b,y,dash=reply)
+            mid = (a+b)/2
+        space = max(188,abs(a-b))-6
+        g.rect(mid-space/2,y-29,space,26,WHITE,'none')
+        g.text(mid,y-16,label,18,False,space)
+    return g
 
 
-def build_diagrams():
-    diagrams = []
-    add = diagrams.append
-
-    diagram = Diagram('diag-repo-structure', ranksep='0.34', nodesep='0.28', margin='0.16,0.10')
-    diagram.node('root', 'eleme-platform-evolution', style='rounded')
-    for identifier, label in [('backend', 'backend\nSpring Boot 3'), ('frontend', 'frontend\nVue 3'), ('docs', 'docs\n报告与证据')]:
-        diagram.node(identifier, label, style='rounded')
-    for identifier, label in [('wallet', 'wallet\n资金'), ('points', 'points\n积分'), ('loyalty', 'loyalty\n会员营销'), ('monitoring', 'monitoring\n监控告警'), ('evolution', 'evolution\n运营配置')]:
-        diagram.node(identifier, label, style='rounded')
-    for target in ['backend', 'frontend', 'docs']:
-        diagram.edge('root', target)
-    for identifier in ['wallet', 'points', 'loyalty', 'monitoring', 'evolution']:
-        diagram.edge('backend', identifier)
-    diagram.rank('backend', 'frontend', 'docs')
-    diagram.rank('wallet', 'points', 'loyalty', 'monitoring', 'evolution')
-    add(diagram)
-
-    diagram = Diagram('diag-architecture')
-    for identifier, label in [('ui', 'Vue 3 页面\n顾客 / 商家 / 骑手 / 管理员'), ('api', 'Controller\n认证与请求校验'), ('service', '应用服务\n结算 / 钱包 / 积分 / 营销'), ('domain', '领域对象\nVirtualWallet / PointsRule'), ('repository', 'Repository / Mapper\n账务与配置持久化'), ('db', 'MySQL\n账户、批次与事务发件箱'), ('infra', 'Redis / RabbitMQ\n查询缓存 / 异步通知'), ('monitor', '监控模块\n指标、告警与独立看板')]:
-        diagram.node(identifier, label)
-    for source, target in [('ui', 'api'), ('api', 'service'), ('service', 'domain'), ('service', 'repository'), ('repository', 'db'), ('service', 'infra'), ('api', 'monitor')]:
-        diagram.edge(source, target)
-    diagram.rank('domain', 'repository', 'infra')
-    add(diagram)
-
-    diagram = Diagram('diag-class-domain-overview')
-    diagram.node('settlement', 'OrderSettlementService\n支付 / 取消 / 确认收货')
-    for identifier, label in [('wallet', 'wallet\n资金与债务'), ('points', 'points\n批次与消费'), ('loyalty', 'loyalty\n会员与促销'), ('policy', 'evolution\n规则配置'), ('monitor', 'monitoring\n指标与通知')]:
-        diagram.node(identifier, label)
-    for target in ('wallet', 'points'):
-        diagram.edge('settlement', target)
-    diagram.edge('points', 'loyalty', '奖励计算')
-    diagram.edge('wallet', 'policy', '读取策略')
-    diagram.edge('points', 'policy', '读取策略')
-    diagram.rank('wallet', 'points', 'monitor')
-    add(diagram)
-
-    diagram = Diagram('diag-refactoring-before-after', 'LR')
-    for identifier, label in [('order', '订单流程\n校验合法状态'), ('facade', '结算门面\n编排本地事务'), ('wallet', '钱包服务\n资金与流水'), ('points', '积分服务\n扣分与奖励'), ('stock', '库存与优惠券\n核销或回退')]:
-        diagram.node(identifier, label)
-    diagram.edge('order', 'facade')
-    for target in ('wallet', 'points', 'stock'):
-        diagram.edge('facade', target)
-    add(diagram)
-
-    diagram = Diagram('diag-refactoring-patterns')
-    for identifier, label in [('facade', '门面\nOrderSettlementService'), ('adapter', '适配\nAssetServiceImpl'), ('strategy', '策略\nAlertCondition / AlertChannel'), ('domain', '领域建模\nVirtualWallet'), ('outbox', '可靠事件\npoints_event + 幂等消费'), ('cache', '缓存方案\nCache-Aside + 版本失效')]:
-        diagram.node(identifier, label)
-    diagram.rank('facade', 'adapter')
-    diagram.rank('domain', 'strategy')
-    diagram.rank('outbox', 'cache')
-    diagram.edge('facade', 'domain', '组合领域行为')
-    diagram.edge('adapter', 'strategy', '', style='invis')
-    diagram.edge('domain', 'outbox', '', style='invis')
-    diagram.edge('strategy', 'cache', '', style='invis')
-    add(diagram)
-
-    diagram = Diagram('diag-wallet-class')
-    diagram.class_box('controller', 'WalletController', methods=['+ me() / transactions()', '+ recharge() / withdraw()'])
-    diagram.class_box('service', 'WalletService', methods=['+ payOrder()', '+ completeOrder() / refundOrder()'])
-    diagram.class_box('wallet', 'VirtualWallet', ['- balance / frozen / bonus', '- debt / interest'], ['+ recharge() / withdraw()', '+ pay() / refund() / repay()'])
-    diagram.class_box('repository', 'WalletRepository', methods=['+ lockPair() / save()', '+ record() / findLocked()'])
-    diagram.class_box('policy', 'WalletPolicy', ['rewardRate / withdrawalFeeRate', 'graceDays / dailyInterestRate'])
-    diagram.edge('controller', 'service', '调用')
-    diagram.edge('service', 'wallet', '领域行为')
-    diagram.edge('service', 'repository', '持久化')
-    diagram.edge('wallet', 'policy', '按策略计算', style='dashed')
-    diagram.rank('wallet', 'repository')
-    add(diagram)
-
-    diagram = Diagram('diag-points-class')
-    for identifier, title, lines in [
-        ('events', 'PointsEventService', ['+ enqueue() / process()']),
-        ('service', 'PointsService', ['+ award() / consume()', '+ refundOrder() / settleReward()']),
-        ('mall', 'PointsMallService', ['+ redeem()']),
-        ('repository', 'PointsRepository', ['+ batches() / allocations()', '+ change() / log()']),
-        ('rule', 'PointsRule', ['+ calculate()']),
-        ('mallrepo', 'PointsMallRepository', ['+ takeStock() / redeem()']),
-    ]:
-        diagram.class_box(identifier, title, methods=lines)
-    for source, target in [('events', 'service'), ('events', 'rule'), ('mall', 'service'), ('service', 'repository'), ('mall', 'mallrepo')]:
-        diagram.edge(source, target, style='dashed')
-    diagram.rank('events', 'mall')
-    add(diagram)
-
-    diagram = Diagram('diag-monitoring-class')
-    diagram.class_box('service', 'MonitoringService', methods=['+ evaluate()', '+ dashboard()'])
-    diagram.class_box('metrics', 'ApiMetrics', methods=['+ record()', '+ snapshots()'])
-    diagram.class_box('condition', 'AlertCondition', methods=['+ metric()', '+ value(snapshot)'], stereotype='«interface»')
-    diagram.class_box('channel', 'AlertChannel', methods=['+ send(alert)'], stereotype='«interface»')
-    diagram.node('rules', '阈值 / 冷却规则')
-    diagram.node('implementations', '日志 / 站内信 / 邮件')
-    for target in ('metrics', 'condition', 'channel', 'rules'):
-        diagram.edge('service', target, style='dashed')
-    diagram.edge('implementations', 'channel', style='dashed', arrowhead='empty')
-    diagram.rank('metrics', 'condition', 'channel')
-    add(diagram)
-
-    for name, actors, cases, links in [
-        ('diag-wallet-usecase', [('buyer', '顾客'), ('merchant', '商家'), ('admin', '管理员')], [('fund', '充值 / 提现 / 还款'), ('trade', '支付 / 退款'), ('query', '余额 / 流水查询'), ('settle', '冻结货款 / 收货解冻'), ('policy', '维护钱包策略')], [('buyer', 'fund'), ('buyer', 'trade'), ('buyer', 'query'), ('merchant', 'query'), ('merchant', 'settle'), ('admin', 'policy')]),
-        ('diag-points-usecase', [('buyer', '顾客'), ('admin', '管理员')], [('earn', '获取积分'), ('spend', '订单抵扣 / 商品兑换'), ('query', '查询批次与流水'), ('rule', '维护规则与商品')], [('buyer', 'earn'), ('buyer', 'spend'), ('buyer', 'query'), ('admin', 'rule')]),
-        ('diag-monitoring-usecase', [('admin', '管理员'), ('runtime', '业务接口')], [('observe', '查询指标与趋势'), ('rule', '维护阈值与冷却时间'), ('alert', '接收告警通知'), ('record', '采集请求统计')], [('admin', 'observe'), ('admin', 'rule'), ('admin', 'alert'), ('runtime', 'record')]),
-    ]:
-        add(use_case(name, actors, cases, links))
-
-    diagram = Diagram('diag-wallet-overdraft-state', 'LR')
-    diagram.node('clear', '无欠款', style='rounded')
-    diagram.node('grace', '免息期内\n保留透支本金', style='rounded')
-    diagram.node('overdue', '超过免息期\n累计日息', style='rounded')
-    diagram.edge('clear', 'grace', '额度内透支')
-    diagram.edge('grace', 'overdue', '超过免息截止日')
-    diagram.edge('grace', 'clear', '还清本金')
-    diagram.edge('overdue', 'clear', '先息后本还清')
-    add(diagram)
-
-    diagram = Diagram('diag-wallet-recharge-withdraw-activity')
-    diagram.node('start', '', 'point')
-    diagram.node('operation', '操作类型', 'diamond')
-    diagram.node('recharge', '充值达门槛\n增加本金与奖励', style='rounded')
-    diagram.node('withdraw', '校验可提现本金\n计算手续费与奖励回收', style='rounded')
-    diagram.node('save', '保存钱包并记录流水', style='rounded')
-    diagram.node('end', '', 'doublecircle', width='0.16', height='0.16', fixedsize='true')
-    diagram.edge('start', 'operation')
-    diagram.edge('operation', 'recharge', '充值')
-    diagram.edge('operation', 'withdraw', '提现')
-    diagram.edge('recharge', 'save')
-    diagram.edge('withdraw', 'save')
-    diagram.edge('save', 'end')
-    diagram.rank('recharge', 'withdraw')
-    add(diagram)
-
-    diagram = Diagram('diag-order-activity')
-    diagram.flow([('start', '', 'point'), ('check', '校验订单、优惠券与抵扣积分', 'box'), ('pay', '扣减买家资产\n冻结商家货款并写积分事件', 'box'), ('decision', '履约结果', 'diamond')])
-    diagram.node('complete', '确认收货\n解冻货款与有效奖励', style='rounded')
-    diagram.node('cancel', '允许阶段内取消\n退款、退券与恢复有效积分', style='rounded')
-    diagram.node('end', '', 'doublecircle', width='0.16', height='0.16', fixedsize='true')
-    diagram.edge('decision', 'complete', '完成')
-    diagram.edge('decision', 'cancel', '取消')
-    diagram.edge('complete', 'end')
-    diagram.edge('cancel', 'end')
-    diagram.rank('complete', 'cancel')
-    add(diagram)
-
-    diagram = Diagram('diag-order-state-machine', direction='TB', ranksep='0.38', nodesep='0.28', margin='0.10,0.06', node_font=15, edge_font=13)
-    for identifier, label in [('pending', '待支付'), ('paid', '已支付 /\n待接单'), ('accepted', '制作 /\n配送中'), ('delivered', '已送达'), ('done', '已完成'), ('cancelled', '已取消 /\n已退款')]:
-        diagram.node(identifier, label, style='rounded')
-    for source, target, label in [('pending', 'paid', '支付成功'), ('paid', 'accepted', '商家接单'), ('accepted', 'delivered', '配送送达'), ('delivered', 'done', '确认收货 / 自动完成'), ('pending', 'cancelled', '取消 / 超时'), ('paid', 'cancelled', '接单前取消')]:
-        diagram.edge(source, target, label)
-    diagram.rank('pending', 'paid', 'accepted')
-    diagram.rank('cancelled', 'delivered', 'done')
-    add(diagram)
-
-    diagram = Diagram('diag-points-fifo-activity', ranksep='0.30', nodesep='0.30', margin='0.15,0.09')
-    diagram.flow([('start', '', 'point'), ('lock', '锁定账户并清理过期批次', 'box'), ('sort', '按到期时间与编号排序', 'box'), ('consume', '逐批扣分并记录分摊', 'box'), ('refund', '取消时查询原分摊', 'box'), ('valid', '原批次仍有效？', 'diamond')])
-    diagram.node('restore', '恢复原批次与有效期', style='rounded')
-    diagram.node('expired', '过期部分不恢复', style='rounded')
-    diagram.edge('valid', 'restore', '是')
-    diagram.edge('valid', 'expired', '否')
-    diagram.rank('restore', 'expired')
-    add(diagram)
-
-    diagram = Diagram('diag-points-expiry-activity', ranksep='0.30', nodesep='0.30', margin='0.15,0.09')
-    diagram.flow([('trigger', '读取账户 / 定时扫描', 'box'), ('lock', '锁定积分账户', 'box'), ('find', '查找过期批次与冻结奖励', 'box'), ('clear', '清零批次 / 删除冻结奖励', 'box'), ('log', '写入 EXPIRE 流水', 'box'), ('cache', '提交后失效缓存', 'box')])
-    add(diagram)
-
-    diagram = Diagram('diag-loyalty-promotion-activity')
-    diagram.node('membership', '钱包购卡或续费\n更新等级与有效期', style='rounded')
-    diagram.node('rights', '读取有效会员权益', style='rounded')
-    diagram.node('draw', '月度抽奖\n锁档案并检查剩余配额', style='rounded')
-    diagram.node('promotion', '订单奖励\n匹配时间、金额、等级与商品', style='rounded')
-    diagram.node('award', '计算奖励并写入积分批次', style='rounded')
-    diagram.edge('membership', 'rights')
-    diagram.edge('rights', 'draw')
-    diagram.edge('rights', 'promotion')
-    diagram.edge('draw', 'award')
-    diagram.edge('promotion', 'award')
-    diagram.rank('draw', 'promotion')
-    add(diagram)
-
-    diagram = Diagram('diag-api-auth-security', direction='TB', ranksep='0.38', nodesep='0.26', margin='0.11,0.07', node_font=16, edge_font=16)
-    for identifier, label, shape in [('request', '请求与令牌', 'box'), ('jwt', 'JWT 认证', 'box'), ('role', '角色与权限？', 'diamond'), ('owner', '校验资源归属', 'box'), ('service', '用例复核金额', 'box')]:
-        diagram.node(identifier, label, shape, **({'style': 'rounded'} if shape == 'box' else {}))
-    for source, target, label in [('request', 'jwt', ''), ('jwt', 'role', ''), ('role', 'owner', '是'), ('owner', 'service', '')]:
-        diagram.edge(source, target, label)
-    diagram.node('reject', '拒绝并返回错误', style='rounded')
-    diagram.edge('role', 'reject', '否')
-    diagram.rank('request', 'jwt', 'role')
-    diagram.rank('reject', 'owner', 'service')
-    add(diagram)
-
-    diagram = Diagram('diag-frontend-role-guards')
-    for identifier, label in [('route', '目标路由'), ('session', '登录态与 meta.role 校验'), ('login', '对应端登录页'), ('view', '授权角色页面'), ('api', '统一请求封装'), ('backend', '服务端再次授权')]:
-        diagram.node(identifier, label)
-    for source, target, label in [('route', 'session', ''), ('session', 'login', '未登录'), ('session', 'view', '角色符合'), ('view', 'api', ''), ('api', 'backend', '')]:
-        diagram.edge(source, target, label)
-    add(diagram)
-
-    diagram = Diagram('diag-redis-cache-aside', ranksep='0.26', nodesep='0.24', margin='0.10,0.06')
-    diagram.node('query', '查询积分快照')
-    diagram.node('version', '读取用户版本与策略版本')
-    diagram.node('hit', '对应缓存存在？', 'diamond')
-    diagram.node('return', '返回缓存快照')
-    diagram.node('database', '数据库清理过期并聚合')
-    diagram.node('write', '版本未变时写缓存\nTTL 不晚于最近到期日')
-    diagram.node('commit', '账务或策略变更提交后\n递增对应版本')
-    diagram.edge('query', 'version')
-    diagram.edge('version', 'hit')
-    diagram.edge('hit', 'return', '是')
-    diagram.edge('hit', 'database', '否 / Redis 不可用')
-    diagram.edge('database', 'write')
-    diagram.edge('commit', 'version', '后续查询切换版本', style='dashed')
-    diagram.rank('return', 'database')
-    add(diagram)
-
-    diagram = Diagram('diag-rabbitmq-outbox-topology', ranksep='0.34', nodesep='0.26', margin='0.12,0.08')
-    for identifier, label in [('outbox', 'points_event\nPENDING / DONE / FAILED'), ('exchange', 'events 交换机\n持久化'), ('queue', 'awards 队列\n待消费事件编号'), ('consumer', '积分消费者\n回查事件并幂等落账'), ('dead', 'failed 队列\n死信'), ('poll', '数据库轮询\n失败重试与手动恢复')]:
-        diagram.node(identifier, label)
-    for source, target, label in [('outbox', 'exchange', '事件编号 / 发布确认'), ('exchange', 'queue', 'award'), ('queue', 'consumer', '投递'), ('queue', 'dead', '拒绝且不重入队'), ('outbox', 'poll', '消息不可用时'), ('poll', 'consumer', '回退处理')]:
-        diagram.edge(source, target, label)
-    add(diagram)
-
-    diagram = Diagram('diag-monitoring-pipeline')
-    for identifier, label in [('filter', '请求过滤器\n方法 / 模板 / 状态 / 耗时'), ('metrics', '完整秒统计\nTPS / 延迟 / 错误率'), ('evaluation', '阈值与冷却评估'), ('channel', '日志 / 站内信 / 邮件'), ('server', 'SimpleHttpServer\n只读表格与趋势')]:
-        diagram.node(identifier, label)
-    for source, target in [('filter', 'metrics'), ('metrics', 'evaluation'), ('evaluation', 'channel'), ('metrics', 'server')]:
-        diagram.edge(source, target)
-    add(diagram)
-
-    diagram = Diagram('diag-deploy-topology')
-    for identifier, label in [('browser', '浏览器'), ('frontend', 'frontend\nVue 静态资源'), ('backend', 'backend\n业务 API + 独立监控'), ('mysql', 'mysql\n账户与事件'), ('redis', 'redis\n积分缓存'), ('rabbit', 'rabbitmq\n异步事件'), ('mail', 'mailpit\n演示收件箱'), ('migration', 'migrate\n一次性增量迁移')]:
-        diagram.node(identifier, label)
-    diagram.edge('browser', 'frontend')
-    diagram.edge('frontend', 'backend', 'HTTP')
-    for target in ('mysql', 'redis', 'rabbit', 'mail'):
-        diagram.edge('backend', target)
-    diagram.edge('migration', 'mysql', '执行迁移')
-    diagram.rank('mysql', 'redis', 'rabbit', 'mail')
-    add(diagram)
-
-    diagram = Diagram('diag-er-schema')
-    for identifier, title, fields in [
-        ('user', 'users', ['PK id']), ('wallet', 'virtual_wallet', ['PK id', 'UK owner_type, owner_id']),
-        ('transaction', 'wallet_transaction', ['PK id / UK business_key', 'from_wallet_id / to_wallet_id']),
-        ('loan', 'wallet_loan', ['PK id / UK payment_key', 'wallet_id']),
-        ('account', 'points_account', ['PK user_id']), ('batch', 'points_batch', ['PK id', 'user_id / expires_at']),
-        ('allocation', 'points_allocation', ['user_id / reference_key', 'batch_id / amount']),
-    ]:
-        diagram.class_box(identifier, title, fields=fields)
-    diagram.edge('user', 'wallet', 'USER 钱包', style='dashed', arrowhead='none')
-    for source, target, label in [('wallet', 'transaction', '出账或入账'), ('wallet', 'loan', '借款'), ('user', 'account', '积分账户'), ('account', 'batch', '批次'), ('batch', 'allocation', '消费分摊')]:
-        diagram.edge(source, target, label, arrowhead='none')
-    diagram.rank('wallet', 'account')
-    diagram.rank('transaction', 'batch')
-    diagram.rank('loan', 'allocation')
-    diagram.edge('transaction', 'loan', style='invis')
-    add(diagram)
-
-    diagram = Diagram('diag-test-summary')
-    for identifier, label in [('rules', '领域规则测试\n金额 / 有效期 / 完整秒'), ('transactions', 'H2 集成与并发测试\n回滚 / 幂等 / 库存 / 配额'), ('frontend', '前端测试与构建\n交互 / 权限 / 契约'), ('native', '本机原生服务补测\nMySQL / Redis / RabbitMQ'), ('browser', '浏览器业务链验收\n操作 / 截图 / 账本关联')]:
-        diagram.node(identifier, label)
-    diagram.edge('rules', 'transactions')
-    diagram.edge('transactions', 'native')
-    diagram.edge('frontend', 'browser')
-    diagram.edge('native', 'browser')
-    diagram.rank('rules', 'frontend')
-    add(diagram)
-
-    for diagram in diagrams:
-        diagram.write()
-    sequence('diag-wallet-sequence', ['订单结算', 'WalletService', '买家钱包', '商家钱包'], [
+def sequences():
+    yield sequence('diag-wallet-sequence', ['订单结算', 'WalletService', '买家钱包', '商家钱包'], [
         (0, 1, 'payOrder()', False), (1, 1, '按编号锁定两个账户', False),
         (1, 2, 'pay(amount)', False), (1, 3, 'receiveFrozen(amount)', False),
-        (1, 0, '保存双方与支付流水', True), (0, 1, '确认收货：completeOrder()', False),
+        (1, 0, '保存双方与支付流水', True), (0, 1, 'completeOrder()', False),
         (1, 3, 'release(amount)', False), (1, 0, '标记 COMPLETED', True),
     ])
-    sequence('diag-outbox-sequence', ['订单事务', '事件调度器', 'RabbitMQ', '积分消费者'], [
-        (0, 0, '同事务写订单与 PENDING', False), (1, 0, '轮询已提交事件', False),
+    yield sequence('diag-outbox-sequence', ['订单事务', '事件调度器', 'RabbitMQ', '积分消费者'], [
+        (0, 0, '写订单与待处理事件', False), (1, 0, '轮询已提交事件', False),
         (0, 1, '待处理事件编号', True), (1, 2, '发布事件编号', False),
         (2, 1, '发布确认', True), (2, 3, '投递事件编号', False),
         (3, 0, '加锁回查事件与订单', False), (3, 3, '幂等计算并写积分', False),
         (3, 0, '同事务标记 DONE', False),
     ])
-    sequence('diag-points-mall-sequence', ['顾客', '兑换服务', '商品仓储', '积分服务'], [
-        (0, 1, 'redeem(requestKey, addressId)', False), (1, 1, '检查幂等与地址归属', False),
+    yield sequence('diag-points-mall-sequence', ['顾客', '兑换服务', '商品仓储', '积分服务'], [
+        (0, 1, 'redeem()', False), (1, 1, '检查幂等与地址归属', False),
         (1, 2, '锁商品并条件扣库存', False), (1, 3, '按临期顺序消费积分', False),
-        (1, 2, '保存商品与地址快照', False), (1, 0, '事务成功返回兑换记录', True),
+        (1, 2, '保存商品与地址快照', False), (1, 0, '提交并返回兑换记录', True),
     ])
-
 
 def main():
     SOURCES.mkdir(parents=True, exist_ok=True)
     OUTPUT.mkdir(parents=True, exist_ok=True)
-    build_diagrams()
-    manifest = []
-    for source in sorted(SOURCES.iterdir()):
-        if source.suffix not in ('.dot', '.svg'):
-            continue
-        stem = source.stem
-        svg = ET.parse(OUTPUT / (stem + '.svg')).getroot()
-        bounds = list(map(float, svg.attrib['viewBox'].split()))
-        factor = 0.75 if source.suffix == '.svg' else 1.0
-        sizes = [float(element.attrib['font-size']) * factor for element in svg.iter() if 'font-size' in element.attrib]
-        manifest.append({
-            'name': stem, 'source': str(source.relative_to(ROOT)),
-            'svg': str((OUTPUT / (stem + '.svg')).relative_to(ROOT)),
-            'pdf': str((OUTPUT / (stem + '.pdf')).relative_to(ROOT)),
-            'png': str((OUTPUT / (stem + '.png')).relative_to(ROOT)),
-            'width_pt': bounds[2] * factor, 'height_pt': bounds[3] * factor,
-            'minimum_font_pt': min(sizes),
-            'style': 'black text and thin black lines on white; no embedded title banner',
-            'sha256': {suffix: hashlib.sha256((OUTPUT / (stem + '.' + suffix)).read_bytes()).hexdigest() for suffix in ('svg', 'pdf', 'png')},
-        })
-    (ASSETS / 'diagram-manifest.json').write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + '\n')
-    print(f'Rendered {len(manifest)} monochrome diagrams as SVG, vector PDF and high-resolution PNG')
+    drawings = [*requirements(), *structure(), *classes(), *flows(), *sequences()]
+    assert len(set(g.name for g in drawings)) == 29
+    with sync_playwright() as playwright:
+        browser = playwright.chromium.launch(channel='msedge' if Path('C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe').exists() else None)
+        page = browser.new_page(device_scale_factor=3)
+        manifest = []
+        for g in sorted(drawings, key=lambda g: g.name):
+            manifest.append(g.export(page))
+        browser.close()
+    (ASSETS / 'diagram-manifest.json').write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + '\n',encoding='utf8',newline='\n')
 
 
 if __name__ == '__main__':

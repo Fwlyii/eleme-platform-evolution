@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="660" height="354" viewBox="0 0 660 354" font-family="Arial, Microsoft YaHei, Noto Sans CJK SC, sans-serif" fill="#252525" stroke-width="1.5" stroke-linejoin="round">
+<rect x="0" y="0" width="660" height="354" rx="0" fill="#ffffff" stroke="none"/>
+<rect x="12.0" y="10.0" width="184" height="68" rx="4" fill="#eeeeee" stroke="#505050"/>
+<text x="104" y="50.30" text-anchor="middle" font-weight="700" font-size="18" data-limit="172">浏览器</text>
+<rect x="238.0" y="10.0" width="184" height="68" rx="4" fill="#eeeeee" stroke="#505050"/>
+<text x="330" y="38.30" text-anchor="middle" font-weight="700" font-size="18" data-limit="172">frontend</text>
+<text x="330" y="62.30" text-anchor="middle" font-weight="400" font-size="18" data-limit="172">Vue 静态资源</text>
+<rect x="464.0" y="10.0" width="184" height="68" rx="4" fill="#eeeeee" stroke="#505050"/>
+<text x="556" y="38.30" text-anchor="middle" font-weight="700" font-size="18" data-limit="172">backend</text>
+<text x="556" y="62.30" text-anchor="middle" font-weight="400" font-size="18" data-limit="172">业务 API 与监控</text>
+<polyline points="196,44 238,44" fill="none" stroke="#505050"/>
+<path transform="translate(238 44) rotate(0)" d="M-9 -4 L0 0 L-9 4 Z" fill="#505050"/>
+<polyline points="422,44 464,44" fill="none" stroke="#505050"/>
+<path transform="translate(464 44) rotate(0)" d="M-9 -4 L0 0 L-9 4 Z" fill="#505050"/>
+<text x="444" y="29.30" text-anchor="middle" font-weight="400" font-size="18" data-limit="0">HTTP</text>
+<polyline points="556,78 556,118" fill="none" stroke="#505050"/>
+<polyline points="84,118 576,118" fill="none" stroke="#505050"/>
+<polyline points="84,118 84,158" fill="none" stroke="#505050"/>
+<path transform="translate(84 158) rotate(90)" d="M-9 -4 L0 0 L-9 4 Z" fill="#505050"/>
+<polyline points="248,118 248,158" fill="none" stroke="#505050"/>
+<path transform="translate(248 158) rotate(90)" d="M-9 -4 L0 0 L-9 4 Z" fill="#505050"/>
+<polyline points="412,118 412,158" fill="none" stroke="#505050"/>
+<path transform="translate(412 158) rotate(90)" d="M-9 -4 L0 0 L-9 4 Z" fill="#505050"/>
+<polyline points="576,118 576,158" fill="none" stroke="#505050"/>
+<path transform="translate(576 158) rotate(90)" d="M-9 -4 L0 0 L-9 4 Z" fill="#505050"/>
+<rect x="9.0" y="158.0" width="150" height="68" rx="4" fill="#ffffff" stroke="#505050"/>
+<text x="84" y="186.30" text-anchor="middle" font-weight="700" font-size="18" data-limit="138">mysql</text>
+<text x="84" y="210.30" text-anchor="middle" font-weight="400" font-size="18" data-limit="138">账户与事件</text>
+<rect x="173.0" y="158.0" width="150" height="68" rx="4" fill="#ffffff" stroke="#505050"/>
+<text x="248" y="186.30" text-anchor="middle" font-weight="700" font-size="18" data-limit="138">redis</text>
+<text x="248" y="210.30" text-anchor="middle" font-weight="400" font-size="18" data-limit="138">积分缓存</text>
+<rect x="337.0" y="158.0" width="150" height="68" rx="4" fill="#ffffff" stroke="#505050"/>
+<text x="412" y="186.30" text-anchor="middle" font-weight="700" font-size="18" data-limit="138">rabbitmq</text>
+<text x="412" y="210.30" text-anchor="middle" font-weight="400" font-size="18" data-limit="138">异步事件</text>
+<rect x="501.0" y="158.0" width="150" height="68" rx="4" fill="#ffffff" stroke="#505050"/>
+<text x="576" y="186.30" text-anchor="middle" font-weight="700" font-size="18" data-limit="138">mailpit</text>
+<text x="576" y="210.30" text-anchor="middle" font-weight="400" font-size="18" data-limit="138">演示收件箱</text>
+<rect x="9.0" y="276.0" width="150" height="68" rx="4" fill="#ffffff" stroke="#505050"/>
+<text x="84" y="304.30" text-anchor="middle" font-weight="700" font-size="18" data-limit="138">migrate</text>
+<text x="84" y="328.30" text-anchor="middle" font-weight="400" font-size="18" data-limit="138">增量迁移</text>
+<polyline points="84,276 84,226" fill="none" stroke="#505050"/>
+<path transform="translate(84 226) rotate(-90)" d="M-9 -4 L0 0 L-9 4 Z" fill="#505050"/>
+<text x="152" y="257.30" text-anchor="middle" font-weight="400" font-size="18" data-limit="0">执行一次</text>
+</svg>

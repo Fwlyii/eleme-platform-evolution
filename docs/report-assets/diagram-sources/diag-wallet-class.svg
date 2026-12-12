@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="680" height="510" viewBox="0 0 680 510" font-family="Arial, Microsoft YaHei, Noto Sans CJK SC, sans-serif" fill="#252525" stroke-width="1.5" stroke-linejoin="round">
+<rect x="0" y="0" width="680" height="510" rx="0" fill="#ffffff" stroke="none"/>
+<rect x="179.0" y="8" width="322" height="36" rx="0" fill="#eeeeee" stroke="#505050"/>
+<text x="340" y="32.30" text-anchor="middle" font-weight="700" font-size="18" data-limit="310">WalletController</text>
+<rect x="179.0" y="44" width="322" height="60" rx="0" fill="#ffffff" stroke="#505050"/>
+<text x="192.0" y="67.95" text-anchor="start" font-weight="400" font-size="17" data-limit="300">+ me() / transactions()</text>
+<text x="192.0" y="91.95" text-anchor="start" font-weight="400" font-size="17" data-limit="300">+ recharge() / withdraw()</text>
+<polyline points="340,104 340,142" fill="none" stroke="#505050"/>
+<path transform="translate(340 142) rotate(90)" d="M-9 -4 L0 0 L-9 4 Z" fill="#505050"/>
+<rect x="179.0" y="142" width="322" height="36" rx="0" fill="#eeeeee" stroke="#505050"/>
+<text x="340" y="166.30" text-anchor="middle" font-weight="700" font-size="18" data-limit="310">WalletService</text>
+<rect x="179.0" y="178" width="322" height="60" rx="0" fill="#ffffff" stroke="#505050"/>
+<text x="192.0" y="201.95" text-anchor="start" font-weight="400" font-size="17" data-limit="300">+ payOrder()</text>
+<text x="192.0" y="225.95" text-anchor="start" font-weight="400" font-size="17" data-limit="300">+ completeOrder() / refundOrder()</text>
+<polyline points="340,238 340,263" fill="none" stroke="#505050"/>
+<polyline points="174,263 506,263" fill="none" stroke="#505050"/>
+<polyline points="174,263 174,290" fill="none" stroke="#505050"/>
+<path transform="translate(174 290) rotate(90)" d="M-9 -4 L0 0 L-9 4 Z" fill="#505050"/>
+<polyline points="506,263 506,290" fill="none" stroke="#505050"/>
+<path transform="translate(506 290) rotate(90)" d="M-9 -4 L0 0 L-9 4 Z" fill="#505050"/>
+<rect x="16.0" y="290" width="316" height="36" rx="0" fill="#eeeeee" stroke="#505050"/>
+<text x="174" y="314.30" text-anchor="middle" font-weight="700" font-size="18" data-limit="304">VirtualWallet</text>
+<rect x="16.0" y="326" width="316" height="60" rx="0" fill="#ffffff" stroke="#505050"/>
+<text x="29.0" y="349.95" text-anchor="start" font-weight="400" font-size="17" data-limit="294">- balance / frozen / bonus</text>
+<text x="29.0" y="373.95" text-anchor="start" font-weight="400" font-size="17" data-limit="294">- debt / interest</text>
+<rect x="16.0" y="386" width="316" height="60" rx="0" fill="#ffffff" stroke="#505050"/>
+<text x="29.0" y="409.95" text-anchor="start" font-weight="400" font-size="17" data-limit="294">+ recharge() / withdraw()</text>
+<text x="29.0" y="433.95" text-anchor="start" font-weight="400" font-size="17" data-limit="294">+ pay() / refund() / repay()</text>
+<rect x="348.0" y="290" width="316" height="36" rx="0" fill="#eeeeee" stroke="#505050"/>
+<text x="506" y="314.30" text-anchor="middle" font-weight="700" font-size="18" data-limit="304">WalletRepository</text>
+<rect x="348.0" y="326" width="316" height="60" rx="0" fill="#ffffff" stroke="#505050"/>
+<text x="361.0" y="349.95" text-anchor="start" font-weight="400" font-size="17" data-limit="294">+ lockPair() / save()</text>
+<text x="361.0" y="373.95" text-anchor="start" font-weight="400" font-size="17" data-limit="294">+ record() / findLocked()</text>
+<rect x="348.0" y="406" width="316" height="36" rx="0" fill="#eeeeee" stroke="#505050"/>
+<text x="506" y="430.30" text-anchor="middle" font-weight="700" font-size="18" data-limit="304">WalletPolicy</text>
+<rect x="348.0" y="442" width="316" height="60" rx="0" fill="#ffffff" stroke="#505050"/>
+<text x="361.0" y="465.95" text-anchor="start" font-weight="400" font-size="17" data-limit="294">rewardRate / withdrawalFeeRate</text>
+<text x="361.0" y="489.95" text-anchor="start" font-weight="400" font-size="17" data-limit="294">graceDays / dailyInterestRate</text>
+<polyline points="174,446 174,470 348,470" fill="none" stroke="#505050" stroke-dasharray="6 5"/>
+<path transform="translate(348 470) rotate(0)" d="M-9 -4 L0 0 L-9 4 Z" fill="#505050"/>
+</svg>
