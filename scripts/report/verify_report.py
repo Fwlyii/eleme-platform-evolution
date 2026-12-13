@@ -166,7 +166,7 @@ def audit_report_layout(report, document, first_chapter_index):
 
 def verify():
     current = stats(ROOT / 'docs' / (NAME + '.docx'))
-    references = {file.stem: stats(file) for file in sorted((ROOT / 'guide').glob('*.docx'))}
+    references = {}
     document = docx.Document(ROOT / 'docs' / (NAME + '.docx'))
     raw_text = '\n'.join(node.text or '' for node in document.element.iter(qn('w:t')))
 

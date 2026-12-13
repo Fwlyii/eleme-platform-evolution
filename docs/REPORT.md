@@ -44,7 +44,7 @@
 
 ## 本机补测与 DeepSeek 交接
 
-[本机补测清单与 DeepSeek 提示词](LOCAL_VALIDATION_PROMPT.md) 是首次交接计划。四项原生测试及主要业务联调已完成，当前剩余项目以 [复核说明](report-assets/evidence/local/REVIEW.md) 和附录 E 为准。脱敏执行记录保存在 `evidence/local/`，原生 JUnit 保存在 `evidence/native-junit/`；不要把有截图等同于完整验收。
+四项原生测试及主要业务联调已完成，当前剩余项目以 [复核说明](report-assets/evidence/local/REVIEW.md) 和附录 E 为准。脱敏执行记录保存在 `evidence/local/`，原生 JUnit 保存在 `evidence/native-junit/`；不要把有截图等同于完整验收。
 
 截图使用浏览器原生或元素截图，移出鼠标、关闭控制工具的指针叠层、隐藏插入光标；按每次 2–4 张检查后记录来源、哈希与无指针结果。新图使用 `ui-local-*` 命名，H2 原图的来源记录仍然保留。
 

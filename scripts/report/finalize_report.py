@@ -212,7 +212,7 @@ def main():
     compile_latex_pdf(blocks)
     summary = {
         'current': stats(base.OUT_DOCX),
-        'references': {file.stem: stats(file) for file in sorted((ROOT / 'guide').glob('*.docx'))},
+        'references': {},
         'pdf_pages': len(pypdf.PdfReader(base.OUT_PDF).pages),
         'api_endpoints': len(api_inventory),
         'test_methods': len(test_inventory),

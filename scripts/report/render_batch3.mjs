@@ -231,7 +231,7 @@ const diagrams = [
   {
     name: 'ev-git-repo-structure.png',
     title: '规范化工程仓库目录结构与前后端模块职责对照卡片',
-    subtitle: '将基线零散路径统一整合至 backend / frontend / docs / scripts / guide 标准工程树',
+    subtitle: '将基线零散路径统一整合至 backend / frontend / docs / scripts 标准工程树',
     svg: `<foreignObject x="0" y="0" width="1060" height="310"></foreignObject>`,
     htmlBody: `<div class="term"><span class="hl">eleme-platform-evolution/ (main 分支主工作区)</span>
 ├── <span class="ok">backend/</span>                    <span class="hl"># Java 17 + Spring Boot 3.4.6 后端工程与 Maven Wrapper</span>

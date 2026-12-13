@@ -1,18 +1,14 @@
 # 饿了吧 · 平台演进实践
 
-基于上一课程的 [轻量外卖平台](https://github.com/Fwlyii/lightweight-takeout-platform) 继续开发，完成 `guide/26271-软件工程中级实践-任务书.pdf` 要求的代码重构、虚拟钱包、积分管理和API监控告警，保留顾客、商家、骑手、管理员四端的原有功能。
+基于 [轻量外卖平台](https://github.com/Fwlyii/lightweight-takeout-platform) 演进开发，围绕**代码重构、虚拟钱包、积分管理、会员营销、缓存与异步消息、API 监控告警**六大主题扩展系统能力，并完整保留顾客、商家、骑手、管理员四端原有功能。
 
-技术栈：Vue 3、Java 17、Spring Boot 3、MyBatis / Spring JDBC、MySQL 8、Redis、RabbitMQ、SMTP。新增代码位于当前仓库 `main` 分支，`guide/` 保留原始任务书与参考材料，实验报告已生成于 [实验报告 (DOCX)](docs/软件工程中级实践-饿了吧平台演进实验报告.docx) 与 [实验报告 (PDF)](docs/软件工程中级实践-饿了吧平台演进实验报告.pdf)。
+- **技术栈**：Vue 3、Java 17、Spring Boot 3、MyBatis / Spring JDBC、MySQL 8、Redis、RabbitMQ、SMTP
+- **实验报告**：[DOCX 版](docs/软件工程中级实践-饿了吧平台演进实验报告.docx) ｜ [PDF 版](docs/软件工程中级实践-饿了吧平台演进实验报告.pdf)
+- **相关文档**：[开发说明](docs/DEVELOPMENT.md) ｜ [部署说明](docs/DEPLOYMENT.md) ｜ [重构记录](docs/COURSE_REFACTOR.md) ｜ [代码审查](docs/CODE_REVIEW.md) ｜ [报告说明](docs/REPORT.md) ｜ [基线来源](docs/UPSTREAM.md)
 
-实验报告已于 2026 年 12 月 12 日修订，包含七章正文与 A–G 分类附录，采用黑白两级目录、并排图与局部放大，蓝色仅作小三角等局部点缀。目录章标题加粗，下一级节标题缩进且不加粗。报告区分本机真实环境验证、独立 H2 浏览器截图和历史中间件证据；任务书对照及分层、计息、告警等质量改进项见 [代码审查记录](docs/CODE_REVIEW.md)，生成与排版核验说明见 [实验报告说明](docs/REPORT.md)。
+## 快速启动
 
-本次回归中，后端默认套件 402 项，398 通过、4 项条件跳过。接入 MySQL、Redis、RabbitMQ 后，真实服务套件 81 项全部通过，含前述 4 项。前端 243 项、脚本 3 项、架构约束 18 项通过。见[重构记录](docs/COURSE_REFACTOR.md)和[订单 1034、1035 原始分摊流水](docs/report-assets/evidence/local/order-allocation-1212.txt)。顾客现在可在待商家接单时取消已支付订单。
-
-29 张 UML 与结构图保持黑白矢量风格，保留可编辑来源；封面只列成员学号和姓名。[本机补测清单](docs/LOCAL_VALIDATION_PROMPT.md) 保留为复现步骤，当前完成范围与剩余项目见证据复核和报告附录 E。
-
-## 运行
-
-安装 Docker 和 Docker Compose，在仓库根目录执行：
+安装 Docker 和 Docker Compose 后，在仓库根目录执行：
 
 ```bash
 bash scripts/ensure-demo-env.sh
@@ -59,7 +55,6 @@ backend/                     后端源码、测试、Maven Wrapper
   db/migrations/008_*.sql     扩展功能增量迁移
 frontend/                    Vue页面、接口封装、前端测试
 docs/                        部署、开发与原有地图说明
-guide/                       任务书与参考报告原件
 scripts/                     配置、部署和仓库检查工具
 docker-compose.demo.yml      完整本地演示环境
 ```

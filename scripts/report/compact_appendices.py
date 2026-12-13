@@ -307,9 +307,7 @@ def build_compact_appendices(ROOT: Path, tables):
     add(("h1", "附录 G 参考资料与证据来源"))
     add(("p", '我们主要参考了本学期的任务书和往年两份报告中的用例、数据库设计和测试写法。下面也列出了本次测试记录及截图的存放位置。'))
     add(("table", ["材料类别", "来源位置", "用途"], [
-        ["课程任务书", "guide/26271-软件工程中级实践-任务书.pdf", "四项演进要求与提交内容；开发截止 2027-01-03，课程结束 2027-01-10"],
-        ["钱包参考报告", "guide/程序设计中级实践-虚拟钱包实验报告-04.pdf / docx", "2025 年第 04 小组报告；参考需求—设计—实现—测试—反思结构"],
-        ["积分参考报告", "guide/程序设计中级实践-积分系统实验报告-04.pdf / docx", "2025 年第 04 小组报告；参考规则与流程分述、边界测试组织"],
+        ["课程任务书", "课程需求文档", "四项演进要求与提交内容；开发截止 2027-01-03，课程结束 2027-01-10"],
         ["缓存恢复测试", "evidence/cache-recovery/", "2026-12-13，首次失败、修改后通过以及重构后的回归记录"],
         ["项目实现", "backend、frontend 与迁移 SQL", "用于核对模块职责、业务规则和数据库约束"],
         ["自动化测试", "evidence/validation-summary.json 与 junit/", f"{validation['date']}：后端 {validation['backend']['passed']} 通过 / {validation['backend']['skipped']} 跳过，前端 {validation['frontend']['passed']}，脚本 {validation['scripts']['passed']}"],

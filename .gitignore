@@ -48,7 +48,6 @@ application-local.yaml
 frontend/dist-profile/
 frontend/dist/
 
-### Personal working records (existing files remain local) ###
-/RECORDS/
-/RECORDS.zip
-/scripts/report/__pycache__/
+### Python caches ###
+__pycache__/
+*.py[cod]
