@@ -5,11 +5,31 @@ repo_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 frontend_dir="$repo_dir/frontend/src"
 failed=0
 
+search_lines() {
+  local pattern="$1"
+  shift
+  if command -v rg >/dev/null 2>&1; then
+    rg -n "$pattern" "$@"
+  else
+    grep -rnE "$pattern" "$@"
+  fi
+}
+
+search_quiet() {
+  local pattern="$1"
+  shift
+  if command -v rg >/dev/null 2>&1; then
+    rg -q "$pattern" "$@"
+  else
+    grep -rqE "$pattern" "$@"
+  fi
+}
+
 check_absent() {
   local description="$1"
   local pattern="$2"
   shift 2
-  if rg -n "$pattern" "$@"; then
+  if search_lines "$pattern" "$@"; then
     echo "[FAIL] $description"
     failed=1
   else
@@ -39,7 +59,7 @@ check_absent "活跃地址页不使用携带用户 ID 的旧查询接口" \
   "$frontend_dir/components/AddressManager.vue" "$frontend_dir/views/UserAddress.vue"
 
 check_absent "收藏与点赞由登录态确定用户" \
-  'merchant/interaction/(collections/\$\{|status[^m]|update[^\n]*userId)' \
+  'merchant/interaction/(collections/\$\{|status[^m]|update.*userId)' \
   "$frontend_dir/views/Favorites.vue" "$frontend_dir/views/BusinessInfo.vue"
 
 check_absent "活跃搜索页不调用上一版 Controller 接口" \
@@ -47,7 +67,7 @@ check_absent "活跃搜索页不调用上一版 Controller 接口" \
   "$frontend_dir/views/Search.vue"
 
 check_absent "普通用户页面不再给通知接口上传 userId" \
-  '/api/notifications\?userId|/api/notifications[^\n]*params' \
+  '/api/notifications\?userId|/api/notifications.*params' \
   "$frontend_dir/views/MyInformation.vue" "$frontend_dir/views/Notifications.vue"
 
 check_absent "用户个人页不再承担多身份切换" \
@@ -58,7 +78,7 @@ check_absent "用户端登录不再被无条件放行" \
   '!role\.authority' \
   "$frontend_dir/utils/roles.js"
 
-if ! rg -q "role:[[:space:]]*selectedRole\.value" "$frontend_dir/views/Login.vue"; then
+if ! search_quiet "role:[[:space:]]*selectedRole\.value" "$frontend_dir/views/Login.vue"; then
   echo "[FAIL] 登录请求必须把所选登录端交给后端校验"
   failed=1
 else
