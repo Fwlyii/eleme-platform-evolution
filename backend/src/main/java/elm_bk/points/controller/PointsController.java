@@ -41,11 +41,25 @@ public class PointsController {
     }
 
     @GetMapping("/transactions")
-    public HttpResult<List<OperationView>> history(@RequestParam(required=false) String kind, @RequestParam(required=false) String source,
-                                  @RequestParam(defaultValue="30") int limit) {
-        return HttpResult.success(points.history(current.requireUserId(), kind, source, limit).stream()
+    public HttpResult<List<OperationView>> history(@RequestParam(required = false) String kind,
+                                                   @RequestParam(required = false) String source,
+                                                   @RequestParam(required = false) Long beforeId,
+                                                   @RequestParam(defaultValue = "30") int limit) {
+        return HttpResult.success(points.history(current.requireUserId(), kind, source, beforeId, limit).stream()
                 .map(row -> new OperationView(row.id(), row.kind(), row.pointsDelta(), row.description(), row.createdAt()))
                 .toList());
+    }
+
+    @GetMapping("/transactions/page")
+    public HttpResult<OperationPageView> historyPage(@RequestParam(required = false) String kind,
+                                                     @RequestParam(required = false) String source,
+                                                     @RequestParam(required = false) Long beforeId,
+                                                     @RequestParam(defaultValue = "20") int limit) {
+        var page = points.historyPage(current.requireUserId(), kind, source, beforeId, limit);
+        var items = page.items().stream()
+                .map(row -> new OperationView(row.id(), row.kind(), row.pointsDelta(), row.description(), row.createdAt()))
+                .toList();
+        return HttpResult.success(new OperationPageView(items, page.hasMore(), page.nextBeforeId()));
     }
 
     @GetMapping("/rules")
@@ -54,7 +68,7 @@ public class PointsController {
     }
 
     @PostMapping("/check-in")
-    public HttpResult<?> checkIn() {
+    public HttpResult<Void> checkIn() {
         long userId = current.requireUserId();
         events.enqueue(userId, "ACTIVITY", "CHECKIN:" + userId + ":" + LocalDate.now(), BigDecimal.ZERO);
         return HttpResult.success();
@@ -83,6 +97,8 @@ public class PointsController {
     public record FrozenView(long id, int amount, String source, String referenceKey, LocalDateTime expiresAt) {}
 
     public record OperationView(long id, String kind, int pointsDelta, String description, LocalDateTime createdAt) {}
+
+    public record OperationPageView(List<OperationView> items, boolean hasMore, Long nextBeforeId) {}
 
     public record RedemptionRequest(@Positive long productId, @Positive long addressId, String requestKey) {}
 }
