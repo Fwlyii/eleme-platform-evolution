@@ -2,6 +2,7 @@ package elm_bk.wallet.controller;
 
 import elm_bk.result.HttpResult;
 import elm_bk.service.CurrentUserService;
+import elm_bk.wallet.domain.VirtualWallet;
 import elm_bk.wallet.domain.WalletOwnerType;
 import elm_bk.wallet.domain.WalletPolicy;
 import elm_bk.wallet.service.BusinessWalletAccess;
@@ -85,6 +86,14 @@ public class WalletController {
         ));
     }
 
+    @GetMapping("/withdraw/preview")
+    @PreAuthorize("hasAuthority('USER')")
+    public HttpResult<WithdrawalPreviewView> withdrawPreview(@RequestParam BigDecimal amount) {
+        return HttpResult.success(WithdrawalPreviewView.from(
+                wallets.previewWithdrawal(WalletOwnerType.USER, current.requireUserId(), amount)
+        ));
+    }
+
     @PostMapping("/repay")
     @PreAuthorize("hasAuthority('USER')")
     public HttpResult<WalletView> repay(@Valid @RequestBody MoneyRequest request) {
@@ -144,6 +153,16 @@ public class WalletController {
         ));
     }
 
+    @GetMapping("/business/{businessId}/withdraw/preview")
+    @PreAuthorize("hasAuthority('BUSINESS')")
+    public HttpResult<WithdrawalPreviewView> businessWithdrawPreview(@PathVariable long businessId,
+                                                                     @RequestParam BigDecimal amount) {
+        access.requireOwner(businessId, current.requireUserId());
+        return HttpResult.success(WithdrawalPreviewView.from(
+                wallets.previewWithdrawal(WalletOwnerType.BUSINESS, businessId, amount)
+        ));
+    }
+
     public record LoanView(long id, String paymentKey, BigDecimal principal, BigDecimal outstanding,
                            LocalDate borrowedOn, LocalDate dueDate, BigDecimal dailyRate, String status) {
         static LoanView from(WalletService.LoanSummary row) {
@@ -200,6 +219,18 @@ public class WalletController {
                     wallet.getDebt(), wallet.getInterest(), wallet.getDebtSince(), wallet.getInterestDate()
             );
             return new WalletView(balance, snapshot.creditLimit(), snapshot.availableCredit(), snapshot.policy());
+        }
+    }
+
+    public record WithdrawalPreviewView(BigDecimal requestedAmount, BigDecimal withdrawablePrincipal,
+                                        BigDecimal fee, BigDecimal reclaimedBonus, BigDecimal netReceived,
+                                        BigDecimal remainingBalance, BigDecimal remainingBonus) {
+        static WithdrawalPreviewView from(VirtualWallet.WithdrawalPreview preview) {
+            return new WithdrawalPreviewView(
+                    preview.requestedAmount(), preview.withdrawablePrincipal(), preview.fee(),
+                    preview.reclaimedBonus(), preview.netReceived(),
+                    preview.remainingBalance(), preview.remainingBonus()
+            );
         }
     }
 

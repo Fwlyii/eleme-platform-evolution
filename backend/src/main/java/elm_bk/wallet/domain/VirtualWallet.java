@@ -42,16 +42,28 @@ public class VirtualWallet {
     }
 
     public Withdrawal withdraw(BigDecimal amount, WalletPolicy policy) {
-        amount = positiveMoney(amount);
-        BigDecimal principal = balance.subtract(bonus);
-        if (amount.compareTo(principal) > 0) throw new APIException("可提现本金不足，奖励金和冻结资金不可提现");
-        BigDecimal reclaimed = principal.signum() == 0 ? money(BigDecimal.ZERO)
-                : bonus.multiply(amount).divide(principal, 2, RoundingMode.UP).min(bonus);
-        BigDecimal fee = amount.multiply(policy.withdrawalFeeRate()).setScale(2, RoundingMode.UP).min(amount);
-        balance = balance.subtract(amount).subtract(reclaimed);
-        bonus = bonus.subtract(reclaimed);
+        WithdrawalPreview preview = previewWithdrawal(amount, policy);
+        balance = preview.remainingBalance();
+        bonus = preview.remainingBonus();
         verify();
-        return new Withdrawal(amount.subtract(fee), fee, reclaimed);
+        return new Withdrawal(preview.netReceived(), preview.fee(), preview.reclaimedBonus());
+    }
+
+    public WithdrawalPreview previewWithdrawal(BigDecimal amount, WalletPolicy policy) {
+        BigDecimal requested = positiveMoney(amount);
+        BigDecimal principal = withdrawablePrincipal();
+        if (requested.compareTo(principal) > 0) {
+            throw new APIException("可提现本金不足，奖励金和冻结资金不可提现");
+        }
+        BigDecimal reclaimed = principal.signum() == 0
+                ? money(BigDecimal.ZERO)
+                : bonus.multiply(requested).divide(principal, 2, RoundingMode.UP).min(bonus);
+        BigDecimal fee = requested.multiply(policy.withdrawalFeeRate()).setScale(2, RoundingMode.UP).min(requested);
+        BigDecimal remainingBalance = balance.subtract(requested).subtract(reclaimed);
+        BigDecimal remainingBonus = bonus.subtract(reclaimed);
+        return new WithdrawalPreview(
+                requested, principal, fee, reclaimed, requested.subtract(fee), remainingBalance, remainingBonus
+        );
     }
 
     public Debit pay(BigDecimal amount, BigDecimal creditLimit, LocalDate today) {
@@ -164,4 +176,7 @@ public class VirtualWallet {
 
     public record Debit(BigDecimal borrowed, BigDecimal bonus) {}
     public record Withdrawal(BigDecimal received, BigDecimal fee, BigDecimal reclaimedBonus) {}
+    public record WithdrawalPreview(BigDecimal requestedAmount, BigDecimal withdrawablePrincipal,
+                                    BigDecimal fee, BigDecimal reclaimedBonus, BigDecimal netReceived,
+                                    BigDecimal remainingBalance, BigDecimal remainingBonus) {}
 }
