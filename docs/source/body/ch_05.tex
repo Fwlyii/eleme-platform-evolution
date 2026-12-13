@@ -217,6 +217,12 @@
 再看订单 1035，虽然批次 4 的编号最大，却比批次 1 早到期，所以先扣了批次 4 的 100 分，剩下 200 分才从批次 1 中扣。后来我们取消了这笔订单，钱包退回 16.86 元，积分明细里有一笔退回的 300 分和一笔撤销的 16 分。前一笔是顾客原来用掉的积分，后一笔是这次点餐原本能获得的奖励。
 
 
+\begin{figure}[htb]
+\centering
+\includegraphics[width=0.92\linewidth,height=0.54\textheight,keepaspectratio]{../report-assets/diagrams/diag-order-comparison.pdf}
+\caption{订单 1034 和 1035 的货款及积分去向}
+\end{figure}
+
 \paragraph{接口授权}
 
 测试权限时，我们除了用顾客账号访问管理员页面，还专门换了一家店铺的编号。这样做是想看看，即使登录的确实是商家，能不能查到别人的货款。我们把这几次请求的返回结果列在表 5-4 中。
@@ -239,3 +245,59 @@
 \bottomrule
 \end{tabular}
 \end{table}
+
+\section{Redis 恢复后的第一次查询}
+
+第 5.4 节记录的是我们在本机停掉 Redis 后看到的现象。12 月 13 日改代码时，我们想让这个问题每次运行都能重现。于是我们用 Mockito 模拟 Redis 的读写，保留旧缓存，只让更新版本号的操作失败。积分查询和缓存处理仍然调用项目里的方法。
+
+
+\begin{table}[htbp]
+\centering
+\caption{缓存更新失败与恢复测试}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{L{0.19\linewidth}L{0.23\linewidth}L{0.26\linewidth}L{0.26\linewidth}}
+\toprule
+\textbf{测试项目} & \textbf{操作步骤} & \textbf{预期结果} & \textbf{实际结果} \\
+\midrule
+签到后查积分 & 保留旧值 454，签到入账后让版本更新失败，再查一次 & 首次返回 459 分 & 修改前 454 分，修改后 459 分 \\
+修改抵扣比例 & 把每元所需积分从 100 改为 50，连续两次更新版本失败 & 断开及恢复时都按 50 分计算 & 修改前读到 100，修改后两次均为 50 \\
+恢复期间再次写入 & 第一次恢复时再触发一次更新失败，随后连续读取 & 保留第二次失败的标记 & 共享版本依次为 1、2、2 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+第三项里最后两个数字相同也很重要。第一次更新还没结束，第二次更新又失败了，所以下一次查询还得补一次。补完以后再查，版本号应当停在 2。如果每次刷新都增加版本号，前面存下来的结果就一次也用不上。
+
+
+\needspace{6\baselineskip}
+\begin{lstlisting}[caption={在 backend 目录复查积分缓存}]
+./mvnw -Dtest=PointsCacheRecoveryTest,OptionalInfrastructureTest test
+\end{lstlisting}
+
+第一次跑两项测试，两个断言都失败了。修改后再跑，两个都通过。整理代码时，我们补上了表中的第三项，再和原来的八项基础设施测试一起运行，十一项全部通过。测试记录保存在附录 G 列出的目录里。
+
+
+\paragraph{重新运行后端测试}
+
+12 月 13 日，我们又跑了一遍后端默认测试。和表 5-1 相比，多出来的三项正是表 5-5 中的三个用例。默认环境下通过了 401 项，另有 4 项需要连接真实服务，未在这次运行中执行。
+
+
+\begin{table}[htbp]
+\centering
+\caption{修改前后两次后端默认测试结果}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{L{0.18\linewidth}L{0.16\linewidth}L{0.15\linewidth}L{0.17\linewidth}L{0.26\linewidth}}
+\toprule
+\textbf{执行时间} & \textbf{用例总数} & \textbf{通过} & \textbf{失败或出错} & \textbf{跳过} \\
+\midrule
+12 月 12 日 & 402 & 398 & 0 & 4 \\
+12 月 13 日 & 405 & 401 & 0 & 4 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+这次我们只模拟了缓存读写，能检查恢复后的首次查询是否读到了旧值。要测出重新连接花了多久，还需要在实机上记录断开和恢复的时刻。

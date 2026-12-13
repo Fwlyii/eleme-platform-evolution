@@ -61,6 +61,38 @@
 我们先从原项目的充值方法入手。旧版 AssetServiceImpl.recharge 在同一方法内校验单次充值 1 至 500 元、判断余额是否超过 2000 元、更新余额并插入流水。新需求允许管理员修改返利门槛，且提现时需要知道余额中还有多少奖励金。我们把充值、提现的计算移入 VirtualWallet，由 WalletService 加锁并保存账户和流水。这样，单独测试返利规则时只需构造钱包和策略。
 
 
+我们把原项目里的这一段检查单独摘了出来。按旧写法，即使管理员把返利门槛设成 1000 元，顾客也不可能靠一笔充值拿到奖励。分两次各充 500 元，总额虽然一样，每次都没有达到门槛。
+
+
+\needspace{6\baselineskip}
+\begin{lstlisting}[caption={原项目 Asset\allowbreak Service\allowbreak Impl 中的单次充值限制（节选）}]
+if (amount == null || amount.compareTo(BigDecimal.ONE) < 0
+        || amount.compareTo(new BigDecimal("500")) > 0) {
+    throw new APIException("充值金额需在1-500元之间");
+}
+\end{lstlisting}
+
+我们保留了资产中心原来的充值入口。现在这里仍要检查是否允许模拟充值，但金额如何处理交给钱包服务。同样一笔充值，从钱包页进来或从旧入口进来，都由同一个钱包对象计算奖励。
+
+
+\needspace{6\baselineskip}
+\begin{lstlisting}[caption={Asset\allowbreak Service\allowbreak Impl.\allowbreak java — recharge}]
+    @Override
+    @Transactional
+    public AssetVO recharge(BigDecimal amount) {
+        requireDemoFeature("模拟充值");
+        Long userId = current().getId();
+        wallets.recharge(userId, amount, java.util.UUID.randomUUID().toString());
+        return snapshot(userId);
+    }
+\end{lstlisting}
+
+新方法中的请求编号由旧接口临时生成。钱包服务能够识别同一编号的重复请求，但顾客重新调用旧接口会得到新编号。因此，检查重复充值时，我们用的是可以保留原请求编号的钱包接口。
+
+
+表 2-1 中，充值是从上一次实践延续下来的功能。积分商城和事件重试是这次新增的，表中比较的是它们在本次开发中调整前后的写法。
+
+
 \begin{table}[htbp]
 \centering
 \caption{重构前后的职责对照}
@@ -69,7 +101,7 @@
 \renewcommand{\arraystretch}{1.15}
 \begin{tabular}{L{0.22\linewidth}L{0.28\linewidth}L{0.44\linewidth}}
 \toprule
-\textbf{操作} & \textbf{原有处理} & \textbf{重构后的处理} \\
+\textbf{操作} & \textbf{调整前的处理} & \textbf{重构后的处理} \\
 \midrule
 充值 & 资产服务检查固定金额上限并写库 & 领域对象根据策略计算奖励，应用服务统一记账 \\
 积分商城 & 控制器直接查询商品和兑换表 & 商城服务读取商品并组装展示信息，兑换与扣分共用事务 \\
@@ -112,7 +144,7 @@
 前端和后端联调时，我们发现，同一个“余额”在不同地方的用法并不相同。数据库要存下账户的各项金额，计算利息时还要用到上次结息日期，而页面上最先要告诉顾客的是现在能花多少钱。我们以查询钱包为例，说明这几个步骤分别写在哪里。
 
 
-以顾客查询钱包为例，WalletRepository 根据数据行构造 VirtualWallet，WalletService 计算当日利息和可用额度，再由 WalletView 返回页面所需的金额、日期和策略。我们把商家身份核对提取到 BusinessWalletAccess，商家查余额、查流水和提现时都要经过同一项归属检查。积分商城也采用相同的分层方式，商品列表和兑换记录分别用 ProductView 和 RedemptionView 表示。
+WalletRepository 根据数据行构造 VirtualWallet，WalletService 计算当日利息和可用额度，再由 WalletView 返回页面所需的金额、日期和策略。我们把商家身份核对提取到 BusinessWalletAccess，商家查余额、查流水和提现时都要经过同一项归属检查。积分商城也采用相同的分层方式，商品列表和兑换记录分别用 ProductView 和 RedemptionView 表示。
 
 
 \section{设计模式的使用}
@@ -146,3 +178,64 @@
 \end{table}
 
 这些检查能帮我们找出页面里直接用数字判断订单状态的写法。至于待接单时页面上应该出现哪些按钮，还得实际下一笔订单才能看出来。我们后来就是在补做取消订单测试时发现了这个问题。
+
+
+\section{用测试驱动开发修复积分查询}
+
+修复积分缓存时，我们采用了测试驱动开发（TDD）。当时最难复查的现象是，顾客签到后明明有 459 分，刷新页面却只剩下 454 分。再过一会儿，积分又对了。如果等我们打开数据库、核对流水后才刷新页面，很可能已经错过了出问题的那一次查询。
+
+
+\subsection{先写出第一次查询应当返回的结果}
+
+我们把原来要手动完成的操作缩成一个测试。先让缓存里留着 454 分，数据库里的余额是签到后的 459 分。第一次查询要命中缓存，所以我们还检查了一次数据库有没有被调用。这样就能排除从头到尾都在查库，碰巧拿到正确余额的情况。
+
+
+\needspace{6\baselineskip}
+\begin{lstlisting}[caption={签到后第一次读取积分的测试}]
+    @Test
+    void firstReadAfterCheckInUsesNewBalance() {
+        assertEquals(454, queries.snapshot(1).available());
+        verifyNoInteractions(database);
+        when(values.increment("points:version:1")).thenThrow(new IllegalStateException("offline"));
+        cache.evict(1);
+        assertEquals(459, queries.snapshot(1).available());
+        verify(database).snapshot(1);
+    }
+\end{lstlisting}
+
+接下来我们只让更新版本号这一步抛出异常，缓存仍然可以读。第一次运行时，最后一次查询返回了 454 分，和实机上出现过的情况一样。顺着查询代码往回找，我们发现积分已经入账，旧版本号却还指向签到前的结果。
+
+
+\subsection{修改后用原来的断言复查}
+
+最直接的办法是等旧数据过期。可顾客刚签到就去付款，恰好会在这段时间里用到积分。我们给当前服务加了一个标记，更新版本号失败就记下来。下一次查询先尝试更新账户和抵扣规则共用的版本号。如果仍然连不上 Redis，这次就从数据库读取。
+
+
+\begin{figure}[htb]
+\centering
+\includegraphics[width=0.92\linewidth,height=0.54\textheight,keepaspectratio]{../report-assets/diagrams/diag-cache-recovery.pdf}
+\caption{缓存更新失败后两项测试的首次查询结果}
+\end{figure}
+
+还有一个容易忽略的地方。原先每 100 分抵 1 元，管理员把它改成每 50 分抵 1 元以后，即使顾客的总积分没有变化，结算结果也会变。所以我们又写了一个针对抵扣比例的测试。原代码在这两项测试中都读到了旧值，修改后两项都通过了。
+
+
+\subsection{把两处重复的处理合在一起}
+
+最初改完时，查积分和查抵扣比例各有一处恢复调用。两处最后都要读策略版本号，我们就把这一步放进 policyVersion 方法。这样以后再增加读取入口时，只要使用这个方法，就不用重新写一遍恢复流程。
+
+
+\needspace{6\baselineskip}
+\begin{lstlisting}[caption={Points\allowbreak Cache.\allowbreak java — policy\allowbreak Version}]
+    private String policyVersion() {
+        Object marker = pending.get();
+        if (marker != null) {
+            // 账户和策略共用这个版本。失败时让调用方查库，后续读取再试。
+            redis.opsForValue().increment(POLICY_VERSION);
+            pending.compareAndSet(marker, null);
+        }
+        return value(POLICY_VERSION);
+    }
+\end{lstlisting}
+
+这里还要考虑两笔请求先后交错的情况。第一笔请求正在更新版本号时，第二笔写入也可能失败。如果第一笔请求结束时直接清空标记，第二笔留下的记录就丢了。我们让每次失败都留下一个新标记，只有手里的标记和当前标记相同时才可以清除。第五章给出了这项检查的结果。

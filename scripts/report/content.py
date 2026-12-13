@@ -62,11 +62,11 @@ class ReportContent:
     def detail(self, filename, title, paragraphs, side='left', ratio=0.47):
         if filename.startswith('ui-refresh-'):
             self.figure(filename, title)
-            self.add('h4', '业务观察与实现边界')
+            self.add('h4', '页面操作与结果')
             self.add('bullets', paragraphs)
             return
         self.add('fig_text', self.asset(filename), self.caption(title),
-                 side, '业务观察与实现边界', paragraphs, ratio)
+                 side, '页面操作与结果', paragraphs, ratio)
 
     def method(self, relative, name):
         from base_report import _extract_java_method

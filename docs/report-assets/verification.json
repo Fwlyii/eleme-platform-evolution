@@ -1,18 +1,18 @@
 {
   "date": "2026-12-12",
   "current": {
-    "paragraph_characters": 22543,
-    "table_characters": 25658,
-    "comparable_characters": 48201,
-    "xml_unique_characters": 48035,
-    "chinese_characters": 22080,
-    "illustrations": 55,
-    "unique_image_relationships": 55,
-    "tables_including_layout": 67,
+    "paragraph_characters": 25786,
+    "table_characters": 28685,
+    "comparable_characters": 54471,
+    "xml_unique_characters": 54259,
+    "chinese_characters": 25236,
+    "illustrations": 59,
+    "unique_image_relationships": 59,
+    "tables_including_layout": 77,
     "heading_styles": {
       "Heading 1": 14,
-      "Heading 2": 42,
-      "Heading 3": 16
+      "Heading 2": 44,
+      "Heading 3": 19
     }
   },
   "references": {
@@ -47,9 +47,9 @@
       }
     }
   },
-  "pdf_pages": 74,
+  "pdf_pages": 82,
   "toc_pages": 2,
-  "main_body_pages": 42,
+  "main_body_pages": 50,
   "appendix_pages": 29,
   "layout": {
     "text_color": "#000000",
@@ -62,14 +62,14 @@
     "toc_page_numbers_regular": true,
     "blue_triangle_markers_pdf": 6,
     "blue_triangle_markers_word": 6,
-    "acknowledgment_page": 45,
+    "acknowledgment_page": 53,
     "acknowledged_teacher": "李罡老师",
     "reference_repository": "Fwlyii/dataAnalysis-vision",
     "reference_commit": "ef8df553a6bea9682a6652893b5deeae0d53995d"
   },
-  "unique_embedded_images_by_sha256": 55,
+  "unique_embedded_images_by_sha256": 59,
   "api_endpoints": 47,
-  "test_methods": 303,
+  "test_methods": 306,
   "junit_cases": {
     "tests": 402,
     "passed": 398,
@@ -166,7 +166,7 @@
     },
     {
       "page": 2,
-      "text_characters": 2238,
+      "text_characters": 2369,
       "images": 0
     },
     {
@@ -176,7 +176,7 @@
     },
     {
       "page": 4,
-      "text_characters": 849,
+      "text_characters": 872,
       "images": 0
     },
     {
@@ -196,336 +196,376 @@
     },
     {
       "page": 8,
-      "text_characters": 405,
+      "text_characters": 554,
       "images": 0
     },
     {
       "page": 9,
-      "text_characters": 1040,
+      "text_characters": 529,
       "images": 0
     },
     {
       "page": 10,
-      "text_characters": 1219,
+      "text_characters": 1040,
       "images": 0
     },
     {
       "page": 11,
-      "text_characters": 726,
+      "text_characters": 1416,
       "images": 0
     },
     {
       "page": 12,
-      "text_characters": 1018,
+      "text_characters": 961,
       "images": 0
     },
     {
       "page": 13,
-      "text_characters": 153,
+      "text_characters": 746,
       "images": 0
     },
     {
       "page": 14,
-      "text_characters": 579,
+      "text_characters": 873,
       "images": 0
     },
     {
       "page": 15,
-      "text_characters": 706,
+      "text_characters": 966,
       "images": 0
     },
     {
       "page": 16,
-      "text_characters": 420,
+      "text_characters": 591,
       "images": 0
     },
     {
       "page": 17,
-      "text_characters": 874,
+      "text_characters": 579,
       "images": 0
     },
     {
       "page": 18,
-      "text_characters": 674,
+      "text_characters": 706,
       "images": 0
     },
     {
       "page": 19,
-      "text_characters": 884,
+      "text_characters": 420,
       "images": 0
     },
     {
       "page": 20,
-      "text_characters": 563,
+      "text_characters": 874,
       "images": 0
     },
     {
       "page": 21,
+      "text_characters": 674,
+      "images": 0
+    },
+    {
+      "page": 22,
+      "text_characters": 884,
+      "images": 0
+    },
+    {
+      "page": 23,
+      "text_characters": 563,
+      "images": 0
+    },
+    {
+      "page": 24,
       "text_characters": 962,
       "images": 1
     },
     {
-      "page": 22,
+      "page": 25,
       "text_characters": 492,
       "images": 1
     },
     {
-      "page": 23,
-      "text_characters": 711,
-      "images": 1
-    },
-    {
-      "page": 24,
-      "text_characters": 397,
-      "images": 1
-    },
-    {
-      "page": 25,
-      "text_characters": 1078,
-      "images": 0
-    },
-    {
       "page": 26,
-      "text_characters": 485,
+      "text_characters": 709,
       "images": 1
     },
     {
       "page": 27,
-      "text_characters": 372,
-      "images": 2
-    },
-    {
-      "page": 28,
-      "text_characters": 536,
-      "images": 3
-    },
-    {
-      "page": 29,
-      "text_characters": 288,
-      "images": 2
-    },
-    {
-      "page": 30,
-      "text_characters": 693,
+      "text_characters": 397,
       "images": 1
     },
     {
-      "page": 31,
-      "text_characters": 879,
+      "page": 28,
+      "text_characters": 1078,
       "images": 0
     },
     {
-      "page": 32,
-      "text_characters": 498,
+      "page": 29,
+      "text_characters": 647,
+      "images": 1
+    },
+    {
+      "page": 30,
+      "text_characters": 267,
       "images": 2
     },
     {
+      "page": 31,
+      "text_characters": 392,
+      "images": 2
+    },
+    {
+      "page": 32,
+      "text_characters": 635,
+      "images": 1
+    },
+    {
       "page": 33,
-      "text_characters": 650,
-      "images": 0
+      "text_characters": 374,
+      "images": 2
     },
     {
       "page": 34,
-      "text_characters": 845,
-      "images": 0
+      "text_characters": 461,
+      "images": 1
     },
     {
       "page": 35,
-      "text_characters": 902,
-      "images": 3
+      "text_characters": 1150,
+      "images": 0
     },
     {
       "page": 36,
-      "text_characters": 764,
+      "text_characters": 773,
       "images": 1
     },
     {
       "page": 37,
-      "text_characters": 449,
-      "images": 2
+      "text_characters": 513,
+      "images": 1
     },
     {
       "page": 38,
-      "text_characters": 1033,
-      "images": 0
-    },
-    {
-      "page": 39,
-      "text_characters": 378,
-      "images": 1
-    },
-    {
-      "page": 40,
-      "text_characters": 309,
-      "images": 1
-    },
-    {
-      "page": 41,
-      "text_characters": 1147,
-      "images": 0
-    },
-    {
-      "page": 42,
-      "text_characters": 503,
-      "images": 4
-    },
-    {
-      "page": 43,
-      "text_characters": 692,
-      "images": 0
-    },
-    {
-      "page": 44,
-      "text_characters": 800,
-      "images": 0
-    },
-    {
-      "page": 45,
-      "text_characters": 500,
-      "images": 0
-    },
-    {
-      "page": 46,
-      "text_characters": 799,
-      "images": 0
-    },
-    {
-      "page": 47,
-      "text_characters": 935,
-      "images": 0
-    },
-    {
-      "page": 48,
-      "text_characters": 870,
-      "images": 0
-    },
-    {
-      "page": 49,
-      "text_characters": 848,
-      "images": 0
-    },
-    {
-      "page": 50,
-      "text_characters": 844,
-      "images": 0
-    },
-    {
-      "page": 51,
-      "text_characters": 839,
-      "images": 0
-    },
-    {
-      "page": 52,
-      "text_characters": 811,
-      "images": 0
-    },
-    {
-      "page": 53,
-      "text_characters": 869,
-      "images": 0
-    },
-    {
-      "page": 54,
-      "text_characters": 847,
-      "images": 0
-    },
-    {
-      "page": 55,
-      "text_characters": 888,
-      "images": 0
-    },
-    {
-      "page": 56,
-      "text_characters": 808,
-      "images": 0
-    },
-    {
-      "page": 57,
-      "text_characters": 602,
-      "images": 0
-    },
-    {
-      "page": 58,
-      "text_characters": 924,
-      "images": 0
-    },
-    {
-      "page": 59,
-      "text_characters": 1000,
-      "images": 0
-    },
-    {
-      "page": 60,
-      "text_characters": 978,
-      "images": 0
-    },
-    {
-      "page": 61,
-      "text_characters": 817,
-      "images": 0
-    },
-    {
-      "page": 62,
-      "text_characters": 1032,
-      "images": 0
-    },
-    {
-      "page": 63,
-      "text_characters": 626,
-      "images": 0
-    },
-    {
-      "page": 64,
-      "text_characters": 695,
-      "images": 0
-    },
-    {
-      "page": 65,
-      "text_characters": 613,
-      "images": 0
-    },
-    {
-      "page": 66,
       "text_characters": 650,
       "images": 0
     },
     {
-      "page": 67,
-      "text_characters": 797,
+      "page": 39,
+      "text_characters": 845,
       "images": 0
     },
     {
-      "page": 68,
-      "text_characters": 908,
+      "page": 40,
+      "text_characters": 902,
+      "images": 3
+    },
+    {
+      "page": 41,
+      "text_characters": 764,
+      "images": 1
+    },
+    {
+      "page": 42,
+      "text_characters": 449,
+      "images": 2
+    },
+    {
+      "page": 43,
+      "text_characters": 1033,
       "images": 0
     },
     {
-      "page": 69,
-      "text_characters": 968,
+      "page": 44,
+      "text_characters": 252,
+      "images": 1
+    },
+    {
+      "page": 45,
+      "text_characters": 690,
       "images": 0
     },
     {
-      "page": 70,
-      "text_characters": 923,
+      "page": 46,
+      "text_characters": 530,
       "images": 0
     },
     {
-      "page": 71,
+      "page": 47,
+      "text_characters": 309,
+      "images": 1
+    },
+    {
+      "page": 48,
+      "text_characters": 1035,
+      "images": 0
+    },
+    {
+      "page": 49,
+      "text_characters": 757,
+      "images": 2
+    },
+    {
+      "page": 50,
+      "text_characters": 326,
+      "images": 2
+    },
+    {
+      "page": 51,
+      "text_characters": 694,
+      "images": 0
+    },
+    {
+      "page": 52,
+      "text_characters": 814,
+      "images": 0
+    },
+    {
+      "page": 53,
+      "text_characters": 733,
+      "images": 0
+    },
+    {
+      "page": 54,
+      "text_characters": 799,
+      "images": 0
+    },
+    {
+      "page": 55,
       "text_characters": 935,
       "images": 0
     },
     {
+      "page": 56,
+      "text_characters": 870,
+      "images": 0
+    },
+    {
+      "page": 57,
+      "text_characters": 848,
+      "images": 0
+    },
+    {
+      "page": 58,
+      "text_characters": 844,
+      "images": 0
+    },
+    {
+      "page": 59,
+      "text_characters": 839,
+      "images": 0
+    },
+    {
+      "page": 60,
+      "text_characters": 811,
+      "images": 0
+    },
+    {
+      "page": 61,
+      "text_characters": 869,
+      "images": 0
+    },
+    {
+      "page": 62,
+      "text_characters": 847,
+      "images": 0
+    },
+    {
+      "page": 63,
+      "text_characters": 888,
+      "images": 0
+    },
+    {
+      "page": 64,
+      "text_characters": 808,
+      "images": 0
+    },
+    {
+      "page": 65,
+      "text_characters": 602,
+      "images": 0
+    },
+    {
+      "page": 66,
+      "text_characters": 924,
+      "images": 0
+    },
+    {
+      "page": 67,
+      "text_characters": 1000,
+      "images": 0
+    },
+    {
+      "page": 68,
+      "text_characters": 978,
+      "images": 0
+    },
+    {
+      "page": 69,
+      "text_characters": 817,
+      "images": 0
+    },
+    {
+      "page": 70,
+      "text_characters": 1031,
+      "images": 0
+    },
+    {
+      "page": 71,
+      "text_characters": 626,
+      "images": 0
+    },
+    {
       "page": 72,
-      "text_characters": 1095,
+      "text_characters": 695,
       "images": 0
     },
     {
       "page": 73,
-      "text_characters": 907,
+      "text_characters": 613,
       "images": 0
     },
     {
       "page": 74,
+      "text_characters": 650,
+      "images": 0
+    },
+    {
+      "page": 75,
+      "text_characters": 797,
+      "images": 0
+    },
+    {
+      "page": 76,
+      "text_characters": 908,
+      "images": 0
+    },
+    {
+      "page": 77,
+      "text_characters": 968,
+      "images": 0
+    },
+    {
+      "page": 78,
+      "text_characters": 923,
+      "images": 0
+    },
+    {
+      "page": 79,
+      "text_characters": 935,
+      "images": 0
+    },
+    {
+      "page": 80,
+      "text_characters": 1095,
+      "images": 0
+    },
+    {
+      "page": 81,
+      "text_characters": 973,
+      "images": 0
+    },
+    {
+      "page": 82,
       "text_characters": 961,
       "images": 0
     }
@@ -533,15 +573,15 @@
   "checks": [
     "2 页黑白两级目录：章标题加粗，下一级节标题缩进且不加粗",
     "蓝色仅用于小三角文字点缀，PDF / Word 字重层次与第 7 章李罡老师致谢已核对",
-    "正文 42 页，A–G 查阅附录 29 页",
+    "正文 50 页，A–G 查阅附录 29 页",
     "19 张增量表字段字典完整归档于附录 A",
     "47 个演进控制器接口与 2 个监控看板端点完整覆盖",
-    "55 张去重图像按素材清单完整嵌入；33 张本机真实环境截图与 11 张 H2 截图各有独立来源记录",
+    "59 张去重图像按素材清单完整嵌入；33 张本机真实环境截图与 11 张 H2 截图各有独立来源记录",
     "正文没有连续 3 页缺少图表；本轮测试数量与保存的 JUnit XML 一致",
     "原生核心测试与完整真实服务套件分别核对 XML 和日志，不与默认套件累加",
     "PDF 全篇零空白页、零越界文字、零 <=3 字短孤行、零 <40% 低填充页",
-    "29 张黑白结构图有 SVG / 矢量 PDF / 高分辨率 PNG；独立图最小标注字号至少 8.5 pt",
+    "33 张黑白结构图有 SVG / 矢量 PDF / 高分辨率 PNG；独立图最小标注字号至少 8.5 pt",
     "28 张改版 H2 浏览器原图中实际引用 15 张，已按拍摄版本核对源码、构建及独立操作记录"
   ],
-  "monochrome_vector_diagrams": 29
+  "monochrome_vector_diagrams": 33
 }

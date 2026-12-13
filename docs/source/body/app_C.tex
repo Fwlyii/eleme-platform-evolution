@@ -20,7 +20,7 @@
 \endfoot
 Redis 缓存 & \code{points:\allowbreak account:\allowbreak \{user\allowbreak Id\}:\allowbreak \{u\allowbreak Ver\}:\allowbreak \{p\allowbreak Ver\}} & TTL \code{<=\allowbreak  30s} 且不晚于最近到期批次（\code{Points\allowbreak Cache}） & 缓存指定用户的积分快照、可用批次与冻结奖励列表 \\
 Redis 缓存 & \code{points:\allowbreak version:\allowbreak \{user\allowbreak Id\}} & 事务 \code{after\allowbreak Commit(\allowbreak )} 自增（\code{Points\allowbreak Cache.\allowbreak evict}） & 驱动单用户积分缓存快照在账务提交后立即切换新版本 \\
-Redis 缓存 & \code{points:\allowbreak policy:\allowbreak \{p\allowbreak Ver\}} /\allowbreak  \code{points:\allowbreak policy:\allowbreak version} & TTL 5 分钟；修改策略后自增版本 & 缓存抵扣比例与上限；失效失败时存在 TTL 内陈旧窗口 \\
+Redis 缓存 & \code{points:\allowbreak policy:\allowbreak \{p\allowbreak Ver\}} /\allowbreak  \code{points:\allowbreak policy:\allowbreak version} & TTL 5 分钟；修改策略后自增版本 & 缓存抵扣比例与上限；更新失败时本进程会在读取前重试 \\
 Rabbit\allowbreak MQ & \code{eleme.\allowbreak points.\allowbreak events}（Direct Exchange） & 持久化交换机（\code{Points\allowbreak Message\allowbreak Configuration}） & 接收路由键 \code{award} 的异步积分事件编号并开启发布确认 \\
 Rabbit\allowbreak MQ & \code{eleme.\allowbreak points.\allowbreak awards}（主消费队列） & 持久化队列，绑定死信交换机 \code{eleme.\allowbreak points.\allowbreak dlx} & 由 \code{Points\allowbreak Message\allowbreak Bridge.\allowbreak consume} 监听并委派 \code{Points\allowbreak Event\allowbreak Service} 落账 \\
 Rabbit\allowbreak MQ & \code{eleme.\allowbreak points.\allowbreak failed}（死信队列） & 接收 \code{Amqp\allowbreak Reject\allowbreak And\allowbreak Dont\allowbreak Requeue\allowbreak Exception} 消息 & 归档非法载荷或单次消费异常拒绝的消息，配合 \code{points\_\allowbreak event} 重试 \\

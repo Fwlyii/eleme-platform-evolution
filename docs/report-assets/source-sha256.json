@@ -26,7 +26,7 @@
   "backend/src/main/java/elm_bk/monitoring/MonitoringService.java": "fa091c34b2b76be70e71fafd9233e0671bde2b0c7e21cebd7cda97442fc878ff",
   "backend/src/main/java/elm_bk/monitoring/SimpleHttpServer.java": "362f8f38d17673fde7221f5d69278038b4ecf6d7edb741f92bfebe038fdca63d",
   "backend/src/main/java/elm_bk/monitoring/SiteAlertChannel.java": "55701a502f14f0ad48593dc8b4472d792624503bf12a7d62655fecec9bbc1bf4",
-  "backend/src/main/java/elm_bk/points/cache/PointsCache.java": "d00334fa31967ab0e0c377ca33c8f9ac3c49a71382b266ab1462d4783451a069",
+  "backend/src/main/java/elm_bk/points/cache/PointsCache.java": "393a63617057f67622e0b11d565969cea3753fba6ecfff4d4322243b00777502",
   "backend/src/main/java/elm_bk/points/controller/PointsController.java": "d0b3a70cc37d8208346d40da72c117901bcdb3db798d4724c151eeda7bc3a76b",
   "backend/src/main/java/elm_bk/points/domain/PointsPolicy.java": "4f8cc27f16cddefcdc5f5ed098b91947d8796082598a7b9c69d693e7da87b108",
   "backend/src/main/java/elm_bk/points/domain/PointsRule.java": "77bb40c74f4daae26b0c9848fcb44e8734f1b2878a02d24adef640202ef5a546",

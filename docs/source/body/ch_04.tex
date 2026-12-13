@@ -99,7 +99,7 @@
 \caption{借款本金、免息日期与状态}
 \end{figure}
 
-\paragraph{业务观察与实现边界}
+\paragraph{页面操作与结果}
 
 \begin{itemize}
 \item \textbf{从哪天开始算？} 从账户第一次出现欠款的那天算起，免息期内不收利息。
@@ -174,11 +174,17 @@
 
 \begin{figure}[htb]
 \centering
+\includegraphics[width=0.92\linewidth,height=0.54\textheight,keepaspectratio]{../report-assets/diagrams/diag-allocation-refund.pdf}
+\caption{两批积分在抵扣和退款前后的变化}
+\end{figure}
+
+\begin{figure}[htb]
+\centering
 \includegraphics[width=0.91\linewidth,height=0.40\textheight,keepaspectratio]{../report-assets/screens/ui-refresh-points-batches.png}
 \caption{积分批次与到期时间}
 \end{figure}
 
-\paragraph{业务观察与实现边界}
+\paragraph{页面操作与结果}
 
 \begin{itemize}
 \item \textbf{快到期的积分有多少？} 每一行列出一批积分的来源、剩余数量和到期时间。
@@ -287,7 +293,7 @@
 首页、积分中心和结算页都会查询积分。每打开一个页面就重新统计所有批次，会做不少重复工作。我们先从 Redis 中读取上次的查询结果，找不到时再查数据库。这里有个细节，扣分事务还没提交时，其他请求查到的仍可能是旧余额。所以我们等事务提交成功后再更新版本号，让下一次查询使用新版本。
 
 
-查询结果最多保留 30 秒。如果有一批积分再过 5 秒就到期，这份结果也只能保留到那时。抵扣比例变化得没有余额那么频繁，最多缓存 5 分钟。Redis 连不上时，页面会改查数据库。
+查询结果最多保留 30 秒。如果有一批积分再过 5 秒就到期，这份结果也只能保留到那时。抵扣比例变化得没有余额那么频繁，最多缓存 5 分钟。Redis 连不上时，页面会改查数据库。如果写入后没有更新成功，下一次读取会按第 2 章的办法先补一次版本更新。
 
 
 \subsection{消息没发出去怎么办}
@@ -304,7 +310,7 @@
 \caption{运营端积分事件状态标签}
 \end{figure}
 
-\paragraph{业务观察与实现边界}
+\paragraph{页面操作与结果}
 
 \begin{itemize}
 \item \textbf{查看记录。} 管理员可以按订单号找到奖励记录，查看处理次数和上次失败的原因。
@@ -328,11 +334,40 @@
 
 
 \needspace{6\baselineskip}
-\begin{lstlisting}[caption={Api\allowbreak Metrics.\allowbreak java — snapshots}]
-    public List<Snapshot> snapshots() {
-        return sample().snapshots();
-    }
+\begin{lstlisting}[caption={Api\allowbreak Metrics.\allowbreak java — snapshot}]
+        synchronized Snapshot snapshot(String endpoint, long second) {
+            buckets.headMap(second - 60, false).clear();
+            long count = 0;
+            long failed = 0;
+            long nanos = 0;
+            long peak = 0;
+            List<Long> history = new ArrayList<>();
+            for (long tick = second - 60; tick < second; tick++) {
+                var bucket = buckets.get(tick);
+                long value = bucket == null ? 0 : bucket.count;
+                history.add(value);
+                count += value;
+                if (bucket != null) {
+                    failed += bucket.errors;
+                    nanos += bucket.nanos;
+                }
+                peak = Math.max(peak, value);
+            }
+            var previous = buckets.get(second - 1);
+            return new Snapshot(endpoint, total, errors, previous == null ? 0 : previous.count, peak,
+                    count / 60.0, count == 0 ? 0 : failed / (double) count,
+                    count == 0 ? 0 : nanos / 1000000.0 / count, history);
+        }
 \end{lstlisting}
+
+比如第 1 秒有 1 次请求，第 2 秒有 2 次，接下来两秒没有请求。如果第 1 秒结束时检查一次，下一次检查已经到了第 5 秒，直接看上一秒只能看到 0。为了保留第 2 秒的高峰，我们把每秒的次数也一并存了下来。
+
+
+\begin{figure}[htb]
+\centering
+\includegraphics[width=0.92\linewidth,height=0.54\textheight,keepaspectratio]{../report-assets/diagrams/diag-monitoring-window.pdf}
+\caption{两次检查相隔三秒时的请求统计示例}
+\end{figure}
 
 \subsection{阈值、冷却与通知通道}
 
@@ -361,11 +396,34 @@ MonitoringService 周期性地读取接口统计值，再调用 AlertCondition �
 例如准备做一次周末促销，管理员可以先在运营中心选好活动商品，设置开始和结束时间，再填写消费门槛及获赠积分。顾客从首页进入活动后，就可以查看参加促销的商品。我们还把积分事件列表放在运营中心，方便管理员在顾客反映积分没到账时查询原因。
 
 
-\begin{figure}[htb]
+钱包策略里有两个看起来容易混淆的比例。一个决定充值后多送多少钱，另一个决定提现时扣多少手续费。我们把两项分开看，以一个原来余额为零的账户为例，先充 1000 元，再提走 400 元本金。
+
+
+\begin{figure}[H]
 \centering
 \includegraphics[width=0.91\linewidth,height=0.40\textheight,keepaspectratio]{../report-assets/screens/ui-refresh-admin-wallet.png}
-\caption{钱包策略按字段分组编辑}
+\caption{管理员设置充值奖励、提现和透支规则}
 \end{figure}
+
+\begin{table}[htbp]
+\centering
+\caption{默认策略下的部分提现算例}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{L{0.22\linewidth}L{0.28\linewidth}L{0.44\linewidth}}
+\toprule
+\textbf{操作} & \textbf{计算过程} & \textbf{操作后账户情况} \\
+\midrule
+充值 1000 元 & 达到门槛，按 10\% 赠送 100 元 & 本金 1000 元，奖励金 100 元 \\
+提取本金 400 元 & 提走本金的四成，收回奖励金 40 元 & 本金 600 元，奖励金 60 元 \\
+核对实际到账 & 手续费为 400 元的 10\%，即 40 元 & 外部到账 360 元，钱包剩余 660 元 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+算例中的两个 40 元恰好相等，容易让人以为手续费和收回的奖励金是同一笔钱。如果把提现手续费率改为 5\%，顾客到账就变成 380 元，但钱包剩下的仍是 660 元。
+
 
 \section{本章小结}
 

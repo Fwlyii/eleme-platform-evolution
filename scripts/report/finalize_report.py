@@ -149,6 +149,9 @@ def word_navigation():
         fmt.space_after = docx.shared.Pt(0)
         fmt.space_before = docx.shared.Pt(2 if level == "TOC 1" else 0)
         fmt.line_spacing = docx.shared.Pt(14)
+        fmt.keep_together = True
+        fmt.keep_with_next = False
+        fmt.widow_control = False
     document.save(base.OUT_DOCX)
 
 

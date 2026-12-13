@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="660" height="285" viewBox="0 0 660 285" font-family="Arial, Microsoft YaHei, Noto Sans CJK SC, sans-serif" fill="#252525" stroke-width="1.5" stroke-linejoin="round">
+<rect x="0" y="0" width="660" height="285" rx="0" fill="#ffffff" stroke="none"/>
+<text x="12" y="30.30" text-anchor="start" font-weight="700" font-size="18" data-limit="0">每秒完成的请求数</text>
+<rect x="510" y="49" width="124" height="141" rx="0" fill="#eeeeee" stroke="none"/>
+<polyline points="22,190 634,190" fill="none" stroke="#505050"/>
+<rect x="56" y="132" width="60" height="58" rx="0" fill="#505050" stroke="none"/>
+<text x="86" y="120.30" text-anchor="middle" font-weight="700" font-size="18" data-limit="0">1</text>
+<rect x="177" y="74" width="60" height="116" rx="0" fill="#505050" stroke="none"/>
+<text x="207" y="62.30" text-anchor="middle" font-weight="700" font-size="18" data-limit="0">2</text>
+<text x="328" y="178.30" text-anchor="middle" font-weight="700" font-size="18" data-limit="0">0</text>
+<text x="449" y="178.30" text-anchor="middle" font-weight="700" font-size="18" data-limit="0">0</text>
+<polyline points="22,132 510,132" fill="none" stroke="#666666" stroke-dasharray="6 5"/>
+<text x="414" y="121.30" text-anchor="middle" font-weight="400" font-size="18" data-limit="0">阈值 1</text>
+<text x="572" y="103.30" text-anchor="middle" font-weight="700" font-size="18" data-limit="0">当前秒</text>
+<text x="572" y="129.30" text-anchor="middle" font-weight="400" font-size="18" data-limit="0">未结束</text>
+<text x="86" y="217.30" text-anchor="middle" font-weight="400" font-size="18" data-limit="0">第 1 秒</text>
+<text x="207" y="217.30" text-anchor="middle" font-weight="400" font-size="18" data-limit="0">第 2 秒</text>
+<text x="328" y="217.30" text-anchor="middle" font-weight="400" font-size="18" data-limit="0">第 3 秒</text>
+<text x="449" y="217.30" text-anchor="middle" font-weight="400" font-size="18" data-limit="0">第 4 秒</text>
+<text x="572" y="217.30" text-anchor="middle" font-weight="400" font-size="18" data-limit="0">第 5 秒</text>
+<text x="86" y="260.95" text-anchor="middle" font-weight="400" font-size="17" data-limit="0">首次检查</text>
+<text x="391" y="260.95" text-anchor="middle" font-weight="700" font-size="17" data-limit="0">再次检查：上一秒为 0，间隔内峰值为 2</text>
+</svg>

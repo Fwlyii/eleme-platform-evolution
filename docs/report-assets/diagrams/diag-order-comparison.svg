@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="676" height="300" viewBox="0 0 676 300" font-family="Arial, Microsoft YaHei, Noto Sans CJK SC, sans-serif" fill="#252525" stroke-width="1.5" stroke-linejoin="round">
+<rect x="0" y="0" width="676" height="300" rx="0" fill="#ffffff" stroke="none"/>
+<rect x="95.0" y="8.0" width="270" height="48" rx="4" fill="#eeeeee" stroke="#505050"/>
+<text x="230" y="38.30" text-anchor="middle" font-weight="700" font-size="18" data-limit="258">订单 1034 · 确认收货</text>
+<rect x="383.0" y="8.0" width="270" height="48" rx="4" fill="#eeeeee" stroke="#505050"/>
+<text x="518" y="38.30" text-anchor="middle" font-weight="700" font-size="18" data-limit="258">订单 1035 · 接单前取消</text>
+<text x="48" y="103.30" text-anchor="middle" font-weight="700" font-size="18" data-limit="0">货款</text>
+<rect x="95.0" y="73.0" width="270" height="48" rx="4" fill="#ffffff" stroke="#505050"/>
+<text x="230" y="103.30" text-anchor="middle" font-weight="400" font-size="18" data-limit="258">54.59 元转为可用</text>
+<rect x="383.0" y="73.0" width="270" height="48" rx="4" fill="#ffffff" stroke="#505050"/>
+<text x="518" y="103.30" text-anchor="middle" font-weight="400" font-size="18" data-limit="258">16.86 元退回顾客</text>
+<text x="48" y="178.30" text-anchor="middle" font-weight="700" font-size="18" data-limit="0">抵扣</text>
+<rect x="95.0" y="148.0" width="270" height="48" rx="4" fill="#ffffff" stroke="#505050"/>
+<text x="230" y="178.30" text-anchor="middle" font-weight="400" font-size="18" data-limit="258">消费 1000 分</text>
+<rect x="383.0" y="148.0" width="270" height="48" rx="4" fill="#ffffff" stroke="#505050"/>
+<text x="518" y="178.30" text-anchor="middle" font-weight="400" font-size="18" data-limit="258">退还 300 分</text>
+<text x="48" y="253.30" text-anchor="middle" font-weight="700" font-size="18" data-limit="0">奖励</text>
+<rect x="95.0" y="223.0" width="270" height="48" rx="4" fill="#ffffff" stroke="#505050"/>
+<text x="230" y="253.30" text-anchor="middle" font-weight="400" font-size="18" data-limit="258">解冻 54 分</text>
+<rect x="383.0" y="223.0" width="270" height="48" rx="4" fill="#ffffff" stroke="#505050"/>
+<text x="518" y="253.30" text-anchor="middle" font-weight="400" font-size="18" data-limit="258">撤销 16 分</text>
+</svg>

@@ -1,8 +1,10 @@
 # 实验报告与生成说明
 
-报告沿用天津大学课程实践 LaTeX 模板，提供 [PDF 阅读稿](软件工程中级实践-饿了吧平台演进实验报告.pdf)、[Word 可编辑稿](软件工程中级实践-饿了吧平台演进实验报告.docx) 与 [LaTeX 源码](source/tjumain.tex)。本轮修订于 2026 年 12 月 12 日。表 1-1 的 GitHub 账号来自旧仓库 [PR 18](https://github.com/Fwlyii/lightweight-takeout-platform/pull/18)、[PR 17](https://github.com/Fwlyii/lightweight-takeout-platform/pull/17)、[PR 21](https://github.com/Fwlyii/lightweight-takeout-platform/pull/21)、[PR 20](https://github.com/Fwlyii/lightweight-takeout-platform/pull/20) 的作者。
+报告沿用天津大学课程实践 LaTeX 模板，提供 [PDF 阅读稿](软件工程中级实践-饿了吧平台演进实验报告.pdf)、[Word 可编辑稿](软件工程中级实践-饿了吧平台演进实验报告.docx) 与 [LaTeX 源码](source/tjumain.tex)。本轮修订于 2026 年 12 月 13 日。表 1-1 的 GitHub 账号来自旧仓库 [PR 18](https://github.com/Fwlyii/lightweight-takeout-platform/pull/18)、[PR 17](https://github.com/Fwlyii/lightweight-takeout-platform/pull/17)、[PR 21](https://github.com/Fwlyii/lightweight-takeout-platform/pull/21)、[PR 20](https://github.com/Fwlyii/lightweight-takeout-platform/pull/20) 的作者。
 
-报告含七章正文及 A–G 附录。12 月 12 日新增顾客端取消前后与积分明细三幅截图，见 [refund-capture.json](report-assets/refund-capture.json)。29 张结构图沿用黑白矢量图，页数与版面检查结果见 [verification.json](report-assets/verification.json)。
+12 月 13 日修复积分缓存失效失败后重新读取旧值的问题，测试记录见 [缓存恢复测试](report-assets/evidence/cache-recovery/)。本次默认后端测试 405 项，401 通过、4 跳过。表 5-1 与旧版环境日志保留 12 月 12 日的运行记录。
+
+报告含七章正文及 A–G 附录。12 月 12 日新增顾客端取消前后与积分明细三幅截图，见 [refund-capture.json](report-assets/refund-capture.json)。33 张结构图沿用黑白矢量图，页数与版面检查结果见 [verification.json](report-assets/verification.json)。
 
 ## 内容与排版
 
@@ -48,7 +50,7 @@
 
 ## 黑白图表与可编辑来源
 
-钱包、积分、监控、部署和消息流等 29 张结构图统一使用黑白线条、白底与中文字体。可编辑的 `.svg` 源码存于 [diagram-sources](report-assets/diagram-sources)，输出 SVG、矢量 PDF 和高分辨率 PNG。PDF 优先嵌入矢量图，Word 使用 PNG；`diagram-manifest.json` 保存尺寸、字体与哈希。图字过小的组合会自动改为独立图。
+钱包、积分、监控、部署和消息流等 33 张结构图统一使用黑白线条、白底与中文字体。可编辑的 `.svg` 源码存于 [diagram-sources](report-assets/diagram-sources)，输出 SVG、矢量 PDF 和高分辨率 PNG。PDF 优先嵌入矢量图，Word 使用 PNG；`diagram-manifest.json` 保存尺寸、字体与哈希。图字过小的组合会自动改为独立图。
 
 文字与布局在 `scripts/report/render_monochrome.py` 维护，`diagram-sources/` 为导出的可编辑中间源；整体重绘时先修改生成器，再运行 `python3 scripts/report/render_monochrome.py`，避免覆盖仅在中间源中作出的修改。不要用早期彩色图脚本覆盖这批结构图，也无需调用生图服务制作含有精确文字和箭头的 UML。
 

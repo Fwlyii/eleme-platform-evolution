@@ -457,11 +457,75 @@ def sequences():
         (1, 2, '保存商品与地址快照', False), (1, 0, '提交并返回兑换记录', True),
     ])
 
+def case_studies():
+    # Two real cache failures, shown on their own units without a shared y axis.
+    g = Drawing('cache-recovery', 664, 270)
+    for x, label in [(108,'检查项'),(302,'原实现'),(448,'预期值'),(588,'修改后')]:
+        g.text(x,28,label,18,True)
+    for i,(label,unit,old,new) in enumerate([
+        ('签到后首次查询','可用积分（分）','454','459'),
+        ('抵扣比例变更','每元所需积分（分）','100','50')]):
+        y=97+108*i
+        g.line(10,y-46,654,y-46,arrow=False,color='#AAAAAA')
+        g.text(108,y-12,label,18,True)
+        g.text(108,y+14,unit,17)
+        for x,value in [(302,old),(448,new),(588,new)]:
+            g.rect(x-57,y-33,114,66,PALE if x==588 else WHITE,LINE,3)
+            g.text(x,y,value,26,x==588)
+        g.text(375,y,'≠',22)
+        g.text(518,y,'=',22)
+    yield g
+
+    g = Drawing('allocation-refund',660,270)
+    for x, label in [(112,'抵扣前'),(330,'本次使用 400 分'),(548,'短期批次到期后退款')]:
+        g.text(x,24,label,18,True)
+    for y,labels in [(78, ['明天到期|300 分','扣除 300 分|剩余 0 分','已过期|不退回']),
+                     (172,['30 天后到期|500 分','扣除 100 分|剩余 400 分','仍有效|退回 100 分'])]:
+        for x,s in zip([112,330,548],labels):
+            g.box(x,y,184,72,s,key=x==548)
+        for x in [204,422]:
+            g.line(x,y,x+34,y)
+    g.line(20,226,640,226,arrow=False,color='#aaaaaa')
+    for x,label in [(112,'可用 800 分'),(330,'可用 400 分'),(548,'可用 500 分')]:
+        g.text(x,248,label,19,True)
+    yield g
+
+    g = Drawing('monitoring-window',660,285)
+    g.text(12,24,'每秒完成的请求数',18,True,anchor='start')
+    g.rect(510,49,124,141,PALE,'none')
+    g.line(22,190,634,190,arrow=False)
+    for x,y in [(86,1),(207,2),(328,0),(449,0)]:
+        if y:
+            g.rect(x-30,190-y*58,60,y*58,'#505050','none')
+        g.text(x,172-y*58,str(y),18,True)
+    g.line(22,132,510,132,dash=True,arrow=False,color='#666666')
+    g.text(414,115,'阈值 1',18)
+    g.text(572,97,'当前秒',18,True)
+    g.text(572,123,'未结束')
+    for i,x in enumerate([86,207,328,449,572]):
+        g.text(x,211,'第 '+str(i+1)+' 秒')
+    g.text(86,255,'首次检查',17)
+    g.text(391,255,'再次检查：上一秒为 0，间隔内峰值为 2',17,True)
+    yield g
+
+    g = Drawing('order-comparison',676,300)
+    for x,label in [(230,'订单 1034 · 确认收货'),(518,'订单 1035 · 接单前取消')]:
+        g.box(x,32,270,48,label,True)
+    for y,label,left,right in [
+        (97,'货款','54.59 元转为可用','16.86 元退回顾客'),
+        (172,'抵扣','消费 1000 分','退还 300 分'),
+        (247,'奖励','解冻 54 分','撤销 16 分')]:
+        g.text(48,y,label,18,True)
+        g.box(230,y,270,48,left)
+        g.box(518,y,270,48,right)
+    yield g
+
+
 def main():
     SOURCES.mkdir(parents=True, exist_ok=True)
     OUTPUT.mkdir(parents=True, exist_ok=True)
-    drawings = [*requirements(), *structure(), *classes(), *flows(), *sequences()]
-    assert len(set(g.name for g in drawings)) == 29
+    drawings = [*requirements(), *structure(), *classes(), *flows(), *sequences(), *case_studies()]
+    assert len(set(g.name for g in drawings)) == 33
     with sync_playwright() as playwright:
         browser = playwright.chromium.launch(channel='msedge' if Path('C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe').exists() else None)
         page = browser.new_page(device_scale_factor=3)

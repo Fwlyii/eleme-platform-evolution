@@ -1,5 +1,21 @@
 [
   {
+    "name": "diag-allocation-refund",
+    "source": "docs/report-assets/diagram-sources/diag-allocation-refund.svg",
+    "width_pt": 495.0,
+    "height_pt": 202.5,
+    "minimum_font_pt": 13.5,
+    "style": "monochrome, aligned nodes and orthogonal connectors",
+    "sha256": {
+      "svg": "4523cf191f76914d3d222f1ad2b5135715dfe2eb761d39f951b556cd1522a60a",
+      "pdf": "5adf926d9dc4ad79390f7e4a2ca026d5b7c8ade1fed9aaa1ffe4397cff5a21e0",
+      "png": "bc1919961f4c0c2d683a47ee660a11573747c0519b1e2954fb1ee4d27165a829"
+    },
+    "svg": "docs/report-assets/diagrams/diag-allocation-refund.svg",
+    "pdf": "docs/report-assets/diagrams/diag-allocation-refund.pdf",
+    "png": "docs/report-assets/diagrams/diag-allocation-refund.png"
+  },
+  {
     "name": "diag-api-auth-security",
     "source": "docs/report-assets/diagram-sources/diag-api-auth-security.svg",
     "width_pt": 495.0,
@@ -30,6 +46,22 @@
     "svg": "docs/report-assets/diagrams/diag-architecture.svg",
     "pdf": "docs/report-assets/diagrams/diag-architecture.pdf",
     "png": "docs/report-assets/diagrams/diag-architecture.png"
+  },
+  {
+    "name": "diag-cache-recovery",
+    "source": "docs/report-assets/diagram-sources/diag-cache-recovery.svg",
+    "width_pt": 498.0,
+    "height_pt": 202.5,
+    "minimum_font_pt": 12.75,
+    "style": "monochrome, aligned nodes and orthogonal connectors",
+    "sha256": {
+      "svg": "f68d462184e21c5f5eeec7474194946f421e2c2178b2042cc96135c0aec0fc5f",
+      "pdf": "2bbe92de05e45408e5195a772f5357e079fff29b78022bb0b718ae73d715943f",
+      "png": "31e5e7820f2b54f9c40abc9d9a6a87ab956aee0a24cb7dcef4a22538a2ba5d29"
+    },
+    "svg": "docs/report-assets/diagrams/diag-cache-recovery.svg",
+    "pdf": "docs/report-assets/diagrams/diag-cache-recovery.pdf",
+    "png": "docs/report-assets/diagrams/diag-cache-recovery.png"
   },
   {
     "name": "diag-class-domain-overview",
@@ -160,6 +192,22 @@
     "png": "docs/report-assets/diagrams/diag-monitoring-usecase.png"
   },
   {
+    "name": "diag-monitoring-window",
+    "source": "docs/report-assets/diagram-sources/diag-monitoring-window.svg",
+    "width_pt": 495.0,
+    "height_pt": 213.75,
+    "minimum_font_pt": 12.75,
+    "style": "monochrome, aligned nodes and orthogonal connectors",
+    "sha256": {
+      "svg": "ff32e9add5ee973aa5d3fb62c83dffb6a2adf8c04c2c95f813bf5939e2252c93",
+      "pdf": "8daf1adb308285b2bb6326f96132db4a4c5cfb5f70a534c8bec5b4401a63ef00",
+      "png": "35e9bbb571b75cf26052f5ab7c605589b88d6907295517a72fbb730947653830"
+    },
+    "svg": "docs/report-assets/diagrams/diag-monitoring-window.svg",
+    "pdf": "docs/report-assets/diagrams/diag-monitoring-window.pdf",
+    "png": "docs/report-assets/diagrams/diag-monitoring-window.png"
+  },
+  {
     "name": "diag-order-activity",
     "source": "docs/report-assets/diagram-sources/diag-order-activity.svg",
     "width_pt": 297.0,
@@ -174,6 +222,22 @@
     "svg": "docs/report-assets/diagrams/diag-order-activity.svg",
     "pdf": "docs/report-assets/diagrams/diag-order-activity.pdf",
     "png": "docs/report-assets/diagrams/diag-order-activity.png"
+  },
+  {
+    "name": "diag-order-comparison",
+    "source": "docs/report-assets/diagram-sources/diag-order-comparison.svg",
+    "width_pt": 507.0,
+    "height_pt": 225.0,
+    "minimum_font_pt": 13.5,
+    "style": "monochrome, aligned nodes and orthogonal connectors",
+    "sha256": {
+      "svg": "a930ed443b03003ad0d68a1c4a30261854daf8cc41e5570e736b46a9ce14d9fc",
+      "pdf": "824e91503533b128e8d8c852adbee36b39fc960a4d6082d985c5f2983043d71c",
+      "png": "b847139f0a8bcb5b075baaaa7d07fc4ee8bbe97ecfd5077e23cb7c1db8fd5b59"
+    },
+    "svg": "docs/report-assets/diagrams/diag-order-comparison.svg",
+    "pdf": "docs/report-assets/diagrams/diag-order-comparison.pdf",
+    "png": "docs/report-assets/diagrams/diag-order-comparison.png"
   },
   {
     "name": "diag-order-state-machine",

@@ -31,17 +31,25 @@ docker compose -f docker-compose.demo.yml logs backend
 第一次启动时，前端页面能打开，数据库的迁移任务却已经报错退出了。我们查看启动日志，发现这时 MySQL 还在执行初始化脚本。等它执行完再运行一次 compose up，迁移任务就正常结束了。这个任务只负责更新表结构，成功后退出码为 0，其余六个服务继续运行。
 
 
+\paragraph{四个角色怎样登录}
+
+新建演示库后，我们分别使用 demo\_user、demo\_merchant、demo\_rider 和 demo\_admin 登录顾客、商家、骑手和管理员端。各角色的初始密码见 docs/\allowbreak DEPLOYMENT.md 第 6 节。为了同时看到各端的变化，可以把顾客和商家放在两个独立的浏览器会话中，再用另外的会话完成配送和查看告警。
+
+
+第一次验收时可以先看迁移任务有没有正常退出。运行 docker compose -f docker-compose.demo.yml ps -a，确认 migrate 对应的退出码为 0。再打开监控页，刷新一次顾客端的订单列表，下一秒再看请求数。
+
+
 \section{分别启动前后端和升级旧数据库}
 
-分离开发时，我们先配置 Java 17、Node、MySQL 和环境变量，再启动前后端。数据源、JWT\_SECRET 和 APP\_DEMO\_ENABLED 按 backend/\allowbreak .env.example 设置，前端根据锁文件安装依赖。Redis 或 RabbitMQ 未启用时，查询和事件处理可以回退数据库；完整联调则需要同时启用对应服务。
+分离开发时，我们先配置 Java 17、Node、MySQL 和环境变量，再启动前后端。数据源、JWT\_SECRET 和 APP\_DEMO\_ENABLED 按 backend/\allowbreak .env.example 设置，Maven 不会自动读取 .env 文件，需要在终端或开发工具中设置这些变量。前端和后端各用一个终端，都从项目根目录开始。Redis 或 RabbitMQ 未启用时，查询和事件处理可以回退数据库；完整联调则需要同时启用对应服务。
 
 
 \needspace{6\baselineskip}
-\begin{lstlisting}[caption={分离启动命令（在相应目录执行）}]
+\begin{lstlisting}[caption={分别启动后端和前端}]
 cd backend
 ./mvnw spring-boot:run
 
-cd ../frontend
+cd frontend
 npm ci
 npm run serve
 \end{lstlisting}
@@ -70,7 +78,7 @@ npm run serve
 \end{minipage}
 \end{figure}
 
-上面两张图记录了顾客收到餐品前后的变化。骑手标记送达后，顾客还需要点击“确认收货”。点完以后，订单 1034 才显示为已完成，商家的 54.59 元货款和顾客的 54 分奖励也在这一步解冻。
+图 6-3 和图 6-4 记录了顾客收到餐品前后的变化。骑手标记送达后，顾客还需要点击“确认收货”。点完以后，订单 1034 才显示为已完成，商家的 54.59 元货款和顾客的 54 分奖励也在这一步解冻。
 
 
 \paragraph{取消订单和查看告警}
@@ -92,7 +100,7 @@ npm run serve
 \end{minipage}
 \end{figure}
 
-下图是订单 1035 取消前后的商家钱包。退款完成后，原来冻结的 16.86 元退回顾客账户。顾客用掉的 300 分也退了回来，可用积分恢复到 654 分。
+图 6-5 和图 6-6 是订单 1035 取消前后的商家钱包。退款完成后，原来冻结的 16.86 元退回顾客账户。顾客用掉的 300 分也退了回来，可用积分恢复到 654 分。
 
 
 \begin{table}[htbp]
@@ -112,3 +120,5 @@ npm run serve
 \bottomrule
 \end{tabular}
 \end{table}
+
+重新验收时，新生成的订单号和表中不同。我们先在顾客端记下本次订单号、实际扣款和抵扣积分，再到商家端按同一个订单号查货款。只看钱包的总额，很容易把其他订单的冻结货款也算进去。

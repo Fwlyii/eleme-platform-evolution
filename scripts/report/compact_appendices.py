@@ -151,7 +151,7 @@ def build_compact_appendices(ROOT: Path, tables):
          [
              ["Redis 缓存", "`points:account:{userId}:{uVer}:{pVer}`", "TTL `<= 30s` 且不晚于最近到期批次（`PointsCache`）", "缓存指定用户的积分快照、可用批次与冻结奖励列表"],
              ["Redis 缓存", "`points:version:{userId}`", "事务 `afterCommit()` 自增（`PointsCache.evict`）", "驱动单用户积分缓存快照在账务提交后立即切换新版本"],
-             ["Redis 缓存", "`points:policy:{pVer}` / `points:policy:version`", "TTL 5 分钟；修改策略后自增版本", "缓存抵扣比例与上限；失效失败时存在 TTL 内陈旧窗口"],
+             ["Redis 缓存", "`points:policy:{pVer}` / `points:policy:version`", "TTL 5 分钟；修改策略后自增版本", "缓存抵扣比例与上限；更新失败时本进程会在读取前重试"],
              ["RabbitMQ", "`eleme.points.events`（Direct Exchange）", "持久化交换机（`PointsMessageConfiguration`）", "接收路由键 `award` 的异步积分事件编号并开启发布确认"],
              ["RabbitMQ", "`eleme.points.awards`（主消费队列）", "持久化队列，绑定死信交换机 `eleme.points.dlx`", "由 `PointsMessageBridge.consume` 监听并委派 `PointsEventService` 落账"],
              ["RabbitMQ", "`eleme.points.failed`（死信队列）", "接收 `AmqpRejectAndDontRequeueException` 消息", "归档非法载荷或单次消费异常拒绝的消息，配合 `points_event` 重试"],
@@ -310,6 +310,7 @@ def build_compact_appendices(ROOT: Path, tables):
         ["课程任务书", "guide/26271-软件工程中级实践-任务书.pdf", "四项演进要求与提交内容；开发截止 2027-01-03，课程结束 2027-01-10"],
         ["钱包参考报告", "guide/程序设计中级实践-虚拟钱包实验报告-04.pdf / docx", "2025 年第 04 小组报告；参考需求—设计—实现—测试—反思结构"],
         ["积分参考报告", "guide/程序设计中级实践-积分系统实验报告-04.pdf / docx", "2025 年第 04 小组报告；参考规则与流程分述、边界测试组织"],
+        ["缓存恢复测试", "evidence/cache-recovery/", "2026-12-13，首次失败、修改后通过以及重构后的回归记录"],
         ["项目实现", "backend、frontend 与迁移 SQL", "用于核对模块职责、业务规则和数据库约束"],
         ["自动化测试", "evidence/validation-summary.json 与 junit/", f"{validation['date']}：后端 {validation['backend']['passed']} 通过 / {validation['backend']['skipped']} 跳过，前端 {validation['frontend']['passed']}，脚本 {validation['scripts']['passed']}"],
         ["取消退款界面", "refund-capture.json 与 evidence/refund-check.json", "2026-12-12，在独立 H2 环境通过浏览器付款、取消和查看积分明细"],

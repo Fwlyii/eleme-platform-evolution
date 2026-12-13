@@ -374,6 +374,7 @@ def add_docx_table(doc, headers, rows, font_size=8.5):
     trPr.append(OxmlElement('w:tblHeader'))
     trPr.append(OxmlElement('w:cantSplit'))
     for j, h in enumerate(headers):
+        hdr_cells[j].paragraphs[0].paragraph_format.keep_with_next = True
         set_cell_bg(hdr_cells[j], "F2F2F2")
         set_cell_margins(hdr_cells[j], 65, 65, 85, 85)
         hdr_cells[j].vertical_alignment = WD_ALIGN_VERTICAL.CENTER
@@ -385,6 +386,8 @@ def add_docx_table(doc, headers, rows, font_size=8.5):
         bg = "FAFAFA" if i % 2 == 1 else "FFFFFF"
         for j, val in enumerate(row_data):
             cell = row_obj.cells[j]
+            if len(rows) <= 5 and i < len(rows) - 1:
+                cell.paragraphs[0].paragraph_format.keep_with_next = True
             set_cell_bg(cell, bg)
             set_cell_margins(cell, 50, 50, 80, 80)
             add_formatted_runs(cell.paragraphs[0], str(val), size=font_size, base_bold=(j == 0), color=RGBColor(0, 0, 0))
@@ -455,7 +458,7 @@ def generate_docx(blocks):
         ("3024232129", "李承文"),
         ("3024244137", "赵紫怡"),
         ("3024244140", "仲禹潼"),
-        ("修订日期", "2026 年 12 月 12 日"),
+        ("修订日期", "2026 年 12 月 13 日"),
     ]
     ctbl = doc.add_table(rows=len(cover_rows), cols=2)
     ctbl.alignment = WD_TABLE_ALIGNMENT.CENTER
@@ -571,6 +574,8 @@ def generate_docx(blocks):
             set_cell_margins(cell, 80, 80, 110, 110)
             p = cell.paragraphs[0]
             p.paragraph_format.line_spacing = 1.15
+            if len(body.splitlines()) <= 28:
+                p.paragraph_format.keep_together = True
             r = p.add_run(body.strip())
             set_run_font(r, name="DejaVu Sans Mono", size=8.0, color=RGBColor(0, 0, 0))
             sp = doc.add_paragraph()

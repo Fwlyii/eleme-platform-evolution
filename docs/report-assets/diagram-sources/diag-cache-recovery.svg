@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="664" height="270" viewBox="0 0 664 270" font-family="Arial, Microsoft YaHei, Noto Sans CJK SC, sans-serif" fill="#252525" stroke-width="1.5" stroke-linejoin="round">
+<rect x="0" y="0" width="664" height="270" rx="0" fill="#ffffff" stroke="none"/>
+<text x="108" y="34.30" text-anchor="middle" font-weight="700" font-size="18" data-limit="0">检查项</text>
+<text x="302" y="34.30" text-anchor="middle" font-weight="700" font-size="18" data-limit="0">原实现</text>
+<text x="448" y="34.30" text-anchor="middle" font-weight="700" font-size="18" data-limit="0">预期值</text>
+<text x="588" y="34.30" text-anchor="middle" font-weight="700" font-size="18" data-limit="0">修改后</text>
+<polyline points="10,51 654,51" fill="none" stroke="#AAAAAA"/>
+<text x="108" y="91.30" text-anchor="middle" font-weight="700" font-size="18" data-limit="0">签到后首次查询</text>
+<text x="108" y="116.95" text-anchor="middle" font-weight="400" font-size="17" data-limit="0">可用积分（分）</text>
+<rect x="245" y="64" width="114" height="66" rx="3" fill="#ffffff" stroke="#505050"/>
+<text x="302" y="106.10" text-anchor="middle" font-weight="400" font-size="26" data-limit="0">454</text>
+<rect x="391" y="64" width="114" height="66" rx="3" fill="#ffffff" stroke="#505050"/>
+<text x="448" y="106.10" text-anchor="middle" font-weight="400" font-size="26" data-limit="0">459</text>
+<rect x="531" y="64" width="114" height="66" rx="3" fill="#eeeeee" stroke="#505050"/>
+<text x="588" y="106.10" text-anchor="middle" font-weight="700" font-size="26" data-limit="0">459</text>
+<text x="375" y="104.70" text-anchor="middle" font-weight="400" font-size="22" data-limit="0">≠</text>
+<text x="518" y="104.70" text-anchor="middle" font-weight="400" font-size="22" data-limit="0">=</text>
+<polyline points="10,159 654,159" fill="none" stroke="#AAAAAA"/>
+<text x="108" y="199.30" text-anchor="middle" font-weight="700" font-size="18" data-limit="0">抵扣比例变更</text>
+<text x="108" y="224.95" text-anchor="middle" font-weight="400" font-size="17" data-limit="0">每元所需积分（分）</text>
+<rect x="245" y="172" width="114" height="66" rx="3" fill="#ffffff" stroke="#505050"/>
+<text x="302" y="214.10" text-anchor="middle" font-weight="400" font-size="26" data-limit="0">100</text>
+<rect x="391" y="172" width="114" height="66" rx="3" fill="#ffffff" stroke="#505050"/>
+<text x="448" y="214.10" text-anchor="middle" font-weight="400" font-size="26" data-limit="0">50</text>
+<rect x="531" y="172" width="114" height="66" rx="3" fill="#eeeeee" stroke="#505050"/>
+<text x="588" y="214.10" text-anchor="middle" font-weight="700" font-size="26" data-limit="0">50</text>
+<text x="375" y="212.70" text-anchor="middle" font-weight="400" font-size="22" data-limit="0">≠</text>
+<text x="518" y="212.70" text-anchor="middle" font-weight="400" font-size="22" data-limit="0">=</text>
+</svg>

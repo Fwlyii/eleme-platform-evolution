@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="660" height="270" viewBox="0 0 660 270" font-family="Arial, Microsoft YaHei, Noto Sans CJK SC, sans-serif" fill="#252525" stroke-width="1.5" stroke-linejoin="round">
+<rect x="0" y="0" width="660" height="270" rx="0" fill="#ffffff" stroke="none"/>
+<text x="112" y="30.30" text-anchor="middle" font-weight="700" font-size="18" data-limit="0">抵扣前</text>
+<text x="330" y="30.30" text-anchor="middle" font-weight="700" font-size="18" data-limit="0">本次使用 400 分</text>
+<text x="548" y="30.30" text-anchor="middle" font-weight="700" font-size="18" data-limit="0">短期批次到期后退款</text>
+<rect x="20.0" y="42.0" width="184" height="72" rx="4" fill="#ffffff" stroke="#505050"/>
+<text x="112" y="72.30" text-anchor="middle" font-weight="700" font-size="18" data-limit="172">明天到期</text>
+<text x="112" y="96.30" text-anchor="middle" font-weight="400" font-size="18" data-limit="172">300 分</text>
+<rect x="238.0" y="42.0" width="184" height="72" rx="4" fill="#ffffff" stroke="#505050"/>
+<text x="330" y="72.30" text-anchor="middle" font-weight="700" font-size="18" data-limit="172">扣除 300 分</text>
+<text x="330" y="96.30" text-anchor="middle" font-weight="400" font-size="18" data-limit="172">剩余 0 分</text>
+<rect x="456.0" y="42.0" width="184" height="72" rx="4" fill="#eeeeee" stroke="#505050"/>
+<text x="548" y="72.30" text-anchor="middle" font-weight="700" font-size="18" data-limit="172">已过期</text>
+<text x="548" y="96.30" text-anchor="middle" font-weight="400" font-size="18" data-limit="172">不退回</text>
+<polyline points="204,78 238,78" fill="none" stroke="#505050"/>
+<path transform="translate(238 78) rotate(0)" d="M-9 -4 L0 0 L-9 4 Z" fill="#505050"/>
+<polyline points="422,78 456,78" fill="none" stroke="#505050"/>
+<path transform="translate(456 78) rotate(0)" d="M-9 -4 L0 0 L-9 4 Z" fill="#505050"/>
+<rect x="20.0" y="136.0" width="184" height="72" rx="4" fill="#ffffff" stroke="#505050"/>
+<text x="112" y="166.30" text-anchor="middle" font-weight="700" font-size="18" data-limit="172">30 天后到期</text>
+<text x="112" y="190.30" text-anchor="middle" font-weight="400" font-size="18" data-limit="172">500 分</text>
+<rect x="238.0" y="136.0" width="184" height="72" rx="4" fill="#ffffff" stroke="#505050"/>
+<text x="330" y="166.30" text-anchor="middle" font-weight="700" font-size="18" data-limit="172">扣除 100 分</text>
+<text x="330" y="190.30" text-anchor="middle" font-weight="400" font-size="18" data-limit="172">剩余 400 分</text>
+<rect x="456.0" y="136.0" width="184" height="72" rx="4" fill="#eeeeee" stroke="#505050"/>
+<text x="548" y="166.30" text-anchor="middle" font-weight="700" font-size="18" data-limit="172">仍有效</text>
+<text x="548" y="190.30" text-anchor="middle" font-weight="400" font-size="18" data-limit="172">退回 100 分</text>
+<polyline points="204,172 238,172" fill="none" stroke="#505050"/>
+<path transform="translate(238 172) rotate(0)" d="M-9 -4 L0 0 L-9 4 Z" fill="#505050"/>
+<polyline points="422,172 456,172" fill="none" stroke="#505050"/>
+<path transform="translate(456 172) rotate(0)" d="M-9 -4 L0 0 L-9 4 Z" fill="#505050"/>
+<polyline points="20,226 640,226" fill="none" stroke="#aaaaaa"/>
+<text x="112" y="254.65" text-anchor="middle" font-weight="700" font-size="19" data-limit="0">可用 800 分</text>
+<text x="330" y="254.65" text-anchor="middle" font-weight="700" font-size="19" data-limit="0">可用 400 分</text>
+<text x="548" y="254.65" text-anchor="middle" font-weight="700" font-size="19" data-limit="0">可用 500 分</text>
+</svg>

@@ -957,6 +957,18 @@
       "method": "emailChannelUsesConfiguredRecipientsAndCanBeDisabled"
     },
     {
+      "file": "backend/src/test/java/elm_bk/evolution/PointsCacheRecoveryTest.java",
+      "method": "firstReadAfterCheckInUsesNewBalance"
+    },
+    {
+      "file": "backend/src/test/java/elm_bk/evolution/PointsCacheRecoveryTest.java",
+      "method": "failedPolicyRefreshBypassesStaleRateUntilRecovery"
+    },
+    {
+      "file": "backend/src/test/java/elm_bk/evolution/PointsCacheRecoveryTest.java",
+      "method": "refreshDoesNotClearANewerInvalidation"
+    },
+    {
       "file": "backend/src/test/java/elm_bk/evolution/VirtualWalletTest.java",
       "method": "withdrawingRechargePrincipalRecoversAllAssociatedRewards"
     },
@@ -1625,6 +1637,12 @@
       "kind": "架构与UML图"
     },
     {
+      "path": "docs/report-assets/diagrams/diag-cache-recovery.png",
+      "caption": "图 2-5 缓存更新失败后两项测试的首次查询结果",
+      "sha256": "31e5e7820f2b54f9c40abc9d9a6a87ab956aee0a24cb7dcef4a22538a2ba5d29",
+      "kind": "架构与UML图"
+    },
+    {
       "path": "docs/report-assets/diagrams/diag-architecture.png",
       "caption": "图 3-1 前后端、核心账务与中间件总体架构",
       "sha256": "68d711b6c966697e8d1c4cb09d85eb9bb67b6847ad1e1091b13237652ef9fa01",
@@ -1709,86 +1727,98 @@
       "kind": "架构与UML图"
     },
     {
+      "path": "docs/report-assets/diagrams/diag-allocation-refund.png",
+      "caption": "图 4-10 两批积分在抵扣和退款前后的变化",
+      "sha256": "bc1919961f4c0c2d683a47ee660a11573747c0519b1e2954fb1ee4d27165a829",
+      "kind": "架构与UML图"
+    },
+    {
       "path": "docs/report-assets/screens/ui-refresh-points-batches.png",
-      "caption": "图 4-10 积分批次与到期时间",
+      "caption": "图 4-11 积分批次与到期时间",
       "sha256": "07d1c954b0106039722db488fdeb2df9c6776e2741da2ca5d864b7b8475d627a",
       "kind": "架构与UML图"
     },
     {
       "path": "docs/report-assets/diagrams/diag-points-mall-sequence.png",
-      "caption": "图 4-11 积分商城库存、扣分与地址快照事务",
+      "caption": "图 4-12 积分商城库存、扣分与地址快照事务",
       "sha256": "021e160c1e4b554e326caa3cd5170516da203d17baf0efc1131f1dbd31df1504",
       "kind": "架构与UML图"
     },
     {
       "path": "docs/report-assets/screens/ui-refresh-mall-before.png",
-      "caption": "图 4-12 兑换前的商品卡片",
+      "caption": "图 4-13 兑换前的商品卡片",
       "sha256": "2a53e83d23ec5ddd8c4c7c7d27642481b0e7ddccc88deccc1562c1c3cec2b991",
       "kind": "架构与UML图"
     },
     {
       "path": "docs/report-assets/screens/ui-refresh-mall-after.png",
-      "caption": "图 4-13 兑换后的库存变化",
+      "caption": "图 4-14 兑换后的库存变化",
       "sha256": "3cf167e042419bb55ab71a754e9a08a7a3400612b419f515b4926c0e28c5c2c3",
       "kind": "架构与UML图"
     },
     {
       "path": "docs/report-assets/diagrams/diag-loyalty-promotion-activity.png",
-      "caption": "图 4-14 购卡续费、抽奖与组合促销流程",
+      "caption": "图 4-15 购卡续费、抽奖与组合促销流程",
       "sha256": "42259dfb42a8b16e34f9daf2ad16fea7f4638e5ac4b0c3e8a8b46b4b7279a0b6",
       "kind": "架构与UML图"
     },
     {
       "path": "docs/report-assets/screens/ui-refresh-membership-before.png",
-      "caption": "图 4-15 白银会员权益卡",
+      "caption": "图 4-16 白银会员权益卡",
       "sha256": "f6ef3f24abc2ed8ec44080d082542135a56c314b92c5f6750dbe976eac52cf0f",
       "kind": "架构与UML图"
     },
     {
       "path": "docs/report-assets/screens/ui-refresh-membership-after.png",
-      "caption": "图 4-16 购卡后的黄金会员权益",
+      "caption": "图 4-17 购卡后的黄金会员权益",
       "sha256": "00fa63ad3b056ba107d5f8042205ad0fb54e7853818a550f8f71fe9f6c02948e",
       "kind": "架构与UML图"
     },
     {
       "path": "docs/report-assets/screens/ui-refresh-expiry-warning.png",
-      "caption": "图 4-17 临期积分提醒配置",
+      "caption": "图 4-18 临期积分提醒配置",
       "sha256": "9e95218531ec283162983f5d58f5606bc4fe2ea6c9f2735ec1d46ff58d2a710e",
       "kind": "架构与UML图"
     },
     {
       "path": "docs/report-assets/screens/ui-refresh-membership-lottery.png",
-      "caption": "图 4-18 实际抽奖结果与剩余次数",
+      "caption": "图 4-19 实际抽奖结果与剩余次数",
       "sha256": "6e686ce1f47787551e61cec7d4a8193e6c1ef1c9ce9736548b97024c1600b034",
       "kind": "架构与UML图"
     },
     {
       "path": "docs/report-assets/screens/ui-refresh-membership-birthday.png",
-      "caption": "图 4-19 生日绑定与年度奖励操作",
+      "caption": "图 4-20 生日绑定与年度奖励操作",
       "sha256": "ccc5b505af96a4166472176eb5c0e813fc4b8145006e098aadf8a3f92c9ff2ae",
       "kind": "架构与UML图"
     },
     {
       "path": "docs/report-assets/screens/ui-refresh-outbox.png",
-      "caption": "图 4-20 运营端积分事件状态标签",
+      "caption": "图 4-21 运营端积分事件状态标签",
       "sha256": "7591fab279c59bd5737e0855359ab6107b8f0cb8b2851262e6e9f67f7360a702",
       "kind": "架构与UML图"
     },
     {
       "path": "docs/report-assets/diagrams/diag-monitoring-pipeline.png",
-      "caption": "图 4-21 请求采集、窗口统计、告警与看板流水线",
+      "caption": "图 4-22 请求采集、窗口统计、告警与看板流水线",
       "sha256": "f0db301aae67432c3f3a8b339dd90a25608d5a437773850c9cd4ca4c5ed8f992",
       "kind": "架构与UML图"
     },
     {
+      "path": "docs/report-assets/diagrams/diag-monitoring-window.png",
+      "caption": "图 4-23 两次检查相隔三秒时的请求统计示例",
+      "sha256": "35e9bbb571b75cf26052f5ab7c605589b88d6907295517a72fbb730947653830",
+      "kind": "架构与UML图"
+    },
+    {
       "path": "docs/report-assets/screens/ui-detail-apistat-alert.png",
-      "caption": "图 4-22 独立看板记录：14:03:29 的 TPS 8.00 超过阈值 1",
+      "caption": "图 4-24 独立看板记录：14:03:29 的 TPS 8.00 超过阈值 1",
       "sha256": "a2eb420bc97ad3e1cb195d4ecb380e2df00e545433d96bf0bda6ff64a1631f88",
       "kind": "架构与UML图"
     },
     {
       "path": "docs/report-assets/screens/ui-refresh-admin-wallet.png",
-      "caption": "图 4-23 钱包策略按字段分组编辑",
+      "caption": "图 4-25 管理员设置充值奖励、提现和透支规则",
       "sha256": "60e39a05a373a0d62d52d62e3be9ee867b4f0b2b5c3361f1933f9179aaccc03f",
       "kind": "架构与UML图"
     },
@@ -1838,6 +1868,12 @@
       "path": "docs/report-assets/screens/ui-detail-payment-success.png",
       "caption": "图 5-8 订单 1034 的支付成功页：实付 54.59 元",
       "sha256": "2657073917e850d5d50233d8170e17322cdf095e8fc6a2a076f63bd1ffcce9fc",
+      "kind": "架构与UML图"
+    },
+    {
+      "path": "docs/report-assets/diagrams/diag-order-comparison.png",
+      "caption": "图 5-9 订单 1034 和 1035 的货款及积分去向",
+      "sha256": "b847139f0a8bcb5b075baaaa7d07fc4ee8bbe97ecfd5077e23cb7c1db8fd5b59",
       "kind": "架构与UML图"
     },
     {
