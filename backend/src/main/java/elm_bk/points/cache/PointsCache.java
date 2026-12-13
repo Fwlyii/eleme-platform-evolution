@@ -12,6 +12,7 @@ import org.springframework.transaction.support.TransactionSynchronization;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
 import java.time.Duration;
 import java.time.LocalDateTime;
+import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Supplier;
 
 @Component
@@ -22,11 +23,18 @@ public class PointsCache {
     private final ObjectMapper json;
     @Value("${app.integrations.redis.enabled:false}")
     private boolean enabled;
+    private static final String POLICY_VERSION = "points:policy:version";
+    // 只有提交后更新版本失败时才需要恢复。不同失败使用不同标记，避免清除并发写入留下的新标记。
+    private final AtomicReference<Object> pending = new AtomicReference<>();
 
     public String version(long userId) {
-        if(!enabled)return null;
-        try{return value("points:version:"+userId)+":"+value("points:policy:version");}
-        catch(RuntimeException exception){log.debug("Redis不可用，降级数据库",exception);return null;}
+        if (!enabled) return null;
+        try {
+            return value("points:version:" + userId) + ":" + policyVersion();
+        } catch (RuntimeException exception) {
+            log.debug("Redis不可用，降级数据库", exception);
+            return null;
+        }
     }
 
     public PointsService.Snapshot get(long userId,String version) {
@@ -51,7 +59,7 @@ public class PointsCache {
     public PointsPolicy policy(Supplier<PointsPolicy> database) {
         if(!enabled)return database.get();
         try {
-            String version=value("points:policy:version");
+            String version = policyVersion();
             String key="points:policy:"+version;
             String cached=redis.opsForValue().get(key);
             if(cached!=null)return json.readValue(cached,PointsPolicy.class);
@@ -62,14 +70,27 @@ public class PointsCache {
     }
 
     public void evict(long userId) {afterCommit(()->increment("points:version:"+userId));}
-    public void evictPolicy() {afterCommit(()->increment("points:policy:version"));}
+    public void evictPolicy() {afterCommit(()->increment(POLICY_VERSION));}
 
     private void increment(String key) {
-        if(!enabled)return;
-        try{redis.opsForValue().increment(key);}catch(RuntimeException exception){log.debug("缓存失效失败，等待短TTL刷新",exception);}
+        if (!enabled) return;
+        try {
+            redis.opsForValue().increment(key);
+        } catch (RuntimeException exception) {
+            pending.set(new Object());
+            log.debug("积分缓存待刷新", exception);
+        }
     }
 
-
+    private String policyVersion() {
+        Object marker = pending.get();
+        if (marker != null) {
+            // 账户和策略共用这个版本。失败时让调用方查库，后续读取再试。
+            redis.opsForValue().increment(POLICY_VERSION);
+            pending.compareAndSet(marker, null);
+        }
+        return value(POLICY_VERSION);
+    }
 
     private String value(String key) {String version=redis.opsForValue().get(key);return version==null?"0":version;}
 

@@ -1,0 +1,5 @@
+[INFO] Running elm_bk.evolution.PointsCacheRecoveryTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.212 s -- in elm_bk.evolution.PointsCacheRecoveryTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+[INFO] Finished at: 2026-12-13T12:31:07+08:00

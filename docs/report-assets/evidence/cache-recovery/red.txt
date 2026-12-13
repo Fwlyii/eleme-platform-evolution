@@ -1,0 +1,7 @@
+[INFO] Running elm_bk.evolution.PointsCacheRecoveryTest
+[ERROR] Tests run: 2, Failures: 2, Errors: 0, Skipped: 0, Time elapsed: 2.433 s <<< FAILURE! -- in elm_bk.evolution.PointsCacheRecoveryTest
+[ERROR]   PointsCacheRecoveryTest.failedPolicyRefreshBypassesStaleRateUntilRecovery:63 expected: <50> but was: <100>
+[ERROR]   PointsCacheRecoveryTest.firstReadAfterCheckInUsesNewBalance:51 expected: <459> but was: <454>
+[ERROR] Tests run: 2, Failures: 2, Errors: 0, Skipped: 0
+[INFO] BUILD FAILURE
+[INFO] Finished at: 2026-12-13T12:30:36+08:00
