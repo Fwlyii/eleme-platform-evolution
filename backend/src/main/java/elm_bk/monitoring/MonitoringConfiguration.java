@@ -68,6 +68,11 @@ public class MonitoringConfiguration {
     }
 
     @Bean
+    public AlertCondition maxLatencyCondition() {
+        return condition("MAX_LATENCY_MS", ApiMetrics.Snapshot::maxLatencyMs);
+    }
+
+    @Bean
     AlertChannel loggingAlertChannel() {
         return alert -> log.warn("API告警 endpoint={} metric={} actual={} threshold={}",
                 alert.endpoint(), alert.metric(), alert.actual(), alert.threshold());
