@@ -114,7 +114,7 @@ public class OrderSettlementService {
     private int normalizePoints(Integer requestedPoints) {
         int points = requestedPoints == null ? 0 : requestedPoints;
         if (points < 0) {
-            throw new APIException("积分抵扣必须为100的整数倍");
+            throw new APIException("抵扣积分不能为负数");
         }
         return points;
     }

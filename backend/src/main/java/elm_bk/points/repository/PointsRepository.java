@@ -1,13 +1,17 @@
 package elm_bk.points.repository;
 
+import elm_bk.exception.APIException;
 import elm_bk.points.domain.PointsRule;
 import lombok.RequiredArgsConstructor;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
+
 import java.math.BigDecimal;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
 @Repository
@@ -73,14 +77,19 @@ public class PointsRepository {
     }
 
     public List<Operation> history(long userId, String kind, String source, int limit) {
+        return history(userId, kind, source, null, limit);
+    }
+
+    public List<Operation> history(long userId, String kind, String source, Long beforeId, int limit) {
         return jdbc.query("SELECT o.* FROM points_operation o WHERE o.user_id=? AND (? IS NULL OR o.kind=?) "
+                        + "AND (? IS NULL OR o.id < ?) "
                         + "AND (? IS NULL OR EXISTS (SELECT 1 FROM points_batch b WHERE b.user_id=o.user_id "
                         + "AND b.reference_key=o.reference_key AND b.source=?) "
                         + "OR EXISTS (SELECT 1 FROM points_frozen_reward f WHERE f.user_id=o.user_id AND f.reference_key=o.reference_key AND f.source=?) "
                         + "OR o.reference_key LIKE CONCAT(?,':%') OR (?='ORDER' AND o.reference_key LIKE 'ORDER_REWARD:%')) ORDER BY o.id DESC LIMIT ?",
                 (row, index) -> new Operation(row.getLong("id"), row.getString("kind"), row.getInt("points_delta"),
-                        row.getString("description"), row.getObject("created_at",LocalDateTime.class)),
-                userId, kind, kind, source, source, source, source, source, limit);
+                        row.getString("description"), row.getObject("created_at", LocalDateTime.class)),
+                userId, kind, kind, beforeId, beforeId, source, source, source, source, source, limit);
     }
 
     public List<Long> expiredUsers(LocalDateTime now) {
@@ -99,17 +108,19 @@ public class PointsRepository {
             jdbc.update("INSERT INTO points_rule(name,source,points_per_yuan,fixed_points,minimum_amount,validity_days,priority,starts_at,ends_at,enabled) "
                     + "VALUES(?,?,?,?,?,?,?,?,?,?)", parameters);
         } else {
-            var values = new java.util.ArrayList<>(java.util.Arrays.asList(parameters));
+            var values = new ArrayList<>(Arrays.asList(parameters));
             values.add(id);
             if (jdbc.update("UPDATE points_rule SET name=?,source=?,points_per_yuan=?,fixed_points=?,minimum_amount=?,"
                     + "validity_days=?,priority=?,starts_at=?,ends_at=?,enabled=? WHERE id=?", values.toArray()) != 1) {
-                throw new elm_bk.exception.APIException("积分规则不存在");
+                throw new APIException("积分规则不存在");
             }
         }
     }
 
     public void deleteRule(long id) {
-        if (jdbc.update("DELETE FROM points_rule WHERE id=?", id) != 1) throw new elm_bk.exception.APIException("积分规则不存在");
+        if (jdbc.update("DELETE FROM points_rule WHERE id=?", id) != 1) {
+            throw new APIException("积分规则不存在");
+        }
     }
 
     private Batch batch(ResultSet row, int index) throws SQLException {

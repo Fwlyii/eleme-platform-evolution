@@ -2,6 +2,7 @@ package elm_bk.points.service;
 
 import elm_bk.evolution.PolicyRepository;
 import elm_bk.exception.APIException;
+import elm_bk.points.cache.PointsCache;
 import elm_bk.points.domain.PointsPolicy;
 import elm_bk.points.domain.PointsRule;
 import elm_bk.points.repository.PointsRepository;
@@ -18,7 +19,7 @@ import java.util.List;
 public class PointsService {
     private final PointsRepository points;
     private final PolicyRepository policies;
-    private final elm_bk.points.cache.PointsCache cache;
+    private final PointsCache cache;
 
     public List<PointsRule> enabledRules() {
         return points.rules().stream().filter(PointsRule::enabled).toList();
@@ -112,8 +113,27 @@ public class PointsService {
 
     @Transactional
     public List<PointsRepository.Operation> history(long userId, String kind, String source, int limit) {
+        return history(userId, kind, source, null, limit);
+    }
+
+    @Transactional
+    public List<PointsRepository.Operation> history(long userId, String kind, String source, Long beforeId, int limit) {
+        return historyPage(userId, kind, source, beforeId, limit).items();
+    }
+
+    @Transactional
+    public OperationPage historyPage(long userId, String kind, String source, Long beforeId, int limit) {
         lockAndExpire(userId);
-        return points.history(userId, kind==null||kind.isBlank()?null:kind, source==null||source.isBlank()?null:source, Math.min(100, Math.max(1, limit)));
+        int clamped = Math.min(100, Math.max(1, limit));
+        String normalizedKind = kind == null || kind.isBlank() ? null : kind;
+        String normalizedSource = source == null || source.isBlank() ? null : source;
+        List<PointsRepository.Operation> rows = points.history(
+                userId, normalizedKind, normalizedSource, beforeId, clamped + 1
+        );
+        boolean hasMore = rows.size() > clamped;
+        List<PointsRepository.Operation> items = hasMore ? rows.subList(0, clamped) : rows;
+        Long nextBeforeId = hasMore && !items.isEmpty() ? items.get(items.size() - 1).id() : null;
+        return new OperationPage(items, hasMore, nextBeforeId);
     }
 
     private void lockAndExpire(long userId) {
@@ -173,6 +193,8 @@ public class PointsService {
                 completed ? "确认收货，积分解冻" : "取消订单，撤销冻结奖励");
         cache.evict(userId);
     }
+
+    public record OperationPage(List<PointsRepository.Operation> items, boolean hasMore, Long nextBeforeId) {}
 
     public record Snapshot(long available,long expiringSoon,List<PointsRepository.Batch> batches,PointsPolicy policy,
                            long frozen,long total,List<PointsRepository.FrozenBatch> frozenBatches) {
