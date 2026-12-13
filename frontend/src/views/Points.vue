@@ -8,7 +8,7 @@
       <section v-if="snapshot" class="evolution-panel points-policy" aria-label="积分使用规则"><div><i class="fa fa-clock-o" aria-hidden="true"></i><span>3 天内到期<strong>{{ snapshot.expiringSoon }} 积分</strong></span></div><div><i class="fa fa-exchange" aria-hidden="true"></i><span>订单抵扣<strong>{{ snapshot.policy.pointsPerYuan }} 分抵 1 元</strong></span></div><div><i class="fa fa-shopping-bag" aria-hidden="true"></i><span>每单最高抵扣<strong>{{ Number(snapshot.policy.maxDiscountRate)*100 }}%</strong></span></div></section>
       <section class="evolution-panel"><h2>积分商城</h2><p class="evolution-hint">兑换即时扣减积分与库存，确认后不可取消。积分奖励在订单完成、评价或签到后异步到账。</p><label>配送地址 <select v-model="addressId"><option value="">请选择地址</option><option v-for="address in addresses" :key="address.id" :value="address.id">{{ address.contactName }} · {{ address.address }}</option></select></label><router-link to="/userAddress">管理地址</router-link><div class="evolution-grid" style="margin-top:18px"><article v-for="product in products" :key="product.id" class="evolution-product"><span class="points-product-icon" aria-hidden="true"><i class="fa fa-gift"></i></span><h3>{{ product.name }}</h3><div class="points-product-price"><strong>{{ product.pointsCost }}<small> 积分</small></strong><span class="evolution-badge">库存 {{ product.stock }}</span></div><button :disabled="busy || !addressId || product.stock < 1" @click="redeem(product)">确认兑换</button></article></div></section>
       <section v-if="snapshot" class="evolution-panel"><h2>积分批次 · 优先使用临近过期的积分</h2><div class="evolution-scroll"><table class="evolution-table"><thead><tr><th>来源</th><th>剩余</th><th>到期时间</th></tr></thead><tbody><tr v-for="batch in snapshot.batches" :key="batch.id"><td>{{ sources[batch.source] || batch.source }}</td><td>{{ batch.remaining }}</td><td>{{ date(batch.expiresAt) }}</td></tr></tbody></table></div></section>
-      <section class="evolution-panel"><h2>积分明细</h2><div class="evolution-form"><label>类型<select v-model="kind" @change="loadHistory"><option value="">全部</option><option value="EARN">获得</option><option value="SPEND">消费</option><option value="REFUND">退款</option><option value="EXPIRE">过期</option><option value="UNFREEZE">解冻</option><option value="REVOKE">撤销</option></select></label><label>来源<select v-model="source" @change="loadHistory"><option value="">全部</option><option v-for="(label,value) in sources" :key="value" :value="value">{{ label }}</option></select></label></div><div class="evolution-scroll"><table class="evolution-table"><thead><tr><th>说明</th><th>变动</th><th>时间</th></tr></thead><tbody><tr v-for="item in history" :key="item.id"><td>{{ item.description }}</td><td>{{ item.pointsDelta > 0 ? '+' : '' }}{{ item.pointsDelta }}</td><td>{{ date(item.createdAt) }}</td></tr></tbody></table></div></section>
+      <section class="evolution-panel"><h2>积分明细</h2><div class="evolution-form"><label>类型<select v-model="kind" @change="loadHistory(false)"><option value="">全部</option><option value="EARN">获得</option><option value="SPEND">消费</option><option value="REFUND">退款</option><option value="EXPIRE">过期</option><option value="UNFREEZE">解冻</option><option value="REVOKE">撤销</option></select></label><label>来源<select v-model="source" @change="loadHistory(false)"><option value="">全部</option><option v-for="(label,value) in sources" :key="value" :value="value">{{ label }}</option></select></label></div><div class="evolution-scroll"><table class="evolution-table"><thead><tr><th>说明</th><th>变动</th><th>时间</th></tr></thead><tbody><tr v-for="item in history" :key="item.id"><td>{{ item.description }}</td><td>{{ item.pointsDelta > 0 ? '+' : '' }}{{ item.pointsDelta }}</td><td>{{ date(item.createdAt) }}</td></tr></tbody></table></div><div v-if="historyHasMore" class="evolution-actions" style="margin-top:12px"><button type="button" :disabled="busy || loadingMore" @click="loadHistory(true)">{{ loadingMore ? '加载中…' : '加载更多明细' }}</button></div></section>
       <section class="evolution-panel"><h2>兑换记录</h2><p v-for="item in redemptions" :key="item.id">{{ item.productName }} · {{ item.pointsCost }}积分 · {{ item.addressSnapshot }} · {{ date(item.createdAt) }}</p><p v-if="!redemptions.length" class="evolution-hint">暂无兑换记录</p></section>
     </main>
   </div>
@@ -17,15 +17,43 @@
 import { onMounted, ref } from 'vue';
 import PageHeader from '../components/PageHeader.vue';
 import { apiData, errorMessage, requestKey } from '../services/evolutionService';
+import { buildPageQuery, mergeCursorPage } from '../utils/pagination';
 import '../assets/styles/evolution.css';
 const snapshot=ref(null),products=ref([]),addresses=ref([]),redemptions=ref([]),history=ref([]);
 const addressId=ref(''),kind=ref(''),source=ref(''),busy=ref(false),message=ref('');
+const historyHasMore=ref(false),historyNextBeforeId=ref(null),loadingMore=ref(false);
 const sources={ORDER:'订单消费',REVIEW:'订单评价',ACTIVITY:'活动签到',MEMBERSHIP:'开通会员',LOTTERY:'会员抽奖',LIKE:'首次点赞',COLLECT:'首次收藏',REPAY:'还款奖励',BIRTHDAY:'生日礼遇',LEGACY:'原有积分',LEGACY_REFUND:'原有订单退款'};
 const pending=new Map();
 const date=value=>new Date(value).toLocaleString('zh-CN');
-async function loadHistory() {
-  try { history.value=await apiData('get',`/api/v1/points/transactions?kind=${kind.value}&source=${source.value}`); }
-  catch(error) { message.value=errorMessage(error); }
+let historyRequest = 0;
+async function loadHistory(append = false) {
+  if (append && (!historyHasMore.value || loadingMore.value)) return;
+  const request = ++historyRequest;
+  if (!append) {
+    history.value = [];
+    historyNextBeforeId.value = null;
+    historyHasMore.value = false;
+  }
+  loadingMore.value = true;
+  try {
+    const url = buildPageQuery('/api/v1/points/transactions/page', {
+      kind: kind.value,
+      source: source.value,
+      beforeId: append ? historyNextBeforeId.value : null,
+      limit: 20
+    });
+    const payload = await apiData('get', url);
+    // A later filter change or refresh owns the list and its cursor.
+    if (request !== historyRequest) return;
+    const page = mergeCursorPage(history.value, payload, append);
+    history.value = page.items;
+    historyHasMore.value = page.hasMore;
+    historyNextBeforeId.value = page.nextBeforeId;
+  } catch (error) {
+    if (request === historyRequest) message.value = errorMessage(error);
+  } finally {
+    if (request === historyRequest) loadingMore.value = false;
+  }
 }
 async function fetchState() {
   [snapshot.value,products.value,redemptions.value,addresses.value]=await Promise.all([
