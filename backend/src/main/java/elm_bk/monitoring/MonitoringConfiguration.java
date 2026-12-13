@@ -3,24 +3,56 @@ package elm_bk.monitoring;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+
+import java.util.concurrent.ArrayBlockingQueue;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.ThreadPoolExecutor;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.ToDoubleFunction;
 
 @Configuration
 @Slf4j
 public class MonitoringConfiguration {
+    @Bean(name = "alertDispatchExecutor", destroyMethod = "shutdownNow")
+    public ExecutorService alertDispatchExecutor() {
+        AtomicInteger sequence = new AtomicInteger(1);
+        return new ThreadPoolExecutor(
+                2,
+                4,
+                60L,
+                TimeUnit.SECONDS,
+                new ArrayBlockingQueue<>(256),
+                runnable -> {
+                    Thread thread = new Thread(runnable, "api-alert-dispatch-" + sequence.getAndIncrement());
+                    thread.setDaemon(true);
+                    return thread;
+                },
+                new ThreadPoolExecutor.AbortPolicy()
+        );
+    }
+
     @Bean
     public AlertCondition tpsCondition() {
         return new AlertCondition() {
-            public String metric() { return "TPS"; }
+            @Override
+            public String metric() {
+                return "TPS";
+            }
 
-            public double value(ApiMetrics.Snapshot snapshot) { return snapshot.tps(); }
+            @Override
+            public double value(ApiMetrics.Snapshot snapshot) {
+                return snapshot.tps();
+            }
 
             @Override
             public double valueSince(ApiMetrics.Snapshot snapshot, int completedSeconds) {
-                // 调度延迟时只检查尚未评估的完整秒，避免旧峰值反复触发告警。
                 var history = snapshot.history();
                 int start = Math.max(0, history.size() - completedSeconds);
-                return history.subList(start, history.size()).stream().mapToLong(Long::longValue).max().orElse(0);
+                return history.subList(start, history.size()).stream()
+                        .mapToLong(Long::longValue)
+                        .max()
+                        .orElse(0);
             }
         };
     }
@@ -43,8 +75,15 @@ public class MonitoringConfiguration {
 
     private AlertCondition condition(String metric, ToDoubleFunction<ApiMetrics.Snapshot> measurement) {
         return new AlertCondition() {
-            public String metric() { return metric; }
-            public double value(ApiMetrics.Snapshot snapshot) { return measurement.applyAsDouble(snapshot); }
+            @Override
+            public String metric() {
+                return metric;
+            }
+
+            @Override
+            public double value(ApiMetrics.Snapshot snapshot) {
+                return measurement.applyAsDouble(snapshot);
+            }
         };
     }
 }
