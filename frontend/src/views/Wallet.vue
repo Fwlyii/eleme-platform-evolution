@@ -24,7 +24,7 @@
           <p v-if="!merchant" class="evolution-hint">满 ¥{{ money(snapshot.policy.rechargeThreshold) }} 奖励 {{ percent(snapshot.policy.rewardRate) }}；透支免息 {{ snapshot.policy.graceDays }} 天，逾期日利率 {{ percent(snapshot.policy.dailyInterestRate) }}。奖励余额不能用于还款。</p>
           <p class="evolution-hint">课程演示资金，不连接银行或第三方支付。透支限有效会员使用，支付时自动使用可用额度。</p>
         </section>
-        <section class="evolution-panel"><div class="evolution-section-heading"><h2>交易流水</h2><span class="evolution-hint">{{ history.length }} 条记录</span></div><div class="evolution-scroll" tabindex="0" aria-label="交易流水，可横向滚动"><table class="evolution-table"><thead><tr><th>类型 / 时间</th><th>金额</th><th>手续费</th><th>奖励 / 回收</th><th>出账 → 入账钱包</th><th>状态</th></tr></thead><tbody><tr v-for="item in history" :key="item.id"><td>{{ types[item.type] || item.type }}<br><small>{{ date(item.createdAt) }}</small></td><td class="evolution-number">¥{{ money(item.amount) }}</td><td>{{ money(item.fee) }}</td><td>{{ money(item.bonus) }}</td><td>{{ item.fromWalletId || '外部' }} → {{ item.toWalletId || '外部' }}</td><td><span class="evolution-status" :class="{ 'is-success': item.status==='COMPLETED', 'is-pending': item.status==='FROZEN' }">{{ statuses[item.status] || item.status }}</span></td></tr></tbody></table><p v-if="!history.length" class="evolution-empty">暂无交易，完成资金操作后会在这里留下记录。</p></div></section>
+        <section class="evolution-panel"><div class="evolution-section-heading"><h2>交易流水</h2><span class="evolution-hint">{{ history.length }} 条记录</span></div><div class="evolution-form"><label>交易类型<select v-model="historyType" :disabled="busy" @change="loadHistory(false)"><option value="">全部</option><option v-for="(label, code) in types" :key="code" :value="code">{{ label }}</option></select></label></div><div class="evolution-scroll" tabindex="0" aria-label="交易流水，可横向滚动"><table class="evolution-table"><thead><tr><th>类型 / 时间</th><th>金额</th><th>手续费</th><th>奖励 / 回收</th><th>出账 → 入账钱包</th><th>状态</th></tr></thead><tbody><tr v-for="item in history" :key="item.id"><td>{{ types[item.type] || item.type }}<br><small>{{ date(item.createdAt) }}</small></td><td class="evolution-number">¥{{ money(item.amount) }}</td><td>{{ money(item.fee) }}</td><td>{{ money(item.bonus) }}</td><td>{{ item.fromWalletId || '外部' }} → {{ item.toWalletId || '外部' }}</td><td><span class="evolution-status" :class="{ 'is-success': item.status==='COMPLETED', 'is-pending': item.status==='FROZEN' }">{{ statuses[item.status] || item.status }}</span></td></tr></tbody></table><p v-if="!history.length" class="evolution-empty">暂无交易，完成资金操作后会在这里留下记录。</p></div><div v-if="historyHasMore" class="evolution-actions" style="margin-top:12px"><button type="button" :disabled="busy || loadingMore" @click="loadHistory(true)">{{ loadingMore ? '加载中…' : '加载更多流水' }}</button></div></section>
         <section v-if="!merchant" class="evolution-panel"><h2>透支借款记录</h2><label>状态 <select v-model="loanStatus"><option value="">全部</option><option value="PENDING">待还款</option><option value="OVERDUE">已逾期</option><option value="REPAID">已还清</option></select></label><p class="evolution-hint">透支自动发生于余额不足的订单支付，还款先付利息再按借款顺序偿还本金；计息规则以钱包规则为准。</p><div class="evolution-scroll"><table class="evolution-table"><thead><tr><th>关联支付</th><th>借款本金</th><th>未还本金</th><th>借款日</th><th>免息截至</th><th>状态</th></tr></thead><tbody><tr v-for="item in filteredLoans" :key="item.id"><td>{{ item.paymentKey }}</td><td>¥{{ money(item.principal) }}</td><td>¥{{ money(item.outstanding) }}</td><td>{{ item.borrowedOn }}</td><td>{{ item.dueDate }}</td><td>{{ loanLabels[loanState(item)] }}</td></tr></tbody></table><p v-if="!filteredLoans.length">暂无借款记录</p></div></section>
       </template>
     </main>
@@ -35,11 +35,13 @@ import { computed, onMounted, ref } from 'vue';
 import { useRoute } from 'vue-router';
 import PageHeader from '../components/PageHeader.vue';
 import { apiData, errorMessage, requestKey } from '../services/evolutionService';
+import { buildPageQuery, mergeCursorPage } from '../utils/pagination';
 import '../assets/styles/evolution.css';
 const route = useRoute();
 const merchant = computed(() => route.path === '/merchant/wallet');
 const base = computed(() => merchant.value ? `/api/v1/wallet/business/${route.query.businessId}` : '/api/v1/wallet');
 const snapshot = ref(null), history = ref([]), busy = ref(false), failed = ref(false), message = ref('');
+const historyType = ref(''), historyHasMore = ref(false), historyNextBeforeId = ref(null), loadingMore = ref(false);
 const loans=ref([]),loanStatus=ref('');
 const loanLabels={PENDING:'待还款',OVERDUE:'已逾期',REPAID:'已还清'};
 const loanState=item=>Number(item.outstanding)===0?'REPAID':item.dueDate<new Date().toLocaleDateString('en-CA')?'OVERDUE':'PENDING';
@@ -62,11 +64,50 @@ const preview = computed(() => {
   const fee = Math.min(number, Math.ceil(number * policy.withdrawalFeeRate*100)/100);
   return `可提现本金 ¥${money(principal)}；预计到账 ¥${money(number-fee)}，手续费 ¥${money(fee)}，另回收奖励 ¥${money(bonus)}。`;
 });
+let historyRequest = 0;
+async function loadHistory(append = false) {
+  if (append && (!historyHasMore.value || loadingMore.value)) return;
+  const request = ++historyRequest;
+  if (!append) {
+    history.value = [];
+    historyNextBeforeId.value = null;
+    historyHasMore.value = false;
+  }
+  loadingMore.value = true;
+  try {
+    const url = buildPageQuery(`${base.value}/transactions/page`, {
+      type: historyType.value,
+      beforeId: append ? historyNextBeforeId.value : null,
+      limit: 20
+    });
+    const payload = await apiData('get', url);
+    // A later filter change or refresh owns the list and its cursor.
+    if (request !== historyRequest) return;
+    const page = mergeCursorPage(history.value, payload, append);
+    history.value = page.items;
+    historyHasMore.value = page.hasMore;
+    historyNextBeforeId.value = page.nextBeforeId;
+  } catch (error) {
+    if (request === historyRequest) message.value = errorMessage(error);
+  } finally {
+    if (request === historyRequest) loadingMore.value = false;
+  }
+}
 async function fetchState() {
-  [snapshot.value, history.value] = await Promise.all([
-    apiData('get', merchant.value ? base.value : `${base.value}/me`), apiData('get', `${base.value}/transactions`)
+  const request = ++historyRequest;
+  loadingMore.value = false;
+  const [snap, firstPage] = await Promise.all([
+    apiData('get', merchant.value ? base.value : `${base.value}/me`),
+    apiData('get', buildPageQuery(`${base.value}/transactions/page`, { type: historyType.value, limit: 20 }))
   ]);
-  if(!merchant.value)loans.value=await apiData('get','/api/v1/wallet/loans');
+  snapshot.value = snap;
+  if (request === historyRequest) {
+    const page = mergeCursorPage([], firstPage, false);
+    history.value = page.items;
+    historyHasMore.value = page.hasMore;
+    historyNextBeforeId.value = page.nextBeforeId;
+  }
+  if (!merchant.value) loans.value = await apiData('get', '/api/v1/wallet/loans');
 }
 async function load() {
   if (busy.value) return;
