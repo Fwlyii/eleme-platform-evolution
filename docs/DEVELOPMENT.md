@@ -67,20 +67,28 @@ Redis账户缓存最长30秒，且不超过最近批次到期时间；比例策�
 | 角色 | 方法与路径 | 用途 |
 | --- | --- | --- |
 | 顾客 | `GET /api/v1/wallet/me` | 余额、奖励、冻结、本息、额度、规则 |
-| 顾客 | `GET /api/v1/wallet/transactions?limit=30` | 双钱包流水，最多100条 |
+| 顾客 | `GET /api/v1/wallet/summary` | 账户资金对账汇总（可提现本金、待还本息、可用额度） |
+| 顾客 | `GET /api/v1/wallet/transactions?limit=30` | 双钱包流水列表（兼容数组返回） |
+| 顾客 | `GET /api/v1/wallet/transactions/page?limit=20` | 游标分页交易流水（含 `hasMore` 与 `nextBeforeId`） |
+| 顾客 | `GET /api/v1/wallet/withdraw/preview?amount=400.00` | 提现试算（手续费、奖励回收、预计到账，不改动余额） |
 | 顾客 | `POST /api/v1/wallet/recharge` | JSON `{amount,requestKey}`充值 |
 | 顾客 | `POST /api/v1/wallet/withdraw` | 同上，提现 |
 | 顾客 | `POST /api/v1/wallet/repay` | 同上，用非奖励余额还款 |
 | 商家 | `GET /api/v1/wallet/business/{businessId}` | 本人店铺余额与冻结款 |
-| 商家 | `GET /api/v1/wallet/business/{businessId}/transactions` | 本人店铺流水 |
+| 商家 | `GET /api/v1/wallet/business/{businessId}/summary` | 本人店铺资金对账汇总 |
+| 商家 | `GET /api/v1/wallet/business/{businessId}/transactions` | 本人店铺流水数组，默认返回最近 50 条 |
+| 商家 | `GET /api/v1/wallet/business/{businessId}/transactions/page` | 本人店铺游标分页流水 |
+| 商家 | `GET /api/v1/wallet/business/{businessId}/withdraw/preview?amount=400.00` | 本人店铺提现试算 |
 | 商家 | `POST /api/v1/wallet/business/{businessId}/withdraw` | 本人店铺提现 |
 | 顾客 | `GET /api/v1/points/me` | 可用积分、3天内到期积分、批次与抵扣规则 |
-| 顾客 | `GET /api/v1/points/transactions` | `kind`、`source`、`limit`筛选明细 |
+| 顾客 | `GET /api/v1/points/transactions` | `kind`、`source`、`beforeId`、`limit`筛选明细 |
+| 顾客 | `GET /api/v1/points/transactions/page` | 积分明细游标分页（含 `hasMore` 与 `nextBeforeId`） |
+| 顾客 | `GET /api/v1/points/rules` | 查看已启用的积分规则 |
 | 顾客 | `POST /api/v1/points/check-in` | 每日签到，同日只奖励一次 |
 | 顾客 | `GET /api/v1/points/products` | 可兑换商品 |
 | 顾客 | `POST /api/v1/points/redemptions` | JSON `{productId,addressId,requestKey}` |
 | 顾客 | `GET /api/v1/points/redemptions` | 本人兑换记录 |
-| 顾客 | `GET /api/v1/wallet/loans` | 借款历史及状态 |
+| 顾客 | `GET /api/v1/wallet/loans` | 借款历史，支持 `status`、`beforeId` 和 `limit`，默认 100 条 |
 | 顾客 | `GET/POST /api/v1/loyalty/membership` | 权益查询 / JSON `{level,requestKey}`购买续费 |
 | 顾客 | `PUT /api/v1/loyalty/birthday` | JSON `{birthday}`首次设置生日 |
 | 顾客 | `POST /api/v1/loyalty/birthday-reward` | 当天生日奖励幂等领取 |
@@ -93,12 +101,32 @@ Redis账户缓存最长30秒，且不超过最近批次到期时间；比例策�
 
 原资产概览、优惠券、会员接口保持兼容。新增页面使用带请求编号的钱包接口。订单支付、取消、收货和评价保持原HTTP入口，内部调用新模块。
 
+### 流水翻页
+
+钱包流水可以按 `type` 筛选，积分明细可以组合 `kind` 和 `source`。两类接口的 `/transactions/page` 默认每页 20 条，服务端将 `limit` 限定在 1 到 100 之间。原有的 `/transactions` 仍返回数组。
+
+以查询订单奖励为例，以下请求均使用顾客登录凭证。
+
+1. 首次请求 `GET /api/v1/points/transactions/page?kind=EARN&source=ORDER&limit=20`，从响应的 `data.items` 读取明细。
+2. 如果 `data.hasMore` 为真，且 `data.nextBeforeId` 为 85，在原请求后追加 `&beforeId=85`。下一页只取编号小于 85 的明细。
+3. 当 `hasMore` 为假时停止翻页。切换类型、来源或店铺时，清空原列表与游标，重新请求第一页。
+
+### 提现试算与对账
+
+顾客用 `GET /api/v1/wallet/summary` 查看可提现本金、待还本息和可用额度。商家查询汇总、流水和提现试算时都要传本人店铺的 `businessId`。
+
+按默认策略，钱包余额 1100 元，其中奖励金 100 元。请求 `GET /api/v1/wallet/withdraw/preview?amount=400.00` 后，手续费 `fee` 为 40 元，回收奖励 `reclaimedBonus` 为 40 元，预计到账 `netReceived` 为 360 元，预计余额 `remainingBalance` 为 660 元。试算不会扣款或新增流水。正式提现仍需提交金额和请求编号，按提交时的余额及策略重新计算。
+
 ## 监控与扩展
 
 独立JDK `HttpServer` 默认监听 `127.0.0.1:8888`，`/apistat` 输出HTML，`/apistat/data` 输出JSON。Compose内部绑定所有网卡，宿主机仅映射本机。只读监控端口无JWT，保持本机或受控内网访问，远程查看使用已认证的管理端。
 
 主应用过滤器统计 `/api/` 请求，按方法和路由模板聚合；未匹配路由统一归入 `/api/UNMATCHED`，不记录查询参数、请求体或令牌。TPS为上一完整秒完成的请求数，趋势、峰值、平均延迟和错误率覆盖最近60个完整秒。HTTP错误指状态码≥400，原接口业务失败但HTTP200不算HTTP错误。
 
-默认接口TPS严格超过100时记录告警，冷却60秒；另支持错误率和平均延迟阈值。规则保存到数据库，指标与最近200条告警在进程内存中，重启清空。日志和管理员站内消息默认开启；邮件收件人、发件人和启用状态由运营页设置，SMTP连接由环境设置。各通道失败隔离，不阻断其他通道。新增条件实现 `AlertCondition`，新增通知方式实现 `AlertChannel` 并注册Bean。
+默认规则在 TPS 严格超过 100 时告警，冷却时间为 60 秒。还可以按错误率（`ERROR_RATE`）、平均延迟（`LATENCY_MS`）和窗口最大延迟（`MAX_LATENCY_MS`）设置阈值。规则保存在数据库中。指标和最近 200 条告警保存在进程内存中，重启后清空。
+
+告警支持日志、管理员站内消息、SMTP 邮件和 Webhook。各通道共用有界线程池 `alertDispatchExecutor`，核心线程数为 2，最大线程数为 4，队列容量为 256。评估任务提交通知后继续执行。单次发送抛出异常时记录失败，线程池饱和时被拒绝的通知会被丢弃。可通过 `MonitoringService.deliveryStats()` 查看通道调用完成、失败和丢弃次数。
+
+`WebhookAlertChannel` 优先读取数据库中的 `monitoring-webhook` 策略。没有该策略时，使用 `app.monitoring.webhook.enabled` 和 `app.monitoring.webhook.url`，默认关闭。启用并配置接收地址后，通道通过 HTTP POST 发送 JSON，包含 `time`、`endpoint`、`metric`、`actual` 与 `threshold`。新增监控条件可实现 `AlertCondition`，新增通知通道可实现 `AlertChannel`，并注册为 Spring Bean。
 
 环境变量：`API_MONITOR_ENABLED`、`API_MONITOR_HOST`、`API_MONITOR_PORT`、`POINTS_WORKER_ENABLED`。集成测试关闭定时消费者和固定端口，独立服务器测试使用系统分配端口。
