@@ -24,6 +24,13 @@ public class EvolutionAdminService {
     private final PointsCache cache;
 
     public void saveWalletPolicy(WalletPolicy policy) {
+        if (policy.rechargeThreshold().scale() > 2 || policy.memberCreditLimit().scale() > 2) {
+            throw new APIException("钱包门槛与授信额度最多支持两位小数");
+        }
+        if (policy.rewardRate().scale() > 4 || policy.withdrawalFeeRate().scale() > 4
+                || policy.dailyInterestRate().scale() > 6) {
+            throw new APIException("钱包比例与利率超出允许精度范围");
+        }
         policies.save("wallet", policy);
     }
 

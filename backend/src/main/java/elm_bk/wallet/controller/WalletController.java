@@ -100,6 +100,15 @@ public class WalletController {
         return HttpResult.success(WalletView.from(wallets.snapshot(WalletOwnerType.BUSINESS, businessId)));
     }
 
+    @GetMapping("/business/{businessId}/summary")
+    @PreAuthorize("hasAuthority('BUSINESS')")
+    public HttpResult<LedgerSummaryView> businessSummary(@PathVariable long businessId) {
+        access.requireOwner(businessId, current.requireUserId());
+        return HttpResult.success(LedgerSummaryView.from(
+                wallets.ledgerSummary(WalletOwnerType.BUSINESS, businessId)
+        ));
+    }
+
     @GetMapping("/business/{businessId}/transactions")
     @PreAuthorize("hasAuthority('BUSINESS')")
     public HttpResult<List<TransactionView>> businessHistory(@PathVariable long businessId,
