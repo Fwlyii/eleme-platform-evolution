@@ -31,17 +31,41 @@ public class WalletController {
         return HttpResult.success(WalletView.from(wallets.snapshot(WalletOwnerType.USER, current.requireUserId())));
     }
 
+    @GetMapping("/summary")
+    @PreAuthorize("hasAuthority('USER')")
+    public HttpResult<LedgerSummaryView> summary() {
+        return HttpResult.success(LedgerSummaryView.from(
+                wallets.ledgerSummary(WalletOwnerType.USER, current.requireUserId())
+        ));
+    }
+
     @GetMapping("/transactions")
     @PreAuthorize("hasAuthority('USER')")
-    public HttpResult<List<TransactionView>> transactions(@RequestParam(defaultValue = "30") int limit) {
-        return HttpResult.success(wallets.history(WalletOwnerType.USER, current.requireUserId(), limit).stream()
-                .map(TransactionView::from).toList());
+    public HttpResult<List<TransactionView>> transactions(@RequestParam(required = false) String type,
+                                                          @RequestParam(required = false) Long beforeId,
+                                                          @RequestParam(defaultValue = "30") int limit) {
+        return HttpResult.success(
+                wallets.history(WalletOwnerType.USER, current.requireUserId(), type, beforeId, limit).stream()
+                        .map(TransactionView::from).toList()
+        );
+    }
+
+    @GetMapping("/transactions/page")
+    @PreAuthorize("hasAuthority('USER')")
+    public HttpResult<TransactionPageView> transactionsPage(@RequestParam(required = false) String type,
+                                                            @RequestParam(required = false) Long beforeId,
+                                                            @RequestParam(defaultValue = "20") int limit) {
+        return HttpResult.success(TransactionPageView.from(
+                wallets.historyPage(WalletOwnerType.USER, current.requireUserId(), type, beforeId, limit)
+        ));
     }
 
     @GetMapping("/loans")
     @PreAuthorize("hasAuthority('USER')")
-    public HttpResult<List<LoanView>> loans() {
-        return HttpResult.success(wallets.loans(current.requireUserId()).stream()
+    public HttpResult<List<LoanView>> loans(@RequestParam(required = false) String status,
+                                            @RequestParam(required = false) Long beforeId,
+                                            @RequestParam(defaultValue = "100") int limit) {
+        return HttpResult.success(wallets.loans(current.requireUserId(), status, beforeId, limit).stream()
                 .map(LoanView::from).toList());
     }
 
@@ -78,10 +102,27 @@ public class WalletController {
 
     @GetMapping("/business/{businessId}/transactions")
     @PreAuthorize("hasAuthority('BUSINESS')")
-    public HttpResult<List<TransactionView>> businessHistory(@PathVariable long businessId) {
+    public HttpResult<List<TransactionView>> businessHistory(@PathVariable long businessId,
+                                                             @RequestParam(required = false) String type,
+                                                             @RequestParam(required = false) Long beforeId,
+                                                             @RequestParam(defaultValue = "50") int limit) {
         access.requireOwner(businessId, current.requireUserId());
-        return HttpResult.success(wallets.history(WalletOwnerType.BUSINESS, businessId, 50).stream()
-                .map(TransactionView::from).toList());
+        return HttpResult.success(
+                wallets.history(WalletOwnerType.BUSINESS, businessId, type, beforeId, limit).stream()
+                        .map(TransactionView::from).toList()
+        );
+    }
+
+    @GetMapping("/business/{businessId}/transactions/page")
+    @PreAuthorize("hasAuthority('BUSINESS')")
+    public HttpResult<TransactionPageView> businessHistoryPage(@PathVariable long businessId,
+                                                               @RequestParam(required = false) String type,
+                                                               @RequestParam(required = false) Long beforeId,
+                                                               @RequestParam(defaultValue = "20") int limit) {
+        access.requireOwner(businessId, current.requireUserId());
+        return HttpResult.success(TransactionPageView.from(
+                wallets.historyPage(WalletOwnerType.BUSINESS, businessId, type, beforeId, limit)
+        ));
     }
 
     @PostMapping("/business/{businessId}/withdraw")
@@ -111,6 +152,29 @@ public class WalletController {
             return new TransactionView(
                     row.id(), row.businessKey(), row.type(), row.fromWalletId(), row.toWalletId(),
                     row.amount(), row.fee(), row.bonus(), row.borrowed(), row.orderId(), row.status(), row.createdAt()
+            );
+        }
+    }
+
+    public record TransactionPageView(List<TransactionView> items, boolean hasMore, Long nextBeforeId) {
+        static TransactionPageView from(WalletService.TransactionPage page) {
+            return new TransactionPageView(
+                    page.items().stream().map(TransactionView::from).toList(),
+                    page.hasMore(),
+                    page.nextBeforeId()
+            );
+        }
+    }
+
+    public record LedgerSummaryView(long walletId, BigDecimal balance, BigDecimal bonus,
+                                    BigDecimal withdrawablePrincipal, BigDecimal frozen,
+                                    BigDecimal debt, BigDecimal interest, BigDecimal totalDue,
+                                    BigDecimal creditLimit, BigDecimal availableCredit) {
+        static LedgerSummaryView from(WalletService.LedgerSummary summary) {
+            return new LedgerSummaryView(
+                    summary.walletId(), summary.balance(), summary.bonus(), summary.withdrawablePrincipal(),
+                    summary.frozen(), summary.debt(), summary.interest(), summary.totalDue(),
+                    summary.creditLimit(), summary.availableCredit()
             );
         }
     }

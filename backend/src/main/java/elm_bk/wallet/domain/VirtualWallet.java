@@ -135,6 +135,14 @@ public class VirtualWallet {
 
     public BigDecimal accruedInterest() { return interest; }
 
+    public BigDecimal withdrawablePrincipal() {
+        return balance.subtract(bonus);
+    }
+
+    public BigDecimal totalDue() {
+        return debt.add(getInterest());
+    }
+
     private void verify() {
         if (balance.signum() < 0 || frozen.signum() < 0 || bonus.signum() < 0 || debt.signum() < 0
                 || interest.signum() < 0 || bonus.compareTo(balance) > 0) {

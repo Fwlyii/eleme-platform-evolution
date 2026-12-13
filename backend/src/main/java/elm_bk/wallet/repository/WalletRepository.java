@@ -62,10 +62,14 @@ public class WalletRepository {
     }
 
     public List<Loan> loans(long walletId) {
+        return loans(walletId, null, 100);
+    }
+
+    public List<Loan> loans(long walletId, Long beforeId, int limit) {
         return jdbc.query(
-                "SELECT * FROM wallet_loan WHERE wallet_id=? ORDER BY id DESC LIMIT 100",
+                "SELECT * FROM wallet_loan WHERE wallet_id=? AND (? IS NULL OR id < ?) ORDER BY id DESC LIMIT ?",
                 this::loan,
-                walletId
+                walletId, beforeId, beforeId, limit
         );
     }
 
@@ -155,9 +159,19 @@ public class WalletRepository {
     }
 
     public List<Transaction> history(long walletId, int limit) {
+        return history(walletId, null, null, limit);
+    }
+
+    public List<Transaction> history(long walletId, WalletTransactionType type, Long beforeId, int limit) {
+        String typeCode = type == null ? null : type.name();
         return jdbc.query(
-                "SELECT * FROM wallet_transaction WHERE from_wallet_id=? OR to_wallet_id=? ORDER BY id DESC LIMIT ?",
-                this::transaction, walletId, walletId, limit
+                "SELECT * FROM wallet_transaction "
+                        + "WHERE (from_wallet_id=? OR to_wallet_id=?) "
+                        + "AND (? IS NULL OR type=?) "
+                        + "AND (? IS NULL OR id < ?) "
+                        + "ORDER BY id DESC LIMIT ?",
+                this::transaction,
+                walletId, walletId, typeCode, typeCode, beforeId, beforeId, limit
         );
     }
 
