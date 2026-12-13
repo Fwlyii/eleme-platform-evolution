@@ -7,6 +7,7 @@ import elm_bk.loyalty.service.MembershipService;
 import elm_bk.mapper.AssetMapper;
 import elm_bk.points.service.PointsEventService;
 import elm_bk.wallet.domain.VirtualWallet;
+import elm_bk.wallet.domain.WalletLoanStatus;
 import elm_bk.wallet.domain.WalletOwnerType;
 import elm_bk.wallet.domain.WalletPolicy;
 import elm_bk.wallet.domain.WalletTransactionStatus;
@@ -61,14 +62,33 @@ public class WalletService {
 
     @Transactional
     public List<TransactionSummary> history(String ownerType, long ownerId, int limit) {
-        return history(WalletOwnerType.fromCode(ownerType), ownerId, limit);
+        return history(WalletOwnerType.fromCode(ownerType), ownerId, null, null, limit);
     }
 
     @Transactional
     public List<TransactionSummary> history(WalletOwnerType ownerType, long ownerId, int limit) {
+        return history(ownerType, ownerId, null, null, limit);
+    }
+
+    @Transactional
+    public List<TransactionSummary> history(WalletOwnerType ownerType, long ownerId,
+                                            String typeCode, Long beforeId, int limit) {
+        return historyPage(ownerType, ownerId, typeCode, beforeId, limit).items();
+    }
+
+    @Transactional
+    public TransactionPage historyPage(WalletOwnerType ownerType, long ownerId,
+                                       String typeCode, Long beforeId, int limit) {
         int clamped = Math.max(MIN_PAGE_SIZE, Math.min(MAX_PAGE_SIZE, limit));
+        WalletTransactionType type = WalletTransactionType.parseOptional(typeCode);
         long walletId = wallets.ensure(ownerType, ownerId);
-        return wallets.history(walletId, clamped).stream().map(TransactionSummary::from).toList();
+        List<TransactionSummary> rows = wallets.history(walletId, type, beforeId, clamped + 1).stream()
+                .map(TransactionSummary::from)
+                .toList();
+        boolean hasMore = rows.size() > clamped;
+        List<TransactionSummary> items = hasMore ? rows.subList(0, clamped) : rows;
+        Long nextBeforeId = hasMore && !items.isEmpty() ? items.get(items.size() - 1).id() : null;
+        return new TransactionPage(items, hasMore, nextBeforeId);
     }
 
     @Transactional
@@ -241,8 +261,23 @@ public class WalletService {
 
     @Transactional
     public List<LoanSummary> loans(long userId) {
+        return loans(userId, null, null, MAX_PAGE_SIZE);
+    }
+
+    @Transactional
+    public List<LoanSummary> loans(long userId, Long beforeId, int limit) {
+        return loans(userId, null, beforeId, limit);
+    }
+
+    @Transactional
+    public List<LoanSummary> loans(long userId, String statusCode, Long beforeId, int limit) {
+        int clamped = Math.max(MIN_PAGE_SIZE, Math.min(MAX_PAGE_SIZE, limit));
+        WalletLoanStatus expectedStatus = WalletLoanStatus.parseOptional(statusCode);
         long walletId = wallets.ensure(WalletOwnerType.USER, userId);
-        return wallets.loans(walletId).stream().map(LoanSummary::from).toList();
+        return wallets.loans(walletId, beforeId, clamped).stream()
+                .map(LoanSummary::from)
+                .filter(row -> expectedStatus == null || expectedStatus.name().equals(row.status()))
+                .toList();
     }
 
     @Transactional
@@ -297,6 +332,8 @@ public class WalletService {
             );
         }
     }
+
+    public record TransactionPage(List<TransactionSummary> items, boolean hasMore, Long nextBeforeId) {}
 
     public record LoanSummary(long id, String paymentKey, BigDecimal principal, BigDecimal outstanding,
                               LocalDate borrowedOn, LocalDate dueDate, BigDecimal dailyRate, String status) {
