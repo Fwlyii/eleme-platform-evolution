@@ -4,17 +4,18 @@ import elm_bk.monitoring.MonitoringService;
 import elm_bk.monitoring.MonitoringService.Rule;
 import elm_bk.points.domain.PointsPolicy;
 import elm_bk.points.domain.PointsRule;
-import elm_bk.points.service.PointsService;
 import elm_bk.points.service.PointsMallService;
+import elm_bk.points.service.PointsService;
 import elm_bk.result.HttpResult;
 import elm_bk.wallet.domain.WalletPolicy;
 import elm_bk.wallet.service.WalletService;
 import jakarta.validation.Valid;
-import jakarta.validation.constraints.Size;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
+
 import java.util.List;
 
 @RestController
@@ -29,90 +30,92 @@ public class EvolutionAdminController {
     private final MonitoringService monitoring;
 
     @GetMapping("/policies")
-    public HttpResult<?> policies() {
+    public HttpResult<Policies> policies() {
         return HttpResult.success(new Policies(wallets.policy(), points.policy()));
     }
 
     @PutMapping("/wallet-policy")
-    public HttpResult<?> walletPolicy(@Valid @RequestBody WalletPolicy policy) {
+    public HttpResult<WalletPolicy> walletPolicy(@Valid @RequestBody WalletPolicy policy) {
         admin.saveWalletPolicy(policy);
         return HttpResult.success(policy);
     }
 
     @PutMapping("/points-policy")
-    public HttpResult<?> pointsPolicy(@Valid @RequestBody PointsPolicy policy) {
+    public HttpResult<PointsPolicy> pointsPolicy(@Valid @RequestBody PointsPolicy policy) {
         admin.savePointsPolicy(policy);
         return HttpResult.success(policy);
     }
 
     @GetMapping("/points-rules")
-    public HttpResult<?> rules() {
+    public HttpResult<List<PointsRule>> rules() {
         return HttpResult.success(admin.rules());
     }
 
     @PostMapping("/points-rules")
-    public HttpResult<?> addRule(@Valid @RequestBody PointsRule rule) {
+    public HttpResult<Void> addRule(@Valid @RequestBody PointsRule rule) {
         admin.saveRule(null, rule);
         return HttpResult.success();
     }
 
     @PutMapping("/points-rules/{id}")
-    public HttpResult<?> editRule(@PathVariable long id, @Valid @RequestBody PointsRule rule) {
+    public HttpResult<Void> editRule(@PathVariable long id, @Valid @RequestBody PointsRule rule) {
         admin.saveRule(id, rule);
         return HttpResult.success();
     }
 
     @DeleteMapping("/points-rules/{id}")
-    public HttpResult<?> deleteRule(@PathVariable long id) {
+    public HttpResult<Void> deleteRule(@PathVariable long id) {
         admin.deleteRule(id);
         return HttpResult.success();
     }
 
     @GetMapping("/products")
-    public HttpResult<?> products() {
+    public HttpResult<List<PointsMallService.ProductView>> products() {
         return HttpResult.success(mall.products(true));
     }
 
     @PostMapping("/products")
-    public HttpResult<?> addProduct(@Valid @RequestBody EvolutionAdminService.ProductRequest product) {
+    public HttpResult<Void> addProduct(@Valid @RequestBody EvolutionAdminService.ProductRequest product) {
         admin.saveProduct(null, product);
         return HttpResult.success();
     }
 
     @PutMapping("/products/{id}")
-    public HttpResult<?> editProduct(@PathVariable long id, @Valid @RequestBody EvolutionAdminService.ProductRequest product) {
+    public HttpResult<Void> editProduct(@PathVariable long id,
+                                        @Valid @RequestBody EvolutionAdminService.ProductRequest product) {
         admin.saveProduct(id, product);
         return HttpResult.success();
     }
 
     @DeleteMapping("/products/{id}")
-    public HttpResult<?> deleteProduct(@PathVariable long id) {
+    public HttpResult<Void> deleteProduct(@PathVariable long id) {
         admin.deleteProduct(id);
         return HttpResult.success();
     }
 
     @GetMapping("/events")
-    public HttpResult<?> events() {
+    public HttpResult<List<EvolutionAdminService.EventView>> events() {
         return HttpResult.success(admin.statuses());
     }
 
     @PostMapping("/events/{id}/retry")
-    public HttpResult<?> retry(@PathVariable long id) {
+    public HttpResult<Void> retry(@PathVariable long id) {
         admin.retry(id);
         return HttpResult.success();
     }
 
     @GetMapping("/monitoring")
-    public HttpResult<?> monitoring() {
+    public HttpResult<MonitoringService.Dashboard> monitoring() {
         return HttpResult.success(monitoring.dashboard());
     }
 
     @PutMapping("/monitoring-rules")
-    public HttpResult<?> monitorRules(@Valid @RequestBody RuleRequest request) {
+    public HttpResult<Void> monitorRules(@Valid @RequestBody RuleRequest request) {
         monitoring.configure(request.rules());
         return HttpResult.success();
     }
 
     public record Policies(WalletPolicy wallet, PointsPolicy points) {}
-    public record RuleRequest(@NotNull @Size(max=100) List<@NotNull @Valid Rule> rules) {}
+
+    public record RuleRequest(@NotNull @Size(max = 100) List<@NotNull @Valid Rule> rules) {}
 }

@@ -19,18 +19,29 @@ public class MembershipPurchaseService {
     private final AssetMapper assets;
 
     @Transactional
-    public MembershipService.Status purchase(long userId,MembershipLevel level,String requestKey) {
-        String key=RequestKeys.require(requestKey);
-        assets.ensure(userId);assets.lockByUserId(userId);loyalty.lock(userId);
-        var previous=loyalty.purchase(userId,key);
-        if(previous!=null){if(previous.level()!=level)throw new APIException("同一请求编号不能购买不同会员等级");return memberships.status(userId);}
-        var current=memberships.status(userId);
-        if(level==MembershipLevel.NORMAL||level.ordinal()<current.level().ordinal())throw new APIException("会员不能降级购买");
-        var price=memberships.policy().tier(level).price();
-        if(price.signum()>0)wallets.payMembership(userId,price,key);
-        memberships.activate(userId,level);
-        var status=memberships.status(userId);
-        loyalty.savePurchase(userId,key,level,price,status.expiresAt());
+    public MembershipService.Status purchase(long userId, MembershipLevel level, String requestKey) {
+        String key = RequestKeys.require(requestKey);
+        assets.ensure(userId);
+        assets.lockByUserId(userId);
+        loyalty.lock(userId);
+        var previous = loyalty.purchase(userId, key);
+        if (previous != null) {
+            if (previous.level() != level) {
+                throw new APIException("同一请求编号不能购买不同会员等级");
+            }
+            return memberships.status(userId);
+        }
+        var current = memberships.status(userId);
+        if (level == MembershipLevel.NORMAL || level.ordinal() < current.level().ordinal()) {
+            throw new APIException("会员不能降级购买");
+        }
+        var price = memberships.policy().tier(level).price();
+        if (price.signum() > 0) {
+            wallets.payMembership(userId, price, key);
+        }
+        memberships.activate(userId, level);
+        var status = memberships.status(userId);
+        loyalty.savePurchase(userId, key, level, price, status.expiresAt());
         return status;
     }
 }
