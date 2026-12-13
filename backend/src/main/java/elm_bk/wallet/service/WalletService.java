@@ -61,6 +61,24 @@ public class WalletService {
     }
 
     @Transactional
+    public LedgerSummary ledgerSummary(WalletOwnerType ownerType, long ownerId) {
+        var snap = snapshot(ownerType, ownerId);
+        var wallet = snap.wallet();
+        return new LedgerSummary(
+                wallet.getId(),
+                wallet.getBalance(),
+                wallet.getBonus(),
+                wallet.withdrawablePrincipal(),
+                wallet.getFrozen(),
+                wallet.getDebt(),
+                wallet.getInterest(),
+                wallet.totalDue(),
+                snap.creditLimit(),
+                snap.availableCredit()
+        );
+    }
+
+    @Transactional
     public List<TransactionSummary> history(String ownerType, long ownerId, int limit) {
         return history(WalletOwnerType.fromCode(ownerType), ownerId, null, null, limit);
     }
@@ -321,6 +339,11 @@ public class WalletService {
 
     public record Snapshot(VirtualWallet wallet, BigDecimal creditLimit,
                            BigDecimal availableCredit, WalletPolicy policy) {}
+
+    public record LedgerSummary(long walletId, BigDecimal balance, BigDecimal bonus,
+                                BigDecimal withdrawablePrincipal, BigDecimal frozen,
+                                BigDecimal debt, BigDecimal interest, BigDecimal totalDue,
+                                BigDecimal creditLimit, BigDecimal availableCredit) {}
 
     public record TransactionSummary(long id, String businessKey, String type, Long fromWalletId, Long toWalletId,
                                      BigDecimal amount, BigDecimal fee, BigDecimal bonus, BigDecimal borrowed,

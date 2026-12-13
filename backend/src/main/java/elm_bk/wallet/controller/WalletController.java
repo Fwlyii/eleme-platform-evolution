@@ -31,6 +31,14 @@ public class WalletController {
         return HttpResult.success(WalletView.from(wallets.snapshot(WalletOwnerType.USER, current.requireUserId())));
     }
 
+    @GetMapping("/summary")
+    @PreAuthorize("hasAuthority('USER')")
+    public HttpResult<LedgerSummaryView> summary() {
+        return HttpResult.success(LedgerSummaryView.from(
+                wallets.ledgerSummary(WalletOwnerType.USER, current.requireUserId())
+        ));
+    }
+
     @GetMapping("/transactions")
     @PreAuthorize("hasAuthority('USER')")
     public HttpResult<List<TransactionView>> transactions(@RequestParam(required = false) String type,
@@ -154,6 +162,19 @@ public class WalletController {
                     page.items().stream().map(TransactionView::from).toList(),
                     page.hasMore(),
                     page.nextBeforeId()
+            );
+        }
+    }
+
+    public record LedgerSummaryView(long walletId, BigDecimal balance, BigDecimal bonus,
+                                    BigDecimal withdrawablePrincipal, BigDecimal frozen,
+                                    BigDecimal debt, BigDecimal interest, BigDecimal totalDue,
+                                    BigDecimal creditLimit, BigDecimal availableCredit) {
+        static LedgerSummaryView from(WalletService.LedgerSummary summary) {
+            return new LedgerSummaryView(
+                    summary.walletId(), summary.balance(), summary.bonus(), summary.withdrawablePrincipal(),
+                    summary.frozen(), summary.debt(), summary.interest(), summary.totalDue(),
+                    summary.creditLimit(), summary.availableCredit()
             );
         }
     }
