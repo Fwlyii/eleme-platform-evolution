@@ -128,6 +128,13 @@ public class WalletService {
     }
 
     @Transactional
+    public VirtualWallet.WithdrawalPreview previewWithdrawal(WalletOwnerType ownerType, long ownerId,
+                                                             BigDecimal amount) {
+        var snap = snapshot(ownerType, ownerId);
+        return snap.wallet().previewWithdrawal(amount, snap.policy());
+    }
+
+    @Transactional
     public Snapshot repay(long userId, BigDecimal amount, String requestKey) {
         assets.ensure(userId);
         assets.lockByUserId(userId);
