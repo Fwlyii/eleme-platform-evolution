@@ -42,7 +42,7 @@ public class PointsMallRepository {
 
     public void takeStock(long id) {
         if (jdbc.update("UPDATE points_product SET stock=stock-1 WHERE id=? AND enabled=TRUE AND stock>0", id) != 1) {
-            throw new APIException("商品已下架或库存不足");
+            throw new APIException("PRODUCT_UNAVAILABLE", "商品已下架或库存不足");
         }
     }
 

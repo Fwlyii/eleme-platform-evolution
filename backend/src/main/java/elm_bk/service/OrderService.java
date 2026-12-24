@@ -5,6 +5,7 @@ import elm_bk.vo.OrderItemDetailVO;
 import elm_bk.vo.OrderItemVO;
 import elm_bk.vo.OrderVO;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 public interface OrderService {
@@ -29,6 +30,9 @@ public interface OrderService {
     Long setOrderState(Long orderId, Integer orderState, String paymentMethod, Integer pointsToUse);
 
     Long setOrderState(Long orderId, Integer orderState, String paymentMethod, Integer pointsToUse, Long couponId);
+
+    Long setOrderState(Long orderId, Integer orderState, String paymentMethod, Integer pointsToUse,
+                       Long couponId, BigDecimal expectedPayable);
 
     default Long orderSubmit(Long businessId, Long addressId) {
         return orderSubmit(businessId, addressId, null, "delivery");

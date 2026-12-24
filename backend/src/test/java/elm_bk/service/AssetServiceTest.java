@@ -1,5 +1,6 @@
 package elm_bk.service;
 
+import elm_bk.loyalty.service.MembershipService;
 import elm_bk.entity.User;
 import elm_bk.entity.UserAsset;
 import elm_bk.exception.APIException;
@@ -18,7 +19,9 @@ class AssetServiceTest {
     private final CurrentUserService identity = mock(CurrentUserService.class);
     private final elm_bk.wallet.service.WalletService wallets = mock(elm_bk.wallet.service.WalletService.class);
     private final elm_bk.points.service.PointsService points = mock(elm_bk.points.service.PointsService.class);
-    private final AssetServiceImpl service = new AssetServiceImpl(mapper, identity, wallets, points);
+    private final MembershipService memberships = mock(MembershipService.class);
+    private final elm_bk.mapper.OrdersMapper orders = mock(elm_bk.mapper.OrdersMapper.class);
+    private final AssetServiceImpl service = new AssetServiceImpl(mapper, identity, wallets, points, memberships, orders);
     private final UserAsset asset = new UserAsset();
 
     @BeforeEach
@@ -65,6 +68,15 @@ class AssetServiceTest {
     }
 
     @Test
+    void spendingStatsUseTheAuthenticatedAccount() {
+        when(identity.requireUserId()).thenReturn(7L);
+        var stats = new elm_bk.vo.CustomerStatsVO();
+        when(orders.customerSpendingStats(7L)).thenReturn(stats);
+        assertSame(stats, service.spendingStats());
+        verify(orders).customerSpendingStats(7L);
+    }
+
+    @Test
     void ledgerAndCouponsUseCurrentAccountAndBoundedLimit() {
         service.ledger(null);
         service.ledger(0);
@@ -78,7 +90,7 @@ class AssetServiceTest {
 
     @Test
     void simulatedBenefitsAreDisabledByDefault() {
-        assertThrows(APIException.class, () -> service.recharge(BigDecimal.TEN));
+        assertThrows(APIException.class, () -> service.recharge(BigDecimal.TEN, "asset_recharge_1", BigDecimal.ZERO));
         assertThrows(APIException.class, service::activateMembership);
         verifyNoInteractions(mapper);
     }
@@ -86,8 +98,8 @@ class AssetServiceTest {
     @Test
     void rechargePropagatesDomainValidationFailure() {
         ReflectionTestUtils.setField(service, "demoEnabled", true);
-        when(wallets.recharge(eq(7L), eq(BigDecimal.ZERO), anyString())).thenThrow(new APIException("无效金额"));
-        assertThrows(APIException.class, () -> service.recharge(BigDecimal.ZERO));
+        when(wallets.recharge(eq(7L), eq(BigDecimal.ZERO), anyString(), eq(BigDecimal.ZERO))).thenThrow(new APIException("无效金额"));
+        assertThrows(APIException.class, () -> service.recharge(BigDecimal.ZERO, "asset_recharge_1", BigDecimal.ZERO));
         verify(mapper, never()).addBalance(any(), any());
     }
 
@@ -95,8 +107,8 @@ class AssetServiceTest {
     void rechargeDelegatesToWalletWithoutChangingLegacyBalance() {
         ReflectionTestUtils.setField(service, "demoEnabled", true);
         BigDecimal amount = new BigDecimal("20.00");
-        service.recharge(amount);
-        verify(wallets).recharge(eq(7L), eq(amount), anyString());
+        service.recharge(amount, "asset_recharge_1", BigDecimal.ZERO);
+        verify(wallets).recharge(7L, amount, "asset_recharge_1", BigDecimal.ZERO);
         verify(mapper, never()).addBalance(any(), any());
     }
 
@@ -105,7 +117,7 @@ class AssetServiceTest {
         ReflectionTestUtils.setField(service, "demoEnabled", true);
         asset.setMembershipExpire(LocalDateTime.now().plusDays(5));
         assertTrue(service.activateMembership().isMember());
-        verify(mapper, never()).activateMembership(anyLong());
+        verify(memberships).activateLegacySilver(7L);
         verify(mapper, never()).insertLedger(any(), any(), any(), any(), any(), any());
     }
 

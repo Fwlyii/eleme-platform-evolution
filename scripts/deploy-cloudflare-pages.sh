@@ -123,7 +123,7 @@ cp -R frontend/dist/. "$PAGES_OUTPUT_DIR/"
 sed "s|__BACKEND_ORIGIN__|$BACKEND_ORIGIN|g" "$WORKER_TEMPLATE" \
   > "$PAGES_OUTPUT_DIR/_worker.js"
 
-printf '%s\n' "正在部署 Cloudflare Pages 项目 $PAGES_PROJECT（分支：$BRANCH）……"
+printf '%s\n' "正在部署 Cloudflare Pages 项目 ${PAGES_PROJECT}（分支：${BRANCH}）……"
 npm --cache "$WRANGLER_NPM_CACHE" exec --yes "wrangler@$WRANGLER_VERSION" -- \
   pages deploy "$PAGES_OUTPUT_DIR" \
   --project-name="$PAGES_PROJECT" \

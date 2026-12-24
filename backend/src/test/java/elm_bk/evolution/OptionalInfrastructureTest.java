@@ -82,7 +82,7 @@ class OptionalInfrastructureTest {
         var redis=mock(StringRedisTemplate.class);
         ValueOperations<String,String> values=mock(ValueOperations.class);when(redis.opsForValue()).thenReturn(values);
         var cache=new PointsCache(redis,new ObjectMapper().findAndRegisterModules());ReflectionTestUtils.setField(cache,"enabled",true);
-        var batch=new PointsRepository.Batch(1,1,50,java.time.LocalDateTime.now().plusSeconds(5),"ACTIVITY");
+        var batch=new PointsService.Batch(1,1,50,java.time.LocalDateTime.now().plusSeconds(5),"ACTIVITY");
         cache.put(1,"0:0",new PointsService.Snapshot(50,50,List.of(batch),PointsPolicy.defaults()));
         var duration=ArgumentCaptor.forClass(Duration.class);
         verify(values).set(eq("points:account:1:0:0"),anyString(),duration.capture());

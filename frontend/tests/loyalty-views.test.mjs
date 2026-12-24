@@ -17,10 +17,10 @@ test('membership payment retains request key on ambiguous failure and rotates it
     if(method==='post'){writes.push({...data});if(fail)throw new Error('network disconnected');return status;}
     return path.endsWith('/membership')?status:[];
   });
-  await view.purchase({level:'SILVER'});assert.equal(view.message.value,'network disconnected');
-  fail=false;await view.purchase({level:'SILVER'});
+  await view.purchase({level:'SILVER',price:9.9});assert.equal(view.message.value,'network disconnected');
+  fail=false;await view.purchase({level:'SILVER',price:9.9});
   assert.equal(writes[0].requestKey,writes[1].requestKey);
-  await view.purchase({level:'SILVER'});assert.notEqual(writes[1].requestKey,writes[2].requestKey);
+  await view.purchase({level:'SILVER',price:9.9});assert.notEqual(writes[1].requestKey,writes[2].requestKey);
 });
 test('lottery is single flight and preserves successful prize when refresh fails',async()=>{
   let complete;let writes=0;
@@ -48,4 +48,22 @@ test('promotion purchase failure stays on the activity page and displays the ser
   const view=new Function('ref','onMounted','useRouter','apiData','errorMessage','listCartItems','addCartItem',script+'\nreturn {buyNow,busy,message};')(
     ref,()=>{},()=>({push:()=>{navigated=true;}}),async()=>[],error=>error.message,async()=>[],async()=>{throw new Error('库存不足');});
   await view.buyNow({id:40,businessId:10});assert.equal(navigated,false);assert.equal(view.message.value,'库存不足');assert.equal(view.busy.value,false);
+});
+
+test('membership renewal sends the displayed price and refreshes a changed price without charging again', async () => {
+  const writes = [];
+  const view = membership(async (method, path, data) => {
+    if (method === 'post') {
+      writes.push(data);
+      throw { response: { data: { code: 'QUOTE_CHANGED' } } };
+    }
+    return path.endsWith('/membership')
+      ? { ...status, policy: { tiers: [{ level: 'SILVER', price: 19.9 }], prizes: [] } }
+      : [];
+  });
+  await view.purchase({ level: 'SILVER', price: 9.9 });
+  assert.deepEqual(writes, [{ level: 'SILVER', expectedPrice: 9.9, requestKey: 'request_1' }]);
+  assert.equal(view.pending.size, 0);
+  assert.equal(view.status.value.policy.tiers[0].price, 19.9);
+  assert.match(view.message.value, /未扣款/);
 });

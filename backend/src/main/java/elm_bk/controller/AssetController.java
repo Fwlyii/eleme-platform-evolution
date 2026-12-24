@@ -2,13 +2,11 @@ package elm_bk.controller;
 
 import elm_bk.result.HttpResult;
 import elm_bk.service.AssetService;
-import elm_bk.service.CurrentUserService;
 import elm_bk.vo.AssetVO;
 import elm_bk.entity.UserCoupon;
 import elm_bk.vo.CustomerStatsVO;
 import elm_bk.vo.AssetLedgerVO;
 import java.util.List;
-import elm_bk.mapper.OrdersMapper;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 import java.math.BigDecimal;
@@ -18,8 +16,6 @@ import java.math.BigDecimal;
 @RequiredArgsConstructor
 public class AssetController {
     private final AssetService assetService;
-    private final OrdersMapper ordersMapper;
-    private final CurrentUserService currentUserService;
 
     @GetMapping("/me")
     public HttpResult<AssetVO> me() {
@@ -27,8 +23,9 @@ public class AssetController {
     }
 
     @PostMapping("/recharge")
-    public HttpResult<AssetVO> recharge(@RequestParam BigDecimal amount) {
-        return HttpResult.success(assetService.recharge(amount));
+    public HttpResult<AssetVO> recharge(@RequestParam BigDecimal amount, @RequestParam String requestKey,
+                                        @RequestParam(defaultValue = "0") BigDecimal expectedBonus) {
+        return HttpResult.success(assetService.recharge(amount, requestKey, expectedBonus));
     }
 
     @PostMapping("/welcome-coupon")
@@ -54,7 +51,6 @@ public class AssetController {
 
     @GetMapping("/spending-stats")
     public HttpResult<CustomerStatsVO> spendingStats() {
-        CustomerStatsVO stats = ordersMapper.customerSpendingStats(currentUserService.requireUserId());
-        return HttpResult.success(stats);
+        return HttpResult.success(assetService.spendingStats());
     }
 }

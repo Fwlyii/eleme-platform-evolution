@@ -29,36 +29,38 @@ public class WalletRepository {
         );
     }
 
-    public void reduceLoans(long walletId, BigDecimal amount) {
-        reduceLoans(walletId, amount, "");
+    public List<VirtualWallet.LoanBalance> lockOutstandingLoans(long walletId) {
+        return jdbc.query("""
+                SELECT payment_key, outstanding, due_date, daily_rate
+                FROM wallet_loan WHERE wallet_id = ? AND outstanding > 0
+                ORDER BY id FOR UPDATE
+                """, (rs, row) -> new VirtualWallet.LoanBalance(
+                rs.getString("payment_key"), rs.getBigDecimal("outstanding"),
+                rs.getDate("due_date").toLocalDate(), rs.getBigDecimal("daily_rate")), walletId);
     }
 
-    public void reduceLoans(long walletId, BigDecimal amount, String preferredPayment) {
-        if (amount.signum() <= 0) {
-            return;
-        }
-        var loans = jdbc.queryForList(
-                "SELECT id,outstanding FROM wallet_loan WHERE wallet_id=? AND outstanding>0 "
-                        + "ORDER BY CASE WHEN payment_key=? THEN 0 ELSE 1 END,id FOR UPDATE",
-                walletId, preferredPayment
-        );
-        BigDecimal pending = amount;
-        for (var row : loans) {
-            BigDecimal current = (BigDecimal) row.get("outstanding");
-            BigDecimal reduction = current.min(pending);
-            BigDecimal remaining = current.subtract(reduction);
-            WalletLoanStatus nextStatus = remaining.signum() == 0
-                    ? WalletLoanStatus.REPAID
-                    : WalletLoanStatus.PENDING;
-            jdbc.update(
-                    "UPDATE wallet_loan SET outstanding=?,status=? WHERE id=?",
-                    remaining, nextStatus.name(), row.get("id")
-            );
-            pending = pending.subtract(reduction);
-            if (pending.signum() == 0) {
-                break;
-            }
-        }
+    public List<LegacyBorrowing> lockLegacyBorrowingsFrom(long walletId, long paymentId) {
+        // 已结清的明细也必须排除，否则可能把其他历史欠款误记到已还清的订单上。
+        return jdbc.query("""
+                SELECT t.id, t.borrowed
+                FROM wallet_transaction t
+                WHERE t.from_wallet_id = ? AND t.id >= ? AND t.type = 'PAYMENT'
+                  AND t.borrowed > 0 AND t.status <> 'REFUNDED'
+                  AND NOT EXISTS (SELECT 1 FROM wallet_loan l WHERE l.payment_key = t.business_key)
+                ORDER BY t.id DESC FOR UPDATE
+                """, (rs, row) -> new LegacyBorrowing(rs.getLong("id"), rs.getBigDecimal("borrowed")),
+                walletId, paymentId);
+    }
+
+    public record LegacyBorrowing(long paymentId, BigDecimal borrowed) {}
+
+    public void updateOutstanding(long walletId, String paymentKey, BigDecimal remaining) {
+        var status = remaining.signum() == 0 ? WalletLoanStatus.REPAID : WalletLoanStatus.PENDING;
+        int changed = jdbc.update("""
+                UPDATE wallet_loan SET outstanding = ?, status = ?
+                WHERE wallet_id = ? AND payment_key = ? AND outstanding > 0
+                """, remaining, status.name(), walletId, paymentKey);
+        if (changed != 1) throw new IllegalStateException("借款记录状态不一致");
     }
 
     public List<Loan> loans(long walletId) {
@@ -66,11 +68,22 @@ public class WalletRepository {
     }
 
     public List<Loan> loans(long walletId, Long beforeId, int limit) {
-        return jdbc.query(
-                "SELECT * FROM wallet_loan WHERE wallet_id=? AND (? IS NULL OR id < ?) ORDER BY id DESC LIMIT ?",
-                this::loan,
-                walletId, beforeId, beforeId, limit
-        );
+        return loans(walletId, null, beforeId, limit);
+    }
+
+    public List<Loan> loans(long walletId, WalletLoanStatus status, Long beforeId, int limit) {
+        // 逾期状态随日期变化，筛选和返回值使用同一个业务日期。
+        String filter = status == null ? null : status.name();
+        return jdbc.query("""
+                SELECT * FROM (
+                    SELECT l.*, CASE WHEN outstanding = 0 THEN 'REPAID'
+                                     WHEN due_date < ? THEN 'OVERDUE'
+                                     ELSE 'PENDING' END AS loan_status
+                    FROM wallet_loan l WHERE wallet_id = ? AND (? IS NULL OR id < ?)
+                ) loans
+                WHERE (? IS NULL OR loan_status = ?)
+                ORDER BY id DESC LIMIT ?
+                """, this::loan, LocalDate.now(), walletId, beforeId, beforeId, filter, filter, limit);
     }
 
     public long ensure(WalletOwnerType ownerType, long ownerId) {
@@ -191,9 +204,6 @@ public class WalletRepository {
     private Loan loan(ResultSet row, int index) throws SQLException {
         BigDecimal outstanding = row.getBigDecimal("outstanding");
         LocalDate dueDate = row.getDate("due_date").toLocalDate();
-        WalletLoanStatus status = outstanding.signum() == 0
-                ? WalletLoanStatus.REPAID
-                : dueDate.isBefore(LocalDate.now()) ? WalletLoanStatus.OVERDUE : WalletLoanStatus.PENDING;
         return new Loan(
                 row.getLong("id"),
                 row.getString("payment_key"),
@@ -202,7 +212,7 @@ public class WalletRepository {
                 row.getDate("borrowed_on").toLocalDate(),
                 dueDate,
                 row.getBigDecimal("daily_rate"),
-                status.name()
+                row.getString("loan_status")
         );
     }
 

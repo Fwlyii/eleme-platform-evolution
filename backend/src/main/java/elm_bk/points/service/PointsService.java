@@ -26,20 +26,21 @@ public class PointsService {
     }
 
     public PointsPolicy policy() {
-        return cache.policy(()->policies.get("points", PointsPolicy.class, PointsPolicy.defaults()));
+        return cache.policy(() -> policies.get("points", PointsPolicy.class, PointsPolicy.defaults()));
     }
 
     @Transactional
     public Snapshot snapshot(long userId) {
         lockAndExpire(userId);
-        var batches = points.batches(userId);
-        long available = batches.stream().mapToLong(PointsRepository.Batch::remaining).sum();
+        var batches = points.batches(userId).stream().map(Batch::from).toList();
+        long available = batches.stream().mapToLong(Batch::remaining).sum();
         LocalDateTime cutoff = LocalDateTime.now().plusDays(3);
-        long expiring = batches.stream().filter(batch -> !batch.expiresAt().isAfter(cutoff))
-                .mapToLong(PointsRepository.Batch::remaining).sum();
-        var frozenBatches=points.frozen(userId);
-        long frozen=frozenBatches.stream().mapToLong(PointsRepository.FrozenBatch::amount).sum();
-        return new Snapshot(available,expiring,batches,policy(),frozen,available+frozen,frozenBatches);
+        long expiring = batches.stream()
+                .filter(batch -> !batch.expiresAt().isAfter(cutoff))
+                .mapToLong(Batch::remaining).sum();
+        var frozenBatches = points.frozen(userId).stream().map(FrozenBatch::from).toList();
+        long frozen = frozenBatches.stream().mapToLong(FrozenBatch::amount).sum();
+        return new Snapshot(available, expiring, batches, policy(), frozen, available + frozen, frozenBatches);
     }
 
     @Transactional
@@ -48,16 +49,21 @@ public class PointsService {
         if (points.operation(userId, "EARN", reference) != null) return;
         if (amount <= 0) return;
         points.add(userId, amount, LocalDateTime.now().plusDays(validityDays), source, reference);
-        points.log(userId, "EARN", reference, amount, description);
+        points.log(userId, "EARN", source, reference, amount, description);
         cache.evict(userId);
     }
 
     @Transactional
     public BigDecimal useForOrder(long userId, long orderId, int amount, BigDecimal payable) {
         var policy = policy();
-        if (amount < 0 || amount % policy.pointsPerYuan() != 0) throw new APIException("抵扣积分必须是兑换比例的整数倍");
-        BigDecimal discount = BigDecimal.valueOf(amount).divide(BigDecimal.valueOf(policy.pointsPerYuan()), 2, RoundingMode.DOWN);
-        if (discount.compareTo(payable.multiply(policy.maxDiscountRate())) > 0) throw new APIException("超过本单积分抵扣上限");
+        if (amount < 0 || amount % policy.pointsPerYuan() != 0) {
+            throw new APIException("QUOTE_CHANGED", "抵扣积分必须是兑换比例的整数倍");
+        }
+        BigDecimal discount = BigDecimal.valueOf(amount)
+                .divide(BigDecimal.valueOf(policy.pointsPerYuan()), 2, RoundingMode.DOWN);
+        if (discount.compareTo(payable.multiply(policy.maxDiscountRate())) > 0) {
+            throw new APIException("QUOTE_CHANGED", "超过本单积分抵扣上限");
+        }
         if (amount > 0) consume(userId, amount, "ORDER:" + orderId, "订单支付积分抵扣");
         return discount;
     }
@@ -81,7 +87,8 @@ public class PointsService {
             pending -= consumed;
             if (pending == 0) break;
         }
-        points.log(userId, "SPEND", reference, -amount, description);
+        String source = reference.startsWith("ORDER:") ? "ORDER" : reference.startsWith("MALL:") ? "MALL" : null;
+        points.log(userId, "SPEND", source, reference, -amount, description);
         cache.evict(userId);
     }
 
@@ -102,7 +109,7 @@ public class PointsService {
             points.add(userId, legacyPoints, LocalDateTime.now().plusDays(30), "LEGACY_REFUND", "REFUND:" + orderId);
             restored = legacyPoints;
         }
-        points.log(userId, "REFUND", reference, restored, "订单退款；已过有效期的抵扣积分不恢复");
+        points.log(userId, "REFUND", "ORDER", reference, restored, "订单退款；已过有效期的抵扣积分不恢复");
         cache.evict(userId);
     }
 
@@ -112,12 +119,12 @@ public class PointsService {
     }
 
     @Transactional
-    public List<PointsRepository.Operation> history(long userId, String kind, String source, int limit) {
+    public List<Operation> history(long userId, String kind, String source, int limit) {
         return history(userId, kind, source, null, limit);
     }
 
     @Transactional
-    public List<PointsRepository.Operation> history(long userId, String kind, String source, Long beforeId, int limit) {
+    public List<Operation> history(long userId, String kind, String source, Long beforeId, int limit) {
         return historyPage(userId, kind, source, beforeId, limit).items();
     }
 
@@ -131,7 +138,7 @@ public class PointsService {
                 userId, normalizedKind, normalizedSource, beforeId, clamped + 1
         );
         boolean hasMore = rows.size() > clamped;
-        List<PointsRepository.Operation> items = hasMore ? rows.subList(0, clamped) : rows;
+        var items = rows.stream().limit(clamped).map(Operation::from).toList();
         Long nextBeforeId = hasMore && !items.isEmpty() ? items.get(items.size() - 1).id() : null;
         return new OperationPage(items, hasMore, nextBeforeId);
     }
@@ -143,19 +150,19 @@ public class PointsService {
         if (legacy > 0) {
             String key = "LEGACY:" + userId;
             points.add(userId, legacy, now.plusDays(30), "LEGACY", key);
-            points.log(userId, "EARN", key, legacy, "迁入原有积分，有效期30天");
+            points.log(userId, "EARN", "LEGACY", key, legacy, "迁入原有积分，有效期30天");
         }
         for (var batch : points.batches(userId)) {
             if (!batch.expiresAt().isAfter(now)) {
                 points.change(batch.id(), -batch.remaining());
-                points.log(userId, "EXPIRE", "BATCH:" + batch.id(), -batch.remaining(), "积分到期作废");
+                points.log(userId, "EXPIRE", batch.source(), "BATCH:" + batch.id(), -batch.remaining(), "积分到期作废");
                 changed = true;
             }
         }
         for (var frozen : points.frozen(userId)) {
             if (!frozen.expiresAt().isAfter(now)) {
                 points.deleteFrozen(frozen.id());
-                points.log(userId, "EXPIRE", "FROZEN:" + frozen.id(), -frozen.amount(), "冻结积分到期作废");
+                points.log(userId, "EXPIRE", frozen.source(), "FROZEN:" + frozen.id(), -frozen.amount(), "冻结积分到期作废");
                 changed = true;
             }
         }
@@ -168,7 +175,7 @@ public class PointsService {
         lockAndExpire(userId);
         if (amount <= 0 || points.operation(userId, "EARN", reference) != null) return;
         points.freeze(userId, amount, LocalDateTime.now().plusDays(validityDays), source, reference);
-        points.log(userId, "EARN", reference, amount, description + "（确认收货后解冻）");
+        points.log(userId, "EARN", source, reference, amount, description + "（确认收货后解冻）");
         cache.evict(userId);
     }
 
@@ -189,17 +196,35 @@ public class PointsService {
             amount += batch.amount();
         }
         if (amount == 0) return;
-        points.log(userId, kind, reference, completed ? 0 : -amount,
+        points.log(userId, kind, "ORDER", reference, completed ? 0 : -amount,
                 completed ? "确认收货，积分解冻" : "取消订单，撤销冻结奖励");
         cache.evict(userId);
     }
 
-    public record OperationPage(List<PointsRepository.Operation> items, boolean hasMore, Long nextBeforeId) {}
+    public record Batch(long id, long userId, int remaining, LocalDateTime expiresAt, String source) {
+        static Batch from(PointsRepository.Batch row) {
+            return new Batch(row.id(), row.userId(), row.remaining(), row.expiresAt(), row.source());
+        }
+    }
 
-    public record Snapshot(long available,long expiringSoon,List<PointsRepository.Batch> batches,PointsPolicy policy,
-                           long frozen,long total,List<PointsRepository.FrozenBatch> frozenBatches) {
-        public Snapshot(long available,long expiringSoon,List<PointsRepository.Batch> batches,PointsPolicy policy) {
-            this(available,expiringSoon,batches,policy,0,available,List.of());
+    public record FrozenBatch(long id, int amount, String source, String referenceKey, LocalDateTime expiresAt) {
+        static FrozenBatch from(PointsRepository.FrozenBatch row) {
+            return new FrozenBatch(row.id(), row.amount(), row.source(), row.referenceKey(), row.expiresAt());
+        }
+    }
+
+    public record Operation(long id, String kind, int pointsDelta, String description, LocalDateTime createdAt) {
+        static Operation from(PointsRepository.Operation row) {
+            return new Operation(row.id(), row.kind(), row.pointsDelta(), row.description(), row.createdAt());
+        }
+    }
+
+    public record OperationPage(List<Operation> items, boolean hasMore, Long nextBeforeId) {}
+
+    public record Snapshot(long available, long expiringSoon, List<Batch> batches, PointsPolicy policy,
+                           long frozen, long total, List<FrozenBatch> frozenBatches) {
+        public Snapshot(long available, long expiringSoon, List<Batch> batches, PointsPolicy policy) {
+            this(available, expiringSoon, batches, policy, 0, available, List.of());
         }
     }
 }

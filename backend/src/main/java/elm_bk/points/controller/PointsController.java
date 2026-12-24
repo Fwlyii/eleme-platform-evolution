@@ -1,5 +1,7 @@
 package elm_bk.points.controller;
 
+import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
+import elm_bk.evolution.ExactIntegerDeserializer;
 import elm_bk.points.service.PointsQueryService;
 import elm_bk.points.domain.PointsRule;
 import elm_bk.points.service.PointsEventService;
@@ -9,6 +11,7 @@ import elm_bk.result.HttpResult;
 import elm_bk.service.CurrentUserService;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Positive;
+import jakarta.validation.constraints.NotBlank;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
@@ -81,7 +84,10 @@ public class PointsController {
 
     @PostMapping("/redemptions")
     public HttpResult<PointsMallService.RedemptionView> redeem(@Valid @RequestBody RedemptionRequest request) {
-        return HttpResult.success(redemptions.redeem(current.requireUserId(), request.productId(), request.addressId(), request.requestKey()));
+        var confirmation = new PointsMallService.ProductConfirmation(
+                request.expectedProductName(), request.expectedPointsCost());
+        return HttpResult.success(redemptions.redeem(current.requireUserId(), request.productId(),
+                request.addressId(), request.requestKey(), confirmation));
     }
 
     @GetMapping("/redemptions")
@@ -100,5 +106,7 @@ public class PointsController {
 
     public record OperationPageView(List<OperationView> items, boolean hasMore, Long nextBeforeId) {}
 
-    public record RedemptionRequest(@Positive long productId, @Positive long addressId, String requestKey) {}
+    public record RedemptionRequest(@Positive long productId, @Positive long addressId, String requestKey,
+                                    @NotBlank String expectedProductName,
+                                    @JsonDeserialize(using = ExactIntegerDeserializer.class) @Positive int expectedPointsCost) {}
 }

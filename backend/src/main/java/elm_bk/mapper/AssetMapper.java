@@ -21,7 +21,6 @@ public interface AssetMapper {
     List<UserCoupon> listAvailableCoupons(@Param("userId") Long userId);
     UserCoupon findCouponForUser(@Param("couponId") Long couponId, @Param("userId") Long userId);
     int claimWelcomeCoupon(@Param("userId") Long userId);
-    int activateMembership(@Param("userId") Long userId);
     int useCoupon(@Param("couponId") Long couponId, @Param("orderId") Long orderId);
     int releaseCouponByOrder(@Param("orderId") Long orderId);
     int insertLedger(@Param("userId") Long userId, @Param("type") String type, @Param("amount") java.math.BigDecimal amount,

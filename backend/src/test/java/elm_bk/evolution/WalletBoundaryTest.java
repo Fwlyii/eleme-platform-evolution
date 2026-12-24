@@ -87,7 +87,7 @@ class WalletBoundaryTest {
     }
 
     @Test
-    void multiDayRevolvingCreditUsesAccountCycleAndCurrentRate() {
+    void legacyDebtWithoutLoanDetailsUsesAccountCycleAndCurrentRate() {
         var wallet = emptyWallet();
         var initialPolicy = WalletPolicy.defaults();
         var updatedPolicy = new WalletPolicy(

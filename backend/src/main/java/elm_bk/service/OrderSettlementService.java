@@ -39,10 +39,13 @@ public class OrderSettlementService {
     /** 支付必须在待支付 -> 待商家接单的同一事务中调用。 */
     @Transactional
     public void settlePayment(Order order, Long userId, String requestedMethod,
-                              Integer requestedPoints, Long couponId) {
+                              Integer requestedPoints, Long couponId, BigDecimal expectedPayable) {
         String method = normalizePaymentMethod(requestedMethod);
         boolean wallet = "wallet".equals(method);
         int points = normalizePoints(requestedPoints);
+        if (points > 0 && expectedPayable == null) {
+            throw new APIException("QUOTE_CHANGED", "请先确认积分抵扣后的实付金额");
+        }
         BigDecimal orderAmount = zero(order.getOrderTotal());
 
         UserCoupon coupon = validateCoupon(couponId, userId, order, orderAmount);
@@ -52,6 +55,10 @@ public class OrderSettlementService {
         BigDecimal pointDiscount = pointsService.useForOrder(userId, order.getId(), points, afterCoupon);
         BigDecimal payable = afterCoupon.subtract(pointDiscount)
                 .max(BigDecimal.ZERO).setScale(2, RoundingMode.HALF_UP);
+        // 只用客户端确认值做比对。金额变化时，订单状态和已分配的积分随事务一起回滚。
+        if (expectedPayable != null && payable.compareTo(expectedPayable) != 0) {
+            throw new APIException("QUOTE_CHANGED", "实付金额已变化，请重新确认");
+        }
         deductWallet(order, userId, wallet, payable);
         consumeCoupon(coupon, order.getId());
 

@@ -13,6 +13,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 
+import java.math.BigDecimal;
 import java.util.List;
 import java.util.Arrays;
 import java.util.stream.Collectors;
@@ -66,8 +67,10 @@ public class OrderController {
                                            @RequestParam Long orderId,
                                            @RequestParam(required = false) String paymentMethod,
                                            @RequestParam(required = false, defaultValue = "0") Integer pointsToUse,
-                                           @RequestParam(required = false) Long couponId) {
-        return HttpResult.success(orderService.setOrderState(orderId, orderState, paymentMethod, pointsToUse, couponId));
+                                           @RequestParam(required = false) Long couponId,
+                                           @RequestParam(required = false) BigDecimal expectedPayable) {
+        return HttpResult.success(orderService.setOrderState(
+                orderId, orderState, paymentMethod, pointsToUse, couponId, expectedPayable));
     }
 
     @PostMapping("/submit")

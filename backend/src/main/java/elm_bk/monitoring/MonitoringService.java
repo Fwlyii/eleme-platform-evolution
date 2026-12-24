@@ -2,7 +2,6 @@ package elm_bk.monitoring;
 
 import elm_bk.evolution.PolicyRepository;
 import elm_bk.exception.APIException;
-import jakarta.validation.constraints.*;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
@@ -21,6 +20,8 @@ import java.util.concurrent.atomic.AtomicLong;
 @Slf4j
 public class MonitoringService {
     private static final int MAX_RULE_COUNT = 100;
+    private static final java.util.regex.Pattern ENDPOINT = java.util.regex.Pattern.compile(
+            "(GET|POST|PUT|PATCH|DELETE|HEAD|OPTIONS|OTHER) /api/[^\\s?#]+");
     private static final int MAX_RECENT_ALERTS = 200;
 
     private final ApiMetrics metrics;
@@ -73,6 +74,10 @@ public class MonitoringService {
         }
         Set<String> keys = new HashSet<>();
         for (Rule rule : next) {
+            if (rule.endpoint() == null || (!"*".equals(rule.endpoint())
+                    && !ENDPOINT.matcher(rule.endpoint()).matches())) {
+                throw new APIException("接口应填写 * 或请求方法和路由模板，如 GET /api/orders/detail，请勿填写查询参数");
+            }
             if (conditions.stream().noneMatch(condition -> condition.metric().equals(rule.metric()))) {
                 throw new APIException("不支持的告警指标");
             }
@@ -126,9 +131,17 @@ public class MonitoringService {
         }
         lastEvaluation = now;
         int completedSeconds = (int) Math.min(60, elapsed);
+        var activeRules = rules.stream().filter(Rule::enabled).toList();
+        Set<String> explicit = new HashSet<>();
+        for (Rule rule : activeRules) {
+            if (!"*".equals(rule.endpoint())) explicit.add(rule.endpoint() + ":" + rule.metric());
+        }
         for (var snapshot : sample.snapshots()) {
-            for (Rule rule : rules) {
-                if (!rule.enabled() || !("*".equals(rule.endpoint()) || rule.endpoint().equals(snapshot.endpoint()))) {
+            for (Rule rule : activeRules) {
+                String key = snapshot.endpoint() + ":" + rule.metric();
+                if ("*".equals(rule.endpoint())) {
+                    if (explicit.contains(key)) continue;
+                } else if (!rule.endpoint().equals(snapshot.endpoint())) {
                     continue;
                 }
                 var condition = conditions.stream()
@@ -142,7 +155,6 @@ public class MonitoringService {
                 if (actual <= rule.threshold()) {
                     continue;
                 }
-                String key = snapshot.endpoint() + ":" + rule.metric();
                 Long previous = lastSent.get(key);
                 if (previous != null && now - previous < rule.cooldownSeconds()) {
                     continue;
@@ -176,9 +188,17 @@ public class MonitoringService {
 
     public record DeliveryStats(long dispatched, long failed, long dropped) {}
 
-    public record Rule(@NotBlank @Size(max = 200) String endpoint, @NotBlank String metric,
-                       @DecimalMin("0") @DecimalMax("1000000") double threshold,
-                       @Min(1) @Max(86400) int cooldownSeconds, boolean enabled) {}
+    public record Rule(String endpoint, String metric, double threshold, int cooldownSeconds, boolean enabled) {
+        // 新保存及从数据库加载的规则使用同一规范，路由本身保留大小写。
+        public Rule {
+            if (endpoint != null) {
+                String[] parts = endpoint.strip().split("\\s+", 2);
+                endpoint = parts.length == 2
+                        ? parts[0].toUpperCase(Locale.ROOT) + " " + parts[1]
+                        : parts[0];
+            }
+        }
+    }
 
     public record Alert(Instant time, String endpoint, String metric, double actual, double threshold) {}
 
