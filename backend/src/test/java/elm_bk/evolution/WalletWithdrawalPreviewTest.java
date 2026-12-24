@@ -9,6 +9,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.ActiveProfiles;
@@ -20,6 +21,7 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -79,6 +81,28 @@ class WalletWithdrawalPreviewTest {
         assertEquals(preview.remainingBonus(), wallet.getBonus());
 
         assertThrows(APIException.class, () -> wallet.previewWithdrawal(new BigDecimal("600.01"), policy));
+    }
+
+    @Test
+    @WithMockUser(username = "buyer", authorities = "USER")
+    void zeroNetWithdrawalRejectsPreviewAndDirectSubmissionWithoutDebitingWallet() throws Exception {
+        wallets.recharge(1L, new BigDecimal("1000.00"), "tiny_withdraw_seed");
+
+        mvc.perform(get("/api/v1/wallet/withdraw/preview").param("amount", "0.01"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("PARAM_VERIFIED_FAILED"));
+        mvc.perform(post("/api/v1/wallet/withdraw").contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"amount":0.01,"requestKey":"tiny_withdraw_try",
+                                 "expectedNetReceived":0,"expectedReclaimedBonus":0.01}
+                                """))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("PARAM_VERIFIED_FAILED"));
+
+        var wallet = wallets.snapshot("USER", 1L).wallet();
+        assertEquals(new BigDecimal("1100.00"), wallet.getBalance());
+        assertEquals(new BigDecimal("100.00"), wallet.getBonus());
+        assertEquals(1, jdbc.queryForObject("SELECT COUNT(*) FROM wallet_transaction", Integer.class));
     }
 
     @Test

@@ -39,7 +39,7 @@ public class LoyaltyController {
     @PostMapping("/membership")
     public HttpResult<MembershipStatusView> purchase(@Valid @RequestBody PurchaseRequest request) {
         return HttpResult.success(MembershipStatusView.from(
-                purchases.purchase(current.requireUserId(), request.level(), request.requestKey())
+                purchases.purchase(current.requireUserId(), request.level(), request.requestKey(), request.expectedPrice())
         ));
     }
 
@@ -110,7 +110,8 @@ public class LoyaltyController {
         }
     }
 
-    public record PurchaseRequest(@NotNull MembershipLevel level, @NotBlank String requestKey) {}
+    public record PurchaseRequest(@NotNull MembershipLevel level, @NotBlank String requestKey,
+                                  @NotNull BigDecimal expectedPrice) {}
 
     public record DrawRequest(@NotBlank String requestKey) {}
 

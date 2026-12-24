@@ -70,19 +70,27 @@ public class WalletController {
                 .map(LoanView::from).toList());
     }
 
+    @GetMapping("/recharge/preview")
+    @PreAuthorize("hasAuthority('USER')")
+    public HttpResult<RechargePreviewView> rechargePreview(@RequestParam BigDecimal amount) {
+        var quote = wallets.previewRecharge(amount);
+        return HttpResult.success(new RechargePreviewView(quote.reward(), quote.rechargeThreshold(), quote.rewardRate()));
+    }
+
     @PostMapping("/recharge")
     @PreAuthorize("hasAuthority('USER')")
-    public HttpResult<WalletView> recharge(@Valid @RequestBody MoneyRequest request) {
+    public HttpResult<WalletView> recharge(@Valid @RequestBody RechargeRequest request) {
         return HttpResult.success(WalletView.from(
-                wallets.recharge(current.requireUserId(), request.amount(), request.requestKey())
+                wallets.recharge(current.requireUserId(), request.amount(), request.requestKey(), request.expectedBonus())
         ));
     }
 
     @PostMapping("/withdraw")
     @PreAuthorize("hasAuthority('USER')")
-    public HttpResult<WalletView> withdraw(@Valid @RequestBody MoneyRequest request) {
+    public HttpResult<WalletView> withdraw(@Valid @RequestBody WithdrawalRequest request) {
         return HttpResult.success(WalletView.from(
-                wallets.withdraw(WalletOwnerType.USER, current.requireUserId(), request.amount(), request.requestKey())
+                wallets.withdraw(WalletOwnerType.USER, current.requireUserId(), request.amount(),
+                        request.requestKey(), request.confirmation())
         ));
     }
 
@@ -146,10 +154,11 @@ public class WalletController {
     @PostMapping("/business/{businessId}/withdraw")
     @PreAuthorize("hasAuthority('BUSINESS')")
     public HttpResult<WalletView> businessWithdraw(@PathVariable long businessId,
-                                                   @Valid @RequestBody MoneyRequest request) {
+                                                   @Valid @RequestBody WithdrawalRequest request) {
         access.requireOwner(businessId, current.requireUserId());
         return HttpResult.success(WalletView.from(
-                wallets.withdraw(WalletOwnerType.BUSINESS, businessId, request.amount(), request.requestKey())
+                wallets.withdraw(WalletOwnerType.BUSINESS, businessId, request.amount(),
+                        request.requestKey(), request.confirmation())
         ));
     }
 
@@ -233,6 +242,19 @@ public class WalletController {
             );
         }
     }
+
+    public record WithdrawalRequest(@NotNull BigDecimal amount, String requestKey,
+                                    @NotNull BigDecimal expectedNetReceived,
+                                    @NotNull BigDecimal expectedReclaimedBonus) {
+        VirtualWallet.WithdrawalConfirmation confirmation() {
+            return new VirtualWallet.WithdrawalConfirmation(expectedNetReceived, expectedReclaimedBonus);
+        }
+    }
+
+    public record RechargePreviewView(BigDecimal reward, BigDecimal rechargeThreshold, BigDecimal rewardRate) {}
+
+    public record RechargeRequest(@NotNull BigDecimal amount, String requestKey,
+                                  @NotNull BigDecimal expectedBonus) {}
 
     public record MoneyRequest(@NotNull BigDecimal amount, String requestKey) {}
 }

@@ -113,6 +113,17 @@ check_absent "管理端接口失败时不伪造本地成功数据" \
   '本地模拟|Date\.now\(\).*id' \
   "$frontend_dir/views/AdminShop.vue"
 
+backend_dir="$repo_dir/backend/src/main/java/elm_bk"
+
+check_absent "资产、钱包和积分接口通过服务层访问数据" \
+  'import[[:space:]].*([.]mapper[.]|[.]repository[.]|JdbcTemplate)' \
+  "$backend_dir/controller/AssetController.java" "$backend_dir/wallet/controller" \
+  "$backend_dir/points/controller" "$backend_dir/loyalty/controller" "$backend_dir/evolution/EvolutionAdminController.java"
+
+check_absent "钱包、积分和会员服务将 SQL 交给数据访问层" \
+  'JdbcTemplate|EntityManager|java[.]sql[.]Connection' \
+  "$backend_dir/wallet/service" "$backend_dir/points/service" "$backend_dir/loyalty/service"
+
 if [[ "$failed" -ne 0 ]]; then
   echo "架构约束检查未通过。"
   exit 1

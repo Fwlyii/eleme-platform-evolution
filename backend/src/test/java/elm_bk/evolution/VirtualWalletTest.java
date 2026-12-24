@@ -14,6 +14,47 @@ class VirtualWalletTest {
     }
 
     @Test
+    void oneCentCanBeReceivedWithAndWithoutAWithdrawalFee() {
+        var wallet = empty();
+        var policy = WalletPolicy.defaults();
+        var noFee = new WalletPolicy(policy.rechargeThreshold(), policy.rewardRate(), BigDecimal.ZERO,
+                policy.memberCreditLimit(), policy.graceDays(), policy.dailyInterestRate());
+        var cent = new BigDecimal("0.01");
+        wallet.recharge(new BigDecimal("0.03"), policy);
+        assertEquals(cent, wallet.withdraw(new BigDecimal("0.02"), policy).received());
+        assertEquals(cent, wallet.withdraw(cent, noFee).received());
+        assertEquals(new BigDecimal("0.00"), wallet.getBalance());
+    }
+
+    @Test
+    void smallWithdrawalPreviewAndSettlementChargeTheSameFee() {
+        var wallet = empty();
+        var policy = WalletPolicy.defaults();
+        wallet.recharge(BigDecimal.TEN, policy);
+        var quote = wallet.previewWithdrawal(new BigDecimal("3.00"), policy);
+        assertEquals(new BigDecimal("0.30"), quote.fee());
+        assertEquals(new BigDecimal("2.70"), quote.netReceived());
+        assertEquals(quote.fee(), wallet.withdraw(new BigDecimal("3.00"), policy).fee());
+    }
+
+    @Test
+    void subsequentDrawsShareGraceUntilPrincipalIsCleared() {
+        var wallet = empty();
+        var start = LocalDate.of(2026, 1, 1);
+        var policy = WalletPolicy.defaults();
+        var limit = new BigDecimal("500.00");
+        wallet.pay(new BigDecimal("100.00"), limit, start);
+        wallet.accrueInterest(policy, start.plusDays(29));
+        wallet.pay(new BigDecimal("100.00"), limit, start.plusDays(29));
+        wallet.accrueInterest(policy, start.plusDays(31));
+        assertEquals(new BigDecimal("0.10"), wallet.getInterest());
+        wallet.recharge(new BigDecimal("200.10"), policy);
+        wallet.repay(new BigDecimal("200.10"));
+        wallet.pay(BigDecimal.TEN, limit, start.plusDays(32));
+        assertEquals(start.plusDays(32), wallet.getDebtSince());
+    }
+
+    @Test
     void withdrawingRechargePrincipalRecoversAllAssociatedRewards() {
         var wallet = empty();
         wallet.recharge(new BigDecimal("1000.00"), WalletPolicy.defaults());

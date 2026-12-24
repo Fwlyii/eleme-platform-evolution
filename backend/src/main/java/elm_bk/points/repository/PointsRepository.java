@@ -19,23 +19,32 @@ import java.util.List;
 public class PointsRepository {
     private final JdbcTemplate jdbc;
 
-    public void freeze(long userId,int amount,LocalDateTime expires,String source,String reference) {
-        jdbc.update("INSERT INTO points_frozen_reward(user_id,amount,source,reference_key,expires_at) VALUES(?,?,?,?,?)",userId,amount,source,reference,expires);
+    public void freeze(long userId, int amount, LocalDateTime expires, String source, String reference) {
+        jdbc.update("""
+                INSERT INTO points_frozen_reward(user_id, amount, source, reference_key, expires_at)
+                VALUES(?, ?, ?, ?, ?)
+                """, userId, amount, source, reference, expires);
     }
 
     public List<FrozenBatch> frozen(long userId) {
-        return jdbc.query("SELECT * FROM points_frozen_reward WHERE user_id=? ORDER BY expires_at,id FOR UPDATE",(row,index)->
-                new FrozenBatch(row.getLong("id"),row.getInt("amount"),row.getString("source"),row.getString("reference_key"),row.getObject("expires_at",LocalDateTime.class)),userId);
+        return jdbc.query("""
+                SELECT id, amount, source, reference_key, expires_at
+                FROM points_frozen_reward WHERE user_id = ? ORDER BY expires_at, id FOR UPDATE
+                """, (row, index) -> new FrozenBatch(
+                row.getLong("id"), row.getInt("amount"), row.getString("source"),
+                row.getString("reference_key"), row.getObject("expires_at", LocalDateTime.class)), userId);
     }
 
-    public void deleteFrozen(long id) {jdbc.update("DELETE FROM points_frozen_reward WHERE id=?",id);}
+    public void deleteFrozen(long id) {
+        jdbc.update("DELETE FROM points_frozen_reward WHERE id = ?", id);
+    }
 
-    public record FrozenBatch(long id,int amount,String source,String referenceKey,LocalDateTime expiresAt) {}
+    public record FrozenBatch(long id, int amount, String source, String referenceKey, LocalDateTime expiresAt) {}
 
     public int ensureAndLock(long userId) {
         jdbc.update("INSERT INTO points_account(user_id) VALUES(?) ON DUPLICATE KEY UPDATE user_id=VALUES(user_id)", userId);
         jdbc.queryForObject("SELECT user_id FROM points_account WHERE user_id=? FOR UPDATE", Long.class, userId);
-        if (operation(userId,"EARN","LEGACY:"+userId)!=null) return 0;
+        if (operation(userId, "EARN", "LEGACY:" + userId) != null) return 0;
         var legacy = jdbc.queryForList("SELECT points FROM user_asset WHERE user_id=?", Integer.class, userId);
         return legacy.isEmpty() ? 0 : Math.max(0, legacy.get(0));
     }
@@ -71,9 +80,9 @@ public class PointsRepository {
         return rows.isEmpty() ? null : rows.get(0);
     }
 
-    public void log(long userId, String kind, String reference, int delta, String description) {
-        jdbc.update("INSERT INTO points_operation(user_id,kind,reference_key,points_delta,description) VALUES(?,?,?,?,?)",
-                userId, kind, reference, delta, description);
+    public void log(long userId, String kind, String source, String reference, int delta, String description) {
+        jdbc.update("INSERT INTO points_operation(user_id,kind,source,reference_key,points_delta,description) "
+                + "VALUES(?,?,?,?,?,?)", userId, kind, source, reference, delta, description);
     }
 
     public List<Operation> history(long userId, String kind, String source, int limit) {
@@ -81,15 +90,25 @@ public class PointsRepository {
     }
 
     public List<Operation> history(long userId, String kind, String source, Long beforeId, int limit) {
-        return jdbc.query("SELECT o.* FROM points_operation o WHERE o.user_id=? AND (? IS NULL OR o.kind=?) "
-                        + "AND (? IS NULL OR o.id < ?) "
-                        + "AND (? IS NULL OR EXISTS (SELECT 1 FROM points_batch b WHERE b.user_id=o.user_id "
-                        + "AND b.reference_key=o.reference_key AND b.source=?) "
-                        + "OR EXISTS (SELECT 1 FROM points_frozen_reward f WHERE f.user_id=o.user_id AND f.reference_key=o.reference_key AND f.source=?) "
-                        + "OR o.reference_key LIKE CONCAT(?,':%') OR (?='ORDER' AND o.reference_key LIKE 'ORDER_REWARD:%')) ORDER BY o.id DESC LIMIT ?",
-                (row, index) -> new Operation(row.getLong("id"), row.getString("kind"), row.getInt("points_delta"),
-                        row.getString("description"), row.getObject("created_at", LocalDateTime.class)),
-                userId, kind, kind, beforeId, beforeId, source, source, source, source, source, limit);
+        // 新流水直接按来源筛选。旧记录按业务键和批次追溯，兼容原有过期流水。
+        return jdbc.query("""
+                SELECT o.* FROM points_operation o
+                WHERE o.user_id=? AND (? IS NULL OR o.kind=?) AND (? IS NULL OR o.id < ?)
+                  AND (? IS NULL OR o.source=? OR (o.source IS NULL AND (
+                    EXISTS (SELECT 1 FROM points_batch b WHERE b.user_id=o.user_id AND b.source=?
+                            AND (b.reference_key=o.reference_key
+                                 OR (o.kind='EXPIRE' AND o.reference_key=CONCAT('BATCH:',b.id))))
+                    OR EXISTS (SELECT 1 FROM points_frozen_reward f WHERE f.user_id=o.user_id
+                               AND f.reference_key=o.reference_key AND f.source=?)
+                    OR o.reference_key LIKE CONCAT(?,':%')
+                    OR (?='ORDER' AND (o.reference_key LIKE 'ORDER_REWARD:%'
+                                      OR o.reference_key LIKE 'FROZEN:%'))
+                  )))
+                ORDER BY o.id DESC LIMIT ?
+                """, (row, index) -> new Operation(row.getLong("id"), row.getString("kind"),
+                row.getInt("points_delta"), row.getString("description"),
+                row.getObject("created_at", LocalDateTime.class)),
+                userId, kind, kind, beforeId, beforeId, source, source, source, source, source, source, limit);
     }
 
     public List<Long> expiredUsers(LocalDateTime now) {
@@ -105,8 +124,11 @@ public class PointsRepository {
         Object[] parameters = {rule.name(), rule.source(), rule.pointsPerYuan(), rule.fixedPoints(), rule.minimumAmount(),
                 rule.validityDays(), rule.priority(), rule.startsAt(), rule.endsAt(), rule.enabled()};
         if (id == null) {
-            jdbc.update("INSERT INTO points_rule(name,source,points_per_yuan,fixed_points,minimum_amount,validity_days,priority,starts_at,ends_at,enabled) "
-                    + "VALUES(?,?,?,?,?,?,?,?,?,?)", parameters);
+            jdbc.update("""
+                    INSERT INTO points_rule(name, source, points_per_yuan, fixed_points, minimum_amount,
+                                            validity_days, priority, starts_at, ends_at, enabled)
+                    VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    """, parameters);
         } else {
             var values = new ArrayList<>(Arrays.asList(parameters));
             values.add(id);
@@ -125,12 +147,12 @@ public class PointsRepository {
 
     private Batch batch(ResultSet row, int index) throws SQLException {
         return new Batch(row.getLong("id"), row.getLong("user_id"), row.getInt("remaining"),
-                row.getObject("expires_at",LocalDateTime.class), row.getString("source"));
+                row.getObject("expires_at", LocalDateTime.class), row.getString("source"));
     }
 
     private PointsRule rule(ResultSet row, int index) throws SQLException {
-        var start = row.getObject("starts_at",LocalDateTime.class);
-        var end = row.getObject("ends_at",LocalDateTime.class);
+        var start = row.getObject("starts_at", LocalDateTime.class);
+        var end = row.getObject("ends_at", LocalDateTime.class);
         return new PointsRule(row.getLong("id"), row.getString("name"), row.getString("source"), row.getBigDecimal("points_per_yuan"),
                 row.getInt("fixed_points"), row.getBigDecimal("minimum_amount"), row.getInt("validity_days"), row.getInt("priority"),
                 start, end, row.getBoolean("enabled"));

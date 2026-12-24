@@ -6,6 +6,7 @@ import elm_bk.exception.APIException;
 import elm_bk.loyalty.domain.LoyaltyPolicy;
 import elm_bk.loyalty.domain.MembershipLevel;
 import elm_bk.loyalty.repository.LoyaltyRepository;
+import elm_bk.points.domain.PointsReward;
 import elm_bk.points.service.PointsService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -47,6 +48,16 @@ public class MembershipService {
 
     public List<DrawSummary> draws(long userId) {
         return loyalty.draws(userId).stream().map(DrawSummary::from).toList();
+    }
+
+    /** 兼容演示版免费开通，不续期、不降级，也不发放付费开通奖励。 */
+    @Transactional
+    public boolean activateLegacySilver(long userId) {
+        loyalty.lock(userId);
+        var profile = loyalty.profile(userId, true);
+        if (profile.activeLevel() != MembershipLevel.NORMAL) return false;
+        loyalty.activate(userId, MembershipLevel.SILVER, LocalDateTime.now().plusDays(MEMBERSHIP_DURATION_DAYS));
+        return true;
     }
 
     @Transactional
@@ -114,17 +125,20 @@ public class MembershipService {
         return DrawSummary.from(loyalty.saveDraw(userId, key, currentStatus.level(), selected.name(), awarded));
     }
 
+    public PointsReward behaviorReward(long userId, String source) {
+        var policy = policy();
+        int amount = policy.tier(loyalty.profile(userId, false).activeLevel()).behaviorPoints();
+        return new PointsReward(amount, policy.rewardValidityDays(), "会员行为奖励：" + source);
+    }
+
     @Transactional
-    public void behavior(long userId, String source, String reference) {
+    public void behavior(long userId, String source, String reference, PointsReward reward) {
         loyalty.lock(userId);
         if (!loyalty.claim(userId, source, reference)) {
             return;
         }
-        int reward = policy().tier(loyalty.profile(userId, true).activeLevel()).behaviorPoints();
-        points.award(
-                userId, reward, policy().rewardValidityDays(),
-                source, source + ":" + userId + ":" + reference, "会员行为奖励：" + source
-        );
+        points.award(userId, reward.points(), reward.validityDays(), source,
+                source + ":" + userId + ":" + reference, reward.description());
     }
 
     @Transactional

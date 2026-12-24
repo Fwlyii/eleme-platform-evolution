@@ -1,10 +1,10 @@
 <template>
   <main class="payment-page">
     <header class="payment-masthead"><button type="button" aria-label="返回" @click="router.push('/orderList')">‹</button><h1>在线支付</h1></header>
-    <div v-if="loading" class="payment-unavailable" role="status">正在核对订单…</div>
+    <div v-if="loading || quoteLoading" class="payment-unavailable" role="status">正在核对订单…</div>
     <div v-else-if="loadError" class="payment-unavailable" role="alert">
       <h2>暂时无法加载订单</h2><p>{{ loadError }}</p>
-      <button @click="fetchOrderDetails">重试</button><button @click="router.replace('/orderList')">我的订单</button>
+      <button @click="loadCheckout">重试</button><button @click="router.replace('/orderList')">我的订单</button>
     </div>
     <div v-else-if="!canPay" class="payment-unavailable">
       <h2>{{ Number(orderDetail.orderState) === ORDER_STATUS.CANCELLED ? '订单已取消' : '该订单无需再次支付' }}</h2>
@@ -73,7 +73,7 @@ export default {
 		const paying = ref(false);
 		const quoteLoading = ref(true);
 		const assetInfo = ref(null);
-		const pointsPolicy = ref({ pointsPerYuan: 100, maxDiscountRate: 0.2 });
+		const pointsPolicy = ref(null);
 		const availableCredit = ref(0);
 		const pointsToUse = ref(0);
 		const availableCoupons = ref([]);
@@ -94,26 +94,31 @@ export default {
 			return Math.min(Math.max(0, discount), couponBaseAmount.value);
 		});
 		const maxPoints = computed(() => {
+			if (!pointsPolicy.value) return 0;
 			const total = Math.max(0, Number(orderDetail.value?.orderTotal || 0) - couponDiscount.value);
 			const orderCap = pointLimit(total, Number(assetInfo.value?.points || 0), pointsPolicy.value.pointsPerYuan, pointsPolicy.value.maxDiscountRate);
 			const available = Math.max(0, Number(assetInfo.value?.points || 0));
 			return Math.min(orderCap, available);
 		});
-		const appliedPoints = computed(() => normalizePointAmount(pointsToUse.value, maxPoints.value, pointsPolicy.value.pointsPerYuan));
-		const payableAmount = computed(() => (Math.max(0, Number(orderDetail.value?.orderTotal || 0) - couponDiscount.value - appliedPoints.value / pointsPolicy.value.pointsPerYuan)).toFixed(2));
+		const appliedPoints = computed(() => pointsPolicy.value
+			? normalizePointAmount(pointsToUse.value, maxPoints.value, pointsPolicy.value.pointsPerYuan) : 0);
+		const cents = value => Math.round(Number(value || 0) * 100);
+		const payableAmount = computed(() => {
+			const discount = pointsPolicy.value ? appliedPoints.value / pointsPolicy.value.pointsPerYuan : 0;
+			const due = cents(orderDetail.value?.orderTotal) - cents(couponDiscount.value) - cents(discount);
+			return (Math.max(0, due) / 100).toFixed(2);
+		});
 
 		// 获取订单详情
 		const fetchOrderDetails = async () => {
 			loading.value = true; loadError.value = '';
 			try {
 				if (!positiveId(orderId.value)) throw new Error('缺少有效订单编号，请从订单列表重新进入');
-				// 使用动态的orderId，而不是硬编码的24
 				const response = await request.get("/api/orders/detail", {
 					params: { orderId: orderId.value }
 				});
 				
-					if (response.success && response.data) {
-					// 正确的数据访问方式
+				if (response.success && response.data) {
 					orderDetail.value = response.data;
 					if (canPay.value) await fetchCoupons();
 				} else {
@@ -153,9 +158,13 @@ export default {
 				toast.warning('订单状态已变化，无需再次支付');
 				return;
 			}
-			if (paying.value || couponLoading.value || quoteLoading.value) return;
-            normalizePoints();
-            if (selectedPayment.value === 'wallet' && (!assetInfo.value || Number(assetInfo.value.balance || 0) + Number(availableCredit.value) < Number(payableAmount.value))) { toast.warning('钱包余额不足，请选择其他方式'); return; }
+			if (paying.value || couponLoading.value || quoteLoading.value || loadError.value || !pointsPolicy.value) return;
+			normalizePoints();
+			const funds = cents(assetInfo.value?.balance) + cents(availableCredit.value);
+			if (selectedPayment.value === 'wallet' && (!assetInfo.value || funds < cents(payableAmount.value))) {
+				toast.warning('钱包余额不足，请选择其他方式');
+				return;
+			}
 			paying.value = true;
 			try {
 				const response = await request.put('/api/orders/status', null, { params: {
@@ -163,6 +172,7 @@ export default {
 					orderId: orderId.value,
 					paymentMethod: selectedPayment.value === 'wallet' ? 'wallet' : 'simulated',
 					pointsToUse: Number(pointsToUse.value || 0),
+					expectedPayable: payableAmount.value,
 					couponId: selectedCouponId.value || undefined
 				} });
 				if (response.success && active) {
@@ -175,7 +185,11 @@ export default {
 					toast.error(response?.message || '支付失败，请重试');
 				}
 			} catch (error) {
-				console.error('支付失败:', error);
+				if (error?.response?.data?.code === 'QUOTE_CHANGED' && active) {
+					await loadCheckout();
+					if (active && !loadError.value) toast.warning('金额已更新，本次未扣款。请核对后重新确认支付。');
+					return;
+				}
 				toast.error(error?.response?.data?.message || error.message || '支付失败，请重试');
 			} finally {
 				paying.value = false;
@@ -199,16 +213,48 @@ export default {
 			event.target.src = require('../assets/business-default.png');
 		};
 
-			onMounted(async () => {
+		const getAccountData = async path => {
+			const response = await request.get(path);
+			if (!response?.success || !response.data) throw new Error(response?.message || '账户信息加载失败，请重试');
+			return response.data;
+		};
+
+		const loadCheckout = async () => {
+			const hadQuote = !!pointsPolicy.value;
+			const previousCoupon = selectedCouponId.value;
+			quoteLoading.value = true;
+			try {
+				await fetchOrderDetails();
+				if (!active || loadError.value || !canPay.value) return;
+				const [points, wallet, assets] = await Promise.all([
+					getAccountData('/api/v1/points/me'),
+					getAccountData('/api/v1/wallet/me'),
+					getAccountData('/api/v1/assets/me')
+				]);
+				if (!points.policy?.pointsPerYuan || points.policy.maxDiscountRate == null) {
+					throw new Error('暂时无法获取积分抵扣规则，请重试');
+				}
+				pointsPolicy.value = points.policy;
+				availableCredit.value = wallet.availableCredit;
+				assetInfo.value = assets;
+				if (hadQuote) {
+					// 重新核价时保留用户的选择，抵扣积分只能按新上限调低。
+					selectedCouponId.value = usableCoupons.value.some(c => c.id === previousCoupon)
+						? previousCoupon : null;
+					normalizePoints();
+				} else {
+					pointsToUse.value = maxPoints.value;
+				}
+			} catch (error) {
+				loadError.value = error?.response?.data?.message || error.message || '结算信息加载失败，请重试';
+			} finally {
+				quoteLoading.value = false;
+			}
+		};
+
+		onMounted(() => {
 			orderId.value = route.query.orderId;
-			await Promise.all([fetchOrderDetails(),
-			request.get('/api/v1/points/me').then(response => { if (response?.success) pointsPolicy.value = response.data.policy; }).catch(() => {}),
-			request.get('/api/v1/wallet/me').then(response => { if (response?.success) availableCredit.value = response.data.availableCredit; }).catch(() => {}),
-			request.get('/api/v1/assets/me').then(response => {
-				if (response?.success) assetInfo.value = response.data;
-			}).catch(() => {})]);
-			pointsToUse.value=maxPoints.value;
-			quoteLoading.value=false;
+			return loadCheckout();
 		});
 
 		return {
@@ -218,7 +264,7 @@ export default {
 			detailetShow,
 			handlePayment,
 			loading,
-			loadError, fetchOrderDetails,
+			loadError, fetchOrderDetails, loadCheckout,
 			selectedPayment,
 			selectPayment,
 			paying,

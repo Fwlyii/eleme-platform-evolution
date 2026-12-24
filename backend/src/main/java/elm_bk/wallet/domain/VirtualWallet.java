@@ -6,6 +6,7 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
+import java.util.List;
 
 @Getter
 public class VirtualWallet {
@@ -31,10 +32,21 @@ public class VirtualWallet {
         verify();
     }
 
+    public static BigDecimal rechargeReward(BigDecimal amount, WalletPolicy policy) {
+        BigDecimal principal = positiveMoney(amount);
+        return principal.compareTo(policy.rechargeThreshold()) >= 0
+                ? principal.multiply(policy.rewardRate()).setScale(2, RoundingMode.DOWN) : money(BigDecimal.ZERO);
+    }
+
     public BigDecimal recharge(BigDecimal amount, WalletPolicy policy) {
-        amount = positiveMoney(amount);
-        BigDecimal reward = amount.compareTo(policy.rechargeThreshold()) >= 0
-                ? amount.multiply(policy.rewardRate()).setScale(2, RoundingMode.DOWN) : money(BigDecimal.ZERO);
+        return recharge(amount, policy, null);
+    }
+
+    public BigDecimal recharge(BigDecimal amount, WalletPolicy policy, BigDecimal expectedBonus) {
+        BigDecimal reward = rechargeReward(amount, policy);
+        if (expectedBonus != null && reward.compareTo(expectedBonus) != 0) {
+            throw new APIException("QUOTE_CHANGED", "充值奖励已变化，请重新确认");
+        }
         balance = balance.add(amount).add(reward);
         bonus = bonus.add(reward);
         verify();
@@ -42,7 +54,15 @@ public class VirtualWallet {
     }
 
     public Withdrawal withdraw(BigDecimal amount, WalletPolicy policy) {
+        return withdraw(amount, policy, null);
+    }
+
+    public Withdrawal withdraw(BigDecimal amount, WalletPolicy policy, WithdrawalConfirmation confirmation) {
         WithdrawalPreview preview = previewWithdrawal(amount, policy);
+        if (confirmation != null && (preview.netReceived().compareTo(confirmation.netReceived()) != 0
+                || preview.reclaimedBonus().compareTo(confirmation.reclaimedBonus()) != 0)) {
+            throw new APIException("QUOTE_CHANGED", "提现到账金额或回收奖励已变化，请重新确认");
+        }
         balance = preview.remainingBalance();
         bonus = preview.remainingBonus();
         verify();
@@ -55,14 +75,16 @@ public class VirtualWallet {
         if (requested.compareTo(principal) > 0) {
             throw new APIException("可提现本金不足，奖励金和冻结资金不可提现");
         }
-        BigDecimal reclaimed = principal.signum() == 0
-                ? money(BigDecimal.ZERO)
-                : bonus.multiply(requested).divide(principal, 2, RoundingMode.UP).min(bonus);
-        BigDecimal fee = requested.multiply(policy.withdrawalFeeRate()).setScale(2, RoundingMode.UP).min(requested);
+        BigDecimal fee = requested.multiply(policy.withdrawalFeeRate()).setScale(2, RoundingMode.UP);
+        BigDecimal netReceived = requested.subtract(fee);
+        if (netReceived.signum() <= 0) {
+            throw new APIException("PARAM_VERIFIED_FAILED", "扣除手续费后到账金额须大于 0 元，请提高提现金额");
+        }
+        BigDecimal reclaimed = bonus.multiply(requested).divide(principal, 2, RoundingMode.UP).min(bonus);
         BigDecimal remainingBalance = balance.subtract(requested).subtract(reclaimed);
         BigDecimal remainingBonus = bonus.subtract(reclaimed);
         return new WithdrawalPreview(
-                requested, principal, fee, reclaimed, requested.subtract(fee), remainingBalance, remainingBonus
+                requested, principal, fee, reclaimed, netReceived, remainingBalance, remainingBonus
         );
     }
 
@@ -110,17 +132,33 @@ public class VirtualWallet {
     }
 
     public void accrueInterest(WalletPolicy policy, LocalDate today) {
-        // 时钟回拨或晚到的结算不能将计息游标向前重置。
+        accrueInterest(List.of(), policy, today);
+    }
+
+    public void accrueInterest(List<LoanBalance> loans, WalletPolicy policy, LocalDate today) {
+        // 每次改变本金前先结息。所有明细共享游标，但各自使用借款时记录的到期日与日利率。
         if (debt.signum() == 0 || (interestDate != null && !today.isAfter(interestDate))) return;
-        LocalDate from = debtSince.plusDays(policy.graceDays());
-        if (interestDate != null && interestDate.isAfter(from)) from = interestDate;
-        long days = Math.max(0, ChronoUnit.DAYS.between(from, today));
-        if (days > 0) {
-            interest = interest.add(debt.multiply(policy.dailyInterestRate()).multiply(BigDecimal.valueOf(days))
-                    .setScale(8, RoundingMode.HALF_UP));
+        BigDecimal unallocated = debt;
+        BigDecimal accrued = BigDecimal.ZERO;
+        for (var loan : loans) {
+            accrued = accrued.add(interestFor(loan.outstanding(), loan.dueDate(), loan.dailyRate(), today));
+            unallocated = unallocated.subtract(loan.outstanding());
         }
+        if (unallocated.signum() < 0) throw new IllegalStateException("借款明细超过钱包待还本金");
+        // 旧账户可能只有汇总欠款，没有对应的借款明细。
+        if (unallocated.signum() > 0) {
+            accrued = accrued.add(interestFor(unallocated, debtSince.plusDays(policy.graceDays()),
+                    policy.dailyInterestRate(), today));
+        }
+        interest = interest.add(accrued.setScale(8, RoundingMode.HALF_UP));
         interestDate = today;
         verify();
+    }
+
+    private BigDecimal interestFor(BigDecimal principal, LocalDate dueDate, BigDecimal rate, LocalDate today) {
+        LocalDate from = interestDate != null && interestDate.isAfter(dueDate) ? interestDate : dueDate;
+        long days = Math.max(0, ChronoUnit.DAYS.between(from, today));
+        return principal.multiply(rate).multiply(BigDecimal.valueOf(days));
     }
 
     public void repay(BigDecimal amount) {
@@ -131,13 +169,13 @@ public class VirtualWallet {
         interest = interest.subtract(interestPaid);
         debt = debt.subtract(amount.subtract(interestPaid));
         balance = balance.subtract(amount);
-        if (debt.signum() == 0 && getInterest().signum() == 0) interest = BigDecimal.ZERO;
         clearDebtDate();
         verify();
     }
 
     private void clearDebtDate() {
         if (debt.signum() == 0) {
+            if (getInterest().signum() == 0) interest = BigDecimal.ZERO;
             debtSince = null;
             interestDate = null;
         }
@@ -174,8 +212,11 @@ public class VirtualWallet {
         return amount.setScale(2, RoundingMode.UNNECESSARY);
     }
 
+    public record LoanBalance(String paymentKey, BigDecimal outstanding, LocalDate dueDate, BigDecimal dailyRate) {}
+
     public record Debit(BigDecimal borrowed, BigDecimal bonus) {}
     public record Withdrawal(BigDecimal received, BigDecimal fee, BigDecimal reclaimedBonus) {}
+    public record WithdrawalConfirmation(BigDecimal netReceived, BigDecimal reclaimedBonus) {}
     public record WithdrawalPreview(BigDecimal requestedAmount, BigDecimal withdrawablePrincipal,
                                     BigDecimal fee, BigDecimal reclaimedBonus, BigDecimal netReceived,
                                     BigDecimal remainingBalance, BigDecimal remainingBonus) {}

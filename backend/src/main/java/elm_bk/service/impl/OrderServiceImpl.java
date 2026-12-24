@@ -19,6 +19,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.math.BigDecimal;
 import java.util.List;
 import java.util.Objects;
 
@@ -156,6 +157,13 @@ public class OrderServiceImpl implements OrderService {
     @Override
     @Transactional
     public Long setOrderState(Long orderId, Integer orderState, String paymentMethod, Integer pointsToUse, Long couponId) {
+        return setOrderState(orderId, orderState, paymentMethod, pointsToUse, couponId, null);
+    }
+
+    @Override
+    @Transactional
+    public Long setOrderState(Long orderId, Integer orderState, String paymentMethod, Integer pointsToUse,
+                              Long couponId, BigDecimal expectedPayable) {
         if (!orderStatusList.contains(orderState)) {
             throw new APIException(ResultCodeEnum.ORDER_STATUS_UNMATCHED);
         }
@@ -187,7 +195,7 @@ public class OrderServiceImpl implements OrderService {
         orderStateTransitionService.transition(orderId, OrderStatus.fromCode(order.getOrderState()),
                 OrderStatus.fromCode(orderState), userId, reason);
         if (orderState.equals(OrderStatus.WAITING_MERCHANT_ACCEPT.getCode())) {
-            orderSettlementService.settlePayment(order, userId, paymentMethod, pointsToUse, couponId);
+            orderSettlementService.settlePayment(order, userId, paymentMethod, pointsToUse, couponId, expectedPayable);
         }
         if (orderState.equals(OrderStatus.CANCELLED.getCode())) {
             boolean paid = Objects.equals(order.getOrderState(), OrderStatus.WAITING_MERCHANT_ACCEPT.getCode());

@@ -7,6 +7,8 @@ import elm_bk.loyalty.service.MembershipService;
 import elm_bk.mapper.AssetMapper;
 import elm_bk.points.service.PointsEventService;
 import elm_bk.wallet.domain.VirtualWallet;
+import elm_bk.wallet.domain.VirtualWallet.LoanBalance;
+import elm_bk.wallet.domain.VirtualWallet.WithdrawalConfirmation;
 import elm_bk.wallet.domain.WalletLoanStatus;
 import elm_bk.wallet.domain.WalletOwnerType;
 import elm_bk.wallet.domain.WalletPolicy;
@@ -53,7 +55,7 @@ public class WalletService {
     public Snapshot snapshot(WalletOwnerType ownerType, long ownerId) {
         var wallet = wallets.lock(wallets.ensure(ownerType, ownerId));
         WalletPolicy policy = policy();
-        wallet.accrueInterest(policy, LocalDate.now());
+        accrueInterest(wallet, policy, LocalDate.now());
         wallets.save(wallet);
         BigDecimal credit = ownerType == WalletOwnerType.USER ? creditLimit(ownerId) : BigDecimal.ZERO;
         BigDecimal availableCredit = credit.subtract(wallet.getDebt()).max(BigDecimal.ZERO);
@@ -109,12 +111,25 @@ public class WalletService {
         return new TransactionPage(items, hasMore, nextBeforeId);
     }
 
+    public RechargePreview previewRecharge(BigDecimal amount) {
+        var policy = policy();
+        return new RechargePreview(VirtualWallet.rechargeReward(amount, policy),
+                policy.rechargeThreshold(), policy.rewardRate());
+    }
+
+    public record RechargePreview(BigDecimal reward, BigDecimal rechargeThreshold, BigDecimal rewardRate) {}
+
     @Transactional
     public Snapshot recharge(long userId, BigDecimal amount, String requestKey) {
+        return recharge(userId, amount, requestKey, null);
+    }
+
+    @Transactional
+    public Snapshot recharge(long userId, BigDecimal amount, String requestKey, BigDecimal expectedBonus) {
         if (!demoEnabled) {
             throw new APIException("模拟充值仅在课程演示环境开放");
         }
-        return mutate(WalletOwnerType.USER, userId, WalletTransactionType.RECHARGE, amount, requestKey);
+        return mutate(WalletOwnerType.USER, userId, WalletTransactionType.RECHARGE, amount, requestKey, expectedBonus, null);
     }
 
     @Transactional
@@ -124,25 +139,32 @@ public class WalletService {
 
     @Transactional
     public Snapshot withdraw(WalletOwnerType ownerType, long ownerId, BigDecimal amount, String requestKey) {
-        return mutate(ownerType, ownerId, WalletTransactionType.WITHDRAW, amount, requestKey);
+        return withdraw(ownerType, ownerId, amount, requestKey, null);
+    }
+
+    @Transactional
+    public Snapshot withdraw(WalletOwnerType ownerType, long ownerId, BigDecimal amount, String requestKey,
+                             WithdrawalConfirmation confirmation) {
+        return mutate(ownerType, ownerId, WalletTransactionType.WITHDRAW, amount, requestKey, null, confirmation);
     }
 
     @Transactional
     public VirtualWallet.WithdrawalPreview previewWithdrawal(WalletOwnerType ownerType, long ownerId,
                                                              BigDecimal amount) {
-        var snap = snapshot(ownerType, ownerId);
-        return snap.wallet().previewWithdrawal(amount, snap.policy());
+        var wallet = wallets.lock(wallets.ensure(ownerType, ownerId));
+        return wallet.previewWithdrawal(amount, policy());
     }
 
     @Transactional
     public Snapshot repay(long userId, BigDecimal amount, String requestKey) {
         assets.ensure(userId);
         assets.lockByUserId(userId);
-        return mutate(WalletOwnerType.USER, userId, WalletTransactionType.REPAY, amount, requestKey);
+        return mutate(WalletOwnerType.USER, userId, WalletTransactionType.REPAY, amount, requestKey, null, null);
     }
 
     private Snapshot mutate(WalletOwnerType ownerType, long ownerId, WalletTransactionType type,
-                            BigDecimal amount, String requestKey) {
+                            BigDecimal amount, String requestKey, BigDecimal expectedBonus,
+                            WithdrawalConfirmation confirmation) {
         BigDecimal normalizedAmount = VirtualWallet.positiveMoney(amount);
         String key = type.name() + ":" + ownerType.name() + ":" + ownerId + ":" + RequestKeys.require(requestKey);
         var wallet = wallets.lock(wallets.ensure(ownerType, ownerId));
@@ -154,14 +176,13 @@ public class WalletService {
             return snapshot(ownerType, ownerId);
         }
         var policy = policy();
-        wallet.accrueInterest(policy, LocalDate.now());
-        BigDecimal debtBefore = wallet.getDebt();
+        var loans = accrueInterest(wallet, policy, LocalDate.now());
         BigDecimal fee = BigDecimal.ZERO;
         BigDecimal bonus = BigDecimal.ZERO;
         switch (type) {
-            case RECHARGE -> bonus = wallet.recharge(normalizedAmount, policy);
+            case RECHARGE -> bonus = wallet.recharge(normalizedAmount, policy, expectedBonus);
             case WITHDRAW -> {
-                var result = wallet.withdraw(normalizedAmount, policy);
+                var result = wallet.withdraw(normalizedAmount, policy, confirmation);
                 fee = result.fee();
                 bonus = result.reclaimedBonus();
             }
@@ -170,7 +191,9 @@ public class WalletService {
         }
         wallets.save(wallet);
         if (type == WalletTransactionType.REPAY) {
-            wallets.reduceLoans(wallet.getId(), debtBefore.subtract(wallet.getDebt()));
+            // 迁移前无明细的借款早于所有有明细的借款，先偿还历史本金。
+            BigDecimal trackedReduction = trackedPrincipal(loans).subtract(wallet.getDebt()).max(BigDecimal.ZERO);
+            applyRepayment(wallet.getId(), loans, trackedReduction);
         }
         Long fromWalletId = type == WalletTransactionType.RECHARGE ? null : wallet.getId();
         Long toWalletId = type == WalletTransactionType.RECHARGE ? wallet.getId() : null;
@@ -182,6 +205,27 @@ public class WalletService {
             pointEvents.enqueue(ownerId, WalletTransactionType.REPAY.name(), key, normalizedAmount);
         }
         return snapshot(ownerType, ownerId);
+    }
+
+    private List<LoanBalance> accrueInterest(VirtualWallet wallet, WalletPolicy policy, LocalDate today) {
+        if (wallet.getDebt().signum() == 0) return List.of();
+        var loans = wallets.lockOutstandingLoans(wallet.getId());
+        wallet.accrueInterest(loans, policy, today);
+        return loans;
+    }
+
+    private BigDecimal trackedPrincipal(List<LoanBalance> loans) {
+        return loans.stream().map(LoanBalance::outstanding).reduce(BigDecimal.ZERO, BigDecimal::add);
+    }
+
+    private void applyRepayment(long walletId, List<LoanBalance> loans, BigDecimal principal) {
+        // 主动还款按借款顺序冲减，订单退款只匹配原支付单。
+        for (var loan : loans) {
+            if (principal.signum() == 0) break;
+            BigDecimal reduction = principal.min(loan.outstanding());
+            wallets.updateOutstanding(walletId, loan.paymentKey(), loan.outstanding().subtract(reduction));
+            principal = principal.subtract(reduction);
+        }
     }
 
     @Transactional
@@ -206,14 +250,14 @@ public class WalletService {
         }
         WalletPolicy policy = policy();
         LocalDate today = LocalDate.now();
-        buyer.accrueInterest(policy, today);
+        var loans = accrueInterest(buyer, policy, today);
         var debit = buyer.pay(amount, creditLimit(userId), today);
         if (debit.borrowed().signum() > 0) {
-            wallets.openLoan(
-                    buyerId, key, debit.borrowed(),
-                    buyer.getDebtSince().plusDays(policy.graceDays()),
-                    policy.dailyInterestRate()
-            );
+            // 循环授信尚未结清时，追加透支沿用本周期的条款。
+            LocalDate due = loans.isEmpty() ? buyer.getDebtSince().plusDays(policy.graceDays())
+                    : loans.get(0).dueDate();
+            BigDecimal rate = loans.isEmpty() ? policy.dailyInterestRate() : loans.get(0).dailyRate();
+            wallets.openLoan(buyerId, key, debit.borrowed(), due, rate);
         }
         seller.receiveFrozen(amount);
         wallets.save(buyer);
@@ -271,17 +315,40 @@ public class WalletService {
         var buyer = byId(pair, payment.fromWalletId());
         var seller = byId(pair, payment.toWalletId());
         seller.removeFrozen(payment.amount());
-        buyer.accrueInterest(policy(), LocalDate.now());
-        BigDecimal previousDebt = buyer.getDebt();
-        buyer.refund(payment.amount(), payment.borrowed(), payment.bonus());
-        wallets.reduceLoans(buyer.getId(), previousDebt.subtract(buyer.getDebt()), "ORDER:" + orderId);
+        var loans = accrueInterest(buyer, policy(), LocalDate.now());
+        String paymentKey = payment.businessKey();
+        var tracked = loans.stream().filter(loan -> loan.paymentKey().equals(paymentKey)).findFirst();
+        BigDecimal offset = tracked.isPresent() ? tracked.get().outstanding()
+                : legacyRefundPrincipal(buyer, payment, loans);
+        if (offset.compareTo(payment.borrowed()) > 0 || offset.compareTo(buyer.getDebt()) > 0) {
+            throw new IllegalStateException("订单借款与钱包本金不一致");
+        }
+        if (tracked.isPresent()) {
+            wallets.updateOutstanding(buyer.getId(), paymentKey, BigDecimal.ZERO);
+        }
+        buyer.refund(payment.amount(), offset, payment.bonus());
         wallets.save(buyer);
         wallets.save(seller);
         wallets.mark(payment.businessKey(), WalletTransactionStatus.REFUNDED);
         wallets.record(
                 "REFUND:" + orderId, WalletTransactionType.REFUND, seller.getId(), buyer.getId(), payment.amount(),
-                BigDecimal.ZERO, payment.bonus(), payment.borrowed(), orderId, WalletTransactionStatus.COMPLETED
+                BigDecimal.ZERO, payment.bonus(), offset, orderId, WalletTransactionStatus.COMPLETED
         );
+    }
+
+    private BigDecimal legacyRefundPrincipal(VirtualWallet buyer, WalletRepository.Transaction payment,
+                                             List<LoanBalance> loans) {
+        if (payment.borrowed().signum() == 0) return BigDecimal.ZERO;
+        BigDecimal legacy = buyer.getDebt().subtract(trackedPrincipal(loans));
+        if (legacy.signum() <= 0) return BigDecimal.ZERO;
+
+        // 旧版本按先借先还分配本金，逆序分配剩余欠款即可推回原订单的未还部分。
+        for (var row : wallets.lockLegacyBorrowingsFrom(buyer.getId(), payment.id())) {
+            if (row.paymentId() == payment.id()) return legacy.min(row.borrowed());
+            legacy = legacy.subtract(row.borrowed());
+            if (legacy.signum() <= 0) break;
+        }
+        return BigDecimal.ZERO;
     }
 
     @Transactional
@@ -299,9 +366,8 @@ public class WalletService {
         int clamped = Math.max(MIN_PAGE_SIZE, Math.min(MAX_PAGE_SIZE, limit));
         WalletLoanStatus expectedStatus = WalletLoanStatus.parseOptional(statusCode);
         long walletId = wallets.ensure(WalletOwnerType.USER, userId);
-        return wallets.loans(walletId, beforeId, clamped).stream()
+        return wallets.loans(walletId, expectedStatus, beforeId, clamped).stream()
                 .map(LoanSummary::from)
-                .filter(row -> expectedStatus == null || expectedStatus.name().equals(row.status()))
                 .toList();
     }
 

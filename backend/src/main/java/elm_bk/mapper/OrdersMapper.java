@@ -24,13 +24,13 @@ public interface OrdersMapper {
             + "GROUP BY DATE_FORMAT(order_date, '%Y-%m-%d') ORDER BY DATE_FORMAT(order_date, '%Y-%m-%d')")
     List<Map<String, Object>> dailyRevenueStats(@Param("from") java.time.LocalDateTime from,
                                                 @Param("to") java.time.LocalDateTime to);
-    @Select("SELECT id FROM orders WHERE order_state = 0 AND is_deleted = 0 AND order_date < DATE_SUB(NOW(), INTERVAL 15 MINUTE)")
+    @Select("SELECT id FROM orders WHERE order_state = 0 AND is_deleted = 0 AND order_date < TIMESTAMPADD(MINUTE, -15, NOW())")
     List<Long> findExpiredWaitingPaymentIds();
 
     @Update("UPDATE orders SET order_state = 8, updater = 0, update_time = NOW() WHERE id = #{orderId} AND order_state = 0 AND is_deleted = 0")
     int cancelExpiredWaitingPayment(@Param("orderId") Long orderId);
 
-    @Select("SELECT id FROM orders WHERE order_state = 6 AND is_deleted = 0 AND update_time < DATE_SUB(NOW(), INTERVAL 24 HOUR)")
+    @Select("SELECT id FROM orders WHERE order_state = 6 AND is_deleted = 0 AND update_time < TIMESTAMPADD(HOUR, -24, NOW())")
     List<Long> findExpiredDeliveredIds();
 
     @Update("UPDATE orders SET order_state = 7, updater = 0, update_time = NOW() WHERE id = #{orderId} AND order_state = 6 AND is_deleted = 0")

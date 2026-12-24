@@ -1,5 +1,6 @@
 package elm_bk.service.impl;
 
+import elm_bk.loyalty.service.MembershipService;
 import elm_bk.wallet.service.WalletService;
 import elm_bk.points.service.PointsService;
 
@@ -8,6 +9,8 @@ import elm_bk.entity.UserAsset;
 import elm_bk.entity.UserCoupon;
 import elm_bk.exception.APIException;
 import elm_bk.mapper.AssetMapper;
+import elm_bk.mapper.OrdersMapper;
+import elm_bk.vo.CustomerStatsVO;
 import elm_bk.service.AssetService;
 import elm_bk.service.CurrentUserService;
 import elm_bk.vo.AssetVO;
@@ -28,6 +31,8 @@ public class AssetServiceImpl implements AssetService {
     private final CurrentUserService currentUserService;
     private final WalletService wallets;
     private final PointsService points;
+    private final MembershipService memberships;
+    private final OrdersMapper ordersMapper;
     @Value("${app.demo.enabled:false}")
     private boolean demoEnabled;
 
@@ -52,11 +57,17 @@ public class AssetServiceImpl implements AssetService {
     }
 
     @Override
+    public CustomerStatsVO spendingStats() {
+        return ordersMapper.customerSpendingStats(currentUserService.requireUserId());
+    }
+
+    @Override
     @Transactional
-    public AssetVO recharge(BigDecimal amount) {
+    public AssetVO recharge(BigDecimal amount, String requestKey, BigDecimal expectedBonus) {
         requireDemoFeature("模拟充值");
         Long userId = current().getId();
-        wallets.recharge(userId, amount, java.util.UUID.randomUUID().toString());
+        assetMapper.ensure(userId);
+        wallets.recharge(userId, amount, requestKey, expectedBonus);
         return snapshot(userId);
     }
 
@@ -83,13 +94,9 @@ public class AssetServiceImpl implements AssetService {
     public AssetVO activateMembership() {
         requireDemoFeature("免费开通会员");
         Long userId = current().getId();
-        assetMapper.ensure(userId);
-        UserAsset asset = assetMapper.lockByUserId(userId);
-        if (asset.getMembershipExpire() != null && asset.getMembershipExpire().isAfter(LocalDateTime.now())) {
-            return snapshot(userId);
+        if (memberships.activateLegacySilver(userId)) {
+            assetMapper.insertLedger(userId, "MEMBERSHIP", BigDecimal.ZERO, 0, "开通30天白银会员", null);
         }
-        assetMapper.activateMembership(userId);
-        assetMapper.insertLedger(userId, "MEMBERSHIP", BigDecimal.ZERO, 0, "开通30天会员", null);
         return snapshot(userId);
     }
 

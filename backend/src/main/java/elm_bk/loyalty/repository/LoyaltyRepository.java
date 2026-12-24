@@ -114,7 +114,11 @@ public class LoyaltyRepository {
     }
 
     public record Profile(long userId,MembershipLevel level,LocalDate birthday,LocalDateTime expiresAt) {
-        public MembershipLevel activeLevel() {return expiresAt!=null&&expiresAt.isAfter(LocalDateTime.now())?level:MembershipLevel.NORMAL;}
+        public MembershipLevel activeLevel() {
+            if (expiresAt == null || !expiresAt.isAfter(LocalDateTime.now())) return MembershipLevel.NORMAL;
+            // 旧版开通接口只写到期日。已有普通档案的有效会员与无档案的有效会员享有相同权益。
+            return level == MembershipLevel.NORMAL ? MembershipLevel.SILVER : level;
+        }
     }
     public Purchase purchase(long userId,String key) {
         var rows=jdbc.query("SELECT * FROM membership_purchase WHERE user_id=? AND request_key=?",(row,index)->new Purchase(MembershipLevel.valueOf(row.getString("membership_level")),row.getBigDecimal("amount"),row.getObject("expires_at",LocalDateTime.class)),userId,key);

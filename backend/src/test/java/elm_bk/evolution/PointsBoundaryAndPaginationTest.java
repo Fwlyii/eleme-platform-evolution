@@ -65,6 +65,22 @@ class PointsBoundaryAndPaginationTest {
     }
 
     @Test
+    void expiredHistoryKeepsItsSourceAfterFrozenRowsAreRemoved() {
+        points.award(1, 12, 1, "REVIEW", "review-1", "评价");
+        points.awardFrozen(1, 23, 1, "ORDER", "ORDER_REWARD:42", "订单");
+        jdbc.update("UPDATE points_batch SET expires_at=?", LocalDateTime.now().minusMinutes(1));
+        jdbc.update("UPDATE points_frozen_reward SET expires_at=?", LocalDateTime.now().minusMinutes(1));
+        points.expire(1);
+
+        assertEquals(-23, points.history(1, "EXPIRE", "ORDER", 10).get(0).pointsDelta());
+        assertEquals(-12, points.history(1, "EXPIRE", "REVIEW", 10).get(0).pointsDelta());
+        assertTrue(points.history(1, "EXPIRE", "ACTIVITY", 10).isEmpty());
+        jdbc.update("UPDATE points_operation SET source=NULL WHERE kind='EXPIRE'");
+        assertEquals(1, points.history(1, "EXPIRE", "REVIEW", 10).size());
+        assertEquals(1, points.history(1, "EXPIRE", "ORDER", 10).size());
+    }
+
+    @Test
     void deductsEarliestExpiringBatchesFirstAndSkipsExpiredAllocationsOnRefund() {
         points.award(1L, 100, 30, "ORDER", "grant_long_001", "长期积分");
         points.award(1L, 80, 1, "REVIEW", "grant_short_001", "短期积分");
@@ -135,5 +151,17 @@ class PointsBoundaryAndPaginationTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.items.length()").value(2))
                 .andExpect(jsonPath("$.data.hasMore").value(true));
+    }
+
+    @Test
+    void pointsServiceResultsDoNotExposePersistenceRecords() {
+        for (var type : List.of(PointsService.class, PointsService.Snapshot.class, PointsService.OperationPage.class)) {
+            for (var method : type.getDeclaredMethods()) {
+                if (java.lang.reflect.Modifier.isPublic(method.getModifiers())) {
+                    assertFalse(method.getGenericReturnType().getTypeName().contains(PointsRepository.class.getName()),
+                            method::toGenericString);
+                }
+            }
+        }
     }
 }

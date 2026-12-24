@@ -14,7 +14,7 @@
 - Docker Desktop（macOS / Windows）或 Docker Engine + Compose v2（Linux）；启动前确认 Docker 服务正在运行。
 - macOS / Linux 终端，或 Windows 的 Git Bash / WSL；自动生成配置需要 Bash 和 OpenSSL。
 - 能访问 GitHub、Docker 镜像仓库、npm 和 Maven 依赖仓库的网络。首次构建需要下载依赖。
-- 本机端口 `18081`、`18080`、`13306` 未被其他服务占用。
+- 本机端口 `18081`、`18080`、`13306`、`8888`、`15672`、`18025` 未被其他服务占用。
 
 先检查：
 
@@ -66,7 +66,7 @@ docker compose -f docker-compose.demo.yml ps -a
 首次启动过程：
 
 1. MySQL 创建 `elm_v2` 数据库并导入表结构、演示数据。
-2. `migrate` 执行订单名称快照和购物车备注迁移；成功后显示 `Exited (0)`，这是正常结果。
+2. `migrate` 执行订单名称快照、购物车备注、钱包、积分、会员与奖励快照迁移。成功后显示 `Exited (0)`，这是正常结果。
 3. 后端使用 JDK 17 启动；前端由 Node.js 20 构建后通过 Nginx 提供服务。
 
 查看启动日志：
@@ -128,21 +128,32 @@ docker compose -f docker-compose.demo.yml start
 | 前端能打开但接口失败 | 查看 `backend`、`mysql`、`migrate` 日志，确认数据库就绪、迁移成功 |
 | `migrate` 显示退出 | `Exited (0)` 表示成功；非零退出码才需要排查日志 |
 | 登录失败 | 选择正确角色；确认数据库确实导入了演示种子，旧库密码可能不同 |
+| 模拟充值返回 HTTP 409，提示仅在课程演示环境开放 | 手动启动时按第 9 节为后端设置 `APP_DEMO_ENABLED=true` 并重启。演示版 Compose 已设置该变量 |
 | 语音、图片或地图不可用 | 检查可选配置、浏览器权限与服务额度 |
 
 ### 9. 不使用 Docker 的开发方式
 
 单独启动前后端时，需要先准备 MySQL 8、Node.js 20 和 JDK 17。
 
-在新的本地数据库中，依次导入 `backend/db/schema/elm_v2.sql`、`backend/db/seeds/demo-seed.sql`、`rider-demo-seed.sql` 和 `demo-showcase-seed.sql`，再执行 `backend/db/migrations/003_order_name_snapshot.sql`、`005_cart_order_remarks.sql`、`007_platform_evolution.sql`、`008_optional_features.sql`。这些步骤用于新的本地环境，已有数据库先备份，按需执行增量迁移。
+在新的本地数据库中，依次导入 `backend/db/schema/elm_v2.sql`、`backend/db/seeds/demo-seed.sql`、`rider-demo-seed.sql` 和 `demo-showcase-seed.sql`，再执行 `backend/db/migrations/003_order_name_snapshot.sql`、`005_cart_order_remarks.sql`、`007_platform_evolution.sql`、`008_optional_features.sql`、`009_points_snapshot.sql`。这些步骤用于新的本地环境，已有数据库先备份，按需执行增量迁移。
 
-根据 `backend/.env.example` 设置数据库连接、数据库账号密码和 `JWT_SECRET` 环境变量，并设置 `SERVER_PORT=18080`。Maven 不会自动读取 `.env`，需要在终端或 IDE 的运行配置中设置这些变量。在 `backend` 目录执行：
+根据 `backend/.env.example` 设置 `DB_URL`、`DB_USERNAME`、`DB_PASSWORD` 和随机生成的 `JWT_SECRET`。Maven 不会自动读取 `.env`，请在启动后端的终端或 IDE 运行配置中设置环境变量。
+
+仅在本地课程演示时启用 `APP_DEMO_ENABLED=true`，以便测试模拟充值和模拟支付。该开关默认关闭，正式环境保持关闭。在 `backend` 目录用 Bash 或 Zsh 启动演示：
 
 ```bash
-./mvnw spring-boot:run
+SERVER_PORT=18080 APP_DEMO_ENABLED=true ./mvnw spring-boot:run
 ```
 
-Windows 使用 `mvnw.cmd spring-boot:run`。另开一个终端，在 `frontend` 目录执行：
+Windows PowerShell 可在 `backend` 目录执行以下命令：
+
+```powershell
+$env:SERVER_PORT = '18080'
+$env:APP_DEMO_ENABLED = 'true'
+.\mvnw.cmd spring-boot:run
+```
+
+另开一个终端，在 `frontend` 目录执行：
 
 ```bash
 npm ci
@@ -163,7 +174,7 @@ Java与MySQL会话应使用一致的业务时区；例如同时使用UTC，或�
 
 ### 11. 无Docker的真实服务回归
 
-`scripts/test-native-services.sh` 使用真实MySQL、Redis和RabbitMQ运行订单、钱包、会员、积分与基础设施测试。它清理三个专用测试库中的测试数据，测试库名固定为 `eleme_evolution_test`、`order_snapshot_test` 和 `eleme_infrastructure_test`；不会连接演示库。先为这三个空库导入基础结构以及003、005、007、008迁移，不导入演示种子。
+`scripts/test-native-services.sh` 使用真实MySQL、Redis和RabbitMQ运行订单、钱包、会员、积分与基础设施测试。它清理三个专用测试库中的测试数据，测试库名固定为 `eleme_evolution_test`、`order_snapshot_test` 和 `eleme_infrastructure_test`；不会连接演示库。先为这三个空库导入基础结构以及003、005、007、008、009迁移，不导入演示种子。
 
 默认服务为本机MySQL端口23306、Redis端口26379/数据库14、RabbitMQ端口25679/虚拟主机 `eleme-native-test`，账号默认为 `eleme_native`。账号需具有对应测试库及虚拟主机的权限；Redis数据库14和该虚拟主机应专用于测试。
 

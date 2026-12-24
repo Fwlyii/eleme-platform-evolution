@@ -89,3 +89,71 @@ test('checkout follows configured conversion and includes available member credi
   await viewState.api.handlePayment();
   assert.equal(viewState.calls.length, 1);
 });
+
+test('wallet compares balance and credit as separate integer cent amounts', async () => {
+  const v = view();
+  await v.load();
+  v.api.orderDetail.value.orderTotal = 16.12;
+  v.api.selectCoupon(null);
+  v.api.pointsToUse.value = 0;
+  v.api.selectPayment('wallet');
+  v.api.assetInfo.value.balance = 10.02;
+  v.api.availableCredit.value = 6.09;
+  await v.api.handlePayment();
+  assert.equal(v.calls.length, 0);
+  v.api.availableCredit.value = 6.10;
+  await v.api.handlePayment();
+  assert.equal(v.calls.length, 1);
+  assert.equal(v.calls[0][2].params.expectedPayable, '16.12');
+});
+
+test('a changed points conversion refreshes the quote and waits for a second confirmation', async () => {
+  const v = view();
+  const originalGet = v.request.get;
+  let ratio = 100;
+  v.request.get = async path => {
+    if (path === '/api/orders/detail') {
+      return { success: true, data: { orderState: ORDER_STATUS.WAITING_PAYMENT, orderTotal: 100, foodList: [] } };
+    }
+    if (path === '/api/v1/points/me') {
+      return { success: true, data: { policy: { pointsPerYuan: ratio, maxDiscountRate: 0.2 } } };
+    }
+    return originalGet(path);
+  };
+  await v.load();
+  v.api.selectCoupon(null);
+  v.api.selectPayment('wallet');
+  v.api.pointsToUse.value = 1000;
+  v.request.put = async (...args) => {
+    v.calls.push(args);
+    if (v.calls.length === 1) {
+      ratio = 200;
+      throw { response: { data: { code: 'QUOTE_CHANGED' } } };
+    }
+    return { success: true };
+  };
+  await v.api.handlePayment();
+  assert.equal(v.calls.length, 1);
+  assert.equal(v.calls[0][2].params.expectedPayable, '90.00');
+  assert.equal(v.api.selectedCouponId.value, null);
+  assert.equal(v.api.payableAmount.value, '95.00');
+  assert.equal(v.navigations.length, 0);
+  await v.api.handlePayment();
+  assert.equal(v.calls[1][2].params.expectedPayable, '95.00');
+  assert.equal(v.navigations.length, 1);
+});
+
+test('checkout blocks payment until the points policy can be loaded', async () => {
+  const v = view();
+  const originalGet = v.request.get;
+  v.request.get = path => path === '/api/v1/points/me' ? Promise.reject(new Error('offline')) : originalGet(path);
+  await v.load();
+  assert.equal(v.api.loadError.value, 'offline');
+  await v.api.handlePayment();
+  assert.equal(v.calls.length, 0);
+  v.request.get = originalGet;
+  await v.api.loadCheckout();
+  assert.equal(v.api.loadError.value, '');
+  await v.api.handlePayment();
+  assert.equal(v.calls[0][2].params.expectedPayable, '36.00');
+});

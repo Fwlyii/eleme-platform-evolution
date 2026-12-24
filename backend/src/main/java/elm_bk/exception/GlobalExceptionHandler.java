@@ -134,6 +134,7 @@ public class GlobalExceptionHandler {
             return HttpStatus.CONFLICT;
         }
         return switch (code) {
+            case "QUOTE_CHANGED", "PRODUCT_CHANGED", "PRODUCT_UNAVAILABLE" -> HttpStatus.CONFLICT;
             case "FEATURE_UNAVAILABLE" -> HttpStatus.SERVICE_UNAVAILABLE;
             case "UNAUTHORIZED", "NOT_ENOUGH_PERMISSION", "USER_DENIED",
                     "ADDRESS_PERMISSION_DENIED", "USER_UNMATCHED" -> HttpStatus.FORBIDDEN;

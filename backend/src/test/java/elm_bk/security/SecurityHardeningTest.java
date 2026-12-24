@@ -99,10 +99,11 @@ class SecurityHardeningTest {
     void demoMoneyCreationIsDisabledByDefault() {
         AssetServiceImpl service = new AssetServiceImpl(
                 mock(AssetMapper.class), mock(CurrentUserService.class),
-                mock(elm_bk.wallet.service.WalletService.class), mock(elm_bk.points.service.PointsService.class));
+                mock(elm_bk.wallet.service.WalletService.class), mock(elm_bk.points.service.PointsService.class),
+                mock(elm_bk.loyalty.service.MembershipService.class), mock(elm_bk.mapper.OrdersMapper.class));
         ReflectionTestUtils.setField(service, "demoEnabled", false);
 
-        assertThrows(APIException.class, () -> service.recharge(BigDecimal.TEN));
+        assertThrows(APIException.class, () -> service.recharge(BigDecimal.TEN, "asset_recharge_1", BigDecimal.ZERO));
         assertThrows(APIException.class, service::activateMembership);
     }
 

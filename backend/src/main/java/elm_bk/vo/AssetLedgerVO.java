@@ -12,6 +12,7 @@ import java.time.LocalDateTime;
 @AllArgsConstructor
 public class AssetLedgerVO {
     private Long id;
+    private String source;
     private String type;
     private BigDecimal amount;
     private Integer pointsDelta;

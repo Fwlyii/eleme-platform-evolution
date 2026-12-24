@@ -6,6 +6,8 @@
 - **实验报告**：[DOCX 版](docs/软件工程中级实践-饿了吧平台演进实验报告.docx) ｜ [PDF 版](docs/软件工程中级实践-饿了吧平台演进实验报告.pdf)
 - **相关文档**：[开发说明](docs/DEVELOPMENT.md) ｜ [部署说明](docs/DEPLOYMENT.md) ｜ [重构记录](docs/COURSE_REFACTOR.md) ｜ [代码审查](docs/CODE_REVIEW.md) ｜ [报告说明](docs/REPORT.md) ｜ [基线来源](docs/UPSTREAM.md)
 
+升级时请同步部署前后端。充值、提现、积分兑换、会员购买和商品编辑增加了确认字段，详见[开发说明](docs/DEVELOPMENT.md)。
+
 ## 快速启动
 
 安装 Docker 和 Docker Compose 后，在仓库根目录执行：
@@ -54,6 +56,7 @@ backend/                     后端源码、测试、Maven Wrapper
   db/seeds/                  原有演示数据
   db/migrations/007_*.sql     核心模块增量迁移
   db/migrations/008_*.sql     扩展功能增量迁移
+  db/migrations/009_*.sql     积分奖励快照和流水来源升级
 frontend/                    Vue页面、接口封装、前端测试
 docs/                        部署、开发与原有地图说明
 scripts/                     配置、部署和仓库检查工具

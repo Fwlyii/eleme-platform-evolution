@@ -2,23 +2,18 @@ package elm_bk.evolution;
 
 import elm_bk.entity.Order;
 import elm_bk.exception.APIException;
+import elm_bk.mapper.OrdersMapper;
 import elm_bk.points.domain.PointsRule;
+import elm_bk.points.domain.PointsPolicy;
+import elm_bk.wallet.domain.WalletPolicy;
 import elm_bk.points.repository.PointsEventRepository;
-import elm_bk.points.repository.PointsRepository;
 import elm_bk.points.service.*;
 import elm_bk.service.OrderSettlementService;
-import elm_bk.wallet.service.WalletService;
 import elm_bk.loyalty.domain.*;
 import elm_bk.loyalty.service.*;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.test.context.support.WithMockUser;
-import org.springframework.test.context.ActiveProfiles;
-import org.springframework.test.web.servlet.MockMvc;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.time.LocalDate;
@@ -29,46 +24,33 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
-@SpringBootTest(properties={
-        "spring.datasource.url=${evolution.test.jdbc-url:jdbc:h2:mem:evolution;MODE=MySQL;DB_CLOSE_DELAY=-1;LOCK_TIMEOUT=10000}",
-        "spring.datasource.driver-class-name=${evolution.test.jdbc-driver:org.h2.Driver}",
-        "spring.datasource.username=${evolution.test.jdbc-user:sa}", "spring.datasource.password=${evolution.test.jdbc-password:}",
-        "spring.sql.init.mode=${evolution.test.init-mode:always}",
-        "spring.sql.init.schema-locations=classpath:auth-schema.sql,classpath:order-snapshot-schema.sql,classpath:db/migrations/007_platform_evolution.sql,classpath:db/migrations/008_optional_features.sql",
-        "app.demo.enabled=true"
-})
-@AutoConfigureMockMvc
-@ActiveProfiles("auth-test")
-class EvolutionJourneyTest {
-    @Autowired JdbcTemplate jdbc;
-    @Autowired WalletService wallets;
-    @Autowired PointsService points;
-    @Autowired PointsRepository rules;
+class EvolutionJourneyTest extends EvolutionFixture {
+    @Autowired OrdersMapper orders;
     @Autowired PointsEventService eventService;
     @Autowired PointsEventRepository events;
-    @Autowired PointsMallService mall;
     @Autowired OrderSettlementService settlement;
-    @Autowired MockMvc mvc;
-    @Autowired MembershipService memberships;
     @Autowired MembershipPurchaseService purchases;
     @Autowired MarketingService marketing;
     @Autowired LoyaltyNotificationService notifications;
     @Autowired PolicyRepository policies;
     @Autowired org.springframework.transaction.PlatformTransactionManager transactions;
 
-    @BeforeEach
-    void seed() {
-        for (String table : List.of("loyalty_profile","loyalty_reward_claim","membership_purchase","points_lottery_draw","points_promotion","points_expiry_notice","points_frozen_reward","wallet_loan","notification","wallet_transaction","virtual_wallet","points_allocation","points_batch","points_operation",
-                "points_account","points_event","points_redemption","points_rule","points_product","user_asset_ledger",
-                "user_coupon","user_asset","order_status_history","orderdetailet","orders","cart","food","delivery_address",
-                "business","user_authority","person","users")) jdbc.update("DELETE FROM " + table);
-        jdbc.update("DELETE FROM platform_policy WHERE policy_key<>'evolution_initialized'");
-        jdbc.update("INSERT INTO users(id,username,password,activated,is_deleted) VALUES(1,'buyer','unused',1,0),(2,'seller','unused',1,0)");
-        jdbc.update("INSERT INTO business(id,user_id,business_name,start_price,delivery_price) VALUES(10,2,'测试餐厅',0,0)");
-        jdbc.update("INSERT INTO delivery_address(id,user_id,address,contact_name,contact_tel,is_deleted) VALUES(20,1,'校园一号楼','张同学','13800000000',0)");
-        jdbc.update("INSERT INTO user_asset(user_id,balance,points) VALUES(1,0,0)");
-        rules.saveRule(null, new PointsRule(null,"订单基础积分","ORDER",BigDecimal.ONE,0,BigDecimal.ZERO,30,0,null,null,true));
-        jdbc.update("INSERT INTO points_product(id,name,points_cost,stock,enabled) VALUES(30,'餐具',100,1,TRUE)");
+    @Test
+    void timeoutQueriesUseOrderDateForPaymentAndDeliveryUpdateTimeForReceipt() {
+        LocalDateTime now = jdbc.queryForObject("SELECT CURRENT_TIMESTAMP", LocalDateTime.class);
+        String insert = """
+                INSERT INTO orders(id,business_id,customer_id,order_state,order_total,delivery_price,
+                                   order_date,update_time,is_deleted)
+                VALUES(?,10,1,?,20,0,?,?,?)
+                """;
+        jdbc.update(insert, 601, 0, now.minusMinutes(16), now, 0);
+        jdbc.update(insert, 602, 0, now.minusMinutes(14), now, 0);
+        jdbc.update(insert, 603, 6, now.minusDays(2), now.minusHours(25), 0);
+        jdbc.update(insert, 604, 6, now.minusDays(2), now.minusHours(23), 0);
+        jdbc.update(insert, 605, 0, now.minusDays(2), now.minusDays(2), 1);
+        jdbc.update(insert, 606, 6, now.minusDays(2), now.minusDays(2), 1);
+        assertEquals(List.of(601L), orders.findExpiredWaitingPaymentIds());
+        assertEquals(List.of(603L), orders.findExpiredDeliveredIds());
     }
 
     @Test
@@ -156,6 +138,48 @@ class EvolutionJourneyTest {
     }
 
     @Test
+    void delayedRewardsKeepOriginalRuleAndMembershipEvenAfterRetry() {
+        paidOrder(911, 1);
+        eventService.enqueue(1, "ORDER", "ORDER_REWARD:911", new BigDecimal("100"));
+        long id = events.nextId();
+        jdbc.update("UPDATE points_rule SET points_per_yuan=5, validity_days=1, name='新活动'");
+        memberships.activate(1L, MembershipLevel.SILVER);
+        eventService.enqueue(1, "ORDER", "ORDER_REWARD:911", new BigDecimal("100"));
+        jdbc.update("UPDATE points_event SET status='FAILED' WHERE id=?", id);
+        assertTrue(events.retry(id));
+        eventService.process(id);
+        eventService.process(id);
+
+        var frozen = points.snapshot(1).frozenBatches();
+        assertEquals(1, frozen.size());
+        assertEquals(10, frozen.get(0).amount());
+        assertTrue(frozen.get(0).expiresAt().isAfter(LocalDateTime.now().plusDays(29)));
+        assertTrue(points.history(1, "EARN", "ORDER", 10).get(0).description().contains("订单基础积分"));
+    }
+
+    @Test
+    void missingRuleAtEnqueueDoesNotBecomeARewardAfterConfiguration() {
+        eventService.enqueue(1, "ACTIVITY", "no-rule", BigDecimal.ZERO);
+        rules.saveRule(null, new PointsRule(null, "新签到", "ACTIVITY", BigDecimal.ZERO,
+                50, BigDecimal.ZERO, 10, 0, null, null, true));
+        eventService.process(events.nextId());
+        assertEquals(0, points.snapshot(1).total());
+        // 迁移前的事件没有快照，仍可按旧流程完成。
+        jdbc.update("INSERT INTO points_event(event_key,user_id,source,amount) VALUES('legacy',1,'ACTIVITY',0)");
+        eventService.process(events.nextId());
+        assertEquals(50, points.snapshot(1).available());
+    }
+
+    @Test
+    void behaviorRewardIsDeterminedBeforeMembershipChanges() {
+        memberships.activate(1L, MembershipLevel.SILVER);
+        eventService.enqueue(1, "LIKE", "LIKE:1:10", BigDecimal.ZERO);
+        jdbc.update("UPDATE user_asset SET membership_expire=? WHERE user_id=1", LocalDateTime.now().minusDays(1));
+        eventService.process(events.nextId());
+        assertEquals(5, points.history(1, "EARN", "LIKE", 10).get(0).pointsDelta());
+    }
+
+    @Test
     void highestPriorityTimedRuleWinsAndOutboxIsIdempotent() {
         rules.saveRule(null,new PointsRule(null,"活动双倍","ORDER",new BigDecimal("2"),0,BigDecimal.ZERO,15,20,
                 LocalDateTime.now().minusHours(1),LocalDateTime.now().plusHours(1),true));
@@ -171,7 +195,7 @@ class EvolutionJourneyTest {
         points.award(1,500,30,"ORDER","grant_payment","积分");
         jdbc.update("INSERT INTO orders(id,business_id,customer_id,order_total,delivery_price,order_state) VALUES(506,10,1,20,0,0)");
         Order order=new Order();order.setId(506L);order.setBusinessId(10L);order.setCustomerId(1L);order.setOrderTotal(new BigDecimal("20.00"));
-        assertThrows(APIException.class,()->settlement.settlePayment(order,1L,"wallet",100,null));
+        assertThrows(APIException.class,()->settlement.settlePayment(order,1L,"wallet",100,null,new BigDecimal("19.00")));
         assertEquals(500,points.snapshot(1).available());
         assertEquals(0,jdbc.queryForObject("SELECT COUNT(*) FROM points_operation WHERE kind='SPEND'",Integer.class));
         assertEquals("PENDING",jdbc.queryForObject("SELECT payment_status FROM orders WHERE id=506",String.class));
@@ -544,8 +568,6 @@ class EvolutionJourneyTest {
         }finally{executor.shutdownNow();}
     }
 
-    @Autowired EvolutionAdminService adminService;
-
     @Test
     void retryOnlyTransitionsFailedEventsOnce() {
         eventService.enqueue(1, "ACTIVITY", "retry-test", BigDecimal.ZERO);
@@ -572,5 +594,290 @@ class EvolutionJourneyTest {
         assertEquals(1, foodMapper.restoreStockByOrder(101L));
         assertEquals(8, jdbc.queryForObject("SELECT stock FROM food WHERE id=310", Integer.class));
         assertEquals(8, jdbc.queryForObject("SELECT stock FROM food WHERE id=311", Integer.class));
+    }
+
+    @Test
+    @WithMockUser(username = "buyer", authorities = "USER")
+    void assetRechargeRetriesShareTheWalletKeyAndLedger() throws Exception {
+        mvc.perform(post("/api/v1/assets/recharge").param("amount", "20.00"))
+                .andExpect(status().isBadRequest());
+        mvc.perform(post("/api/v1/assets/recharge").param("amount", "20.00").param("requestKey", "short"))
+                .andExpect(jsonPath("$.success").value(false));
+        assertTrue(wallets.history("USER", 1, 10).isEmpty());
+        for (int attempt = 0; attempt < 2; attempt++) {
+            mvc.perform(post("/api/v1/assets/recharge").param("amount", "20.00")
+                            .param("requestKey", "same_request_1234"))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.data.balance").value(20));
+        }
+        mvc.perform(post("/api/v1/assets/recharge").param("amount", "21")
+                        .param("requestKey", "same_request_1234"))
+                .andExpect(jsonPath("$.success").value(false));
+        wallets.recharge(1, new BigDecimal("20.00"), "same_request_1234");
+        wallets.recharge(2, new BigDecimal("50.00"), "same_request_1234");
+        jdbc.update("INSERT INTO user_asset_ledger(user_id,type,amount,points_delta,reason,create_time) "
+                + "VALUES(1,'COUPON_GRANT',0,0,'领取新人券',CURRENT_TIMESTAMP)");
+        points.award(1, 30, 30, "ACTIVITY", "test_ledger", "活动赠送");
+        points.award(2, 15, 30, "ACTIVITY", "other_ledger", "其他账户");
+        mvc.perform(get("/api/v1/assets/ledger"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.length()").value(3))
+                .andExpect(jsonPath("$.data[?(@.source == 'ASSET')].type")
+                        .value(org.hamcrest.Matchers.contains("COUPON_GRANT")))
+                .andExpect(jsonPath("$.data[?(@.source == 'WALLET')].amount")
+                        .value(org.hamcrest.Matchers.contains(20.0)))
+                .andExpect(jsonPath("$.data[?(@.source == 'POINTS')].pointsDelta")
+                        .value(org.hamcrest.Matchers.contains(30)));
+    }
+
+    @Test
+    @WithMockUser(username = "buyer", authorities = "USER")
+    void assetLedgerUsesActualBalanceChangesIncludingRewardsAndWithdrawals() throws Exception {
+        wallets.recharge(1, new BigDecimal("1000.00"), "bonus_recharge");
+        wallets.withdraw("USER", 1, new BigDecimal("100.00"), "bonus_withdraw");
+        mvc.perform(get("/api/v1/assets/ledger"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data[0].amount").value(-110))
+                .andExpect(jsonPath("$.data[1].amount").value(1100));
+        mvc.perform(get("/api/v1/assets/ledger").param("limit", "1"))
+                .andExpect(jsonPath("$.data.length()").value(1));
+    }
+
+    @Test
+    void changedGraceAndRateTakeEffectOnNextRevolvingCycle() {
+        memberships.activate(1L, MembershipLevel.SILVER);
+        wallets.payOrder(1, 10, 981, new BigDecimal("100.00"));
+        LocalDate start = LocalDate.now().minusDays(10);
+        jdbc.update("UPDATE virtual_wallet SET debt_since=?, interest_date=? WHERE owner_type='USER'", start, start);
+        jdbc.update("UPDATE wallet_loan SET borrowed_on=?, due_date=? WHERE payment_key='ORDER:981'",
+                start, start.plusDays(30));
+        var old = wallets.policy();
+        var newRate = new BigDecimal("0.0010");
+        policies.save("wallet", new elm_bk.wallet.domain.WalletPolicy(old.rechargeThreshold(), old.rewardRate(),
+                old.withdrawalFeeRate(), old.memberCreditLimit(), 5, newRate));
+
+        assertEquals(new BigDecimal("0.00"), wallets.snapshot("USER", 1).wallet().getInterest());
+        wallets.payOrder(1, 10, 982, new BigDecimal("100.00"));
+        for (var loan : wallets.loans(1)) {
+            assertEquals("PENDING", loan.status());
+            assertEquals(start.plusDays(30), loan.dueDate());
+            assertEquals(0, old.dailyInterestRate().compareTo(loan.dailyRate()));
+        }
+        LocalDate pastDue = LocalDate.now().minusDays(2);
+        jdbc.update("UPDATE virtual_wallet SET debt_since=?, interest_date=? WHERE owner_type='USER'",
+                pastDue.minusDays(30), pastDue);
+        jdbc.update("UPDATE wallet_loan SET borrowed_on=?, due_date=?", pastDue.minusDays(30), pastDue);
+        assertEquals(new BigDecimal("0.20"), wallets.snapshot("USER", 1).wallet().getInterest());
+        assertEquals("OVERDUE", wallets.loans(1).get(0).status());
+        wallets.recharge(1, new BigDecimal("200.20"), "cycle_recharge");
+        wallets.repay(1, new BigDecimal("200.20"), "cycle_repay");
+        wallets.payOrder(1, 10, 983, new BigDecimal("30.00"));
+        var next = wallets.loans(1).get(0);
+        assertEquals(LocalDate.now().plusDays(5), next.dueDate());
+        assertEquals(0, newRate.compareTo(next.dailyRate()));
+    }
+
+    @Test
+    void refundAfterRepaymentNeverPaysAnotherOrderLoan() {
+        checkLoanRefund("100.00", "0.00");
+    }
+
+    @Test
+    void refundAfterPartialRepaymentOffsetsOnlyTheOutstandingPortion() {
+        checkLoanRefund("40.00", "60.00");
+    }
+
+    private void checkLoanRefund(String repaid, String offset) {
+        memberships.activate(1L, MembershipLevel.SILVER);
+        wallets.payOrder(1, 10, 991, new BigDecimal("100.00"));
+        wallets.recharge(1, new BigDecimal(repaid), "credit_recharge1");
+        wallets.repay(1, new BigDecimal(repaid), "credit_repay1");
+        wallets.payOrder(1, 10, 992, new BigDecimal("60.00"));
+        wallets.refundOrder(1, 991, BigDecimal.ZERO);
+        wallets.refundOrder(1, 991, BigDecimal.ZERO);
+        var wallet = wallets.snapshot("USER", 1).wallet();
+        assertEquals(new BigDecimal(repaid), wallet.getBalance());
+        assertEquals(new BigDecimal("60.00"), wallet.getDebt());
+        var loans = wallets.loans(1);
+        assertEquals("ORDER:992", loans.get(0).paymentKey());
+        assertEquals(wallet.getDebt(), loans.get(0).outstanding());
+        assertEquals("REPAID", loans.get(1).status());
+        assertEquals(new BigDecimal(offset), wallets.history("USER", 1, 10).get(0).borrowed());
+    }
+
+    @Test
+    @WithMockUser(username = "buyer", authorities = "USER")
+    void changedDiscountRollsBackOrderPointsAndWalletUntilCustomerConfirms() throws Exception {
+        wallets.recharge(1, new BigDecimal("100.00"), "quote_recharge");
+        points.award(1, 1000, 30, "ORDER", "grant_checkout", "积分");
+        jdbc.update("INSERT INTO orders(id,business_id,customer_id,order_total,delivery_price,order_state,is_deleted) "
+                + "VALUES(555,10,1,100,0,0,0)");
+        assertEquals(100, points.policy().pointsPerYuan());
+        policies.save("points", new PointsPolicy(200, new BigDecimal("0.20")));
+
+        for (String quote : List.of("", "90.00")) {
+            var request = put("/api/orders/status").param("orderId", "555").param("orderState", "1")
+                    .param("paymentMethod", "wallet").param("pointsToUse", "1000");
+            if (!quote.isEmpty()) request.param("expectedPayable", quote);
+            mvc.perform(request).andExpect(status().isConflict())
+                    .andExpect(jsonPath("$.code").value("QUOTE_CHANGED"));
+            assertEquals(0, jdbc.queryForObject("SELECT order_state FROM orders WHERE id=555", Integer.class));
+            assertEquals(0, jdbc.queryForObject("SELECT COUNT(*) FROM points_allocation", Integer.class));
+            assertEquals(1000, points.snapshot(1).available());
+            assertEquals(new BigDecimal("100.00"), wallets.snapshot("USER", 1).wallet().getBalance());
+            assertEquals(1, wallets.history("USER", 1, 10).size());
+        }
+
+        mvc.perform(put("/api/orders/status").param("orderId", "555").param("orderState", "1")
+                        .param("paymentMethod", "wallet").param("pointsToUse", "1000")
+                        .param("expectedPayable", "95"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.success").value(true));
+        assertEquals(new BigDecimal("5.00"), wallets.snapshot("USER", 1).wallet().getBalance());
+        assertEquals(new BigDecimal("95.00"), wallets.snapshot("BUSINESS", 10).wallet().getFrozen());
+        assertEquals(0, points.snapshot(1).available());
+    }
+
+    @Test
+    @WithMockUser(username = "buyer", authorities = "USER")
+    void withdrawalRequiresConfirmedAmountAndReclaimedBonusAndRetriesOnlyOnce() throws Exception {
+        wallets.recharge(1, new BigDecimal("100.00"), "quote_recharge");
+        String url = "/api/v1/wallet/withdraw";
+        mvc.perform(get(url + "/preview").param("amount", "100"))
+                .andExpect(jsonPath("$.data.netReceived").value(90));
+        var old = wallets.policy();
+        policies.save("wallet", new WalletPolicy(old.rechargeThreshold(), old.rewardRate(), new BigDecimal("0.20"),
+                old.memberCreditLimit(), old.graceDays(), old.dailyInterestRate()));
+        mvc.perform(post(url).contentType("application/json")
+                        .content("""
+                                {"amount":100,"requestKey":"quote_missing"}
+                                """))
+                .andExpect(status().isBadRequest());
+        for (String stale : List.of(withdrawalBody(90, 0), withdrawalBody(80, 10))) {
+            mvc.perform(post(url).contentType("application/json").content(stale))
+                    .andExpect(status().isConflict()).andExpect(jsonPath("$.code").value("QUOTE_CHANGED"));
+        }
+        assertEquals(new BigDecimal("100.00"), wallets.snapshot("USER", 1).wallet().getBalance());
+        assertEquals(1, wallets.history("USER", 1, 10).size());
+        for (int i = 0; i < 2; i++) {
+            mvc.perform(post(url).contentType("application/json").content(withdrawalBody(80, 0)))
+                    .andExpect(status().isOk()).andExpect(jsonPath("$.data.wallet.balance").value(0));
+        }
+        assertEquals(2, wallets.history("USER", 1, 10).size());
+        assertEquals(new BigDecimal("20.00"), wallets.history("USER", 1, 1).get(0).fee());
+    }
+
+    private String withdrawalBody(int received, int reclaimed) {
+        return """
+                {"amount":100,"requestKey":"quote_withdraw","expectedNetReceived":%d,"expectedReclaimedBonus":%d}
+                """.formatted(received, reclaimed);
+    }
+
+    @Test
+    @WithMockUser(username = "seller", authorities = "BUSINESS")
+    void merchantWithdrawalAlsoChecksConfirmation() throws Exception {
+        wallets.recharge(1, new BigDecimal("100.00"), "merchant_recharge");
+        wallets.payOrder(1, 10, 986, new BigDecimal("100.00"));
+        wallets.completeOrder(986);
+        String url = "/api/v1/wallet/business/10/withdraw";
+        mvc.perform(post(url).contentType("application/json").content(withdrawalBody(80, 0)))
+                .andExpect(status().isConflict()).andExpect(jsonPath("$.code").value("QUOTE_CHANGED"));
+        assertEquals(new BigDecimal("100.00"), wallets.snapshot("BUSINESS", 10).wallet().getBalance());
+        mvc.perform(post(url).contentType("application/json").content(withdrawalBody(90, 0)))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.data.wallet.balance").value(0));
+    }
+
+    @Test
+    @WithMockUser(username = "buyer", authorities = "USER")
+    void legacyMembershipUsesSilverWithExistingProfileAndNeverDowngradesPaidTier() throws Exception {
+        memberships.birthday(1, LocalDate.of(2000, 1, 1));
+        mvc.perform(post("/api/v1/assets/membership"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.data.member").value(true));
+        var silver = memberships.status(1);
+        assertEquals(MembershipLevel.SILVER, silver.level());
+        assertEquals(0, new BigDecimal("1000").compareTo(wallets.snapshot("USER", 1).availableCredit()));
+        mvc.perform(post("/api/v1/assets/membership")).andExpect(status().isOk());
+        assertEquals(silver.expiresAt(), memberships.status(1).expiresAt());
+        assertEquals(1, jdbc.queryForObject("SELECT COUNT(*) FROM user_asset_ledger", Integer.class));
+        memberships.activate(1, MembershipLevel.GOLD);
+        var gold = memberships.status(1);
+        mvc.perform(post("/api/v1/assets/membership")).andExpect(status().isOk());
+        assertEquals(MembershipLevel.GOLD, memberships.status(1).level());
+        assertEquals(gold.expiresAt(), memberships.status(1).expiresAt());
+    }
+
+    @Test
+    void legacyMembershipWithOnlyAnExpiryHasConsistentCreditWithOrWithoutProfile() {
+        jdbc.update("UPDATE user_asset SET membership_expire=? WHERE user_id=1", LocalDateTime.now().plusDays(1));
+        assertEquals(MembershipLevel.SILVER, memberships.status(1).level());
+        jdbc.update("INSERT INTO loyalty_profile(user_id,membership_level) VALUES(1,'NORMAL')");
+        assertEquals(MembershipLevel.SILVER, memberships.status(1).level());
+        assertEquals(0, new BigDecimal("1000").compareTo(wallets.snapshot("USER", 1).availableCredit()));
+        jdbc.update("UPDATE user_asset SET membership_expire=? WHERE user_id=1", LocalDateTime.now().minusDays(1));
+        assertEquals(MembershipLevel.NORMAL, memberships.status(1).level());
+        assertEquals(0, wallets.snapshot("USER", 1).availableCredit().signum());
+    }
+
+    @Test
+    void refundWithoutLoanDetailClearsOnlyOriginalUnpaidDebt() {
+        memberships.activate(1, MembershipLevel.SILVER);
+        wallets.payOrder(1, 10, 995, new BigDecimal("100.00"));
+        jdbc.update("DELETE FROM wallet_loan WHERE payment_key='ORDER:995'");
+        wallets.refundOrder(1, 995, new BigDecimal("100.00"));
+        wallets.refundOrder(1, 995, new BigDecimal("100.00"));
+        var wallet = wallets.snapshot("USER", 1).wallet();
+        assertEquals(0, wallet.getBalance().signum());
+        assertEquals(0, wallet.getDebt().signum());
+        assertEquals(0, wallets.snapshot("BUSINESS", 10).wallet().getFrozen().signum());
+        assertEquals(new BigDecimal("100.00"), wallets.history("USER", 1, 1).get(0).borrowed());
+    }
+
+    @Test
+    void mixedLoanHistoryAllocatesPaymentsOldestFirstAndProtectsNewDebtOnRefund() {
+        memberships.activate(1, MembershipLevel.SILVER);
+        wallets.payOrder(1, 10, 997, new BigDecimal("100.00"));
+        wallets.payOrder(1, 10, 998, new BigDecimal("60.00"));
+        jdbc.update("DELETE FROM wallet_loan WHERE payment_key IN ('ORDER:997','ORDER:998')");
+        wallets.payOrder(1, 10, 999, new BigDecimal("30.00"));
+        wallets.recharge(1, new BigDecimal("40.00"), "legacy_recharge");
+        wallets.repay(1, new BigDecimal("40.00"), "legacy_repay");
+        wallets.refundOrder(1, 997, BigDecimal.ZERO);
+        assertEquals(new BigDecimal("40.00"), wallets.snapshot("USER", 1).wallet().getBalance());
+        assertEquals(new BigDecimal("90.00"), wallets.snapshot("USER", 1).wallet().getDebt());
+        wallets.refundOrder(1, 998, BigDecimal.ZERO);
+        assertEquals(new BigDecimal("30.00"), wallets.snapshot("USER", 1).wallet().getDebt());
+        assertEquals(new BigDecimal("30.00"), wallets.loans(1).get(0).outstanding());
+    }
+
+    @Test
+    void fullyRepaidLegacyOrderRefundDoesNotClearLaterUntrackedDebt() {
+        memberships.activate(1, MembershipLevel.SILVER);
+        wallets.payOrder(1, 10, 971, new BigDecimal("100.00"));
+        jdbc.update("DELETE FROM wallet_loan WHERE payment_key='ORDER:971'");
+        wallets.recharge(1, new BigDecimal("100.00"), "legacy_full_recharge");
+        wallets.repay(1, new BigDecimal("100.00"), "legacy_full_repay");
+        wallets.payOrder(1, 10, 972, new BigDecimal("60.00"));
+        jdbc.update("DELETE FROM wallet_loan WHERE payment_key='ORDER:972'");
+        wallets.refundOrder(1, 971, BigDecimal.ZERO);
+        assertEquals(new BigDecimal("100.00"), wallets.snapshot("USER", 1).wallet().getBalance());
+        assertEquals(new BigDecimal("60.00"), wallets.snapshot("USER", 1).wallet().getDebt());
+        assertEquals(0, wallets.history("USER", 1, 1).get(0).borrowed().signum());
+    }
+
+    @Test
+    @WithMockUser(username = "buyer", authorities = "USER")
+    void exactBalancePlusCreditCanPayToTheCent() throws Exception {
+        memberships.activate(1, MembershipLevel.SILVER);
+        wallets.payOrder(1, 10, 973, new BigDecimal("993.90"));
+        wallets.recharge(1, new BigDecimal("10.02"), "exact_balance");
+        assertEquals(new BigDecimal("6.10"), wallets.snapshot("USER", 1).availableCredit());
+        jdbc.update("INSERT INTO orders(id,business_id,customer_id,order_total,delivery_price,order_state,is_deleted) "
+                + "VALUES(974,10,1,16.12,0,0,0)");
+        mvc.perform(put("/api/orders/status").param("orderId", "974").param("orderState", "1")
+                        .param("paymentMethod", "wallet").param("expectedPayable", "16.12"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.success").value(true));
+        var paid = wallets.snapshot("USER", 1);
+        assertEquals(0, paid.availableCredit().signum());
+        assertEquals(0, paid.wallet().getBalance().signum());
+        assertEquals(new BigDecimal("16.12"), wallets.history("USER", 1, 1).get(0).amount());
     }
 }

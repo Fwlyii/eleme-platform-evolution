@@ -11,7 +11,7 @@ export EVOLUTION_TEST_JDBC_PASSWORD="$NATIVE_DB_PASSWORD"
 export SNAPSHOT_TEST_JDBC_PASSWORD="$NATIVE_DB_PASSWORD"
 cd "$repo"
 ./backend/mvnw -f backend/pom.xml test \
-  -Dtest=EvolutionJourneyTest,OrderNameSnapshotJourneyTest,NativeInfrastructureJourneyTest \
+  -Dtest=EvolutionJourneyTest,QuoteAndStockJourneyTest,RuleConfigurationJourneyTest,AdminOperationsJourneyTest,OrderNameSnapshotJourneyTest,NativeInfrastructureJourneyTest \
   "-Devolution.test.jdbc-url=jdbc:mysql://$mysql_host:$mysql_port/eleme_evolution_test?allowPublicKeyRetrieval=true&useSSL=false&characterEncoding=UTF-8&serverTimezone=UTC" \
   -Devolution.test.jdbc-driver=com.mysql.cj.jdbc.Driver \
   "-Devolution.test.jdbc-user=$mysql_user" -Devolution.test.init-mode=never \

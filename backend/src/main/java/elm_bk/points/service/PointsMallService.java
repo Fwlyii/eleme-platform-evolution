@@ -37,6 +37,14 @@ public class PointsMallService {
 
     @Transactional
     public RedemptionView redeem(long userId, long productId, long addressId, String requestKey) {
+        return redeem(userId, productId, addressId, requestKey, null);
+    }
+
+    public record ProductConfirmation(String name, int pointsCost) {}
+
+    @Transactional
+    public RedemptionView redeem(long userId, long productId, long addressId, String requestKey,
+                                 ProductConfirmation confirmation) {
         String key = RequestKeys.require(requestKey);
         points.snapshot(userId);
         var previous = mall.previous(userId, key);
@@ -45,6 +53,10 @@ public class PointsMallService {
             return RedemptionView.from(previous);
         }
         var product = mall.lock(productId);
+        if (confirmation != null && (!product.name().equals(confirmation.name())
+                || product.pointsCost() != confirmation.pointsCost())) {
+            throw new APIException("QUOTE_CHANGED", "兑换商品或所需积分已变化，请重新确认");
+        }
         String address = mall.address(userId, addressId);
         mall.takeStock(productId);
         points.consume(userId, product.pointsCost(), "MALL:" + userId + ":" + key, "兑换商品：" + product.name());

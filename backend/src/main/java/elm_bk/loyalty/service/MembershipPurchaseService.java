@@ -6,6 +6,7 @@ import elm_bk.loyalty.domain.MembershipLevel;
 import elm_bk.loyalty.repository.LoyaltyRepository;
 import elm_bk.mapper.AssetMapper;
 import elm_bk.wallet.service.WalletService;
+import java.math.BigDecimal;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -20,6 +21,12 @@ public class MembershipPurchaseService {
 
     @Transactional
     public MembershipService.Status purchase(long userId, MembershipLevel level, String requestKey) {
+        return purchase(userId, level, requestKey, null);
+    }
+
+    @Transactional
+    public MembershipService.Status purchase(long userId, MembershipLevel level, String requestKey,
+                                             BigDecimal expectedPrice) {
         String key = RequestKeys.require(requestKey);
         assets.ensure(userId);
         assets.lockByUserId(userId);
@@ -35,7 +42,10 @@ public class MembershipPurchaseService {
         if (level == MembershipLevel.NORMAL || level.ordinal() < current.level().ordinal()) {
             throw new APIException("会员不能降级购买");
         }
-        var price = memberships.policy().tier(level).price();
+        var price = current.policy().tier(level).price();
+        if (expectedPrice != null && price.compareTo(expectedPrice) != 0) {
+            throw new APIException("QUOTE_CHANGED", "会员价格已变化，请重新确认");
+        }
         if (price.signum() > 0) {
             wallets.payMembership(userId, price, key);
         }

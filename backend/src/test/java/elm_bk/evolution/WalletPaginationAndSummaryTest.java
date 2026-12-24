@@ -57,6 +57,24 @@ class WalletPaginationAndSummaryTest {
     }
 
     @Test
+    void loanStatusIsAppliedBeforeLimitAndOnEveryCursorPage() {
+        memberships.activate(1L, MembershipLevel.SILVER);
+        for (long id = 901; id <= 904; id++) {
+            wallets.payOrder(1L, 10L, id, BigDecimal.TEN);
+        }
+        jdbc.update("UPDATE wallet_loan SET due_date=? WHERE payment_key IN ('ORDER:901','ORDER:903')",
+                java.time.LocalDate.now().minusDays(1));
+        jdbc.update("UPDATE wallet_loan SET due_date=? WHERE payment_key='ORDER:902'", java.time.LocalDate.now());
+
+        var first = wallets.loans(1L, "OVERDUE", null, 1);
+        assertEquals("ORDER:903", first.get(0).paymentKey());
+        var next = wallets.loans(1L, "OVERDUE", first.get(0).id(), 1);
+        assertEquals("ORDER:901", next.get(0).paymentKey());
+        assertEquals("ORDER:902", wallets.loans(1L, "PENDING", first.get(0).id(), 1).get(0).paymentKey());
+        assertTrue(wallets.loans(1L, "REPAID", null, 1).isEmpty());
+    }
+
+    @Test
     void cursorPaginationTraversesTransactionsAndFiltersByType() {
         wallets.recharge(1L, new BigDecimal("100.00"), "wallet_pg_r1");
         wallets.recharge(1L, new BigDecimal("200.00"), "wallet_pg_r2");
