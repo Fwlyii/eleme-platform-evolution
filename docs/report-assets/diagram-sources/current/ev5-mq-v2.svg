@@ -1,0 +1,207 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2400" height="1016" viewBox="0 0 1200 508" role="img" aria-labelledby="title desc" lang="zh-CN" stroke-linejoin="round" stroke-linecap="round">
+<title id="title">消息服务恢复前的奖励落账证据</title>
+<desc id="desc">12 月 7 日，订单 1036 的奖励事件在 RabbitMQ 恢复前一秒已完成。</desc>
+<defs>
+<style>
+ text {font-family:"Noto Sans CJK SC","Source Han Sans SC","Microsoft YaHei","PingFang SC",sans-serif;fill:#000;font-size:26px}
+ .label {font-size:32px;font-weight:700;letter-spacing:1px}
+ .code {font-family:Consolas,"Noto Sans CJK SC","Microsoft YaHei",monospace;font-size:26px}
+ .sub {font-size:26px}
+ .mono,.method {font-family:Consolas,"Noto Sans CJK SC","Microsoft YaHei",monospace;font-size:25px}
+ .method {font-size:30px;font-weight:700}
+ .head {font-size:30px;font-weight:700}
+ .small {font-size:24px}
+</style>
+<marker id="arr" markerWidth="19" markerHeight="16" refX="14" refY="8" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L18 8 0 16 3 8Z" fill="#164B93"/></marker>
+</defs>
+<rect width="1200" height="508" fill="#fff"/>
+<text x="30" y="49" text-anchor="start" class="label">消息服务中断期间的订单 1036</text>
+<text x="1167" y="48" text-anchor="end" class="head">12 月 7 日</text>
+<path d="M30 77H1170" fill="none" stroke="#8DB7E4" stroke-width="2"/>
+<rect x="31" y="182" width="1137" height="40" rx="12" fill="#EFF7FF" stroke="none" stroke-width="2.3"/>
+<path d="M73 202H1119" fill="none" stroke="#164B93" stroke-width="4"/>
+<ellipse cx="73" cy="202" rx="10" ry="10" fill="#fff" stroke="#164B93" stroke-width="3.4"/>
+<text x="38" y="127" text-anchor="start" class="method">14:08:18</text>
+<text x="38" y="166" text-anchor="start" class="sub">停止 RabbitMQ</text>
+<ellipse cx="393" cy="202" rx="10" ry="10" fill="#fff" stroke="#164B93" stroke-width="3.4"/>
+<text x="393" y="127" text-anchor="middle" class="method">14:08:22</text>
+<text x="393" y="166" text-anchor="middle" class="sub">创建订单</text>
+<ellipse cx="1033" cy="202" rx="13" ry="13" fill="#2465B8" stroke="#164B93" stroke-width="3.4"/>
+<text x="1033" y="127" text-anchor="middle" class="method">14:08:30</text>
+<text x="1033" y="166" text-anchor="middle" class="sub">事件已完成</text>
+<ellipse cx="1113" cy="202" rx="10" ry="10" fill="#fff" stroke="#164B93" stroke-width="3.4"/>
+<text x="1158" y="270" text-anchor="end" class="method">14:08:31</text>
+<text x="1158" y="304" text-anchor="end" class="sub">恢复 RabbitMQ</text>
+<path d="M153 194v16" fill="none" stroke="#408AE0" stroke-width="2"/>
+<path d="M233 194v16" fill="none" stroke="#408AE0" stroke-width="2"/>
+<path d="M313 194v16" fill="none" stroke="#408AE0" stroke-width="2"/>
+<path d="M473 194v16" fill="none" stroke="#408AE0" stroke-width="2"/>
+<path d="M553 194v16" fill="none" stroke="#408AE0" stroke-width="2"/>
+<path d="M633 194v16" fill="none" stroke="#408AE0" stroke-width="2"/>
+<path d="M713 194v16" fill="none" stroke="#408AE0" stroke-width="2"/>
+<path d="M793 194v16" fill="none" stroke="#408AE0" stroke-width="2"/>
+<path d="M873 194v16" fill="none" stroke="#408AE0" stroke-width="2"/>
+<path d="M953 194v16" fill="none" stroke="#408AE0" stroke-width="2"/>
+<text x="39" y="292" text-anchor="start" class="head">服务恢复前 1 秒，奖励已落账</text>
+<path d="M1033 219V228Q1033 240 1017 240H638Q615 240 615 263V316" fill="none" stroke="#2465B8" stroke-width="2.6"/>
+<ellipse cx="615" cy="316" rx="4.8" ry="4.8" fill="#2465B8" stroke="none" stroke-width="2.3"/>
+<rect x="29" y="339" width="1142" height="156" rx="12" fill="#EFF7FF" stroke="none" stroke-width="2.3"/>
+<path d="M405 370V464M789 370V464" fill="none" stroke="#8DB7E4" stroke-width="2"/>
+<g transform="translate(125 422) scale(1.24)">
+<ellipse cx="0" cy="0" rx="28" ry="28" fill="#2465B8" stroke="#174984" stroke-width="2.5"/>
+<ellipse cx="0" cy="0" rx="22" ry="22" fill="none" stroke="#77B5F5" stroke-width="1.4"/>
+<path d="M-12 0L-4 8L13 -9" fill="none" stroke="#FFFFFF" stroke-width="5.4"/>
+
+</g>
+<text x="197" y="410" text-anchor="start" class="sub">奖励事件</text>
+<text x="197" y="459" text-anchor="start" class="label">DONE</text>
+<g transform="translate(498 422) scale(0.65)">
+<ellipse cx="0" cy="54" rx="84" ry="12" fill="#E4F1FF" stroke="none" stroke-width="2.3"/>
+<g transform="translate(-12 -7) scale(0.98)">
+<g transform="matrix(1 -.18 0 1 0 0)">
+<path d="M-55 -40L-40 -48H52L66 -41V53L51 60H-52Z" fill="#AFD7FF" stroke="#174984" stroke-width="2.3"/>
+<path d="M51 -40L66 -41V53L51 60Z" fill="#77B5F5" stroke="#174984" stroke-width="2.3"/>
+<path d="M56 -34V54M61 -36V51" fill="none" stroke="#DEEEFF" stroke-width="1.6"/>
+<rect x="-56" y="-40" width="108" height="100" rx="4" fill="#FFFFFF" stroke="#174984" stroke-width="2.3"/>
+<path d="M-56 -16V-36Q-56 -40 -52 -40H48Q52 -40 52 -36V-16Z" fill="#408AE0" stroke="#174984" stroke-width="2.3"/>
+<path d="M-56 47H52V56Q52 60 48 60H-52Q-56 60 -56 56Z" fill="#DEEEFF" stroke="none" stroke-width="2.3"/>
+<rect x="-56" y="-40" width="108" height="100" rx="4" fill="none" stroke="#174984" stroke-width="2.3"/>
+<g transform="translate(0 -4) scale(1)">
+<rect x="-42" y="-4" width="8" height="8" rx="1" fill="#408AE0" stroke="none" stroke-width="2.3"/>
+<rect x="-27" y="-2" width="42" height="4" rx="1" fill="#AFD7FF" stroke="none" stroke-width="2.3"/>
+<rect x="22" y="-3" width="15" height="6" rx="1" fill="#2465B8" stroke="none" stroke-width="2.3"/>
+
+</g>
+<g transform="translate(0 10) scale(1)">
+<rect x="-42" y="-4" width="8" height="8" rx="1" fill="#408AE0" stroke="none" stroke-width="2.3"/>
+<rect x="-27" y="-2" width="42" height="4" rx="1" fill="#AFD7FF" stroke="none" stroke-width="2.3"/>
+<rect x="22" y="-3" width="15" height="6" rx="1" fill="#2465B8" stroke="none" stroke-width="2.3"/>
+
+</g>
+<g transform="translate(0 24) scale(1)">
+<rect x="-42" y="-4" width="8" height="8" rx="1" fill="#408AE0" stroke="none" stroke-width="2.3"/>
+<rect x="-27" y="-2" width="42" height="4" rx="1" fill="#AFD7FF" stroke="none" stroke-width="2.3"/>
+<rect x="22" y="-3" width="15" height="6" rx="1" fill="#2465B8" stroke="none" stroke-width="2.3"/>
+
+</g>
+<g transform="translate(0 38) scale(1)">
+<rect x="-42" y="-4" width="8" height="8" rx="1" fill="#408AE0" stroke="none" stroke-width="2.3"/>
+<rect x="-27" y="-2" width="42" height="4" rx="1" fill="#AFD7FF" stroke="none" stroke-width="2.3"/>
+<rect x="22" y="-3" width="15" height="6" rx="1" fill="#2465B8" stroke="none" stroke-width="2.3"/>
+
+</g>
+<g transform="translate(-42 0) scale(1)">
+<path d="M0 -32V-46Q0 -56 9 -51L12 -49" fill="none" stroke="#174984" stroke-width="4.2"/>
+<ellipse cx="0" cy="-32" rx="2.6" ry="3" fill="#174984" stroke="none" stroke-width="2.3"/>
+
+</g>
+<g transform="translate(-22.4 0) scale(1)">
+<path d="M0 -32V-46Q0 -56 9 -51L12 -49" fill="none" stroke="#174984" stroke-width="4.2"/>
+<ellipse cx="0" cy="-32" rx="2.6" ry="3" fill="#174984" stroke="none" stroke-width="2.3"/>
+
+</g>
+<g transform="translate(-2.799999999999997 0) scale(1)">
+<path d="M0 -32V-46Q0 -56 9 -51L12 -49" fill="none" stroke="#174984" stroke-width="4.2"/>
+<ellipse cx="0" cy="-32" rx="2.6" ry="3" fill="#174984" stroke="none" stroke-width="2.3"/>
+
+</g>
+<g transform="translate(16.800000000000004 0) scale(1)">
+<path d="M0 -32V-46Q0 -56 9 -51L12 -49" fill="none" stroke="#174984" stroke-width="4.2"/>
+<ellipse cx="0" cy="-32" rx="2.6" ry="3" fill="#174984" stroke="none" stroke-width="2.3"/>
+
+</g>
+<g transform="translate(36.400000000000006 0) scale(1)">
+<path d="M0 -32V-46Q0 -56 9 -51L12 -49" fill="none" stroke="#174984" stroke-width="4.2"/>
+<ellipse cx="0" cy="-32" rx="2.6" ry="3" fill="#174984" stroke="none" stroke-width="2.3"/>
+
+</g>
+
+</g>
+
+</g>
+<g transform="translate(42 23) scale(1.22)">
+<path d="M-18 8L19 -38L29 -30L-7 16L-24 22Z" fill="#77B5F5" stroke="#174984" stroke-width="2.3"/>
+<path d="M-18 8L-7 16L-24 22Z" fill="#FFFFFF" stroke="#174984" stroke-width="2.3"/>
+<path d="M19 -38L25 -46L35 -38L29 -30Z" fill="#408AE0" stroke="#174984" stroke-width="2.3"/>
+<path d="M-12 10L22 -32" fill="none" stroke="#FFFFFF" stroke-width="2.5"/>
+<path d="M-24 22L-18 15L-14 19Z" fill="#174984" stroke="#174984" stroke-width="2.3"/>
+
+</g>
+
+</g>
+<text x="570" y="410" text-anchor="start" class="sub">奖励流水</text>
+<text x="570" y="459" text-anchor="start" class="label">1 条</text>
+<g transform="translate(891 422) scale(0.98)">
+<ellipse cx="0" cy="36" rx="55" ry="9" fill="#C4E1FF" stroke="none" stroke-width="2.3"/>
+<g transform="translate(-7 11) scale(1.22)">
+<g transform="translate(0 0) scale(1)">
+<path d="M-33 0V10A33 12 0 0 0 33 10V0Z" fill="#77B5F5" stroke="#174984" stroke-width="2.3"/>
+<path d="M-28 4V14M-22 8V17M-15 10V19M-8 12V20" fill="none" stroke="#DEEEFF" stroke-width="2.4"/>
+<path d="M25 9V17M19 12V19" fill="none" stroke="#2465B8" stroke-width="2.7"/>
+<ellipse cx="0" cy="0" rx="33" ry="12" fill="#AFD7FF" stroke="#174984" stroke-width="2.3"/>
+<ellipse cx="0" cy="0" rx="26" ry="8" fill="#F4FAFF" stroke="#408AE0" stroke-width="1.8"/>
+
+</g>
+<g transform="translate(0 -11) scale(1)">
+<path d="M-33 0V10A33 12 0 0 0 33 10V0Z" fill="#77B5F5" stroke="#174984" stroke-width="2.3"/>
+<path d="M-28 4V14M-22 8V17M-15 10V19M-8 12V20" fill="none" stroke="#DEEEFF" stroke-width="2.4"/>
+<path d="M25 9V17M19 12V19" fill="none" stroke="#2465B8" stroke-width="2.7"/>
+<ellipse cx="0" cy="0" rx="33" ry="12" fill="#AFD7FF" stroke="#174984" stroke-width="2.3"/>
+<ellipse cx="0" cy="0" rx="26" ry="8" fill="#F4FAFF" stroke="#408AE0" stroke-width="1.8"/>
+
+</g>
+<g transform="translate(0 -22) scale(1)">
+<path d="M-33 0V10A33 12 0 0 0 33 10V0Z" fill="#77B5F5" stroke="#174984" stroke-width="2.3"/>
+<path d="M-28 4V14M-22 8V17M-15 10V19M-8 12V20" fill="none" stroke="#DEEEFF" stroke-width="2.4"/>
+<path d="M25 9V17M19 12V19" fill="none" stroke="#2465B8" stroke-width="2.7"/>
+<ellipse cx="0" cy="0" rx="33" ry="12" fill="#AFD7FF" stroke="#174984" stroke-width="2.3"/>
+<ellipse cx="0" cy="0" rx="26" ry="8" fill="#F4FAFF" stroke="#408AE0" stroke-width="1.8"/>
+
+</g>
+<g transform="translate(0 -33) scale(1)">
+<path d="M-33 0V10A33 12 0 0 0 33 10V0Z" fill="#77B5F5" stroke="#174984" stroke-width="2.3"/>
+<path d="M-28 4V14M-22 8V17M-15 10V19M-8 12V20" fill="none" stroke="#DEEEFF" stroke-width="2.4"/>
+<path d="M25 9V17M19 12V19" fill="none" stroke="#2465B8" stroke-width="2.7"/>
+<ellipse cx="0" cy="0" rx="33" ry="12" fill="#AFD7FF" stroke="#174984" stroke-width="2.3"/>
+<ellipse cx="0" cy="0" rx="26" ry="8" fill="#F4FAFF" stroke="#408AE0" stroke-width="1.8"/>
+
+</g>
+<g transform="translate(0 -33) scale(1)">
+<path d="M0 -7L5 -2L17 -2L8 1L11 6L0 3L-11 6L-8 1L-17 -2L-5 -2Z" fill="#2465B8" stroke="none" stroke-width="2.3"/>
+
+</g>
+
+</g>
+<g transform="translate(26 14) scale(0.97)">
+<ellipse cx="0" cy="0" rx="25" ry="25" fill="#F4FAFF" stroke="#174984" stroke-width="2.4"/>
+<g transform="rotate(0)">
+<path d="M0 0V-18 M-4.5 -14L0 -10L4.5 -14" fill="none" stroke="#2465B8" stroke-width="2.7"/>
+
+</g>
+<g transform="rotate(60)">
+<path d="M0 0V-18 M-4.5 -14L0 -10L4.5 -14" fill="none" stroke="#2465B8" stroke-width="2.7"/>
+
+</g>
+<g transform="rotate(120)">
+<path d="M0 0V-18 M-4.5 -14L0 -10L4.5 -14" fill="none" stroke="#2465B8" stroke-width="2.7"/>
+
+</g>
+<g transform="rotate(180)">
+<path d="M0 0V-18 M-4.5 -14L0 -10L4.5 -14" fill="none" stroke="#2465B8" stroke-width="2.7"/>
+
+</g>
+<g transform="rotate(240)">
+<path d="M0 0V-18 M-4.5 -14L0 -10L4.5 -14" fill="none" stroke="#2465B8" stroke-width="2.7"/>
+
+</g>
+<g transform="rotate(300)">
+<path d="M0 0V-18 M-4.5 -14L0 -10L4.5 -14" fill="none" stroke="#2465B8" stroke-width="2.7"/>
+
+</g>
+
+</g>
+
+</g>
+<text x="963" y="410" text-anchor="start" class="sub">冻结奖励</text>
+<text x="963" y="459" text-anchor="start" class="label">16 分</text>
+</svg>

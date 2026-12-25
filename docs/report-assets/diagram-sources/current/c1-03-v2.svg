@@ -1,0 +1,102 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1294" viewBox="0 0 1800 1294" role="img" aria-labelledby="title desc" lang="zh-CN">
+  <title id="title">配送履约与异常处理</title>
+  <desc id="desc">商家、顾客、骑手和管理员参与的十五个用例。实线表示关联，虚线箭头标注包含或扩展关系。配送单出餐时生成配送任务，管理员处理异常时可以选择取消并退款。</desc>
+  <defs>
+    <style>
+      text {font-family:"Microsoft YaHei","Source Han Sans SC","Noto Sans CJK SC","PingFang SC",SimHei,sans-serif; fill:#000; text-anchor:middle}
+      path, line, circle, rect, ellipse {stroke-linejoin:round}
+      .name {font-size:39px; font-weight:700; text-anchor:start; letter-spacing:1px}
+      .actor {fill:none; stroke:#000; stroke-width:5; stroke-linecap:round}
+      .roles {font-size:35px; font-weight:700}
+      .association {fill:none; stroke:#000; stroke-width:3; stroke-linecap:round}
+      .usecase ellipse {stroke:#000; stroke-width:3.3; fill:white}
+      .usecase text {font-size:36px}
+      .include,.extend {fill:none; stroke:#000; stroke-width:3.2; stroke-dasharray:14 8; marker-end:url(#open)}
+      .relation text, .term {font-family:"Times New Roman",serif; font-size:35px; font-style:italic}
+      .guards text, .key {font-size:29px}
+      .notes path {fill:none; stroke:#cb2624; stroke-width:3.8; stroke-linecap:round}
+      .notes text {font-family:KaiTi,"Kaiti SC",STKaiti,"Noto Serif CJK SC",serif; font-size:39px; fill:#cb2624}
+    </style>
+    <marker id="open" viewBox="0 0 26 24" markerWidth="26" markerHeight="24" markerUnits="userSpaceOnUse" refX="23" refY="12" orient="auto">
+      <path d="M3 2 23 12 3 22" fill="none" stroke="#000" stroke-width="3.2" stroke-linecap="round"/>
+    </marker>
+    <g id="person" class="actor">
+      <circle cy="-47" r="22" fill="#fff"/>
+      <path d="M0 -25V46 M-37 0H37 M-33 93 0 46 33 93"/>
+    </g>
+  </defs>
+  <rect width="1800" height="1294" fill="#fff"/>
+  <g id="system">
+    <path d="M197 118H1603" stroke="black" stroke-width="2.3"/>
+    <rect x="197" y="21" width="1406" height="1135" stroke="black" stroke-width="3.1" fill="none"/>
+    <text class="name" x="236" y="83">配送履约与异常处理</text>
+    <g id="legend">
+      <path class="association" d="M791 70H872"/>
+      <text x="949" y="80" class="key">角色关联</text>
+      <text x="1127" y="80" class="term">«include»</text>
+      <text x="1245" y="80" class="key">包含</text>
+      <text x="1394" y="80" class="term">«extend»</text>
+      <text x="1514" y="80" class="key">扩展</text>
+    </g>
+  </g>
+  <g id="associations" class="association">
+    <path d="M97 330H146 M254 228H159Q146 228 146 241V419Q146 432 159 432H254"/>
+    <path d="M97 840H254 M254 636H159Q146 636 146 649V1031Q146 1044 159 1044H254"/>
+    <path d="M1703 534H1654 M1546 228H1641Q1654 228 1654 241V827Q1654 840 1641 840H1546 M1546 432H1654 M1546 636H1654"/>
+    <path d="M1703 1044H1546"/>
+  </g>
+  <g id="actors" class="roles">
+    <use href="#person" x="60" y="330"/><text x="60" y="479">商家</text>
+    <use href="#person" x="60" y="840"/><text x="60" y="989">顾客</text>
+    <use href="#person" x="1740" y="534"/><text x="1740" y="683">骑手</text>
+    <use href="#person" x="1740" y="1044"/><text x="1740" y="1193">管理员</text>
+  </g>
+  <g id="usecases" class="usecase">
+    <g id="row-1">
+      <ellipse cx="410" cy="228" rx="156" ry="62"/><text x="410" y="241">接受订单</text>
+      <ellipse cx="900" cy="228" rx="156" ry="62"/><text x="900" y="241">更新订单状态</text>
+      <ellipse cx="1390" cy="228" rx="156" ry="62"/><text x="1390" y="241">接取配送任务</text>
+    </g>
+    <g id="row-2" transform="translate(0 -8)">
+      <ellipse cx="410" cy="440" rx="156" ry="62"/><text x="410" y="453">确认出餐</text>
+      <ellipse cx="900" cy="440" rx="156" ry="62"/><text x="900" y="453">生成配送任务</text>
+      <ellipse cx="1390" cy="440" rx="156" ry="62"/><text x="1390" y="453">到店取餐</text>
+    </g>
+    <g id="row-3" transform="translate(0 -16)">
+      <ellipse cx="410" cy="652" rx="156" ry="62"/><text x="410" y="665">查看配送进度</text>
+      <ellipse cx="900" cy="652" rx="156" ry="62"/><text x="900" y="665">通知顾客</text>
+      <ellipse cx="1390" cy="652" rx="156" ry="62"/><text x="1390" y="665">标记送达</text>
+    </g>
+    <g id="row-4" transform="translate(0 -24)">
+      <ellipse cx="410" cy="864" rx="156" ry="62"/><text x="410" y="877">确认收货</text>
+      <ellipse cx="900" cy="864" rx="156" ry="62"/><text x="900" y="877">核验送达状态</text>
+      <ellipse cx="1390" cy="864" rx="156" ry="62"/><text x="1390" y="877">上报配送异常</text>
+    </g>
+    <g id="row-5" transform="translate(0 -32)">
+      <ellipse cx="410" cy="1076" rx="156" ry="62"/><text x="410" y="1089">查看订单历史</text>
+      <ellipse cx="900" cy="1076" rx="156" ry="62"/><text x="900" y="1089">取消并退款</text>
+      <ellipse cx="1390" cy="1076" rx="156" ry="62"/><text x="1390" y="1089">处理配送异常</text>
+    </g>
+  </g>
+  <g id="dependencies" class="relation">
+    <path class="include" d="M568 228H740"/><text x="655" y="207">«include»</text>
+    <path class="include" d="M1232 228H1060"/><text x="1145" y="207">«include»</text>
+    <path class="extend" d="M742 432H570"/><text x="655" y="411">«extend»</text>
+    <path class="include" d="M900 496V570"/><text x="923" y="543" style="text-anchor:start">«include»</text>
+    <path class="include" d="M1232 636H1060"/><text x="1145" y="615">«include»</text>
+    <path class="include" d="M568 840H740"/><text x="655" y="819">«include»</text>
+    <path class="extend" d="M1058 1044H1230"/><text x="1145" y="1023">«extend»</text>
+  </g>
+  <g class="guards">
+    <text x="655" y="475">[配送单]</text>
+    <text x="1145" y="1087">[选择取消]</text>
+  </g>
+  <g class="notes" aria-label="业务说明">
+    <path d="M345 1209 Q347 1153 396 1116 M372 1122 Q388 1118 397 1115 Q392 1127 391 1140"/>
+    <path d="M878 1207 Q901 1169 901 1115 M888 1138 Q899 1123 901 1114 L912 1138"/>
+    <path d="M1451 1209 Q1447 1153 1402 1115 M1426 1122 Q1414 1117 1401 1114 Q1406 1128 1405 1139"/>
+    <text x="368" y="1259" transform="rotate(-1.2 368 1259)">保留订单状态变更记录</text>
+    <text x="900" y="1256" transform="rotate(-0.7 900 1256)">调用统一的订单回退逻辑</text>
+    <text x="1432" y="1259" transform="rotate(-1.1 1432 1259)">也可恢复原任务或重新派单</text>
+  </g>
+</svg>

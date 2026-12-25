@@ -11,17 +11,9 @@
 	\hypersetup{bookmarksdepth=2}
 	\frontmatter
 	\hypersetup{pageanchor=false,bookmarksdepth=2}
-	\fancypagestyle{plain}{
-		\fancyhf{}
-		\renewcommand{\headrulewidth}{0 pt}
-		\fancyfoot[C]{\song\xiaowu~\thepage~}
-	}
-
+	\pagestyle{empty}
 	\makecover
 
-	\input{setup/toc}
-
-	\mainmatter\hypersetup{pageanchor=true}\defaultfont\fussy\raggedbottom
 	\makeatletter
 	\fancypagestyle{plain}{
 		\fancyhf{}
@@ -31,6 +23,10 @@
 		\renewcommand{\footrulewidth}{0pt}
 	}
 	\makeatother
+	\input{setup/toc}
+
+	\mainmatter\hypersetup{pageanchor=true}\defaultfont\fussy\raggedbottom
+	\pagestyle{fancy}
 	\setcounter{page}{1}
 	\titleformat{\chapter}{\centering\sanhao\hei}{\chaptername}{2em}{}
 	\titleformat{\section}{\raggedright\sihao\hei}{\thesection}{1em}{}

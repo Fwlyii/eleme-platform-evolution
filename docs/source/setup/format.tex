@@ -62,8 +62,8 @@
 \makeatother
 
 %%%%%%%%%%%%% Contents %%%%%%%%%%%%%%%%%
-\renewcommand{\contentsname}{目\qquad 录}
-\setcounter{tocdepth}{1} % 控制目录深度
+% 仅向目录写入数字或附录字母，章标题的显示格式由正文设置。
+\ctexset{chapter/tocline={\CTEXifname{\protect\numberline{\thechapter}}{}#2}}
 
 %%%%%%%%%% Chapter and Section %%%%%%%%%%%%%
 \setcounter{secnumdepth}{4}
@@ -180,48 +180,55 @@
   \fancyhf{}
   \fancyhead[C]{\song\wuhao \@cheading}
   \fancyfoot[C]{\song\xiaowu ~\thepage~}
-\newlength{\@title@width}
 
-% 定义封面
-\def\makecover{
-%\cleardoublepage%
-   \phantomsection
-    \pdfbookmark[-1]{\@ccovertitle~\@ctitle}{ctitle}
+\def\cstudenttable#1{\def\@cstudenttable{#1}}
+\newcommand{\CoverMajor}{\@csubject}
+\newcommand{\CoverSchool}{\@caffil}
+\newcommand{\CoverGrade}{\@cgrade}
 
-    \begin{titlepage}
-      \vspace*{0pt}
-      \begin{center}
-
-      {\hei\fontsize{30pt}{34pt}\selectfont\textbf{天津大学}}\\[3pt]
-      {\rmfamily\sanhao\textbf{TIANJIN UNIVERSITY}}\\[15pt]
-      \hei\erhao{\textbf{\@ccovertitle}} \\[22pt]
-      \hei\fontsize{20pt}{26pt}\selectfont{\textbf{\@ctitle}} \\[12pt]
-      \vspace*{12pt}
-
-      \begin{figure}[h]
-      \centering
-      \includegraphics[width=0.31\textwidth]{figures/Tjulogo}
-      \end{figure}
-
-      \vspace*{18pt}
-      \renewcommand\arraystretch{1.82}
-      \setlength{\@title@width}{5.9cm}
-      {
-        \sihao\song{%
-          \begin{tabular}{@{}c@{}}
-            \llap{\textbf{学\qquad 院}\quad}\underline{\makebox[\@title@width][c]{\textbf{\@caffil}}} \\
-            \llap{\textbf{专\qquad 业}\quad}\underline{\makebox[\@title@width][c]{\textbf{\@csubject}}} \\
-            \llap{\textbf{年\qquad 级}\quad}\underline{\makebox[\@title@width][c]{\textbf{\@cgrade}}}
-          \end{tabular}%
-        }
-      }
-
-      \vspace{18pt}
-      {\wuhao\song\membertable}
-
-    \vspace*{18pt}
-
-    \song\sanhao{\textbf{\@cdate}}
-    \end{center}
-    \end{titlepage}
+% 封面沿用 Fwlyii/dataAnalysis-vision 的 report/src_tex/setup/format.tex。
+% 封面成员行：坐标单位为 PDF bp，与原模板保持一致
+\newcommand{\covermember}[6]{%
+  \put(136,\numexpr 274-32*#1\relax){\makebox(0,0)[b]{\coverbody\fontsize{13pt}{16pt}\selectfont #2}}%
+  \put(226,\numexpr 274-32*#1\relax){\makebox(0,0)[b]{\coverbody\fontsize{13pt}{16pt}\selectfont #3}}%
+  \put(306,\numexpr 274-32*#1\relax){\makebox(0,0)[b]{\coverbody\fontsize{13pt}{16pt}\selectfont #4}}%
+  \put(405,\numexpr 274-32*#1\relax){\makebox(0,0)[b]{\coverbody\fontsize{13pt}{16pt}\selectfont #5}}%
+  \put(497,\numexpr 274-32*#1\relax){\makebox(0,0)[b]{\coverbody\fontsize{12pt}{16pt}\selectfont #6}}%
 }
+\def\makecover{%
+  \phantomsection
+  \pdfbookmark[0]{封面}{cover}
+  \begin{titlepage}
+  \thispagestyle{empty}
+  % 在定位前完成封面字体的首次加载，避免首次选字产生额外水平间距。
+  \begingroup\setbox0=\hbox{\frontsong\bfseries\fontsize{22pt}{26pt}\selectfont\@ccovertitle}\endgroup
+  \AddToShipoutPictureFG*{\AtPageLowerLeft{%
+    \setlength{\unitlength}{1bp}%
+    % 原始坐标以 309.82bp 为中线，整体平移到当前纸张的中心。
+    \hspace*{\dimexpr .5\paperwidth-309.82bp\relax}%
+    \xeCJKsetup{PunctStyle=plain}%
+    % 天津大学书法校名与校徽
+    \put(309.82,704){\makebox(0,0)[b]{\includegraphics[width=192bp]{\detokenize{figures/template/wordmark.pdf}}}}%
+    \put(309.82,648){\makebox(0,0)[b]{\coverbody\bfseries\fontsize{22pt}{26pt}\selectfont\@ccovertitle}}%
+    \put(309.82,602){\makebox(0,0)[b]{\coverbody\fontsize{14.5pt}{20pt}\selectfont ——\@cproject}}%
+    \put(309.82,414){\makebox(0,0)[b]{\includegraphics[width=158bp]{figures/Tjulogo.png}}}%
+    % 小组成员标题及五列表格边框
+    \put(309.82,308){\makebox(0,0)[b]{\coverbody\bfseries\fontsize{15pt}{18pt}\selectfont \@ctitle 成员}}%
+    \put(90,136){\begin{tikzpicture}[x=1bp,y=1bp]
+      \draw[line width=0.7pt] (0,0) rectangle (439.6,160);
+      \foreach \y in {32,64,96,128} \draw[line width=0.55pt] (0,\y) -- (439.6,\y);
+      \foreach \x in {92,180,252,378} \draw[line width=0.55pt] (\x,0) -- (\x,160);
+    \end{tikzpicture}}%
+    \put(136,274){\makebox(0,0)[b]{\coverbody\bfseries\fontsize{13pt}{16pt}\selectfont 学号}}%
+    \put(226,274){\makebox(0,0)[b]{\coverbody\bfseries\fontsize{13pt}{16pt}\selectfont 姓名}}%
+    \put(306,274){\makebox(0,0)[b]{\coverbody\bfseries\fontsize{13pt}{16pt}\selectfont 专业}}%
+    \put(405,274){\makebox(0,0)[b]{\coverbody\bfseries\fontsize{13pt}{16pt}\selectfont 学院}}%
+    \put(497,274){\makebox(0,0)[b]{\coverbody\bfseries\fontsize{13pt}{16pt}\selectfont 年级}}%
+    \@cstudenttable
+    \put(395,83.7){\makebox(0,0)[b]{\coverbody\bfseries\fontsize{16pt}{20pt}\selectfont 时间}}%
+    \put(422,83.7){\makebox(0,0)[lb]{\coverbody\fontsize{12bp}{15bp}\selectfont\@cdate}}%
+  }}%
+  \null
+  \end{titlepage}
+}
+\makeatother

@@ -1,9 +1,9 @@
-# 饿了吧 · 平台演进实践
+# 饿了么 · 平台演进实践
 
 基于 [轻量外卖平台](https://github.com/Fwlyii/lightweight-takeout-platform) 演进开发，围绕**代码重构、虚拟钱包、积分管理、会员营销、缓存与异步消息、API 监控告警**六大主题扩展系统能力，并完整保留顾客、商家、骑手、管理员四端原有功能。
 
 - **技术栈**：Vue 3、Java 17、Spring Boot 3、MyBatis / Spring JDBC、MySQL 8、Redis、RabbitMQ、SMTP
-- **实验报告**：[DOCX 版](docs/软件工程中级实践-饿了吧平台演进实验报告.docx) ｜ [PDF 版](docs/软件工程中级实践-饿了吧平台演进实验报告.pdf)
+- **实验报告**：[DOCX 版](docs/软件工程中级实践-饿了吧平台演进实验报告.docx) ｜ [PDF 版](docs/软件工程中级实践-饿了么平台演进实验报告.pdf)
 - **相关文档**：[开发说明](docs/DEVELOPMENT.md) ｜ [部署说明](docs/DEPLOYMENT.md) ｜ [重构记录](docs/COURSE_REFACTOR.md) ｜ [代码审查](docs/CODE_REVIEW.md) ｜ [报告说明](docs/REPORT.md) ｜ [基线来源](docs/UPSTREAM.md)
 
 升级时请同步部署前后端。充值、提现、积分兑换、会员购买和商品编辑增加了确认字段，详见[开发说明](docs/DEVELOPMENT.md)。

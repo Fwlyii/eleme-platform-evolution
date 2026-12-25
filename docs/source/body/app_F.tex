@@ -2,7 +2,8 @@
 
 本附录收录请求编号校验、告警条件与通知接口，以及 TPS 的计算方法。钱包的完整实现见 backend/\allowbreak src/\allowbreak main/\allowbreak java/\allowbreak elm\_bk/\allowbreak wallet 下的 VirtualWallet、WalletService 和 WalletRepository。
 
-\needspace{6\baselineskip}
+\begingroup
+\lstset{basicstyle=\ttfamily\fontsize{10pt}{14pt}\selectfont\color{ink}}
 \begin{codeblock}{Java}{backend/\allowbreak src/\allowbreak main/\allowbreak java/\allowbreak elm\_\allowbreak bk/\allowbreak evolution/\allowbreak Request\allowbreak Keys.\allowbreak java（完整源码）}
 \begin{lstlisting}[]
 package elm_bk.evolution;
@@ -22,7 +23,6 @@ public final class RequestKeys {
 \end{lstlisting}
 \end{codeblock}
 
-\needspace{6\baselineskip}
 \begin{codeblock}{Java}{Alert\allowbreak Condition.\allowbreak java \& Alert\allowbreak Channel.\allowbreak java — 监控指标与告警通道扩展接口}
 \begin{lstlisting}[]
 package elm_bk.monitoring;
@@ -43,8 +43,7 @@ public interface AlertChannel {
 }
 \end{lstlisting}
 \end{codeblock}
-
-\needspace{6\baselineskip}
+\endgroup
 
 \begin{codeblock}{Java}{Monitoring\allowbreak Configuration.\allowbreak java（TPS 策略方法节选）}
 \begin{lstlisting}[gobble=4]

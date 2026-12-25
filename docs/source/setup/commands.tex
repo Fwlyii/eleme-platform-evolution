@@ -1,8 +1,8 @@
 % 报告正文扩展命令；保持天津大学原模板的版心、页眉页脚与章节字体设置。
 \usepackage{listings,needspace}
 \definecolor{tjublue}{HTML}{00558C}
-\newcommand{\ReportTriangle}{\textcolor{tjublue}{\raisebox{0.08ex}{\scalebox{1.15}{\ensuremath{\triangleright}}}}}
-\newcommand{\reporttocappendices}{\vspace{0.25em}}
+\xeCJKDeclareCharClass{CJK}{"25B3}
+\newcommand{\ReportTriangle}{\textcolor{tjublue}{\raisebox{.02em}{\rotatebox[origin=c]{-90}{\hei\scalebox{.88}{△}}}}}
 \newcommand{\code}[1]{{\ttfamily\wuhao #1}}
 \newcommand{\note}[1]{\begin{quote}\wuhao #1\end{quote}}
 \newcommand{\reportcallout}[2]{%
@@ -84,29 +84,6 @@ aboveskip=0pt,belowskip=0pt,lineskip=0pt}
 \providecommand{\tightlist}{\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
 
 \makeatletter
-\renewcommand*\l@chapter[2]{%
-  \ifnum \c@tocdepth >\m@ne
-    \addpenalty{-\@highpenalty}%
-    \needspace{3\baselineskip}%
-    \vskip 0.57em \@plus\p@
-    \setlength\@tempdima{4.8em}%
-    \begingroup
-      \parindent \z@ \rightskip \@pnumwidth
-      \parfillskip -\@pnumwidth
-      \leavevmode \normalfont\song\fontsize{12pt}{20pt}\selectfont\bfseries
-      \advance\leftskip\@tempdima
-      \hskip -\leftskip
-      #1\nobreak
-      {\mdseries\leaders\hbox{$\m@th\mkern 4.5mu\textnormal{.}\mkern 4.5mu$}\hfill}
-      \nobreak\hb@xt@\@pnumwidth{\hss\mdseries #2}\par
-      \penalty\@highpenalty
-    \endgroup
-  \fi}
-\renewcommand*\l@section[2]{%
-  \begingroup
-    \normalfont\song\fontsize{11pt}{17pt}\selectfont\mdseries
-    \@dottedtocline{1}{2.2em}{3.4em}{#1}{#2}%
-  \endgroup}
 \def\LT@makecaption#1#2#3{%
   \LT@mcol\LT@cols c{\hbox to\z@{\hss\parbox[t]\LTcapwidth{%
     \sbox\@tempboxa{\wuhao\song #1{#2\quad}#3}%
@@ -119,3 +96,48 @@ aboveskip=0pt,belowskip=0pt,lineskip=0pt}
   \hss}}}
 \makeatother
 
+
+% 并列核对项使用悬挂式三角标记，分析段落仍用行内小标题。
+\newcommand{\reportpoint}[1]{%
+  \par\noindent\hangindent=1.35em\hangafter=1%
+  \makebox[1.35em][l]{\ReportTriangle}{\hei\bfseries #1}\nobreak\hspace{.85em}\ignorespaces}
+% 截图与同一步的金额、结果放在一起，图号按正文顺序连续计数。
+\newcommand{\reportpair}[4]{%
+  \begin{figure}[H]
+    \centering
+    \begin{minipage}[c]{.655\linewidth}
+      \includegraphics[width=\linewidth]{../report-assets/plates/#1}
+    \end{minipage}\hfill
+    \begin{minipage}[c]{.315\linewidth}
+      \setlength{\abovecaptionskip}{0pt}\setlength{\belowcaptionskip}{4pt}%
+      \caption{#2}\write16{PLATE-#4-PAGE-\thepage}%
+      \renewcommand{\baselinestretch}{1.15}\wuhao\song
+      \setlength{\parfillskip}{0pt plus .72\linewidth}%
+      \noindent #3\par
+    \end{minipage}
+  \end{figure}}
+
+% 封面与目录使用参考模板的 Fandol 宋体，正文保留原字体。
+\setCJKfamilyfont{frontsong}[BoldFont=FandolSong-Bold.otf]{FandolSong-Regular.otf}
+\newcommand{\frontsong}{\CJKfamily{frontsong}}
+\newcommand{\coverbody}{\frontsong}
+\newcommand{\FormatTocChap}[1]{\zhnumber{#1}、}
+\newcommand{\reporttocappendices}{%
+  \setcounter{tocdepth}{1}%
+  \renewcommand{\FormatTocChap}[1]{附录\,##1\hspace{0.55em}}}
+\renewcommand{\contentsname}{目\qquad 录}
+\setcounter{tocdepth}{2}
+% 按章分隔目录，每页容纳完整的章节组。
+\newcommand{\TocChapterStart}{%
+  \ifdefstring{\thecontentslabel}{3}{\newpage}{}%
+  \ifdefstring{\thecontentslabel}{5}{\newpage}{}%
+  \ifdefstring{\thecontentslabel}{A}{\newpage}{}}
+\titlecontents{chapter}[0pt]{\TocChapterStart\vspace{2pt}\frontsong\bfseries\fontsize{12bp}{16.5bp}\selectfont}
+             {\FormatTocChap{\thecontentslabel}}{}
+             {\titlerule*[6pt]{.}\contentspage}
+\titlecontents{section}[2.2em]{\frontsong\fontsize{10.8bp}{14.8bp}\selectfont}
+             {\thecontentslabel\hspace{0.6em}}{}
+             {\titlerule*[6pt]{.}\contentspage}
+\titlecontents{subsection}[4.6em]{\frontsong\fontsize{10.2bp}{13.6bp}\selectfont\color{black!80}}
+             {\thecontentslabel\hspace{0.6em}}{}
+             {\titlerule*[6pt]{.}\contentspage}

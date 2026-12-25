@@ -242,7 +242,7 @@ const diagrams = [
     svg: `<svg viewBox="0 0 1060 440">${defs}
       <!-- Left: Before -->
       <rect x="20" y="16" width="465" height="406" class="box-red"/>
-      <text x="252" y="42" text-anchor="middle" class="hdr" fill="#991b1b">重构前（饿了吧 1.0 基线痛点）</text>
+      <text x="252" y="42" text-anchor="middle" class="hdr" fill="#991b1b">重构前（饿了么 1.0 基线痛点）</text>
 
       <rect x="44" y="64" width="417" height="84" class="box"/>
       <text x="60" y="88" class="hdr">前端散落直连与角色混杂</text>

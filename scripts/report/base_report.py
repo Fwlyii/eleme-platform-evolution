@@ -22,7 +22,7 @@ ASSETS = REPO / "docs" / "report-assets"
 DIAG = ASSETS / "diagrams"
 SCRN = ASSETS / "screens"
 OUT_DOCX = REPO / "docs" / "软件工程中级实践-饿了吧平台演进实验报告.docx"
-OUT_PDF = REPO / "docs" / "软件工程中级实践-饿了吧平台演进实验报告.pdf"
+OUT_PDF = REPO / "docs" / "软件工程中级实践-饿了么平台演进实验报告.pdf"
 
 COLUMN_SEMANTICS = {
     ("platform_policy", "policy_key"): "策略配置主键（wallet / points / loyalty / monitoring / monitoring-email / expiry-warning）",
@@ -291,7 +291,7 @@ def add_page_number_footer(section):
     header = section.header
     hp = header.paragraphs[0]
     hp.alignment = WD_ALIGN_PARAGRAPH.RIGHT
-    hr = hp.add_run("《软件工程中级实践》实验报告 · 饿了吧平台演进实践")
+    hr = hp.add_run("《软件工程中级实践》实验报告 · 饿了么平台演进实践")
     set_run_font(hr, size=8.5, color=RGBColor(0x55, 0x55, 0x55))
 
 

@@ -72,7 +72,7 @@ const defs = `
 const diagrams = [
   {
     name: 'diag-architecture.png',
-    title: '饿了吧平台演进总体系统架构图',
+    title: '饿了么平台演进总体系统架构图',
     subtitle: 'Vue 3 四端交互 + Spring Boot 3 DDD 分层核心 + MySQL/Redis/RabbitMQ 高可用基础设施 + 独立 SimpleHttpServer 监控',
     svg: `<svg viewBox="0 0 1060 560">${defs}
       <!-- Client Layer -->
@@ -414,7 +414,7 @@ const diagrams = [
     subtitle: '涵盖顾客、商家、运营管理员及后台定时/监控四大参与者与 24 项核心及选做用例',
     svg: `<svg viewBox="0 0 1060 520">${defs}
       <rect x="190" y="16" width="680" height="488" rx="14" fill="#f9fcfe" stroke="#0e7490" stroke-width="1.8"/>
-      <text x="530" y="42" text-anchor="middle" class="hdr">饿了吧平台演进子系统边界（Wallet · Points · Loyalty · Monitoring）</text>
+      <text x="530" y="42" text-anchor="middle" class="hdr">饿了么平台演进子系统边界（Wallet · Points · Loyalty · Monitoring）</text>
 
       <!-- Left Actor: Customer -->
       <circle cx="78" cy="140" r="18" fill="#e0f2fe" stroke="#0c4a6e" stroke-width="2"/>
@@ -508,7 +508,7 @@ const diagrams = [
     svg: `<svg viewBox="0 0 1060 470">${defs}
       <!-- Top row: Legacy vs Refactored -->
       <rect x="20" y="18" width="320" height="190" class="box-amber"/>
-      <text x="180" y="42" text-anchor="middle" class="hdr">重构前痛点（饿了吧 1.0 基线）</text>
+      <text x="180" y="42" text-anchor="middle" class="hdr">重构前痛点（饿了么 1.0 基线）</text>
       <text x="36" y="70" class="txt">• OrderServiceImpl 职责过载：下单、计价、</text>
       <text x="48" y="88" class="txt">状态流转、资金结算耦合于单一类</text>
       <text x="36" y="114" class="txt">• 贫血模型：余额/积分仅存 user_asset 字段，</text>

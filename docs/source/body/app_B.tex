@@ -5,7 +5,7 @@
 {
 \wuhao\song
 \setlength{\tabcolsep}{2.8pt}
-\renewcommand{\arraystretch}{1.29}
+\renewcommand{\arraystretch}{1.34}
 \begin{longtable}{L{0.09\linewidth}L{0.33\linewidth}L{0.16\linewidth}L{0.36\linewidth}}
 \caption{接口方法、访问权限与契约}\\
 \toprule
@@ -19,11 +19,11 @@
 \bottomrule
 \endfoot
 \code{GET} & \code{/\allowbreak api/\allowbreak v1/\allowbreak wallet/\allowbreak me} & USER & 查询当前登录顾客钱包快照（含余额、奖励金、透支本息与剩余额度） \\
-\code{GET} & \code{/\allowbreak api/\allowbreak v1/\allowbreak wallet/\allowbreak summary} & USER & 查看可提现本金、待还本息及可用透支额度 \\
+\code{GET} & \code{/\allowbreak api/\allowbreak v1/\allowbreak wallet/\allowbreak summary} & USER & 查可提本金、待还本息、可用额度 \\
 \code{GET} & \code{/\allowbreak api/\allowbreak v1/\allowbreak wallet/\allowbreak transactions} & USER & 按类型及流水编号查询，默认返回最近 30 条 \\
 \code{GET} & \code{/\allowbreak api/\allowbreak v1/\allowbreak wallet/\allowbreak transactions/\allowbreak page} & USER & 按编号翻页，返回是否还有记录及下一页游标 \\
 \code{GET} & \code{/\allowbreak api/\allowbreak v1/\allowbreak wallet/\allowbreak loans} & USER & 查询当前顾客历史透支借款单与待还本金状态 \\
-\code{POST} & \code{/\allowbreak api/\allowbreak v1/\allowbreak wallet/\allowbreak recharge} & USER & 提交充值金额、请求编号和确认的赠送金额 \\
+\code{POST} & \code{/\allowbreak api/\allowbreak v1/\allowbreak wallet/\allowbreak recharge} & USER & 提交充值额、请求编号和确认奖励 \\
 \code{GET} & \code{/\allowbreak api/\allowbreak v1/\allowbreak wallet/\allowbreak recharge/\allowbreak preview} & USER & 试算充值奖励，返回门槛、比例和赠送金额 \\
 \code{POST} & \code{/\allowbreak api/\allowbreak v1/\allowbreak wallet/\allowbreak withdraw} & USER & 复核预计到账金额和回收的奖励，到账金额必须大于零 \\
 \code{GET} & \code{/\allowbreak api/\allowbreak v1/\allowbreak wallet/\allowbreak withdraw/\allowbreak preview} & USER & 试算手续费、预计到账及回收奖励，不改余额 \\
@@ -34,12 +34,12 @@
 \code{GET} & \code{/\allowbreak api/\allowbreak v1/\allowbreak wallet/\allowbreak business/\allowbreak \{businessId\}/\allowbreak transactions/\allowbreak page} & BUSINESS（本人店铺） & 按编号翻页查询本人店铺流水 \\
 \code{POST} & \code{/\allowbreak api/\allowbreak v1/\allowbreak wallet/\allowbreak business/\allowbreak \{business\allowbreak Id\}/\allowbreak withdraw} & BUSINESS（本人店铺） & 复核预计到账金额和回收的奖励，到账金额必须大于零 \\
 \code{GET} & \code{/\allowbreak api/\allowbreak v1/\allowbreak wallet/\allowbreak business/\allowbreak \{businessId\}/\allowbreak withdraw/\allowbreak preview} & BUSINESS（本人店铺） & 试算手续费、预计到账及回收奖励，不改余额 \\
-\code{GET} & \code{/\allowbreak api/\allowbreak v1/\allowbreak points/\allowbreak me} & USER & 查询顾客积分账户快照（优先走版本化 Redis 缓存，含可用/\allowbreak 冻结/\allowbreak 临期批次） \\
+\code{GET} & \code{/\allowbreak api/\allowbreak v1/\allowbreak points/\allowbreak me} & USER & 查询可用、冻结和临期批次，优先读取带版本的 Redis 快照 \\
 \code{GET} & \code{/\allowbreak api/\allowbreak v1/\allowbreak points/\allowbreak transactions} & USER & 按变动类型与来源渠道筛选查询积分审计流水 \\
 \code{GET} & \code{/\allowbreak api/\allowbreak v1/\allowbreak points/\allowbreak transactions/\allowbreak page} & USER & 按类型和来源筛选积分流水，返回下一页游标 \\
-\code{GET} & \code{/\allowbreak api/\allowbreak v1/\allowbreak points/\allowbreak rules} & USER & 查询当前启用的各渠道积分获取规则说明 \\
+\code{GET} & \code{/\allowbreak api/\allowbreak v1/\allowbreak points/\allowbreak rules} & USER & 查询各渠道生效的积分获取规则 \\
 \code{POST} & \code{/\allowbreak api/\allowbreak v1/\allowbreak points/\allowbreak check-\allowbreak in} & USER & 顾客每日签到（按自然日幂等入队签到奖励积分事件） \\
-\code{GET} & \code{/\allowbreak api/\allowbreak v1/\allowbreak points/\allowbreak products} & USER & 查询积分商城当前上架可兑换商品列表 \\
+\code{GET} & \code{/\allowbreak api/\allowbreak v1/\allowbreak points/\allowbreak products} & USER & 查询商城已上架的可兑换商品 \\
 \code{POST} & \code{/\allowbreak api/\allowbreak v1/\allowbreak points/\allowbreak redemptions} & USER & 核对商品名称和积分价格，扣库存、扣积分并保存收货地址快照 \\
 \code{GET} & \code{/\allowbreak api/\allowbreak v1/\allowbreak points/\allowbreak redemptions} & USER & 查询当前顾客历史积分商城兑换订单记录 \\
 \code{GET} & \code{/\allowbreak api/\allowbreak v1/\allowbreak loyalty/\allowbreak membership} & USER & 查询顾客当前会员等级、到期时间、透支额度与月度剩余抽奖次数 \\
@@ -71,9 +71,9 @@
 \code{PUT} & \code{/\allowbreak api/\allowbreak v1/\allowbreak admin/\allowbreak evolution/\allowbreak optional/\allowbreak warning-\allowbreak policy} & ADMIN & 管理员更新积分临近过期提前预警天数与文案模板 \\
 \code{PUT} & \code{/\allowbreak api/\allowbreak v1/\allowbreak admin/\allowbreak evolution/\allowbreak optional/\allowbreak email-\allowbreak policy} & ADMIN & 管理员更新 API 告警 SMTP 邮件启停状态与收件人列表 \\
 \code{GET} & \code{/\allowbreak api/\allowbreak v1/\allowbreak admin/\allowbreak evolution/\allowbreak optional/\allowbreak promotions} & ADMIN & 管理员查看全部组合积分促销活动配置 \\
-\code{POST} & \code{/\allowbreak api/\allowbreak v1/\allowbreak admin/\allowbreak evolution/\allowbreak optional/\allowbreak promotions} & ADMIN & 管理员新增多条件组合积分促销活动 \\
-\code{PUT} & \code{/\allowbreak api/\allowbreak v1/\allowbreak admin/\allowbreak evolution/\allowbreak optional/\allowbreak promotions/\allowbreak \{id\}} & ADMIN & 管理员编辑指定组合积分促销活动 \\
-\code{DELETE} & \code{/\allowbreak api/\allowbreak v1/\allowbreak admin/\allowbreak evolution/\allowbreak optional/\allowbreak promotions/\allowbreak \{id\}} & ADMIN & 管理员删除指定组合积分促销活动 \\
+\code{POST} & \code{/\allowbreak api/\allowbreak v1/\allowbreak admin/\allowbreak evolution/\allowbreak optional/\allowbreak promotions} & ADMIN & 管理员新建组合积分促销活动 \\
+\code{PUT} & \code{/\allowbreak api/\allowbreak v1/\allowbreak admin/\allowbreak evolution/\allowbreak optional/\allowbreak promotions/\allowbreak \{id\}} & ADMIN & 管理员编辑组合积分促销 \\
+\code{DELETE} & \code{/\allowbreak api/\allowbreak v1/\allowbreak admin/\allowbreak evolution/\allowbreak optional/\allowbreak promotions/\allowbreak \{id\}} & ADMIN & 管理员删除组合积分促销 \\
 \code{GET} & \code{/\allowbreak apistat}（8888 端口） & 本机回环只读 & 输出内嵌 API 运行监控与 60 秒柱状趋势可视化 HTML 看板 \\
 \code{GET} & \code{/\allowbreak apistat/\allowbreak data}（8888 端口） & 本机回环只读 & 输出全路由滑动窗口 TPS、峰值、延迟、错误率与最近告警 JSON \\
 \end{longtable}

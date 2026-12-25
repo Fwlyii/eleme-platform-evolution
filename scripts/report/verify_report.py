@@ -17,7 +17,8 @@ from content import standalone_diagram_size, native_regression_stats
 
 ROOT = Path(__file__).resolve().parents[2]
 ASSETS = ROOT / 'docs/report-assets'
-NAME = '软件工程中级实践-饿了吧平台演进实验报告'
+PDF_PATH = ROOT / 'docs' / '软件工程中级实践-饿了么平台演进实验报告.pdf'
+DOCX_PATH = ROOT / 'docs' / '软件工程中级实践-饿了吧平台演进实验报告.docx'
 
 
 def normalized(text):
@@ -25,7 +26,7 @@ def normalized(text):
 
 
 def paginate_toc():
-    document = pymupdf.open(ROOT / 'docs' / (NAME + '.pdf'))
+    document = pymupdf.open(PDF_PATH)
     toc_entries = document.get_toc()
     assert len(toc_entries) >= 15, f'Expected LaTeX PDF outline bookmarks, got {len(toc_entries)}'
     mapping = {title: page for level, title, page in toc_entries if level <= 3}
@@ -165,9 +166,9 @@ def audit_report_layout(report, document, first_chapter_index):
 
 
 def verify():
-    current = stats(ROOT / 'docs' / (NAME + '.docx'))
+    current = stats(DOCX_PATH)
     references = {}
-    document = docx.Document(ROOT / 'docs' / (NAME + '.docx'))
+    document = docx.Document(DOCX_PATH)
     raw_text = '\n'.join(node.text or '' for node in document.element.iter(qn('w:t')))
 
     assert 'https://github.com/Fwlyii/eleme-platform-evolution.git' in raw_text
@@ -184,13 +185,13 @@ def verify():
     for invalid in ['VirtualWalletDomainTest', 'WalletDomainTest', 'PointsMallServiceTest', 'WalletServiceTest', 'MonitoringServiceTest', 'OrderSettlementRollbackTest', 'RingBucket', 'eleme.points.exchange', 'eleme.points.queue']:
         assert invalid not in raw_text, f'Incorrect implementation reference: {invalid}'
 
-    with zipfile.ZipFile(ROOT / 'docs' / (NAME + '.docx')) as archive:
+    with zipfile.ZipFile(DOCX_PATH) as archive:
         hashes = {hashlib.sha256(archive.read(file)).hexdigest() for file in archive.namelist() if file.startswith('word/media/')}
     figure_hashes = {figure['sha256'] for figure in inventory['figures']}
     assert figure_hashes.issubset(hashes), 'Some inventory figures were not embedded in Word'
     assert current['heading_styles']['Heading 1'] == 14, 'Expected seven chapters and appendices A–G'
 
-    report = pymupdf.open(ROOT / 'docs' / (NAME + '.pdf'))
+    report = pymupdf.open(PDF_PATH)
     ch1_idx = next(idx for idx, p in enumerate(report) if idx > 0 and '第1章' in normalized(p.get_text()))
     layout = audit_report_layout(report, document, ch1_idx)
     app_a_idx = next(idx for idx, p in enumerate(report) if idx > ch1_idx and '附录A增量数据库表结构字典' in normalized(p.get_text()))
@@ -362,7 +363,7 @@ def verify():
             sources[file.relative_to(ROOT).as_posix()] = hashlib.sha256(file.read_bytes().replace(b'\r\n', b'\n')).hexdigest()
     sources.update({file.relative_to(ROOT).as_posix(): hashlib.sha256(file.read_bytes().replace(b'\r\n', b'\n')).hexdigest() for file in (ROOT / 'backend/db/migrations').glob('00[78]*.sql')})
     (ASSETS / 'source-sha256.json').write_text(json.dumps(sources, ensure_ascii=False, indent=2))
-    artifacts = [ROOT / 'docs' / (NAME + suffix) for suffix in ('.docx', '.pdf')]
+    artifacts = [DOCX_PATH, PDF_PATH]
     (ASSETS / 'SHA256SUMS.txt').write_text(''.join(
         f"{hashlib.sha256(file.read_bytes()).hexdigest()}  {file.relative_to(ROOT).as_posix()}\n" for file in artifacts))
     print(json.dumps({key: value for key, value in summary.items() if key != 'pdf_page_audit'}, ensure_ascii=False, indent=2))

@@ -1,37 +1,50 @@
 \chapter{项目概述与需求分析}
 
-同一笔外卖订单，顾客付款、商家接单、骑手送达和顾客确认收货发生在不同的时间。对商家而言，付款意味着店铺已有一笔待结算的货款，确认收货后才可以支取。对顾客而言，付款时抵扣的积分和本次点餐获得的积分也有不同的生效时间。这次实践中，我们需要明确订单状态发生变化时，资金和积分应\textbf{在何时、按何种依据}转入或转出。
+顾客付完餐费，商家什么时候可以把这笔钱提走？联调时，订单 1034 的支付页面显示顾客已付 54.59 元，商家钱包里的可用余额却还是零。再往下看，54.59 元一分不少地记在了“冻结货款”里。
 
-\needspace{6\baselineskip}
-\section{项目背景与实践范围}
-
-\paragraph{原有业务基础} 本组在软件工程综合实践中开发了“饿了吧”外卖平台。如图 1-1 所示，顾客选购商品并提交订单，商家接单后安排制作，骑手取餐并更新配送状态，管理员负责平台管理。顾客端的资产中心已经提供余额、积分和优惠券等信息，本次实践沿用这四类用户及原有点餐流程，主要调整了支付前后的资产处理。
+骑手送达后，我们用顾客账号点下“确认收货”，这笔钱才转为商家的可用余额。第二次，我们在商家接单前取消了订单 1035。钱包里只有一笔 16.86 元的退款，积分明细里却多了两条记录。按订单号一查，一条是退回付款时抵扣的 300 分，另一条是撤销这次消费的 16 分奖励。下图把两笔订单的结算过程放在一起，便于对照。
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=0.98\linewidth,height=0.49\textheight,keepaspectratio]{../report-assets/plates/c1-03.png}
+\makebox[\linewidth][c]{\includegraphics[width=1.08\linewidth]{../report-assets/plates/project-overview.pdf}}
+\par\vspace{4pt}
+{\wuhao\song\textbf{项目总览}\qquad 饿了么平台的订单流程、结算验证与页面记录\par}
+\write16{PLATE-OVERVIEW-PAGE-\thepage}
+\end{figure}
+
+\FloatBarrier
+\Needspace{5\baselineskip}
+\section{项目背景与实践范围}
+
+在《软件工程综合实践》中，我们完成了从选餐到送达的基本流程。顾客下单，商家接单、出餐，骑手取餐后送到顾客手中。管理员负责日常运营和异常订单处理（\mbox{图 1-1}）。这次实践沿用了原来的四个用户端，从顾客和商家各自看到的账目入手，重新梳理了订单结算过程。
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.98\linewidth,height=0.49\textheight,keepaspectratio]{../report-assets/plates/c1-03-v2.pdf}
 \caption{配送履约中的角色、出餐分支与异常处置}
 \write16{PLATE-1-1-PAGE-\thepage}
 \end{figure}
 
-以顾客端的余额为例，原系统显示的是账户中还有多少钱。增加充值奖励后，\textbf{顾客能消费的金额与能提现的金额}就有了区别。商家也有类似的区别。若收款后立即允许提现，顾客在接单前取消订单时，商家账户中可能已经没有足够的余额退款。因而，订单记录中的“已支付”只能说明顾客一侧已经付款，不能据此认定商家已经取得可支配的收入。这一区别在退款时尤其明显。顾客看到的扣款记录和商家看到的待结算货款属于同一笔交易，后面若要退回餐费，就得沿着这笔交易找到收付款双方。
+\Needspace{4\baselineskip}
+商家接单前，顾客仍可以取消订单。如果商家一收到餐费就能把钱提走，退款时店铺余额便可能不足。我们决定先将餐费记入商家的冻结货款，等顾客确认收货再转为可用余额。这样，商家接单时能查到顾客的付款，顾客取消时也有原款可退。
 
-\paragraph{本次实践的范围} 课程任务书提出代码重构、虚拟钱包、积分管理和接口监控告警四项要求。前两项在原平台上相互关联，充值和支付原本都涉及用户资产，新增商家钱包后，一次支付还要同时改变两个账户。如果支付、收货和退款分别计算货款，结算规则一旦调整，就得逐一排查哪些入口还在沿用旧规则。为此，我们从原有结算流程中分离出钱包和积分的计算规则，将涉及多个账户的操作放在同一处协调。
+课程任务书提出了四项要求，即代码重构、虚拟钱包、积分管理和接口监控告警。沿着上面的订单继续看，付款涉及顾客扣款、商家收款和积分抵扣，取消订单又要逐项退回。我们把这些操作集中到结算服务中，由钱包和积分模块分别处理各自的计算规则。
 
-积分奖励又引出了规则变更的时间问题。例如用户在活动结束前付款，后台在活动结束后才处理奖励，按处理时的规则重新计算就可能少发积分。我们将会员等级、促销活动与积分规则结合，在付款时保留本次奖励的计算结果。对需要稍后完成的操作，除了检查顾客最终收到多少积分，还要能查明事件是否处理、失败后能否重试。
+新增的会员和促销功能也接入了这条流程。例如，顾客在活动结束前付款，后台发放积分时活动已经结束。这笔订单应当按哪一天的规则奖励？我们选择在付款时确定奖励分数，等到实际发放时再查一次订单状态。这样，活动结束后仍能兑现原来的奖励，已经取消的订单也能及时停止发放。
 
-\begin{figure}[H]
+\begin{figure}[!htbp]
 \centering
-\includegraphics[width=0.98\linewidth,height=0.49\textheight,keepaspectratio]{../report-assets/plates/c1-01.png}
+\includegraphics[width=0.98\linewidth,height=0.49\textheight,keepaspectratio]{../report-assets/plates/c1-01-v2.pdf}
 \caption{平台模块与结算职责}
 \write16{PLATE-1-2-PAGE-\thepage}
 \end{figure}
 
-\paragraph{工程范围} 项目从上一阶段的提交 \code{6ddb219} 导入，保留 Vue 3 前端、Spring Boot 3 后端和 MySQL 数据库。图 1-2 按业务职责标出本次扩展涉及的模块。钱包和积分分别在 \code{wallet} 与 \code{points} 中实现，会员权益和促销由 \code{loyalty} 维护，运营配置与监控告警分别归入 \code{evolution} 和 \code{monitoring}。图中划分的是代码职责，五个模块仍随同一个后端应用运行。
+如图 1-2 所示，我们以原项目提交 \code{6ddb219} 为起点，沿用 Vue 3、Spring Boot 3 和 MySQL。后端仍作为一个应用部署，其中 \code{wallet} 和 \code{points} 管理资金与积分，\code{loyalty} 维护会员权益和促销活动，\code{evolution} 提供运营配置，\code{monitoring} 负责接口监控与告警。
 
-本次实践中的充值、提现及第三方支付均为课程模拟交易，验证范围限于平台内的余额变化、交易记录和订单状态，不涉及银行清算或外部支付回调。
+充值、提现及第三方支付均在平台内模拟完成。
 
-\needspace{6\baselineskip}
+\FloatBarrier
+\Needspace{5\baselineskip}
 \section{小组成员与任务分工}
 
 本次实践沿用综合实践的分组，项目仓库为 \code{https:\allowbreak /\allowbreak /\allowbreak github.\allowbreak com/\allowbreak Fwlyii/\allowbreak eleme-\allowbreak platform-\allowbreak evolution.\allowbreak git}。表 1-1 列出各成员的 GitHub 账号及主要工作。
@@ -42,7 +55,7 @@
 \wuhao\song
 \setlength{\tabcolsep}{3pt}
 \renewcommand{\arraystretch}{1.15}
-\begin{tabular}{L{0.14\linewidth}L{0.16\linewidth}L{0.24\linewidth}L{0.34\linewidth}}
+\begin{tabular}{L{0.115\linewidth}L{0.155\linewidth}L{0.196\linewidth}L{0.45\linewidth}}
 \toprule
 \textbf{成员姓名} & \textbf{学号} & \textbf{Git\allowbreak Hub 账号} & \textbf{主要分工} \\
 \midrule
@@ -54,153 +67,156 @@
 \end{tabular}
 \end{table}
 
-模块间的联调以订单为单位。前端记录顾客确认的实付金额和抵扣积分，后端按同一订单号查询支付流水、商家冻结货款和积分分摊记录。各账户还可能有与本次支付无关的收入和支出，因此仅凭两张余额截图，无法判断某笔订单是否已经结清。例如商家在顾客付款后又接到其他订单，等待收货的款项会一并计入冻结总额。验收时应先从该店铺的收款流水中找出本单，再解释总额的变化。
+四个人的工作在联调时汇到同一笔订单上。顾客付款后，我们记下订单号、实付金额和抵扣积分，再用订单号查商家的收款流水和顾客的积分明细。后面用来对照收货和退款的两笔订单 1034、1035，就是这样记录下来的。
 
-\needspace{6\baselineskip}
+\FloatBarrier
+\Needspace{8\baselineskip}
 \section{功能需求}
 
-\needspace{6\baselineskip}
 \subsection{原有业务的代码重构}
 
-原资产服务同时处理充值、领券、会员开通和积分查询。以充值为例，旧实现把单次充值上限和余额限制写在服务方法中，新实现又需要支持运营人员修改返利门槛。若原有入口仍按旧上限拒绝请求，即使新钱包的返利公式正确，顾客也可能始终无法达到充值门槛。
+原资产服务同时负责充值、领券、会员开通和积分查询。增加充值奖励时，我们碰到的第一个问题是旧入口把单笔充值上限写死在了代码里。即使管理员设置了新的返利门槛，顾客也可能在进入钱包之前就被拦下。
 
-本次重构要求同一业务从不同页面进入时遵循相同的计算规则。对外保留原资产中心的入口，对内由钱包处理金额及其取值约束，由积分模块处理批次及有效期。支付、取消和收货涉及多个模块，需明确各项操作的先后关系，以及其中一项失败后应撤销哪些修改。
+重构后，顾客从原资产中心或新钱包页面充值，都应享受相同的奖励。订单服务负责判断当前能否付款、取消或确认收货，结算服务协调各账户的变动。若付款中途失败，订单、积分和钱包都应回到付款前的状态。
 
-\needspace{6\baselineskip}
+\Needspace{5\baselineskip}
 \subsection{虚拟钱包}
 
 \paragraph{本金与奖励金} 图 1-3 从顾客、商家和管理员三个角色划分钱包的使用范围。顾客可以充值、提现、还款并查阅流水，商家需要区分冻结货款与可用余额，管理员负责设置充值门槛、奖励比例和提现手续费率。
 
 按演示规则，余额为零的顾客充值 1000 元可获得 100 元奖励，此时可消费 1100 元，可提取的本金仍为 1000 元。若在消费前提走部分本金，系统应按比例收回对应奖励。顾客确认之前需要看到预计到账金额、手续费及收回的奖励金，以便区分钱包扣减额与实际到账额。
 
-\begin{figure}[H]
+\begin{figure}[!htbp]
 \centering
-\includegraphics[width=0.98\linewidth,height=0.49\textheight,keepaspectratio]{../report-assets/plates/c1-04.png}
+\includegraphics[width=0.98\linewidth,height=0.49\textheight,keepaspectratio]{../report-assets/plates/c1-04-v2.pdf}
 \caption{钱包交易复核与商家权限}
 \write16{PLATE-1-3-PAGE-\thepage}
 \end{figure}
 
-\paragraph{会员透支} 图 1-4 给出透支后欠款状态的变化。有效会员的余额不足以支付订单时，才需要\textbf{在剩余额度内借入差额}，免息期过后按尚未偿还的本金计息。在原借款周期内追加透支，仍沿用该周期的免息截止日和日利率。还款先抵利息再抵本金，会员到期后原有欠款仍需偿还。这里还需要区分借款和充值。两者都能补足本次付款的差额，借入的部分却有明确的还款期限，顾客查账时应能从欠款明细找到对应的消费。
+\paragraph{会员透支} 有效会员付款时可以在剩余额度内借入差额。一个借款周期内追加的透支沿用首笔借款的免息截止日和日利率，过了免息期，系统按未还本金计息。还款先抵利息，再抵本金。即使会员已经到期，顾客仍可查阅借款明细并偿还欠款（图 1-4）。
 
-\begin{figure}[H]
+\begin{figure}[!htbp]
 \centering
-\includegraphics[width=0.91\linewidth,height=0.19\textheight,keepaspectratio]{../report-assets/plates/diag-wallet-overdraft-state.png}
+\includegraphics[width=0.91\linewidth,height=0.19\textheight,keepaspectratio]{../report-assets/plates/diag-wallet-overdraft-state-v2.pdf}
 \caption{透支、计息与还款状态变化}
 \write16{PLATE-1-4-PAGE-\thepage}
 \end{figure}
 
-\needspace{6\baselineskip}
+\Needspace{5\baselineskip}
 \subsection{积分管理}
 
-一笔订单可能同时产生两类积分记录。顾客从以前积累的积分中扣去一部分，用于抵减本次餐费，平台再根据实付金额和适用的活动规则计算新的奖励。前一项决定本次需要支付多少钱，后一项要等到订单完成后才能用于后续消费。积分明细应当能将两者分别追溯到原订单。
+顾客点一次餐，积分明细里可能同时出现一笔支出和一笔收入。以前攒下的积分能抵减这次的餐费，新获得的消费奖励则要等确认收货后才能使用。两笔记录都要能追溯到原订单。
 
 如图 1-5 所示，顾客可以通过点餐、评价和签到等行为获得积分，再选择订单抵扣或商城兑换。管理员负责配置奖励条件、有效天数和可兑换商品。两名顾客当前总分相同，其中一人却可能有一批积分即将到期，另一人的积分还在冻结。因此，账户页还要分开显示可用积分、冻结积分和各批次的到期时间。
 
-\begin{figure}[H]
+\begin{figure}[!htbp]
 \centering
-\includegraphics[width=0.98\linewidth,height=0.49\textheight,keepaspectratio]{../report-assets/plates/c1-05.png}
+\includegraphics[width=0.98\linewidth,height=0.49\textheight,keepaspectratio]{../report-assets/plates/c1-05-v2.pdf}
 \caption{积分抵扣、商城兑换与退款分摊}
 \write16{PLATE-1-5-PAGE-\thepage}
 \end{figure}
 
 即使顾客没有消费，账户里的积分也可能减少，见图 1-6。对于超过有效期的可用积分，系统应将该批剩余数量清零，尚在冻结期的奖励若先行到期，订单完成时也不能再转入可用余额。两种情况都应当留下过期记录，注明失效的积分及来源。
 
-\begin{figure}[H]
+\begin{figure}[!htbp]
 \centering
-\includegraphics[width=0.98\linewidth,height=0.205\textheight,keepaspectratio]{../report-assets/plates/diag-points-expiry-activity.png}
+\includegraphics[width=0.98\linewidth,height=0.205\textheight,keepaspectratio]{../report-assets/plates/diag-points-expiry-activity-v2.pdf}
 \caption{过期积分与冻结奖励的清理}
 \write16{PLATE-1-6-PAGE-\thepage}
 \end{figure}
 
-\needspace{6\baselineskip}
+\Needspace{5\baselineskip}
 \subsection{接口监控与告警}
 
-以查询订单详情为例，不同顾客访问的订单编号各不相同，若按完整请求地址分别统计，就难以看出同一个接口承担了多少访问量。因此我们按请求方法和路由模板归类，记录每秒完成的请求数（TPS）、平均耗时、最大耗时及 HTTP 错误率。对于偶尔出现的慢请求，平均耗时可能仍在正常范围内，因此还要保留窗口内的最大耗时，便于管理员判断是否有个别顾客等待过久。
+每份订单都有自己的编号，查询详情用的却是同一个接口。我们按请求方法和路由模板汇总这些访问，记录每秒完成的请求数（TPS）、平均耗时、最大耗时和 HTTP 错误率。管理员可以从平均耗时了解整体响应速度，再从最大耗时发现个别等待过久的请求。
 
-\begin{figure}[H]
+\begin{figure}[!htbp]
 \centering
-\includegraphics[width=0.98\linewidth,height=0.49\textheight,keepaspectratio]{../report-assets/plates/c1-monitor.png}
+\includegraphics[width=0.98\linewidth,height=0.49\textheight,keepaspectratio]{../report-assets/plates/c1-monitor-v2.pdf}
 \caption{监控规则、指标采集及告警投递}
 \write16{PLATE-1-7-PAGE-\thepage}
 \end{figure}
 
-\begin{figure}[H]
+\begin{figure}[!htbp]
 \centering
-\includegraphics[width=0.98\linewidth,height=0.49\textheight,keepaspectratio]{../report-assets/plates/screen-00.png}
-\caption{独立监控页面的历史运行截图}
+\includegraphics[width=0.98\linewidth,height=0.385\textheight,keepaspectratio]{../report-assets/plates/screen-00.png}
+\caption{独立看板中的接口统计与请求趋势}
 \write16{PLATE-1-8-PAGE-\thepage}
 \end{figure}
 
-图 1-7 区分了监控数据的来源和使用者。业务接口在请求结束后提供统计数据，管理员按接口配置阈值和冷却时间。图 1-8 展示独立监控页的历史运行界面，查看上一完整秒的请求数可以了解当前负载，结合最近一分钟的变化趋势，才能判断此前是否出现短时高峰。
+业务接口在请求结束后上报耗时和响应状态，管理员为各接口设置阈值和冷却时间（图 1-7）。独立看板同时显示上一完整秒的请求数和最近一分钟的变化趋势，便于查找短时高峰（图 1-8）。
 
-\clearpage
+\FloatBarrier
 告警条件采用\textbf{严格超过阈值}的判断。以每秒 1 次为上限，同一秒完成 1 次请求不触发告警，完成 2 次才满足条件。若请求持续超限，同一接口、同一指标在冷却期内不应重复通知，其他接口仍需独立判断（见图 1-9）。
 
-\begin{figure}[H]
+\begin{figure}[!htbp]
 \centering
-\includegraphics[width=0.98\linewidth,height=0.49\textheight,keepaspectratio]{../report-assets/plates/c1-16.png}
+\includegraphics[width=0.98\linewidth,height=0.405\textheight,keepaspectratio]{../report-assets/plates/c1-16.png}
 \caption{请求采样、规则优先级与多通道告警}
 \write16{PLATE-1-9-PAGE-\thepage}
 \end{figure}
 
-\needspace{6\baselineskip}
+\FloatBarrier
+\Needspace{5\baselineskip}
 \section{订单结算流程与验收条件}
 
-图 1-10 标出了取消订单的三种情形，图 1-11 按商家、骑手、顾客和平台划分履约责任。两图要结合起来看，尤其需要区分\textbf{取消未付款订单与退回已付款订单}，以及\textbf{骑手送达与顾客确认收货}这两个时间点。
+我们选取两条常见的路径验收结算功能。一条在商家接单前结束，检查取消时顾客能取回哪些资产（图 1-10）。另一条走完配送流程，观察骑手送达和顾客确认收货时商家账户的变化（图 1-11）。
 
-\begin{figure}[H]
+\begin{figure}[!htbp]
 \centering
-\includegraphics[width=0.98\linewidth,height=0.49\textheight,keepaspectratio]{../report-assets/plates/c1-06.png}
+\includegraphics[width=0.98\linewidth,height=0.49\textheight,keepaspectratio]{../report-assets/plates/c1-06-v2.pdf}
 \caption{顾客取消、商家拒单与超时处理}
 \write16{PLATE-1-10-PAGE-\thepage}
 \end{figure}
 
-\begin{figure}[H]
+\begin{figure}[!htbp]
 \centering
-\includegraphics[width=0.98\linewidth,height=0.49\textheight,keepaspectratio]{../report-assets/plates/c1-13.png}
+\includegraphics[width=0.98\linewidth,height=0.452\textheight,keepaspectratio]{../report-assets/plates/c1-13.png}
 \caption{配送订单从商家接单到完成结算的四角色泳道}
 \write16{PLATE-1-11-PAGE-\thepage}
 \end{figure}
 
-\needspace{6\baselineskip}
+\Needspace{5\baselineskip}
 \subsection{支付确认与商家收款}
 
 顾客选择优惠券和抵扣积分后，平台先扣除适用的优惠，再按券后金额核算积分上限。若在顾客确认与提交之间抵扣规则发生变化，服务端重算出的金额与顾客确认值不同，本次支付应当终止，待顾客重新确认后再扣款。
 
 对于实付金额大于零的钱包订单，支付成功后应能在同一条交易流水中查到付款钱包、收款钱包及订单号。此时商家的冻结货款增加，新增的这笔钱尚不能提现。若扣分后才发现顾客余额与可用透支额度不足，订单应保持待付款状态，已扣积分也应恢复。
 
-\needspace{6\baselineskip}
+\Needspace{5\baselineskip}
 \subsection{送达与结算完成}
 
-骑手标记送达后，顾客仍需确认收货。若顾客一直未操作，在启用定时任务的环境中，系统对送达满 24 小时的订单执行自动确认。无论从哪一个入口完成订单，对应的商家货款只能解冻一次，仍在有效期内的冻结奖励同时转为顾客可用积分。如果自动确认恰好遇到顾客点击确认按钮，验收时应沿原支付记录检查货款的去向，哪怕两个入口都收到了请求，商家也只能取得原来冻结的金额。
+骑手标记送达后，商家货款仍处于冻结状态。顾客可以主动确认收货，启用定时任务后，系统也会为送达满 24 小时的订单自动确认。两个入口即使同时执行，同一笔货款也只能解冻一次，仍在有效期内的冻结奖励随之转为可用积分。
 
-\begin{figure}[H]
+\begin{figure}[!htbp]
 \centering
-\includegraphics[width=0.98\linewidth,height=0.49\textheight,keepaspectratio]{../report-assets/plates/group-01-02.png}
+\includegraphics[width=0.98\linewidth,height=0.389\textheight,keepaspectratio]{../report-assets/plates/group-01-02.png}
 \caption{订单 1034 确认收货前后的商家钱包}
 \write16{PLATE-1-12-PAGE-\thepage}
 \end{figure}
 
-图 1-12 记录了演示订单 1034 确认收货前后的商家钱包。左图可用余额为 0 元，冻结货款为 54.59 元，右图两项数值正好互换。两者之和始终为 54.59 元，说明就这笔订单而言，收货改变的是货款的可用状态，并未发生第二次收款。
+图 1-12 中，订单 1034 的商家钱包在收货前有 54.59 元冻结货款，可用余额为零。顾客确认收货后，这 54.59 元全部转入可用余额。
 
-\needspace{6\baselineskip}
+\FloatBarrier
+\Needspace{5\baselineskip}
 \subsection{取消订单与资产退回}
 
 顾客取消待付款订单时，只需释放已经占用的资源，不应产生钱包退款。已付款且商家尚未接单时，取消操作还要退回支付款、释放优惠券、恢复商品库存，并撤销本次点餐产生的积分奖励。原先用于抵扣的积分，应按消费时的批次逐笔判断，只有退款时仍有效的部分才能恢复。
 
-例如订单 1035 在取消前实付 16.86 元，使用了 300 分，并产生 16 分奖励。核对该笔退款时，既要查到 16.86 元的退款记录，也应分别查到退回的 300 分和撤销的 16 分。若把两笔积分合并为净增加 284 分，就无法从数值本身判断已经撤销的是哪一笔奖励（见图 1-13）。
+订单 1035 走的是退款路径。顾客实付 16.86 元，抵扣 300 分，另获 16 分冻结奖励。取消后，钱包应收到 16.86 元退款，积分明细中应有一笔 300 分的退回记录和一笔 16 分的奖励撤销记录（图 1-13）。
 
-\begin{figure}[H]
+\begin{figure}[!htbp]
 \centering
 \includegraphics[width=0.97\linewidth,height=0.43\textheight,keepaspectratio]{../report-assets/plates/c1-11.png}
 \caption{订单取消的状态校验、库存恢复与退款条件}
 \write16{PLATE-1-13-PAGE-\thepage}
 \end{figure}
 
-\needspace{6\baselineskip}
+\FloatBarrier
+\Needspace{.72\textheight}
 \section{非功能需求}
 
-\paragraph{并发访问与重复提交} 同一笔支付因网络超时而重试，应识别已经完成的交易。不同顾客同时兑换最后一件商品，则要在提交时重新检查库存，确保最多只有一人兑换成功。仅在页面上暂时禁用按钮，无法处理这两种情况（见图 1-14）。
+\reportpoint{并发访问与重复提交} 顾客因网络超时重试支付，同一订单只能扣款一次。两名顾客同时兑换最后一件商品时，只有一人能完成兑换，另一人的积分应保持不变（图 1-14）。
 
 \begin{figure}[H]
 \centering
@@ -209,6 +225,6 @@
 \write16{PLATE-1-14-PAGE-\thepage}
 \end{figure}
 
-\paragraph{权限与可追溯性} 商家只能查询本人所属店铺的账户，顾客只能使用自己的收货地址。涉及金额、积分和库存的变更，应保留原业务编号及处理结果。取消、兑换和告警的详细用例及访问权限核对记录见附录 H。
+\reportpoint{权限与可追溯性} 商家只能查询本人所属店铺的账户，顾客只能使用自己的收货地址。涉及金额、积分和库存的变更，应保留原业务编号及处理结果。取消、兑换和告警的详细用例及访问权限核对记录见附录 H。
 
-\paragraph{外部服务异常} 若积分缓存不可用，查询仍应能从数据库取得有效余额。若消息队列暂时中断，已经付款的订单应当保留待处理的奖励记录，后续仍可据此发放积分，同一笔奖励不得重复发放。这两项要求有不同的验收时点。缓存恢复时要检查顾客首次打开账户看到的余额，奖励延迟时则要等后台处理结束，再按订单查明实际发放次数。
+\reportpoint{外部服务异常} Redis 停机时，顾客仍应能从数据库查到积分，服务恢复后的首次查询也应反映停机期间的变动。RabbitMQ 中断时，后台要保留已经付款的订单奖励，恢复处理后每笔奖励只发一次。

@@ -1,0 +1,318 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2400" height="748" viewBox="0 0 1200 374" role="img" aria-labelledby="title desc" lang="zh-CN" stroke-linejoin="round" stroke-linecap="round">
+<title id="title">过期积分与冻结奖励的清理</title>
+<desc id="desc">读取或定时扫描时锁定积分账户。可用积分到期后清零批次余额，冻结奖励到期后移除冻结记录。两条路径分别以 BATCH 和 FROZEN 编号写入 EXPIRE 流水，事务提交后使缓存失效。</desc>
+<defs>
+<style>
+ text {font-family:"Noto Sans CJK SC","Source Han Sans SC","Microsoft YaHei","PingFang SC",sans-serif;fill:#000;font-size:26px}
+ .label {font-size:32px;font-weight:700;letter-spacing:1px}
+ .code {font-family:Consolas,"Noto Sans CJK SC","Microsoft YaHei",monospace;font-size:26px}
+ .sub {font-size:26px}
+</style>
+<marker id="arr" markerWidth="19" markerHeight="16" refX="14" refY="8" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L18 8 0 16 3 8Z" fill="#164B93"/></marker>
+</defs>
+<rect width="1200" height="374" fill="#fff"/>
+<path d="M202 187C245 183 213 11 350 11H582C710 11 682 183 721 187C666 187 649 163 583 163H350C290 163 253 187 202 187Z" fill="#ECF6FF" stroke="none" stroke-width="2.3"/>
+<g transform="translate(0 374) scale(1 -1)">
+<path d="M202 187C245 183 213 11 350 11H582C710 11 682 183 721 187C666 187 649 163 583 163H350C290 163 253 187 202 187Z" fill="#DDEEFF" stroke="none" stroke-width="2.3"/>
+
+</g>
+<g transform="translate(113 162) scale(0.91)">
+<ellipse cx="0" cy="54" rx="84" ry="12" fill="#E4F1FF" stroke="none" stroke-width="2.3"/>
+<g transform="translate(-12 -7) scale(0.98)">
+<g transform="matrix(1 -.18 0 1 0 0)">
+<path d="M-55 -40L-40 -48H52L66 -41V53L51 60H-52Z" fill="#AFD7FF" stroke="#174984" stroke-width="2.3"/>
+<path d="M51 -40L66 -41V53L51 60Z" fill="#77B5F5" stroke="#174984" stroke-width="2.3"/>
+<path d="M56 -34V54M61 -36V51" fill="none" stroke="#DEEEFF" stroke-width="1.6"/>
+<rect x="-56" y="-40" width="108" height="100" rx="4" fill="#FFFFFF" stroke="#174984" stroke-width="2.3"/>
+<path d="M-56 -16V-36Q-56 -40 -52 -40H48Q52 -40 52 -36V-16Z" fill="#77B5F5" stroke="#174984" stroke-width="2.3"/>
+<path d="M-56 47H52V56Q52 60 48 60H-52Q-56 60 -56 56Z" fill="#DEEEFF" stroke="none" stroke-width="2.3"/>
+<rect x="-56" y="-40" width="108" height="100" rx="4" fill="none" stroke="#174984" stroke-width="2.3"/>
+<ellipse cx="-23" cy="6" rx="11" ry="11" fill="#77B5F5" stroke="#164B93" stroke-width="2.3"/>
+<path d="M-43 39Q-42 20 -23 20T-3 39Z" fill="#AFD7FF" stroke="#164B93" stroke-width="2.3"/>
+<path d="M1 1H36M1 12H30M1 23H35" fill="none" stroke="#408AE0" stroke-width="3.3"/>
+<g transform="translate(-42 0) scale(1)">
+<path d="M0 -32V-46Q0 -56 9 -51L12 -49" fill="none" stroke="#174984" stroke-width="4.2"/>
+<ellipse cx="0" cy="-32" rx="2.6" ry="3" fill="#174984" stroke="none" stroke-width="2.3"/>
+
+</g>
+<g transform="translate(-22.4 0) scale(1)">
+<path d="M0 -32V-46Q0 -56 9 -51L12 -49" fill="none" stroke="#174984" stroke-width="4.2"/>
+<ellipse cx="0" cy="-32" rx="2.6" ry="3" fill="#174984" stroke="none" stroke-width="2.3"/>
+
+</g>
+<g transform="translate(-2.799999999999997 0) scale(1)">
+<path d="M0 -32V-46Q0 -56 9 -51L12 -49" fill="none" stroke="#174984" stroke-width="4.2"/>
+<ellipse cx="0" cy="-32" rx="2.6" ry="3" fill="#174984" stroke="none" stroke-width="2.3"/>
+
+</g>
+<g transform="translate(16.800000000000004 0) scale(1)">
+<path d="M0 -32V-46Q0 -56 9 -51L12 -49" fill="none" stroke="#174984" stroke-width="4.2"/>
+<ellipse cx="0" cy="-32" rx="2.6" ry="3" fill="#174984" stroke="none" stroke-width="2.3"/>
+
+</g>
+<g transform="translate(36.400000000000006 0) scale(1)">
+<path d="M0 -32V-46Q0 -56 9 -51L12 -49" fill="none" stroke="#174984" stroke-width="4.2"/>
+<ellipse cx="0" cy="-32" rx="2.6" ry="3" fill="#174984" stroke="none" stroke-width="2.3"/>
+
+</g>
+
+</g>
+
+</g>
+<g transform="translate(44 18) scale(1.09)">
+<path d="M-15 3V-14A15 15 0 0 1 15 -14V3" fill="none" stroke="#174984" stroke-width="10"/>
+<path d="M-15 3V-14A15 15 0 0 1 15 -14V3" fill="none" stroke="#F4FAFF" stroke-width="4.5"/>
+<rect x="-25" y="-5" width="50" height="40" rx="6" fill="#408AE0" stroke="#174984" stroke-width="2.6"/>
+<ellipse cx="0" cy="11" rx="5" ry="5" fill="#FFFFFF" stroke="none" stroke-width="2.3"/>
+<path d="M0 11V22" fill="none" stroke="#FFFFFF" stroke-width="4.4"/>
+
+</g>
+
+</g>
+<text x="113" y="266" text-anchor="middle" class="label">锁定积分账户</text>
+<text x="113" y="306" text-anchor="middle" class="sub">读取或定时扫描</text>
+<g transform="translate(834 162) scale(0.91)">
+<ellipse cx="0" cy="54" rx="84" ry="12" fill="#E4F1FF" stroke="none" stroke-width="2.3"/>
+<g transform="translate(-12 -7) scale(0.98)">
+<g transform="matrix(1 -.18 0 1 0 0)">
+<path d="M-55 -40L-40 -48H52L66 -41V53L51 60H-52Z" fill="#AFD7FF" stroke="#174984" stroke-width="2.3"/>
+<path d="M51 -40L66 -41V53L51 60Z" fill="#77B5F5" stroke="#174984" stroke-width="2.3"/>
+<path d="M56 -34V54M61 -36V51" fill="none" stroke="#DEEEFF" stroke-width="1.6"/>
+<rect x="-56" y="-40" width="108" height="100" rx="4" fill="#FFFFFF" stroke="#174984" stroke-width="2.3"/>
+<path d="M-56 -16V-36Q-56 -40 -52 -40H48Q52 -40 52 -36V-16Z" fill="#408AE0" stroke="#174984" stroke-width="2.3"/>
+<path d="M-56 47H52V56Q52 60 48 60H-52Q-56 60 -56 56Z" fill="#DEEEFF" stroke="none" stroke-width="2.3"/>
+<rect x="-56" y="-40" width="108" height="100" rx="4" fill="none" stroke="#174984" stroke-width="2.3"/>
+<g transform="translate(0 -4) scale(1)">
+<rect x="-42" y="-4" width="8" height="8" rx="1" fill="#408AE0" stroke="none" stroke-width="2.3"/>
+<rect x="-27" y="-2" width="42" height="4" rx="1" fill="#AFD7FF" stroke="none" stroke-width="2.3"/>
+<rect x="22" y="-3" width="15" height="6" rx="1" fill="#2465B8" stroke="none" stroke-width="2.3"/>
+
+</g>
+<g transform="translate(0 10) scale(1)">
+<rect x="-42" y="-4" width="8" height="8" rx="1" fill="#408AE0" stroke="none" stroke-width="2.3"/>
+<rect x="-27" y="-2" width="42" height="4" rx="1" fill="#AFD7FF" stroke="none" stroke-width="2.3"/>
+<rect x="22" y="-3" width="15" height="6" rx="1" fill="#2465B8" stroke="none" stroke-width="2.3"/>
+
+</g>
+<g transform="translate(0 24) scale(1)">
+<rect x="-42" y="-4" width="8" height="8" rx="1" fill="#408AE0" stroke="none" stroke-width="2.3"/>
+<rect x="-27" y="-2" width="42" height="4" rx="1" fill="#AFD7FF" stroke="none" stroke-width="2.3"/>
+<rect x="22" y="-3" width="15" height="6" rx="1" fill="#2465B8" stroke="none" stroke-width="2.3"/>
+
+</g>
+<g transform="translate(0 38) scale(1)">
+<rect x="-42" y="-4" width="8" height="8" rx="1" fill="#408AE0" stroke="none" stroke-width="2.3"/>
+<rect x="-27" y="-2" width="42" height="4" rx="1" fill="#AFD7FF" stroke="none" stroke-width="2.3"/>
+<rect x="22" y="-3" width="15" height="6" rx="1" fill="#2465B8" stroke="none" stroke-width="2.3"/>
+
+</g>
+<g transform="translate(-42 0) scale(1)">
+<path d="M0 -32V-46Q0 -56 9 -51L12 -49" fill="none" stroke="#174984" stroke-width="4.2"/>
+<ellipse cx="0" cy="-32" rx="2.6" ry="3" fill="#174984" stroke="none" stroke-width="2.3"/>
+
+</g>
+<g transform="translate(-22.4 0) scale(1)">
+<path d="M0 -32V-46Q0 -56 9 -51L12 -49" fill="none" stroke="#174984" stroke-width="4.2"/>
+<ellipse cx="0" cy="-32" rx="2.6" ry="3" fill="#174984" stroke="none" stroke-width="2.3"/>
+
+</g>
+<g transform="translate(-2.799999999999997 0) scale(1)">
+<path d="M0 -32V-46Q0 -56 9 -51L12 -49" fill="none" stroke="#174984" stroke-width="4.2"/>
+<ellipse cx="0" cy="-32" rx="2.6" ry="3" fill="#174984" stroke="none" stroke-width="2.3"/>
+
+</g>
+<g transform="translate(16.800000000000004 0) scale(1)">
+<path d="M0 -32V-46Q0 -56 9 -51L12 -49" fill="none" stroke="#174984" stroke-width="4.2"/>
+<ellipse cx="0" cy="-32" rx="2.6" ry="3" fill="#174984" stroke="none" stroke-width="2.3"/>
+
+</g>
+<g transform="translate(36.400000000000006 0) scale(1)">
+<path d="M0 -32V-46Q0 -56 9 -51L12 -49" fill="none" stroke="#174984" stroke-width="4.2"/>
+<ellipse cx="0" cy="-32" rx="2.6" ry="3" fill="#174984" stroke="none" stroke-width="2.3"/>
+
+</g>
+
+</g>
+
+</g>
+<g transform="translate(42 23) scale(1.22)">
+<path d="M-18 8L19 -38L29 -30L-7 16L-24 22Z" fill="#77B5F5" stroke="#174984" stroke-width="2.3"/>
+<path d="M-18 8L-7 16L-24 22Z" fill="#FFFFFF" stroke="#174984" stroke-width="2.3"/>
+<path d="M19 -38L25 -46L35 -38L29 -30Z" fill="#408AE0" stroke="#174984" stroke-width="2.3"/>
+<path d="M-12 10L22 -32" fill="none" stroke="#FFFFFF" stroke-width="2.5"/>
+<path d="M-24 22L-18 15L-14 19Z" fill="#174984" stroke="#174984" stroke-width="2.3"/>
+
+</g>
+
+</g>
+<text x="834" y="266" text-anchor="middle" class="label">写入过期流水</text>
+<text x="834" y="306" text-anchor="middle" class="code">EXPIRE</text>
+<g transform="translate(1100 162) scale(0.91)">
+<ellipse cx="0" cy="54" rx="84" ry="12" fill="#E4F1FF" stroke="none" stroke-width="2.3"/>
+<g transform="translate(-4 -5) scale(1.12)">
+<g transform="translate(0 18) scale(1)">
+<path d="M-49 0V22A49 17 0 0 0 49 22V0Z" fill="#AFD7FF" stroke="#174984" stroke-width="2.3"/>
+<path d="M-47 0V22Q-46 27 -36 30V0Z" fill="#77B5F5" stroke="none" stroke-width="2.3"/>
+<ellipse cx="0" cy="0" rx="49" ry="17" fill="#DEEEFF" stroke="#174984" stroke-width="2.3"/>
+<path d="M-22 21Q-15 23 -6 23" fill="none" stroke="#FFFFFF" stroke-width="3.5"/>
+<ellipse cx="28" cy="23" rx="3" ry="3" fill="#164B93" stroke="none" stroke-width="2.3"/>
+
+</g>
+<g transform="translate(0 -6) scale(1)">
+<path d="M-49 0V22A49 17 0 0 0 49 22V0Z" fill="#AFD7FF" stroke="#174984" stroke-width="2.3"/>
+<path d="M-47 0V22Q-46 27 -36 30V0Z" fill="#77B5F5" stroke="none" stroke-width="2.3"/>
+<ellipse cx="0" cy="0" rx="49" ry="17" fill="#DEEEFF" stroke="#174984" stroke-width="2.3"/>
+<path d="M-22 21Q-15 23 -6 23" fill="none" stroke="#FFFFFF" stroke-width="3.5"/>
+<ellipse cx="28" cy="23" rx="3" ry="3" fill="#164B93" stroke="none" stroke-width="2.3"/>
+
+</g>
+<g transform="translate(0 -30) scale(1)">
+<path d="M-49 0V22A49 17 0 0 0 49 22V0Z" fill="#AFD7FF" stroke="#174984" stroke-width="2.3"/>
+<path d="M-47 0V22Q-46 27 -36 30V0Z" fill="#77B5F5" stroke="none" stroke-width="2.3"/>
+<ellipse cx="0" cy="0" rx="49" ry="17" fill="#DEEEFF" stroke="#174984" stroke-width="2.3"/>
+<path d="M-22 21Q-15 23 -6 23" fill="none" stroke="#FFFFFF" stroke-width="3.5"/>
+<ellipse cx="28" cy="23" rx="3" ry="3" fill="#164B93" stroke="none" stroke-width="2.3"/>
+
+</g>
+<ellipse cx="0" cy="-30" rx="37" ry="11" fill="#F4FAFF" stroke="#77B5F5" stroke-width="1.7"/>
+<g transform="translate(42 28) scale(1)">
+<ellipse cx="0" cy="0" rx="24" ry="24" fill="#2465B8" stroke="#174984" stroke-width="2.3"/>
+<path d="M-9 -9L9 9M-9 9L9 -9" fill="none" stroke="#FFFFFF" stroke-width="5"/>
+
+</g>
+
+</g>
+
+</g>
+<text x="1100" y="266" text-anchor="middle" class="label">缓存失效</text>
+<text x="1100" y="306" text-anchor="middle" class="sub">事务提交后</text>
+<g transform="translate(358 87) scale(0.94)">
+<ellipse cx="0" cy="36" rx="55" ry="9" fill="#D5EBFF" stroke="none" stroke-width="2.3"/>
+<g transform="translate(-7 11) scale(1.22)">
+<g transform="translate(0 0) scale(1)">
+<path d="M-33 0V10A33 12 0 0 0 33 10V0Z" fill="#77B5F5" stroke="#174984" stroke-width="2.3"/>
+<path d="M-28 4V14M-22 8V17M-15 10V19M-8 12V20" fill="none" stroke="#DEEEFF" stroke-width="2.4"/>
+<path d="M25 9V17M19 12V19" fill="none" stroke="#2465B8" stroke-width="2.7"/>
+<ellipse cx="0" cy="0" rx="33" ry="12" fill="#AFD7FF" stroke="#174984" stroke-width="2.3"/>
+<ellipse cx="0" cy="0" rx="26" ry="8" fill="#F4FAFF" stroke="#408AE0" stroke-width="1.8"/>
+
+</g>
+<g transform="translate(0 -11) scale(1)">
+<path d="M-33 0V10A33 12 0 0 0 33 10V0Z" fill="#77B5F5" stroke="#174984" stroke-width="2.3"/>
+<path d="M-28 4V14M-22 8V17M-15 10V19M-8 12V20" fill="none" stroke="#DEEEFF" stroke-width="2.4"/>
+<path d="M25 9V17M19 12V19" fill="none" stroke="#2465B8" stroke-width="2.7"/>
+<ellipse cx="0" cy="0" rx="33" ry="12" fill="#AFD7FF" stroke="#174984" stroke-width="2.3"/>
+<ellipse cx="0" cy="0" rx="26" ry="8" fill="#F4FAFF" stroke="#408AE0" stroke-width="1.8"/>
+
+</g>
+<g transform="translate(0 -22) scale(1)">
+<path d="M-33 0V10A33 12 0 0 0 33 10V0Z" fill="#77B5F5" stroke="#174984" stroke-width="2.3"/>
+<path d="M-28 4V14M-22 8V17M-15 10V19M-8 12V20" fill="none" stroke="#DEEEFF" stroke-width="2.4"/>
+<path d="M25 9V17M19 12V19" fill="none" stroke="#2465B8" stroke-width="2.7"/>
+<ellipse cx="0" cy="0" rx="33" ry="12" fill="#AFD7FF" stroke="#174984" stroke-width="2.3"/>
+<ellipse cx="0" cy="0" rx="26" ry="8" fill="#F4FAFF" stroke="#408AE0" stroke-width="1.8"/>
+
+</g>
+<g transform="translate(0 -33) scale(1)">
+<path d="M-33 0V10A33 12 0 0 0 33 10V0Z" fill="#77B5F5" stroke="#174984" stroke-width="2.3"/>
+<path d="M-28 4V14M-22 8V17M-15 10V19M-8 12V20" fill="none" stroke="#DEEEFF" stroke-width="2.4"/>
+<path d="M25 9V17M19 12V19" fill="none" stroke="#2465B8" stroke-width="2.7"/>
+<ellipse cx="0" cy="0" rx="33" ry="12" fill="#AFD7FF" stroke="#174984" stroke-width="2.3"/>
+<ellipse cx="0" cy="0" rx="26" ry="8" fill="#F4FAFF" stroke="#408AE0" stroke-width="1.8"/>
+
+</g>
+<g transform="translate(0 -33) scale(1)">
+<path d="M0 -7L5 -2L17 -2L8 1L11 6L0 3L-11 6L-8 1L-17 -2L-5 -2Z" fill="#2465B8" stroke="none" stroke-width="2.3"/>
+
+</g>
+
+</g>
+
+</g>
+<text x="422" y="58" text-anchor="start" class="label">可用积分到期</text>
+<text x="422" y="98" text-anchor="start" class="sub">清零批次余额</text>
+<text x="422" y="136" text-anchor="start" class="code">BATCH:<tspan dx="2" style="font-size:24px">编号</tspan></text>
+<g transform="translate(358 287) scale(0.94)">
+<ellipse cx="0" cy="36" rx="55" ry="9" fill="#C4E1FF" stroke="none" stroke-width="2.3"/>
+<g transform="translate(-7 11) scale(1.22)">
+<g transform="translate(0 0) scale(1)">
+<path d="M-33 0V10A33 12 0 0 0 33 10V0Z" fill="#77B5F5" stroke="#174984" stroke-width="2.3"/>
+<path d="M-28 4V14M-22 8V17M-15 10V19M-8 12V20" fill="none" stroke="#DEEEFF" stroke-width="2.4"/>
+<path d="M25 9V17M19 12V19" fill="none" stroke="#2465B8" stroke-width="2.7"/>
+<ellipse cx="0" cy="0" rx="33" ry="12" fill="#AFD7FF" stroke="#174984" stroke-width="2.3"/>
+<ellipse cx="0" cy="0" rx="26" ry="8" fill="#F4FAFF" stroke="#408AE0" stroke-width="1.8"/>
+
+</g>
+<g transform="translate(0 -11) scale(1)">
+<path d="M-33 0V10A33 12 0 0 0 33 10V0Z" fill="#77B5F5" stroke="#174984" stroke-width="2.3"/>
+<path d="M-28 4V14M-22 8V17M-15 10V19M-8 12V20" fill="none" stroke="#DEEEFF" stroke-width="2.4"/>
+<path d="M25 9V17M19 12V19" fill="none" stroke="#2465B8" stroke-width="2.7"/>
+<ellipse cx="0" cy="0" rx="33" ry="12" fill="#AFD7FF" stroke="#174984" stroke-width="2.3"/>
+<ellipse cx="0" cy="0" rx="26" ry="8" fill="#F4FAFF" stroke="#408AE0" stroke-width="1.8"/>
+
+</g>
+<g transform="translate(0 -22) scale(1)">
+<path d="M-33 0V10A33 12 0 0 0 33 10V0Z" fill="#77B5F5" stroke="#174984" stroke-width="2.3"/>
+<path d="M-28 4V14M-22 8V17M-15 10V19M-8 12V20" fill="none" stroke="#DEEEFF" stroke-width="2.4"/>
+<path d="M25 9V17M19 12V19" fill="none" stroke="#2465B8" stroke-width="2.7"/>
+<ellipse cx="0" cy="0" rx="33" ry="12" fill="#AFD7FF" stroke="#174984" stroke-width="2.3"/>
+<ellipse cx="0" cy="0" rx="26" ry="8" fill="#F4FAFF" stroke="#408AE0" stroke-width="1.8"/>
+
+</g>
+<g transform="translate(0 -33) scale(1)">
+<path d="M-33 0V10A33 12 0 0 0 33 10V0Z" fill="#77B5F5" stroke="#174984" stroke-width="2.3"/>
+<path d="M-28 4V14M-22 8V17M-15 10V19M-8 12V20" fill="none" stroke="#DEEEFF" stroke-width="2.4"/>
+<path d="M25 9V17M19 12V19" fill="none" stroke="#2465B8" stroke-width="2.7"/>
+<ellipse cx="0" cy="0" rx="33" ry="12" fill="#AFD7FF" stroke="#174984" stroke-width="2.3"/>
+<ellipse cx="0" cy="0" rx="26" ry="8" fill="#F4FAFF" stroke="#408AE0" stroke-width="1.8"/>
+
+</g>
+<g transform="translate(0 -33) scale(1)">
+<path d="M0 -7L5 -2L17 -2L8 1L11 6L0 3L-11 6L-8 1L-17 -2L-5 -2Z" fill="#2465B8" stroke="none" stroke-width="2.3"/>
+
+</g>
+
+</g>
+<g transform="translate(26 14) scale(0.97)">
+<ellipse cx="0" cy="0" rx="25" ry="25" fill="#F4FAFF" stroke="#174984" stroke-width="2.4"/>
+<g transform="rotate(0)">
+<path d="M0 0V-18 M-4.5 -14L0 -10L4.5 -14" fill="none" stroke="#2465B8" stroke-width="2.7"/>
+
+</g>
+<g transform="rotate(60)">
+<path d="M0 0V-18 M-4.5 -14L0 -10L4.5 -14" fill="none" stroke="#2465B8" stroke-width="2.7"/>
+
+</g>
+<g transform="rotate(120)">
+<path d="M0 0V-18 M-4.5 -14L0 -10L4.5 -14" fill="none" stroke="#2465B8" stroke-width="2.7"/>
+
+</g>
+<g transform="rotate(180)">
+<path d="M0 0V-18 M-4.5 -14L0 -10L4.5 -14" fill="none" stroke="#2465B8" stroke-width="2.7"/>
+
+</g>
+<g transform="rotate(240)">
+<path d="M0 0V-18 M-4.5 -14L0 -10L4.5 -14" fill="none" stroke="#2465B8" stroke-width="2.7"/>
+
+</g>
+<g transform="rotate(300)">
+<path d="M0 0V-18 M-4.5 -14L0 -10L4.5 -14" fill="none" stroke="#2465B8" stroke-width="2.7"/>
+
+</g>
+
+</g>
+
+</g>
+<text x="422" y="258" text-anchor="start" class="label">冻结奖励到期</text>
+<text x="422" y="298" text-anchor="start" class="sub">移除冻结记录</text>
+<text x="422" y="336" text-anchor="start" class="code">FROZEN:<tspan dx="2" style="font-size:24px">编号</tspan></text>
+<path d="M202 187C250 187 241 87 290 87" stroke="#164B93" stroke-width="3.6" fill="none" marker-end="url(#arr)"/>
+<path d="M202 187C250 187 241 287 290 287" stroke="#164B93" stroke-width="3.6" fill="none" marker-end="url(#arr)"/>
+<ellipse cx="202" cy="187" rx="4.8" ry="4.8" fill="#164B93" stroke="none" stroke-width="2.3"/>
+<path d="M643 87C693 87 674 187 721 187 M643 287C693 287 674 187 721 187" fill="none" stroke="#164B93" stroke-width="3.6"/>
+<ellipse cx="643" cy="87" rx="4.8" ry="4.8" fill="#164B93" stroke="none" stroke-width="2.3"/>
+<ellipse cx="643" cy="287" rx="4.8" ry="4.8" fill="#164B93" stroke="none" stroke-width="2.3"/>
+<path d="M721 187H743" stroke="#164B93" stroke-width="3.6" fill="none" marker-end="url(#arr)"/>
+<ellipse cx="924" cy="187" rx="4.8" ry="4.8" fill="#164B93" stroke="none" stroke-width="2.3"/>
+<path d="M924 187H1013" stroke="#164B93" stroke-width="3.6" fill="none" marker-end="url(#arr)"/>
+</svg>

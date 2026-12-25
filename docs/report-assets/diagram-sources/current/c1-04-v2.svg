@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1084" viewBox="0 0 1800 1084" role="img" aria-labelledby="title desc" lang="zh-CN">
+  <title id="title">钱包交易与店铺访问权限</title>
+  <desc id="desc">顾客参与个人提现、充值到账、偿还透支、查借款明细。商家参与店铺提现、查店铺流水。管理员参与设置钱包策略。</desc>
+  <defs>
+    <style>
+      text {font-family:"Microsoft YaHei","Source Han Sans SC","Noto Sans CJK SC","PingFang SC",SimHei,sans-serif; fill:#000; text-anchor:middle}
+      path, line, circle, rect, ellipse {stroke-linejoin:round}
+      .name {font-size:39px; font-weight:700; text-anchor:start; letter-spacing:1px}
+      .actor {fill:none; stroke:#000; stroke-width:5; stroke-linecap:round}
+      .roles {font-size:35px; font-weight:700}
+      .association {fill:none; stroke:#000; stroke-width:3; stroke-linecap:round}
+      .usecase ellipse {stroke:#000; stroke-width:3.3; fill:white}
+      .usecase text {font-size:36px}
+      .include,.extend {fill:none; stroke:#000; stroke-width:3.2; stroke-dasharray:14 8; marker-end:url(#open)}
+      .relation text, .term {font-family:"Times New Roman",serif; font-size:35px; font-style:italic}
+      .guards text, .key {font-size:29px}
+      .notes path {fill:none; stroke:#cb2624; stroke-width:3.8; stroke-linecap:round}
+      .notes text {font-family:KaiTi,"Kaiti SC",STKaiti,"Noto Serif CJK SC",serif; font-size:39px; fill:#cb2624}
+    </style>
+    <marker id="open" viewBox="0 0 26 24" markerWidth="26" markerHeight="24" markerUnits="userSpaceOnUse" refX="23" refY="12" orient="auto">
+      <path d="M3 2 23 12 3 22" fill="none" stroke="#000" stroke-width="3.2" stroke-linecap="round"/>
+    </marker>
+    <g id="person" class="actor">
+      <circle cy="-47" r="22" fill="#fff"/>
+      <path d="M0 -25V46 M-37 0H37 M-33 93 0 46 33 93"/>
+    </g>
+  </defs>
+  <rect width="1800" height="1084" fill="#fff"/>
+  <g id="system">
+    <path d="M197 118H1603" stroke="black" stroke-width="2.3"/>
+    <rect x="197" y="21" width="1406" height="900" stroke="black" stroke-width="3.1" fill="none"/>
+    <text class="name" x="236" y="83">钱包交易与店铺访问权限</text>
+    <g id="legend" transform="translate(269 0)">
+      <path class="association" d="M791 70H872"/>
+      <text x="949" y="80" class="key">角色关联</text>
+      <text x="1127" y="80" class="term">«include»</text>
+      <text x="1245" y="80" class="key">包含</text>
+    </g>
+  </g>
+  <g id="associations" class="association">
+    <path d="M119 513H152 M254 216H164Q152 216 152 228V798Q152 810 164 810H254 M152 414H254 M152 612H254"/>
+    <path d="M1681 414H1648 M1546 216H1636Q1648 216 1648 228V600Q1648 612 1636 612H1546"/>
+    <path d="M1681 810H1546"/>
+  </g>
+  <g id="actors" class="roles">
+    <use href="#person" x="82" y="513"/><text x="82" y="662">顾客</text>
+    <use href="#person" x="1718" y="414"/><text x="1718" y="563">商家</text>
+    <use href="#person" x="1718" y="810"/><text x="1718" y="959">管理员</text>
+  </g>
+  <g id="usecases" class="usecase">
+    <ellipse cx="410" cy="216" rx="156" ry="62"/><text x="410" y="229">个人提现</text>
+    <ellipse cx="900" cy="216" rx="156" ry="62"/><text x="900" y="229">复核提现试算</text>
+    <ellipse cx="1390" cy="216" rx="156" ry="62"/><text x="1390" y="229">店铺提现</text>
+    <ellipse cx="410" cy="414" rx="156" ry="62"/><text x="410" y="427">充值到账</text>
+    <ellipse cx="900" cy="414" rx="156" ry="62"/><text x="900" y="427">计算充值奖励</text>
+    <ellipse cx="1390" cy="414" rx="156" ry="62"/><text x="1390" y="427">核验店铺归属</text>
+    <ellipse cx="410" cy="612" rx="156" ry="62"/><text x="410" y="625">偿还透支</text>
+    <ellipse cx="900" cy="612" rx="156" ry="62"/><text x="900" y="625">登记还款事件</text>
+    <ellipse cx="1390" cy="612" rx="156" ry="62"/><text x="1390" y="625">查店铺流水</text>
+    <ellipse cx="410" cy="810" rx="156" ry="62"/><text x="410" y="823">查借款明细</text>
+    <ellipse cx="900" cy="810" rx="156" ry="62"/><text x="900" y="823">校验策略参数</text>
+    <ellipse cx="1390" cy="810" rx="156" ry="62"/><text x="1390" y="823">设置钱包策略</text>
+  </g>
+  <g id="dependencies" class="relation">
+    <g data-from="个人提现" data-to="复核提现试算"><path class="include" d="M568 216H740"/><text x="655" y="195">«include»</text></g>
+    <g data-from="店铺提现" data-to="复核提现试算"><path class="include" d="M1232 216H1060"/><text x="1145" y="195">«include»</text></g>
+    <g data-from="店铺提现" data-to="核验店铺归属"><path class="include" d="M1390 280V348"/><text x="1293" y="325">«include»</text></g>
+    <g data-from="查店铺流水" data-to="核验店铺归属"><path class="include" d="M1390 548V480"/><text x="1293" y="523">«include»</text></g>
+    <g data-from="充值到账" data-to="计算充值奖励"><path class="include" d="M568 414H740"/><text x="655" y="393">«include»</text></g>
+    <g data-from="偿还透支" data-to="登记还款事件"><path class="include" d="M568 612H740"/><text x="655" y="591">«include»</text></g>
+    <g data-from="设置钱包策略" data-to="校验策略参数"><path class="include" d="M1232 810H1060"/><text x="1145" y="789">«include»</text></g>
+  </g>
+  <g id="annotations" class="notes">
+    <path d="M342 986 Q348 924 398 881 M374 888 Q390 884 399 880 Q394 893 394 906"/>
+    <path d="M877 984 Q901 941 901 880 M888 904 Q899 888 901 880 L912 904"/>
+    <path d="M1456 986 Q1450 930 1402 881 M1426 887 Q1413 883 1401 880 Q1407 892 1406 906"/>
+    <text x="337" y="1039" transform="rotate(-1.2 337 1039)" style="font-size:38px">按借款单查未还本金和到期日</text>
+    <text x="900" y="1036" transform="rotate(-0.7 900 1036)" style="font-size:38px">提现费率最高为 50%</text>
+    <text x="1463" y="1039" transform="rotate(-1.1 1463 1039)" style="font-size:38px">管理员可调返利门槛和手续费率</text>
+  </g>
+</svg>

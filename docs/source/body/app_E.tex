@@ -2,7 +2,7 @@
 
 \section{自动化用例与执行环境}
 
-第 5 章按业务场景组织测试，本附录按测试类和方法名列出相应的准备条件及断言。订单编号只在各自的测试数据中有效，不同用例可以使用相同编号。
+第 5 章按业务场景组织测试，本附录按测试类和方法名列出相应的准备条件及断言。每个用例单独准备订单和期初余额。
 
 {
 \wuhao\song
@@ -48,7 +48,7 @@
 
 另外有四项测试需要连接 MySQL、Redis 和 RabbitMQ。启动这些服务后，我们把 ELEME\_NATIVE\_TESTS 设为 true，再运行 NativeInfrastructureJourneyTest，检查消息重发、死信处理、失败重试和缓存更新。
 
-2026 年 12 月 12 日的真实服务套件共执行 81 项，全部通过，未包含后续新增用例。默认环境中的测试记录保存在 evidence/\allowbreak junit，接入真实中间件后的记录保存在 evidence/\allowbreak native-junit。
+2026 年 12 月 12 日的真实服务套件共执行 81 项，全部通过。默认环境中的测试记录保存在 evidence/\allowbreak junit，接入真实中间件后的记录保存在 evidence/\allowbreak native-junit。
 
 \section{本机业务联调记录}
 
@@ -71,11 +71,11 @@
 \bottomrule
 \endfoot
 B1 充值提现 & 充值 1000 元，再提现本金 1000 元 & 充值后余额 1107.74、奖励 100；提现手续费 100、到账 900、回收奖励 99.24，余额 8.50、奖励 0.76 \\
-B2 结算选择 & 固定商品与优惠，只切换积分选择 & 600 分对应应付 25.87 元；0 分对应 31.87 元 \\
+B2 结算选择 & 只改变积分抵扣选项 & 600 分对应应付 25.87 元；0 分对应 31.87 元 \\
 B3 确认收货 & 订单 1034 支付、收货、资金和奖励解冻 & 实付 54.59 元，商家冻结转为可用；事件 DONE，奖励批次 54 分；其他订单冻结额分开核对 \\
-B4 取消退款 & 原演示订单 1035 通过接口取消，订单 101 在顾客端点击取消 & 1035 退回 16.86 元与 300 分；独立测试订单 101 恢复 600 分 \\
+B4 取消退款 & 通过接口取消订单 1035，在顾客端取消订单 101 & 1035 退回 16.86 元与 300 分；独立测试订单 101 恢复 600 分 \\
 B5 商城兑换 & 选择地址后兑换 200 分餐具套装 & 库存 100 $\rightarrow$ 99，新增兑换记录；兑换前 654 分，后续查询为 454 分 \\
-B6 会员权益 & 白银升级黄金，再抽奖两次 & 月度配额 1 $\rightarrow$ 2，结果为未中奖与 100 分，抽奖后剩余 0 次；第三次已无法点击抽奖按钮 \\
+B6 会员权益 & 白银升级黄金，再抽奖两次 & 月度配额 1 $\rightarrow$ 2，结果为未中奖与 100 分，抽奖后剩余 0 次；第三次按钮停用 \\
 B7 生日奖励 & 专用用户绑定当日生日并重复领取 & 生日保存后禁用修改，批次表保留一条 100 分生日礼遇；日期边界另由单测覆盖 \\
 M1 告警通知 & TPS 阈值 1、冷却 60 秒，向真实接口发送请求 & 14:\allowbreak 03 为 TPS 8；14:\allowbreak 06 为 TPS 2。站内可见两条消息，Mailpit 截图对应后一次告警 \\
 \end{longtable}
@@ -108,6 +108,8 @@ A1 订单账务 & 按业务键查询 1034 和 1035 的分摊及奖励记录 & �
 }
 
 \clearpage
+\subsection{订单分摊明细与查询}
+
 我们用以下查询取得两笔订单的积分分摊记录。先按订单业务键区分两次抵扣，再按到期日和批次编号排序。
 
 \needspace{6\baselineskip}
@@ -123,7 +125,48 @@ ORDER BY allocation.reference_key, batch.expires_at, batch.id;
 \end{lstlisting}
 \end{codeblock}
 
+\begin{table}[H]
+\centering
+\caption{两笔订单的积分分摊明细}\label{tab:alloc}
+\wuhao\song
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{L{0.19\linewidth}L{0.23\linewidth}L{0.26\linewidth}L{0.26\linewidth}}
+\toprule
+\textbf{订单} & \textbf{批次} & \textbf{到期时间} & \textbf{抵扣积分} \\
+\midrule
+1034 & 1 · 迁入 & 2027-\allowbreak 01-\allowbreak 06 13:\allowbreak 47:\allowbreak 48 & 700 \\
+1034 & 2 · 会员 & 2027-\allowbreak 01-\allowbreak 06 13:\allowbreak 47:\allowbreak 48 & 200 \\
+1034 & 3 · 生日 & 2027-\allowbreak 01-\allowbreak 06 13:\allowbreak 47:\allowbreak 56 & 100 \\
+1035 & 4 · 抽奖 & 2026-\allowbreak 12-\allowbreak 22 13:\allowbreak 48:\allowbreak 47 & 100 \\
+1035 & 1 · 迁入 & 2027-\allowbreak 01-\allowbreak 06 13:\allowbreak 47:\allowbreak 48 & 200 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
 我们在 12 月 12 日用原演示库复查。批次 1 和 2 的有效期相同，批次 4 的有效期最短。原始结果见 evidence/\allowbreak local/\allowbreak order-allocation-1212.txt。
+
+\clearpage
+\section{边界输入与实测结果}
+
+\begin{table}[H]
+\centering
+\caption{关键边界条件测试}\label{tab:bounds}
+\wuhao\song
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{L{0.19\linewidth}L{0.23\linewidth}L{0.26\linewidth}L{0.26\linewidth}}
+\toprule
+\textbf{测试项目} & \textbf{输入与操作} & \textbf{预期结果} & \textbf{实测结果} \\
+\midrule
+支付回滚 & 订单 506 抵扣 100 分，余款 19 元扣款失败 & 保留原有 500 分，订单待付款 & 500 分，消费记录 0 条，状态 PENDING \\
+并发支付 & 余额 100 元，8 笔订单各付 30 元 & 仅 3 笔成功，余 10 元 & 成功 3 笔，余 10 元，商家冻结 90 元 \\
+透支计息 & 借 100 元，依次按第 32、31、32 天结息 & 仅收两天利息 & 利息 0.10 元，计息日期为第 32 天 \\
+事件重试 & 同一失败事件连续重试两次 & 仅首次生效 & 首次转待处理，第二次返回业务提示 \\
+恢复库存 & 本单 1 份、2 份，另有删除行与他单 & 只恢复本单有效数量 & 米饭从 5 份变为 8 份，汤仍有 8 份 \\
+\bottomrule
+\end{tabular}
+\end{table}
 
 \paragraph{本次增加的核对项} 在 EvolutionJourneyTest 中，我们核对订单 911 的积分奖励，检查调整会员信息及活动倍率后，重试是否产生第二条奖励。另以试算后变更手续费率为例，分别检查旧确认值被拒绝、新确认值可提交和相同编号重试的结果。
 

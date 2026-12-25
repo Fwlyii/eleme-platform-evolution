@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2400" height="1460" viewBox="0 0 1200 730" role="img" aria-labelledby="title desc" lang="zh-CN" stroke-linejoin="round" stroke-linecap="round">
+<title id="title">告警条件与通知通道的独立扩展</title>
+<desc id="desc">监控服务依赖两类接口，分别选择指标并在满足条件后分发通知。邮件通道实现 AlertChannel。</desc>
+<defs>
+<style>
+ text {font-family:"Noto Sans CJK SC","Source Han Sans SC","Microsoft YaHei","PingFang SC",sans-serif;fill:#000;font-size:26px}
+ .label {font-size:32px;font-weight:700;letter-spacing:1px}
+ .code {font-family:Consolas,"Noto Sans CJK SC","Microsoft YaHei",monospace;font-size:26px}
+ .sub {font-size:26px}
+ .mono,.method {font-family:Consolas,"Noto Sans CJK SC","Microsoft YaHei",monospace;font-size:25px}
+ .method {font-size:30px;font-weight:700}
+ .head {font-size:30px;font-weight:700}
+ .small {font-size:24px}
+</style>
+<marker id="arr" markerWidth="19" markerHeight="16" refX="14" refY="8" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L18 8 0 16 3 8Z" fill="#164B93"/></marker>
+</defs>
+<rect width="1200" height="730" fill="#fff"/>
+<rect x="307" y="12" width="586" height="255" rx="3" fill="#fff" stroke="#174984" stroke-width="2.3"/>
+<rect x="308" y="13" width="584" height="61" rx="2" fill="#AFD7FF" stroke="none" stroke-width="2.3"/>
+<path d="M307 74h586" fill="none" stroke="#174984" stroke-width="2"/>
+<text x="600" y="54" text-anchor="middle" class="method">MonitoringService</text>
+<text x="328" y="112" text-anchor="start" class="mono">− conditions : AlertCondition [*]</text>
+<text x="328" y="152" text-anchor="start" class="mono">− channels : AlertChannel [*]</text>
+<path d="M307 167H893" fill="none" stroke="#174984" stroke-width="2"/>
+<text x="328" y="205" text-anchor="start" class="mono">+ evaluate()</text>
+<text x="328" y="245" text-anchor="start" class="mono">− dispatch(alert, channel)</text>
+<path d="M306 133H185Q158 133 158 160V311" stroke="#164B93" stroke-width="3.2" fill="none" marker-end="url(#arr)"/>
+<path d="M894 133H1015Q1042 133 1042 160V311" stroke="#164B93" stroke-width="3.2" fill="none" marker-end="url(#arr)"/>
+<text x="157" y="100" text-anchor="middle" class="head">选择指标</text>
+<text x="1043" y="100" text-anchor="middle" class="head">触发后分发</text>
+<rect x="12" y="323" width="627" height="245" rx="3" fill="#fff" stroke="#174984" stroke-width="2.3"/>
+<rect x="13" y="324" width="625" height="94" rx="2" fill="#DEEEFF" stroke="none" stroke-width="2.3"/>
+<path d="M12 418h627" fill="none" stroke="#174984" stroke-width="2"/>
+<text x="325.5" y="356" text-anchor="middle" class="mono">«interface»</text>
+<text x="325.5" y="398" text-anchor="middle" class="method">AlertCondition</text>
+<text x="33" y="456" text-anchor="start" class="mono">+ metric() : String</text>
+<text x="33" y="496" text-anchor="start" class="mono">+ value(snapshot) : double</text>
+<text x="33" y="536" text-anchor="start" class="mono">+ valueSince(snapshot, completedSeconds)</text>
+<rect x="685" y="323" width="503" height="152" rx="3" fill="#fff" stroke="#174984" stroke-width="2.3"/>
+<rect x="686" y="324" width="501" height="94" rx="2" fill="#DEEEFF" stroke="none" stroke-width="2.3"/>
+<path d="M685 418h503" fill="none" stroke="#174984" stroke-width="2"/>
+<text x="936.5" y="356" text-anchor="middle" class="mono">«interface»</text>
+<text x="936.5" y="398" text-anchor="middle" class="method">AlertChannel</text>
+<text x="706" y="456" text-anchor="start" class="mono">+ send(alert)</text>
+<path d="M937 546V508" fill="none" stroke="#2465B8" stroke-width="3" stroke-dasharray="9 8" /><path d="M923 508L937 482L951 508Z" fill="#fff" stroke="#174984" stroke-width="2.6"/>
+<rect x="716" y="548" width="442" height="118" rx="3" fill="#fff" stroke="#174984" stroke-width="2.3"/>
+<rect x="717" y="549" width="440" height="61" rx="2" fill="#AFD7FF" stroke="none" stroke-width="2.3"/>
+<path d="M716 610h442" fill="none" stroke="#174984" stroke-width="2"/>
+<text x="937" y="590" text-anchor="middle" class="method">EmailAlertChannel</text>
+<text x="737" y="648" text-anchor="start" class="mono">+ send(alert)</text>
+<g transform="translate(89 650) scale(0.96)">
+<rect x="-54" y="-43" width="108" height="76" rx="5" fill="#DEEEFF" stroke="#174984" stroke-width="3"/>
+<path d="M0 33V45M-27 46H27" fill="none" stroke="#174984" stroke-width="5"/>
+<path d="M-53 0H-34L-20 -25L-3 21L10 -11L21 0H52" fill="none" stroke="#2465B8" stroke-width="5"/>
+
+</g>
+<text x="177" y="635" text-anchor="start" class="sub">每秒请求数、错误率</text>
+<text x="177" y="680" text-anchor="start" class="sub">平均耗时、最大耗时</text>
+<text x="936" y="712" text-anchor="middle" class="sub">日志、站内信、邮件、Webhook</text>
+</svg>

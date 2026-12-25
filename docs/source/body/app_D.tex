@@ -25,7 +25,7 @@
 透支计息 & \code{due\_\allowbreak date}、\code{daily\_\allowbreak rate} & 逐笔按未还本金、免息截止日和日利率计息，同一借款周期沿用原条款 \\
 临期优先 & \code{ORDER BY expires\_\allowbreak at,\allowbreak id} & FEFO：先到期先消耗，到期日相同时按编号 \\
 积分分摊 & \code{points\_\allowbreak allocation} & 保留消费批次与数量；退款不延长有效期 \\
-完整秒 TPS & \code{Api\allowbreak Metrics.\allowbreak Window} & 上一完整自然秒完成请求量；60 秒窗口不含当前秒 \\
+完整秒 TPS & \code{Api\allowbreak Metrics.\allowbreak Window} & 上一完整秒的请求数，60 秒窗口不含当前秒 \\
 \end{longtable}
 }
 
@@ -76,8 +76,8 @@
 2. 消费 60 元并收货 & 1040 /\allowbreak  40 /\allowbreak  0 & 先使用奖励；商家由冻结 60 转为可用 60 \\
 3. 提现本金 500 元 & 520 /\allowbreak  20 /\allowbreak  0 & 回收奖励 20，手续费 50，外部到账 450 \\
 4. 支付 600 元 & 0 /\allowbreak  0 /\allowbreak  80 & 有效会员额度足够；商家新增冻结 600 \\
-5. 免息后经过 2 个计息日 & 0 /\allowbreak  0 /\allowbreak  80 & 日利率 0.0005，新增利息 0.08 元 \\
-6. 充值 100 并还 80.08 & 19.92 /\allowbreak  0 /\allowbreak  0 & 此次充值未达奖励门槛，先还 0.08 利息再还本金 \\
+5. 计息满两天 & 0 /\allowbreak  0 /\allowbreak  80 & 日利率 0.0005，新增利息 0.08 元 \\
+6. 充值 100 并还 80.08 & 19.92 /\allowbreak  0 /\allowbreak  0 & 未达奖励门槛，先还利息 0.08 元再还本金 \\
 \end{longtable}
 }
 
@@ -99,7 +99,7 @@
 \endfoot
 初始 & 300（明日到期）/\allowbreak  500（30 天后到期） & 800 \\
 消费 400 分 & 0 /\allowbreak  400；分摊记录分别为 300、100 & 400 \\
-B1 到期后退款 & 0 /\allowbreak  500；B1 不恢复，B2 恢复 100 & 500 \\
+B1 到期后退款 & 0 /\allowbreak  500；B1 不恢复，\mbox{B2 恢复 100} & 500 \\
 \end{longtable}
 }
 
@@ -121,16 +121,16 @@ B1 到期后退款 & 0 /\allowbreak  500；B1 不恢复，B2 恢复 100 & 500 \\
 \endhead
 \bottomrule
 \endfoot
-SRP /\allowbreak  充血模型 & \code{Virtual\allowbreak Wallet}、\code{Wallet\allowbreak Service}、\code{Wallet\allowbreak Repository} & 领域校验、事务编排与数据访问分开；DDD 不是 Go\allowbreak F 模式 \\
+SRP /\allowbreak  充血模型 & \code{Virtual\allowbreak Wallet}、\code{Wallet\allowbreak Service}、\code{Wallet\allowbreak Repository} & 钱包负责金额校验，服务协调事务，仓库读写账户 \\
 OCP /\allowbreak  策略与依赖注入 & \code{Alert\allowbreak Condition} /\allowbreak  \code{Alert\allowbreak Channel} & 新指标和通知通道可独立注册，由有界线程池分发告警 \\
 组合 /\allowbreak  门面 & \code{Order\allowbreak Settlement\allowbreak Service} & 统一支付、退款与收货资产操作 \\
-适配 & \code{Asset\allowbreak Service\allowbreak Impl} & 兼容原有资产接口，仍需回归验证 \\
+适配 & \code{Asset\allowbreak Service\allowbreak Impl} & 保留资产中心的入口和返回格式，内部转调钱包服务 \\
 Cache-\allowbreak Aside & \code{Points\allowbreak Cache} & 版本更新失败时，本进程在读取前重试，失败标记不跨进程共享 \\
 事务发件箱 & \code{Points\allowbreak Event\allowbreak Service} /\allowbreak  \code{Points\allowbreak Message\allowbreak Bridge} & 事务记录与重试；至少一次投递配合数据库幂等 \\
 \end{longtable}
 }
 
-表中列出的是程序的初始设置。管理员可以在运营中心修改会员价格、透支额度和积分倍率。我们在顾客端开通会员后，通过会员页查看到期日期和剩余抽奖次数，在钱包页查看可用的透支额度。
+下表列出各等级的初始权益。管理员可以在运营中心修改会员价格、透支额度和积分倍率。我们在顾客端开通会员后，通过会员页查看到期日期和剩余抽奖次数，在钱包页查看可用的透支额度。
 
 {
 \wuhao\song
@@ -154,3 +154,22 @@ Cache-\allowbreak Aside & \code{Points\allowbreak Cache} & 版本更新失败时
 钻石 /\allowbreak  59.90 元 & 10000 元 /\allowbreak  1.5 & 300 /\allowbreak  3 /\allowbreak  15 /\allowbreak  200 \\
 \end{longtable}
 }
+
+\subsection{历史凭据与实时校验}
+
+\begin{table}[H]
+\centering
+\caption{三项业务中需要保留和重新读取的信息}\label{tab:retained}
+\wuhao\song
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.22}
+\begin{tabular}{L{0.17\linewidth}L{0.35\linewidth}L{0.39\linewidth}}
+\toprule
+\textbf{业务} & \textbf{保存的历史信息} & \textbf{执行时重新核对的内容} \\
+\midrule
+订单奖励 & 入队时的积分数与有效天数 & 订单是否取消，顾客是否收货 \\
+积分退款 & 原消费批次与分摊数量 & 退款时相应积分是否仍在有效期内 \\
+透支计息 & 借款单的到期日与日利率 & 本次未还本金与已结息的日期范围 \\
+\bottomrule
+\end{tabular}
+\end{table}

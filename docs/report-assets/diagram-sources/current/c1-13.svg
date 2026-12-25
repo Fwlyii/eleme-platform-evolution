@@ -1,73 +1,73 @@
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1600" height="1580" viewBox="0 0 1600 1580"><rect width="100%" height="100%" fill="white"/><defs>
-<marker id="m2563B8" orient="auto" markerUnits="userSpaceOnUse" refX="18" refY="10" markerWidth="19" markerHeight="20"><path d="M0 0L19 10L0 20Z" fill="#2563B8"/></marker>
-<marker id="m17365D" orient="auto" markerUnits="userSpaceOnUse" refX="18" refY="10" markerWidth="19" markerHeight="20"><path d="M0 0L19 10L0 20Z" fill="#17365D"/></marker>
-<marker id="m13847E" orient="auto" markerUnits="userSpaceOnUse" refX="18" refY="10" markerWidth="19" markerHeight="20"><path d="M0 0L19 10L0 20Z" fill="#13847E"/></marker>
-<marker id="mB72F3F" orient="auto" markerUnits="userSpaceOnUse" refX="18" refY="10" markerWidth="19" markerHeight="20"><path d="M0 0L19 10L0 20Z" fill="#B72F3F"/></marker>
+<marker id="m2563B8" orient="auto" markerUnits="userSpaceOnUse" refX="18" refY="10" markerWidth="19" markerHeight="20"><path d="M0 0L19 10L0 20Z" fill="#2465B8"/></marker>
+<marker id="m17365D" orient="auto" markerUnits="userSpaceOnUse" refX="18" refY="10" markerWidth="19" markerHeight="20"><path d="M0 0L19 10L0 20Z" fill="#174984"/></marker>
+<marker id="m13847E" orient="auto" markerUnits="userSpaceOnUse" refX="18" refY="10" markerWidth="19" markerHeight="20"><path d="M0 0L19 10L0 20Z" fill="#408AE0"/></marker>
+<marker id="mB72F3F" orient="auto" markerUnits="userSpaceOnUse" refX="18" refY="10" markerWidth="19" markerHeight="20"><path d="M0 0L19 10L0 20Z" fill="#133967"/></marker>
 </defs>
-<rect x="37.0" y="28.0" width="374" height="76" fill="#17365D" stroke="none" stroke-width="3" rx="9"/>
-<text x="224" y="78.0" text-anchor="middle" font-family="PingFang SC" font-size="34" font-weight="600" fill="#FFFFFF">顾客</text>
-<path d="M416 112V1546" stroke="#CDD9DB" stroke-width="2" stroke-linejoin="round" fill="none"  />
-<rect x="421.0" y="28.0" width="374" height="76" fill="#17365D" stroke="none" stroke-width="3" rx="9"/>
-<text x="608" y="78.0" text-anchor="middle" font-family="PingFang SC" font-size="34" font-weight="600" fill="#FFFFFF">商家</text>
-<path d="M800 112V1546" stroke="#CDD9DB" stroke-width="2" stroke-linejoin="round" fill="none"  />
-<rect x="805.0" y="28.0" width="374" height="76" fill="#17365D" stroke="none" stroke-width="3" rx="9"/>
-<text x="992" y="78.0" text-anchor="middle" font-family="PingFang SC" font-size="34" font-weight="600" fill="#FFFFFF">骑手</text>
-<path d="M1184 112V1546" stroke="#CDD9DB" stroke-width="2" stroke-linejoin="round" fill="none"  />
-<rect x="1189.0" y="28.0" width="374" height="76" fill="#2563B8" stroke="none" stroke-width="3" rx="9"/>
-<text x="1376" y="78.0" text-anchor="middle" font-family="PingFang SC" font-size="34" font-weight="600" fill="#FFFFFF">平台与结算</text>
-<rect x="63.0" y="141.0" width="322" height="100" fill="#83CFBD" stroke="none" stroke-width="3" rx="9"/>
-<text x="224" y="202.0" text-anchor="middle" font-family="PingFang SC" font-size="31" font-weight="600" fill="#10161B">下单并用钱包支付</text>
-<path d="M385 191H1209" stroke="#2563B8" stroke-width="4" stroke-linejoin="round" fill="none" marker-end="url(#m2563B8)" />
-<text x="788" y="163" text-anchor="middle" font-family="PingFang SC" font-size="28" font-weight="500" fill="#17365D">核算实付并记录支付</text>
-<rect x="1209.0" y="138.5" width="334" height="105" fill="#2563B8" stroke="none" stroke-width="3" rx="9"/>
-<text x="1376" y="181.0" text-anchor="middle" font-family="PingFang SC" font-size="31" font-weight="600" fill="#FFFFFF">冻结商家货款</text>
-<text x="1376" y="222.0" text-anchor="middle" font-family="PingFang SC" font-size="29" font-weight="500" fill="#FFFFFF">保存奖励事件</text>
-<path d="M1376 244V305H608V354" stroke="#2563B8" stroke-width="4" stroke-linejoin="round" fill="none" marker-end="url(#m2563B8)" />
-<text x="995" y="279" text-anchor="middle" font-family="PingFang SC" font-size="28" font-weight="500" fill="#17365D">等待商家接单</text>
-<path d="M608 354.0 l181.0 76.0 l-181.0 76.0 l-181.0 -76.0Z" fill="#FFB65C"/>
-<text x="608" y="440" text-anchor="middle" font-family="PingFang SC" font-size="29" font-weight="600" fill="#10161B">商家接单</text>
-<path d="M789 430H1209" stroke="#B72F3F" stroke-width="4" stroke-linejoin="round" fill="none" marker-end="url(#mB72F3F)" />
-<text x="995" y="402" text-anchor="middle" font-family="PingFang SC" font-size="29" font-weight="500" fill="#B72F3F">拒绝订单</text>
-<rect x="1209.0" y="376.5" width="334" height="107" fill="#FFFFFF" stroke="#17365D" stroke-width="3" rx="9"/>
-<text x="1376" y="420.0" text-anchor="middle" font-family="PingFang SC" font-size="31" font-weight="600" fill="#10161B">进入取消结算</text>
-<text x="1376" y="461.0" text-anchor="middle" font-family="PingFang SC" font-size="29" font-weight="500" fill="#10161B">恢复库存并退款</text>
-<path d="M608 506V555" stroke="#2563B8" stroke-width="4" stroke-linejoin="round" fill="none" marker-end="url(#m2563B8)" />
-<text x="653" y="540" text-anchor="middle" font-family="PingFang SC" font-size="28" font-weight="500" fill="#2563B8">是</text>
-<rect x="447.0" y="555.0" width="322" height="96" fill="#83CFBD" stroke="none" stroke-width="3" rx="9"/>
-<text x="608" y="614.0" text-anchor="middle" font-family="PingFang SC" font-size="31" font-weight="600" fill="#10161B">制作并确认出餐</text>
-<path d="M769 603H1209" stroke="#2563B8" stroke-width="4" stroke-linejoin="round" fill="none" marker-end="url(#m2563B8)" />
-<text x="997" y="576" text-anchor="middle" font-family="PingFang SC" font-size="28" font-weight="500" fill="#17365D">配送订单</text>
-<rect x="1209.0" y="555.0" width="334" height="96" fill="#2563B8" stroke="none" stroke-width="3" rx="9"/>
-<text x="1376" y="614.0" text-anchor="middle" font-family="PingFang SC" font-size="31" font-weight="600" fill="#FFFFFF">创建配送任务</text>
-<path d="M1376 651V724H1153" stroke="#2563B8" stroke-width="4" stroke-linejoin="round" fill="none" marker-end="url(#m2563B8)" />
-<rect x="831.0" y="683.5" width="322" height="81" fill="#83CFBD" stroke="none" stroke-width="3" rx="9"/>
-<text x="992" y="735.0" text-anchor="middle" font-family="PingFang SC" font-size="31" font-weight="600" fill="#10161B">接取配送任务</text>
-<path d="M992 765V813" stroke="#2563B8" stroke-width="4" stroke-linejoin="round" fill="none" marker-end="url(#m2563B8)" />
-<rect x="831.0" y="813.0" width="322" height="96" fill="#83CFBD" stroke="none" stroke-width="3" rx="9"/>
-<text x="992" y="872.0" text-anchor="middle" font-family="PingFang SC" font-size="31" font-weight="600" fill="#10161B">确认到店后取餐</text>
-<path d="M992 909V965" stroke="#2563B8" stroke-width="4" stroke-linejoin="round" fill="none" marker-end="url(#m2563B8)" />
-<rect x="831.0" y="965.0" width="322" height="90" fill="#83CFBD" stroke="none" stroke-width="3" rx="9"/>
-<text x="992" y="1021.0" text-anchor="middle" font-family="PingFang SC" font-size="31" font-weight="600" fill="#10161B">配送并确认送达</text>
-<path d="M1153 1010H1209" stroke="#2563B8" stroke-width="4" stroke-linejoin="round" fill="none" marker-end="url(#m2563B8)" />
-<rect x="1209.0" y="965.0" width="334" height="90" fill="#FFB65C" stroke="none" stroke-width="3" rx="9"/>
-<text x="1376" y="1021.0" text-anchor="middle" font-family="PingFang SC" font-size="31" font-weight="600" fill="#10161B">订单标记已送达</text>
-<path d="M1376 1055V1097H224V1157" stroke="#2563B8" stroke-width="4" stroke-linejoin="round" fill="none" marker-end="url(#m2563B8)" />
-<text x="595" y="1073" text-anchor="middle" font-family="PingFang SC" font-size="29" font-weight="500" fill="#17365D">等待顾客确认收货</text>
-<rect x="63.0" y="1157.0" width="322" height="96" fill="#83CFBD" stroke="none" stroke-width="3" rx="9"/>
-<text x="224" y="1216.0" text-anchor="middle" font-family="PingFang SC" font-size="31" font-weight="600" fill="#10161B">顾客主动确认</text>
-<rect x="1209.0" y="1157.0" width="334" height="96" fill="#FFB65C" stroke="none" stroke-width="3" rx="9"/>
-<text x="1376" y="1195.5" text-anchor="middle" font-family="PingFang SC" font-size="28" font-weight="600" fill="#10161B">送达满 24 小时</text>
-<text x="1376" y="1233.5" text-anchor="middle" font-family="PingFang SC" font-size="26" font-weight="500" fill="#10161B">定时任务自动确认</text>
-<path d="M1376 1097V1157" stroke="#2563B8" stroke-width="4" stroke-linejoin="round" fill="none" marker-end="url(#m2563B8)" />
-<path d="M224 1253V1341H1209" stroke="#2563B8" stroke-width="4" stroke-linejoin="round" fill="none" marker-end="url(#m2563B8)" />
-<path d="M1376 1253V1293" stroke="#2563B8" stroke-width="4" stroke-linejoin="round" fill="none" marker-end="url(#m2563B8)" />
-<text x="736" y="1314" text-anchor="middle" font-family="PingFang SC" font-size="28" font-weight="500" fill="#17365D">任一入口成功更新状态后结算</text>
-<rect x="1209.0" y="1293.0" width="334" height="96" fill="#2563B8" stroke="none" stroke-width="3" rx="9"/>
-<text x="1376" y="1331.0" text-anchor="middle" font-family="PingFang SC" font-size="31" font-weight="600" fill="#FFFFFF">完成订单</text>
-<text x="1376" y="1372.0" text-anchor="middle" font-family="PingFang SC" font-size="29" font-weight="500" fill="#FFFFFF">结算奖励与货款</text>
-<path d="M1376 1389V1420H224V1458" stroke="#13847E" stroke-width="4" stroke-linejoin="round" fill="none" marker-end="url(#m13847E)" />
-<path d="M608 1420V1458" stroke="#13847E" stroke-width="4" stroke-linejoin="round" fill="none" marker-end="url(#m13847E)" />
-<rect x="63.0" y="1458.0" width="322" height="80" fill="#83CFBD" stroke="none" stroke-width="3" rx="9"/>
-<text x="224" y="1508.0" text-anchor="middle" font-family="PingFang SC" font-size="28" font-weight="600" fill="#10161B">有效冻结奖励可用</text>
-<rect x="447.0" y="1458.0" width="322" height="80" fill="#83CFBD" stroke="none" stroke-width="3" rx="9"/>
-<text x="608" y="1508.0" text-anchor="middle" font-family="PingFang SC" font-size="28" font-weight="600" fill="#10161B">冻结货款转为可用</text></svg>
+<rect x="37.0" y="28.0" width="374" height="76" fill="#77B5F5" stroke="none" stroke-width="3" rx="9"/>
+<text x="224" y="78.0" text-anchor="middle" font-family="PingFang SC" font-size="34" font-weight="600" fill="#000000">顾客</text>
+<path d="M416 112V1546" stroke="#C5DAF0" stroke-width="2" stroke-linejoin="round" fill="none"  />
+<rect x="421.0" y="28.0" width="374" height="76" fill="#77B5F5" stroke="none" stroke-width="3" rx="9"/>
+<text x="608" y="78.0" text-anchor="middle" font-family="PingFang SC" font-size="34" font-weight="600" fill="#000000">商家</text>
+<path d="M800 112V1546" stroke="#C5DAF0" stroke-width="2" stroke-linejoin="round" fill="none"  />
+<rect x="805.0" y="28.0" width="374" height="76" fill="#77B5F5" stroke="none" stroke-width="3" rx="9"/>
+<text x="992" y="78.0" text-anchor="middle" font-family="PingFang SC" font-size="34" font-weight="600" fill="#000000">骑手</text>
+<path d="M1184 112V1546" stroke="#C5DAF0" stroke-width="2" stroke-linejoin="round" fill="none"  />
+<rect x="1189.0" y="28.0" width="374" height="76" fill="#AFD7FF" stroke="none" stroke-width="3" rx="9"/>
+<text x="1376" y="78.0" text-anchor="middle" font-family="PingFang SC" font-size="34" font-weight="600" fill="#000000">平台与结算</text>
+<rect x="63.0" y="141.0" width="322" height="100" fill="#DEEEFF" stroke="none" stroke-width="3" rx="9"/>
+<text x="224" y="202.0" text-anchor="middle" font-family="PingFang SC" font-size="31" font-weight="600" fill="#000000">下单并用钱包支付</text>
+<path d="M385 191H1209" stroke="#2465B8" stroke-width="4" stroke-linejoin="round" fill="none" marker-end="url(#m2563B8)" />
+<text x="788" y="163" text-anchor="middle" font-family="PingFang SC" font-size="28" font-weight="500" fill="#000000">核算实付并记录支付</text>
+<rect x="1209.0" y="138.5" width="334" height="105" fill="#AFD7FF" stroke="none" stroke-width="3" rx="9"/>
+<text x="1376" y="181.0" text-anchor="middle" font-family="PingFang SC" font-size="31" font-weight="600" fill="#000000">冻结商家货款</text>
+<text x="1376" y="222.0" text-anchor="middle" font-family="PingFang SC" font-size="29" font-weight="500" fill="#000000">保存奖励事件</text>
+<path d="M1376 244V305H608V354" stroke="#2465B8" stroke-width="4" stroke-linejoin="round" fill="none" marker-end="url(#m2563B8)" />
+<text x="995" y="279" text-anchor="middle" font-family="PingFang SC" font-size="28" font-weight="500" fill="#000000">等待商家接单</text>
+<path d="M608 354.0 l181.0 76.0 l-181.0 76.0 l-181.0 -76.0Z" fill="#AFD7FF"/>
+<text x="608" y="440" text-anchor="middle" font-family="PingFang SC" font-size="29" font-weight="600" fill="#000000">商家接单</text>
+<path d="M789 430H1209" stroke="#133967" stroke-width="4" stroke-linejoin="round" fill="none" marker-end="url(#mB72F3F)" />
+<text x="995" y="402" text-anchor="middle" font-family="PingFang SC" font-size="29" font-weight="500" fill="#000000">拒绝订单</text>
+<rect x="1209.0" y="376.5" width="334" height="107" fill="#FFFFFF" stroke="#174984" stroke-width="3" rx="9"/>
+<text x="1376" y="420.0" text-anchor="middle" font-family="PingFang SC" font-size="31" font-weight="600" fill="#000000">进入取消结算</text>
+<text x="1376" y="461.0" text-anchor="middle" font-family="PingFang SC" font-size="29" font-weight="500" fill="#000000">恢复库存并退款</text>
+<path d="M608 506V555" stroke="#2465B8" stroke-width="4" stroke-linejoin="round" fill="none" marker-end="url(#m2563B8)" />
+<text x="653" y="540" text-anchor="middle" font-family="PingFang SC" font-size="28" font-weight="500" fill="#000000">是</text>
+<rect x="447.0" y="555.0" width="322" height="96" fill="#DEEEFF" stroke="none" stroke-width="3" rx="9"/>
+<text x="608" y="614.0" text-anchor="middle" font-family="PingFang SC" font-size="31" font-weight="600" fill="#000000">制作并确认出餐</text>
+<path d="M769 603H1209" stroke="#2465B8" stroke-width="4" stroke-linejoin="round" fill="none" marker-end="url(#m2563B8)" />
+<text x="997" y="576" text-anchor="middle" font-family="PingFang SC" font-size="28" font-weight="500" fill="#000000">配送订单</text>
+<rect x="1209.0" y="555.0" width="334" height="96" fill="#AFD7FF" stroke="none" stroke-width="3" rx="9"/>
+<text x="1376" y="614.0" text-anchor="middle" font-family="PingFang SC" font-size="31" font-weight="600" fill="#000000">创建配送任务</text>
+<path d="M1376 651V724H1153" stroke="#2465B8" stroke-width="4" stroke-linejoin="round" fill="none" marker-end="url(#m2563B8)" />
+<rect x="831.0" y="683.5" width="322" height="81" fill="#DEEEFF" stroke="none" stroke-width="3" rx="9"/>
+<text x="992" y="735.0" text-anchor="middle" font-family="PingFang SC" font-size="31" font-weight="600" fill="#000000">接取配送任务</text>
+<path d="M992 765V813" stroke="#2465B8" stroke-width="4" stroke-linejoin="round" fill="none" marker-end="url(#m2563B8)" />
+<rect x="831.0" y="813.0" width="322" height="96" fill="#DEEEFF" stroke="none" stroke-width="3" rx="9"/>
+<text x="992" y="872.0" text-anchor="middle" font-family="PingFang SC" font-size="31" font-weight="600" fill="#000000">确认到店后取餐</text>
+<path d="M992 909V965" stroke="#2465B8" stroke-width="4" stroke-linejoin="round" fill="none" marker-end="url(#m2563B8)" />
+<rect x="831.0" y="965.0" width="322" height="90" fill="#DEEEFF" stroke="none" stroke-width="3" rx="9"/>
+<text x="992" y="1021.0" text-anchor="middle" font-family="PingFang SC" font-size="31" font-weight="600" fill="#000000">配送并确认送达</text>
+<path d="M1153 1010H1209" stroke="#2465B8" stroke-width="4" stroke-linejoin="round" fill="none" marker-end="url(#m2563B8)" />
+<rect x="1209.0" y="965.0" width="334" height="90" fill="#C4D9F4" stroke="none" stroke-width="3" rx="9"/>
+<text x="1376" y="1021.0" text-anchor="middle" font-family="PingFang SC" font-size="31" font-weight="600" fill="#000000">订单标记已送达</text>
+<path d="M1376 1055V1097H224V1157" stroke="#2465B8" stroke-width="4" stroke-linejoin="round" fill="none" marker-end="url(#m2563B8)" />
+<text x="595" y="1073" text-anchor="middle" font-family="PingFang SC" font-size="29" font-weight="500" fill="#000000">等待顾客确认收货</text>
+<rect x="63.0" y="1157.0" width="322" height="96" fill="#DEEEFF" stroke="none" stroke-width="3" rx="9"/>
+<text x="224" y="1216.0" text-anchor="middle" font-family="PingFang SC" font-size="31" font-weight="600" fill="#000000">顾客主动确认</text>
+<rect x="1209.0" y="1157.0" width="334" height="96" fill="#C4D9F4" stroke="none" stroke-width="3" rx="9"/>
+<text x="1376" y="1195.5" text-anchor="middle" font-family="PingFang SC" font-size="28" font-weight="600" fill="#000000">送达满 24 小时</text>
+<text x="1376" y="1233.5" text-anchor="middle" font-family="PingFang SC" font-size="26" font-weight="500" fill="#000000">定时任务自动确认</text>
+<path d="M1376 1097V1157" stroke="#2465B8" stroke-width="4" stroke-linejoin="round" fill="none" marker-end="url(#m2563B8)" />
+<path d="M224 1253V1341H1209" stroke="#2465B8" stroke-width="4" stroke-linejoin="round" fill="none" marker-end="url(#m2563B8)" />
+<path d="M1376 1253V1293" stroke="#2465B8" stroke-width="4" stroke-linejoin="round" fill="none" marker-end="url(#m2563B8)" />
+<text x="736" y="1314" text-anchor="middle" font-family="PingFang SC" font-size="28" font-weight="500" fill="#000000">任一入口成功更新状态后结算</text>
+<rect x="1209.0" y="1293.0" width="334" height="96" fill="#AFD7FF" stroke="none" stroke-width="3" rx="9"/>
+<text x="1376" y="1331.0" text-anchor="middle" font-family="PingFang SC" font-size="31" font-weight="600" fill="#000000">完成订单</text>
+<text x="1376" y="1372.0" text-anchor="middle" font-family="PingFang SC" font-size="29" font-weight="500" fill="#000000">结算奖励与货款</text>
+<path d="M1376 1389V1420H224V1458" stroke="#408AE0" stroke-width="4" stroke-linejoin="round" fill="none" marker-end="url(#m13847E)" />
+<path d="M608 1420V1458" stroke="#408AE0" stroke-width="4" stroke-linejoin="round" fill="none" marker-end="url(#m13847E)" />
+<rect x="63.0" y="1458.0" width="322" height="80" fill="#DEEEFF" stroke="none" stroke-width="3" rx="9"/>
+<text x="224" y="1508.0" text-anchor="middle" font-family="PingFang SC" font-size="28" font-weight="600" fill="#000000">有效冻结奖励可用</text>
+<rect x="447.0" y="1458.0" width="322" height="80" fill="#DEEEFF" stroke="none" stroke-width="3" rx="9"/>
+<text x="608" y="1508.0" text-anchor="middle" font-family="PingFang SC" font-size="28" font-weight="600" fill="#000000">冻结货款转为可用</text></svg>

@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1084" viewBox="0 0 1800 1084" role="img" aria-labelledby="title desc" lang="zh-CN">
+  <title id="title">积分使用、兑换与退款</title>
+  <desc id="desc">订单结算参与订单积分抵扣、退回抵扣积分。顾客参与查看积分账户、查询积分流水。顾客参与兑换商城商品。管理员参与维护兑换商品、设置抵扣策略。</desc>
+  <defs>
+    <style>
+      text {font-family:"Microsoft YaHei","Source Han Sans SC","Noto Sans CJK SC","PingFang SC",SimHei,sans-serif; fill:#000; text-anchor:middle}
+      path, line, circle, rect, ellipse {stroke-linejoin:round}
+      .name {font-size:39px; font-weight:700; text-anchor:start; letter-spacing:1px}
+      .actor {fill:none; stroke:#000; stroke-width:5; stroke-linecap:round}
+      .roles {font-size:35px; font-weight:700}
+      .association {fill:none; stroke:#000; stroke-width:3; stroke-linecap:round}
+      .usecase ellipse {stroke:#000; stroke-width:3.3; fill:white}
+      .usecase text {font-size:36px}
+      .include,.extend {fill:none; stroke:#000; stroke-width:3.2; stroke-dasharray:14 8; marker-end:url(#open)}
+      .relation text, .term {font-family:"Times New Roman",serif; font-size:35px; font-style:italic}
+      .guards text, .key {font-size:29px}
+      .notes path {fill:none; stroke:#cb2624; stroke-width:3.8; stroke-linecap:round}
+      .notes text {font-family:KaiTi,"Kaiti SC",STKaiti,"Noto Serif CJK SC",serif; font-size:39px; fill:#cb2624}
+    </style>
+    <marker id="open" viewBox="0 0 26 24" markerWidth="26" markerHeight="24" markerUnits="userSpaceOnUse" refX="23" refY="12" orient="auto">
+      <path d="M3 2 23 12 3 22" fill="none" stroke="#000" stroke-width="3.2" stroke-linecap="round"/>
+    </marker>
+    <g id="person" class="actor">
+      <circle cy="-47" r="22" fill="#fff"/>
+      <path d="M0 -25V46 M-37 0H37 M-33 93 0 46 33 93"/>
+    </g>
+  </defs>
+  <rect width="1800" height="1084" fill="#fff"/>
+  <g id="system">
+    <path d="M197 118H1603" stroke="black" stroke-width="2.3"/>
+    <rect x="197" y="21" width="1406" height="900" stroke="black" stroke-width="3.1" fill="none"/>
+    <text class="name" x="236" y="83">积分使用、兑换与退款</text>
+    <g id="legend" transform="translate(269 0)">
+      <path class="association" d="M791 70H872"/>
+      <text x="949" y="80" class="key">角色关联</text>
+      <text x="1127" y="80" class="term">«include»</text>
+      <text x="1245" y="80" class="key">包含</text>
+    </g>
+  </g>
+  <g id="associations" class="association">
+    <path d="M119 315H152 M254 216H164Q152 216 152 228V402Q152 414 164 414H254"/>
+    <path d="M119 711H152 M254 612H164Q152 612 152 624V798Q152 810 164 810H254"/>
+    <path d="M1681 216H1546"/>
+    <path d="M1681 711H1648 M1546 612H1636Q1648 612 1648 624V798Q1648 810 1636 810H1546"/>
+  </g>
+  <g id="actors" class="roles">
+    <use href="#person" x="82" y="315"/><text x="82" y="464" style="font-size:32px">订单结算</text>
+    <use href="#person" x="82" y="711"/><text x="82" y="860">顾客</text>
+    <use href="#person" x="1718" y="216"/><text x="1718" y="365">顾客</text>
+    <use href="#person" x="1718" y="711"/><text x="1718" y="860">管理员</text>
+  </g>
+  <g id="usecases" class="usecase">
+    <ellipse cx="410" cy="216" rx="156" ry="62"/><text x="410" y="229">订单积分抵扣</text>
+    <ellipse cx="900" cy="216" rx="156" ry="62"/><text x="900" y="229">按批扣减积分</text>
+    <ellipse cx="1390" cy="216" rx="156" ry="62"/><text x="1390" y="229">兑换商城商品</text>
+    <ellipse cx="410" cy="414" rx="156" ry="62"/><text x="410" y="427">退回抵扣积分</text>
+    <ellipse cx="900" cy="414" rx="156" ry="62"/><text x="900" y="427">查原批次分摊</text>
+    <ellipse cx="1390" cy="414" rx="156" ry="62"/><text x="1390" y="427">核验收货地址</text>
+    <ellipse cx="410" cy="612" rx="156" ry="62"/><text x="410" y="625">查看积分账户</text>
+    <ellipse cx="900" cy="612" rx="156" ry="62"/><text x="900" y="625">读取积分快照</text>
+    <ellipse cx="1390" cy="612" rx="156" ry="62"/><text x="1390" y="625">维护兑换商品</text>
+    <ellipse cx="410" cy="810" rx="156" ry="62"/><text x="410" y="823">查询积分流水</text>
+    <ellipse cx="900" cy="810" rx="156" ry="62"/><text x="900" y="823">校验抵扣上限</text>
+    <ellipse cx="1390" cy="810" rx="156" ry="62"/><text x="1390" y="823">设置抵扣策略</text>
+  </g>
+  <g id="dependencies" class="relation">
+    <g data-from="订单积分抵扣" data-to="按批扣减积分"><path class="include" d="M568 216H740"/><text x="655" y="195">«include»</text></g>
+    <g data-from="兑换商城商品" data-to="按批扣减积分"><path class="include" d="M1232 216H1060"/><text x="1145" y="195">«include»</text></g>
+    <g data-from="兑换商城商品" data-to="核验收货地址"><path class="include" d="M1390 280V348"/><text x="1293" y="325">«include»</text></g>
+    <g data-from="退回抵扣积分" data-to="查原批次分摊"><path class="include" d="M568 414H740"/><text x="655" y="393">«include»</text></g>
+    <g data-from="查看积分账户" data-to="读取积分快照"><path class="include" d="M568 612H740"/><text x="655" y="591">«include»</text></g>
+    <g data-from="设置抵扣策略" data-to="校验抵扣上限"><path class="include" d="M1232 810H1060"/><text x="1145" y="789">«include»</text></g>
+  </g>
+  <g id="annotations" class="notes">
+    <path d="M342 986 Q348 924 398 881 M374 888 Q390 884 399 880 Q394 893 394 906"/>
+    <path d="M877 984 Q901 941 901 880 M888 904 Q899 888 901 880 L912 904"/>
+    <path d="M1456 986 Q1450 930 1402 881 M1426 887 Q1413 883 1401 880 Q1407 892 1406 906"/>
+    <text x="337" y="1039" transform="rotate(-1.2 337 1039)" style="font-size:35px">两侧顾客为同一角色，可查抵扣与退回</text>
+    <text x="900" y="1036" transform="rotate(-0.7 900 1036)" style="font-size:38px">上限比例在 0 到 1 之间</text>
+    <text x="1463" y="1039" transform="rotate(-1.1 1463 1039)" style="font-size:38px">设置每元所需积分和抵扣上限</text>
+  </g>
+</svg>

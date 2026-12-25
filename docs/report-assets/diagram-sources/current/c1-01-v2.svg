@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1075" viewBox="0 0 1800 1075" role="img" aria-labelledby="title desc" lang="zh-CN">
+  <title id="title">平台模块与结算职责</title>
+  <desc id="desc">订单结算涉及虚拟钱包、积分管理、会员营销、运营配置和接口监控五个模块。图中标出商家货款解冻、消费奖励快照和告警冷却期检查的时点。</desc>
+  <style>
+    text {font-family:"Microsoft YaHei","Source Han Sans SC","Noto Sans CJK SC","PingFang SC",SimHei,sans-serif; fill:black; font-size:39px}
+    .main {font-size:54px; font-weight:700; text-anchor:middle}
+    .modules text {font-size:43px; font-weight:700; text-anchor:middle}
+    path,rect {stroke:#000; fill:none; stroke-linecap:round; stroke-linejoin:round}
+    .modules path {stroke-width:3.8}
+    .fork {stroke-width:3.1}
+    .notes path {stroke:#cb2624; stroke-width:3.8}
+    .notes text {font-family:KaiTi,"Kaiti SC",STKaiti,"Noto Serif CJK SC",serif; font-size:40px; fill:#cb2624}
+  </style>
+  <rect width="1800" height="1075" fill="white" style="fill:white;stroke:none"/>
+  <defs>
+    <g id="split" class="fork">
+      <path d="M773 0H854 M940 -44H867 Q854 -44 854 -31V31 Q854 44 867 44H940"/>
+    </g>
+  </defs>
+  <g id="root">
+    <text x="165" y="556" class="main">订单结算</text>
+    <path d="M288 538H386" stroke-width="4.5"/>
+  </g>
+  <g class="modules">
+    <path d="M494 118H405 Q386 118 386 137V939 Q386 958 405 958H494 M386 328H494 M386 538H494 M386 748H494"/>
+    <circle cx="386" cy="538" r="7"/>
+    <text x="634" y="133">虚拟钱包</text>
+    <text x="634" y="343">积分管理</text>
+    <text x="634" y="553">会员营销</text>
+    <text x="634" y="763">运营配置</text>
+    <text x="634" y="973">接口监控</text>
+  </g>
+  <g id="duties">
+    <use href="#split" y="118"/>
+    <text x="972" y="88">本金、奖励与授信</text>
+    <text x="972" y="176">冻结货款与解冻结算</text>
+    <use href="#split" y="328"/>
+    <text x="972" y="298">批次抵扣与消费分摊</text>
+    <text x="972" y="386">奖励快照与异步发放</text>
+    <use href="#split" y="538"/>
+    <text x="972" y="508">会员等级与积分权益</text>
+    <text x="972" y="596">促销活动与奖励倍率</text>
+    <use href="#split" y="748"/>
+    <text x="972" y="718">钱包费率与透支规则</text>
+    <text x="972" y="806">抵扣上限与奖励比例</text>
+    <use href="#split" y="958"/>
+    <text x="972" y="928">请求统计与窗口计算</text>
+    <text x="972" y="1016">阈值判断与告警通知</text>
+  </g>
+  <g id="annotations" class="notes">
+    <path d="M1457 119 Q1407 118 1358 162 M1368 138 Q1363 153 1357 163 L1383 159"/>
+    <text x="1471" y="132" transform="rotate(-2 1471 132)">确认收货后解冻</text>
+    <path d="M1459 396 Q1419 409 1357 372 M1372 391 L1356 371 Q1370 375 1383 372"/>
+    <text x="1472" y="410" transform="rotate(-1 1472 410)">付款时确定分值</text>
+    <path d="M1458 950 Q1414 954 1357 999 M1368 975 L1356 1000 Q1368 997 1383 995"/>
+    <text x="1471" y="965" transform="rotate(-1.5 1471 965)">超限后查冷却期</text>
+  </g>
+</svg>

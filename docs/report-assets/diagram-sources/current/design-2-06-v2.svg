@@ -1,0 +1,216 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2400" height="1640" viewBox="0 0 1200 820" role="img" aria-labelledby="title desc" lang="zh-CN" stroke-linejoin="round" stroke-linecap="round">
+<title id="title">订单与商城共用积分分摊逻辑</title>
+<desc id="desc">订单号与商城请求编号分别标识消费，两类请求进入同一扣分过程。先判断是否已记账，再检查积分是否足够，最后按批次分摊。</desc>
+<defs>
+<style>
+ text {font-family:"Noto Sans CJK SC","Source Han Sans SC","Microsoft YaHei","PingFang SC",sans-serif;fill:#000;font-size:26px}
+ .label {font-size:32px;font-weight:700;letter-spacing:1px}
+ .code {font-family:Consolas,"Noto Sans CJK SC","Microsoft YaHei",monospace;font-size:26px}
+ .sub {font-size:26px}
+ .mono,.method {font-family:Consolas,"Noto Sans CJK SC","Microsoft YaHei",monospace;font-size:25px}
+ .method {font-size:30px;font-weight:700}
+ .head {font-size:30px;font-weight:700}
+ .small {font-size:24px}
+</style>
+<marker id="arr" markerWidth="19" markerHeight="16" refX="14" refY="8" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L18 8 0 16 3 8Z" fill="#164B93"/></marker>
+</defs>
+<rect width="1200" height="820" fill="#fff"/>
+<g transform="translate(151 58) scale(0.56)">
+<ellipse cx="0" cy="54" rx="84" ry="12" fill="#E4F1FF" stroke="none" stroke-width="2.3"/>
+<g transform="translate(-12 -7) scale(0.98)">
+<g transform="matrix(1 -.18 0 1 0 0)">
+<path d="M-55 -40L-40 -48H52L66 -41V53L51 60H-52Z" fill="#AFD7FF" stroke="#174984" stroke-width="2.3"/>
+<path d="M51 -40L66 -41V53L51 60Z" fill="#77B5F5" stroke="#174984" stroke-width="2.3"/>
+<path d="M56 -34V54M61 -36V51" fill="none" stroke="#DEEEFF" stroke-width="1.6"/>
+<rect x="-56" y="-40" width="108" height="100" rx="4" fill="#FFFFFF" stroke="#174984" stroke-width="2.3"/>
+<path d="M-56 -16V-36Q-56 -40 -52 -40H48Q52 -40 52 -36V-16Z" fill="#408AE0" stroke="#174984" stroke-width="2.3"/>
+<path d="M-56 47H52V56Q52 60 48 60H-52Q-56 60 -56 56Z" fill="#DEEEFF" stroke="none" stroke-width="2.3"/>
+<rect x="-56" y="-40" width="108" height="100" rx="4" fill="none" stroke="#174984" stroke-width="2.3"/>
+<g transform="translate(0 -4) scale(1)">
+<rect x="-42" y="-4" width="8" height="8" rx="1" fill="#408AE0" stroke="none" stroke-width="2.3"/>
+<rect x="-27" y="-2" width="42" height="4" rx="1" fill="#AFD7FF" stroke="none" stroke-width="2.3"/>
+<rect x="22" y="-3" width="15" height="6" rx="1" fill="#2465B8" stroke="none" stroke-width="2.3"/>
+
+</g>
+<g transform="translate(0 10) scale(1)">
+<rect x="-42" y="-4" width="8" height="8" rx="1" fill="#408AE0" stroke="none" stroke-width="2.3"/>
+<rect x="-27" y="-2" width="42" height="4" rx="1" fill="#AFD7FF" stroke="none" stroke-width="2.3"/>
+<rect x="22" y="-3" width="15" height="6" rx="1" fill="#2465B8" stroke="none" stroke-width="2.3"/>
+
+</g>
+<g transform="translate(0 24) scale(1)">
+<rect x="-42" y="-4" width="8" height="8" rx="1" fill="#408AE0" stroke="none" stroke-width="2.3"/>
+<rect x="-27" y="-2" width="42" height="4" rx="1" fill="#AFD7FF" stroke="none" stroke-width="2.3"/>
+<rect x="22" y="-3" width="15" height="6" rx="1" fill="#2465B8" stroke="none" stroke-width="2.3"/>
+
+</g>
+<g transform="translate(0 38) scale(1)">
+<rect x="-42" y="-4" width="8" height="8" rx="1" fill="#408AE0" stroke="none" stroke-width="2.3"/>
+<rect x="-27" y="-2" width="42" height="4" rx="1" fill="#AFD7FF" stroke="none" stroke-width="2.3"/>
+<rect x="22" y="-3" width="15" height="6" rx="1" fill="#2465B8" stroke="none" stroke-width="2.3"/>
+
+</g>
+<g transform="translate(-42 0) scale(1)">
+<path d="M0 -32V-46Q0 -56 9 -51L12 -49" fill="none" stroke="#174984" stroke-width="4.2"/>
+<ellipse cx="0" cy="-32" rx="2.6" ry="3" fill="#174984" stroke="none" stroke-width="2.3"/>
+
+</g>
+<g transform="translate(-22.4 0) scale(1)">
+<path d="M0 -32V-46Q0 -56 9 -51L12 -49" fill="none" stroke="#174984" stroke-width="4.2"/>
+<ellipse cx="0" cy="-32" rx="2.6" ry="3" fill="#174984" stroke="none" stroke-width="2.3"/>
+
+</g>
+<g transform="translate(-2.799999999999997 0) scale(1)">
+<path d="M0 -32V-46Q0 -56 9 -51L12 -49" fill="none" stroke="#174984" stroke-width="4.2"/>
+<ellipse cx="0" cy="-32" rx="2.6" ry="3" fill="#174984" stroke="none" stroke-width="2.3"/>
+
+</g>
+<g transform="translate(16.800000000000004 0) scale(1)">
+<path d="M0 -32V-46Q0 -56 9 -51L12 -49" fill="none" stroke="#174984" stroke-width="4.2"/>
+<ellipse cx="0" cy="-32" rx="2.6" ry="3" fill="#174984" stroke="none" stroke-width="2.3"/>
+
+</g>
+<g transform="translate(36.400000000000006 0) scale(1)">
+<path d="M0 -32V-46Q0 -56 9 -51L12 -49" fill="none" stroke="#174984" stroke-width="4.2"/>
+<ellipse cx="0" cy="-32" rx="2.6" ry="3" fill="#174984" stroke="none" stroke-width="2.3"/>
+
+</g>
+
+</g>
+
+</g>
+<g transform="translate(42 23) scale(1.22)">
+<path d="M-18 8L19 -38L29 -30L-7 16L-24 22Z" fill="#77B5F5" stroke="#174984" stroke-width="2.3"/>
+<path d="M-18 8L-7 16L-24 22Z" fill="#FFFFFF" stroke="#174984" stroke-width="2.3"/>
+<path d="M19 -38L25 -46L35 -38L29 -30Z" fill="#408AE0" stroke="#174984" stroke-width="2.3"/>
+<path d="M-12 10L22 -32" fill="none" stroke="#FFFFFF" stroke-width="2.5"/>
+<path d="M-24 22L-18 15L-14 19Z" fill="#174984" stroke="#174984" stroke-width="2.3"/>
+
+</g>
+
+</g>
+<text x="215" y="52" text-anchor="start" class="head">订单抵扣</text>
+<text x="215" y="93" text-anchor="start" class="sub">ORDER:订单号</text>
+<g transform="translate(752 58) scale(0.94)">
+<path d="M0 -51L47 -28V23L0 50L-47 23V-28Z" fill="#AFD7FF" stroke="#174984" stroke-width="3"/>
+<path d="M-47 -28L0 -4L47 -28L0 -51Z" fill="#F7FBFF" stroke="#174984" stroke-width="3"/>
+<path d="M0 -4L47 -28V23L0 50Z" fill="#77B5F5" stroke="#174984" stroke-width="3"/>
+<path d="M-31 -36L16 -12V6L27 0V-18L-20 -42Z" fill="#408AE0" stroke="#174984" stroke-width="2"/>
+<path d="M-35 1L-19 10M-35 10L-24 16" fill="none" stroke="#164B93" stroke-width="3"/>
+
+</g>
+<text x="816" y="52" text-anchor="start" class="head">商城兑换</text>
+<text x="816" y="93" text-anchor="start" class="sub">MALL:用户编号:请求编号</text>
+<path d="M299 111V119Q299 140 320 140H876Q898 140 898 119V111" fill="none" stroke="#164B93" stroke-width="3.2"/>
+<path d="M600 140V172" stroke="#164B93" stroke-width="3.2" fill="none" marker-end="url(#arr)"/>
+<rect x="363.5" y="184" width="473" height="102" rx="12" fill="#DCECFF" stroke="none" stroke-width="2.3"/>
+<text x="600" y="230" text-anchor="middle" class="method">PointsService.consume</text>
+<text x="600" y="269" text-anchor="middle" class="sub">锁定账户，处理过期批次</text>
+<path d="M600 293V339" stroke="#164B93" stroke-width="3.2" fill="none" marker-end="url(#arr)"/>
+<g transform="translate(600 411) scale(1)">
+<path d="M-193 0L0 -62L193 0L0 62Z" fill="#CFE7FF" stroke="#2465B8" stroke-width="2.4"/>
+<text x="0" y="10" text-anchor="middle" class="head">已有扣分流水</text>
+
+</g>
+<path d="M803 411H890" stroke="#164B93" stroke-width="3.2" fill="none" marker-end="url(#arr)"/>
+<text x="847" y="393" text-anchor="middle" class="sub">有</text>
+<text x="1042" y="401" text-anchor="middle" class="head">比对扣减数量</text>
+<text x="1042" y="445" text-anchor="middle" class="small">相同则返回，否则拒绝</text>
+<path d="M600 480V520" stroke="#164B93" stroke-width="3.2" fill="none" marker-end="url(#arr)"/>
+<text x="619" y="508" text-anchor="start" class="sub">无</text>
+<g transform="translate(600 592) scale(1)">
+<path d="M-193 0L0 -62L193 0L0 62Z" fill="#CFE7FF" stroke="#2465B8" stroke-width="2.4"/>
+<text x="0" y="10" text-anchor="middle" class="head">可用积分足够</text>
+
+</g>
+<path d="M397 592H310" stroke="#164B93" stroke-width="3.2" fill="none" marker-end="url(#arr)"/>
+<text x="353" y="574" text-anchor="middle" class="sub">否</text>
+<g transform="translate(65 591) scale(0.89)">
+<ellipse cx="0" cy="0" rx="31" ry="31" fill="#fff" stroke="#2465B8" stroke-width="3.4"/>
+<path d="M-12 -12L12 12M-12 12L12 -12" fill="none" stroke="#2465B8" stroke-width="5.6"/>
+
+</g>
+<text x="118" y="602" text-anchor="start" class="head">拒绝扣减</text>
+<path d="M600 662V690" stroke="#164B93" stroke-width="3.2" fill="none" marker-end="url(#arr)"/>
+<text x="620" y="685" text-anchor="start" class="sub">是</text>
+<rect x="381" y="699" width="438" height="102" rx="12" fill="#EFF7FF" stroke="none" stroke-width="2.3"/>
+<text x="600" y="745" text-anchor="middle" class="head">逐批扣减</text>
+<text x="600" y="784" text-anchor="middle" class="sub">按到期时间、批次编号排序</text>
+<path d="M826 750H897" stroke="#164B93" stroke-width="3.2" fill="none" marker-end="url(#arr)"/>
+<text x="1041" y="740" text-anchor="middle" class="head">记录分摊与流水</text>
+<text x="1041" y="779" text-anchor="middle" class="sub">提交后使缓存失效</text>
+<g transform="translate(1037 635) scale(0.8)">
+<ellipse cx="0" cy="54" rx="84" ry="12" fill="#E4F1FF" stroke="none" stroke-width="2.3"/>
+<g transform="translate(-12 -7) scale(0.98)">
+<g transform="matrix(1 -.18 0 1 0 0)">
+<path d="M-55 -40L-40 -48H52L66 -41V53L51 60H-52Z" fill="#AFD7FF" stroke="#174984" stroke-width="2.3"/>
+<path d="M51 -40L66 -41V53L51 60Z" fill="#77B5F5" stroke="#174984" stroke-width="2.3"/>
+<path d="M56 -34V54M61 -36V51" fill="none" stroke="#DEEEFF" stroke-width="1.6"/>
+<rect x="-56" y="-40" width="108" height="100" rx="4" fill="#FFFFFF" stroke="#174984" stroke-width="2.3"/>
+<path d="M-56 -16V-36Q-56 -40 -52 -40H48Q52 -40 52 -36V-16Z" fill="#408AE0" stroke="#174984" stroke-width="2.3"/>
+<path d="M-56 47H52V56Q52 60 48 60H-52Q-56 60 -56 56Z" fill="#DEEEFF" stroke="none" stroke-width="2.3"/>
+<rect x="-56" y="-40" width="108" height="100" rx="4" fill="none" stroke="#174984" stroke-width="2.3"/>
+<g transform="translate(0 -4) scale(1)">
+<rect x="-42" y="-4" width="8" height="8" rx="1" fill="#408AE0" stroke="none" stroke-width="2.3"/>
+<rect x="-27" y="-2" width="42" height="4" rx="1" fill="#AFD7FF" stroke="none" stroke-width="2.3"/>
+<rect x="22" y="-3" width="15" height="6" rx="1" fill="#2465B8" stroke="none" stroke-width="2.3"/>
+
+</g>
+<g transform="translate(0 10) scale(1)">
+<rect x="-42" y="-4" width="8" height="8" rx="1" fill="#408AE0" stroke="none" stroke-width="2.3"/>
+<rect x="-27" y="-2" width="42" height="4" rx="1" fill="#AFD7FF" stroke="none" stroke-width="2.3"/>
+<rect x="22" y="-3" width="15" height="6" rx="1" fill="#2465B8" stroke="none" stroke-width="2.3"/>
+
+</g>
+<g transform="translate(0 24) scale(1)">
+<rect x="-42" y="-4" width="8" height="8" rx="1" fill="#408AE0" stroke="none" stroke-width="2.3"/>
+<rect x="-27" y="-2" width="42" height="4" rx="1" fill="#AFD7FF" stroke="none" stroke-width="2.3"/>
+<rect x="22" y="-3" width="15" height="6" rx="1" fill="#2465B8" stroke="none" stroke-width="2.3"/>
+
+</g>
+<g transform="translate(0 38) scale(1)">
+<rect x="-42" y="-4" width="8" height="8" rx="1" fill="#408AE0" stroke="none" stroke-width="2.3"/>
+<rect x="-27" y="-2" width="42" height="4" rx="1" fill="#AFD7FF" stroke="none" stroke-width="2.3"/>
+<rect x="22" y="-3" width="15" height="6" rx="1" fill="#2465B8" stroke="none" stroke-width="2.3"/>
+
+</g>
+<g transform="translate(-42 0) scale(1)">
+<path d="M0 -32V-46Q0 -56 9 -51L12 -49" fill="none" stroke="#174984" stroke-width="4.2"/>
+<ellipse cx="0" cy="-32" rx="2.6" ry="3" fill="#174984" stroke="none" stroke-width="2.3"/>
+
+</g>
+<g transform="translate(-22.4 0) scale(1)">
+<path d="M0 -32V-46Q0 -56 9 -51L12 -49" fill="none" stroke="#174984" stroke-width="4.2"/>
+<ellipse cx="0" cy="-32" rx="2.6" ry="3" fill="#174984" stroke="none" stroke-width="2.3"/>
+
+</g>
+<g transform="translate(-2.799999999999997 0) scale(1)">
+<path d="M0 -32V-46Q0 -56 9 -51L12 -49" fill="none" stroke="#174984" stroke-width="4.2"/>
+<ellipse cx="0" cy="-32" rx="2.6" ry="3" fill="#174984" stroke="none" stroke-width="2.3"/>
+
+</g>
+<g transform="translate(16.800000000000004 0) scale(1)">
+<path d="M0 -32V-46Q0 -56 9 -51L12 -49" fill="none" stroke="#174984" stroke-width="4.2"/>
+<ellipse cx="0" cy="-32" rx="2.6" ry="3" fill="#174984" stroke="none" stroke-width="2.3"/>
+
+</g>
+<g transform="translate(36.400000000000006 0) scale(1)">
+<path d="M0 -32V-46Q0 -56 9 -51L12 -49" fill="none" stroke="#174984" stroke-width="4.2"/>
+<ellipse cx="0" cy="-32" rx="2.6" ry="3" fill="#174984" stroke="none" stroke-width="2.3"/>
+
+</g>
+
+</g>
+
+</g>
+<g transform="translate(42 23) scale(1.22)">
+<path d="M-18 8L19 -38L29 -30L-7 16L-24 22Z" fill="#77B5F5" stroke="#174984" stroke-width="2.3"/>
+<path d="M-18 8L-7 16L-24 22Z" fill="#FFFFFF" stroke="#174984" stroke-width="2.3"/>
+<path d="M19 -38L25 -46L35 -38L29 -30Z" fill="#408AE0" stroke="#174984" stroke-width="2.3"/>
+<path d="M-12 10L22 -32" fill="none" stroke="#FFFFFF" stroke-width="2.5"/>
+<path d="M-24 22L-18 15L-14 19Z" fill="#174984" stroke="#174984" stroke-width="2.3"/>
+
+</g>
+
+</g>
+</svg>

@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 356" width="2400" height="712" role="img" aria-labelledby="title desc" lang="zh-CN">
+  <title id="title">透支、计息与还款状态变化</title>
+  <desc id="desc">透支后进入免息期。期内还清本金即可结清，超过免息期则按未还本金逐日计息，还款时先还利息。</desc>
+  <defs>
+    <style>
+      text {fill:#000; text-anchor:middle; font-family:"Microsoft YaHei","Source Han Sans SC","Noto Sans CJK SC","PingFang SC",sans-serif; font-size:26px}
+      .name {font-size:30px; font-weight:700; letter-spacing:.5px}
+      .key {font-family:Consolas,"DejaVu Sans Mono","Microsoft YaHei","Noto Sans CJK SC",monospace; font-size:26px}
+      .edge {fill:none;stroke:#234E7C;stroke-width:2.9;stroke-linecap:butt;stroke-linejoin:round}
+      .arrow {marker-end:url(#head)}
+      .outline {fill:none;stroke:#3D6E9F;stroke-width:2.1}
+      .light .cap {fill:#E0EFFF}
+      .light .base {fill:#F7FBFF}
+      .mid .cap {fill:#B5D8FC}
+      .mid .base {fill:#EEF6FF}
+      .deep .cap {fill:#80B6ED}
+      .deep .base {fill:#E5F1FF}
+    </style>
+    <marker id="head" markerWidth="17" markerHeight="15" refX="12.8" refY="7.5" markerUnits="userSpaceOnUse" orient="auto">
+      <path d="M0 0L16 7.5 0 15 3.2 7.5Z" fill="#234E7C"/>
+    </marker>
+  </defs>
+  <rect width="1200" height="356" fill="white"/>
+  <g id="settled" class="light" transform="translate(12 113)">
+    <rect width="282" height="130" rx="9" class="base"/>
+    <path class="cap" d="M0 65V9Q0 0 9 0H273Q282 0 282 9V65Z"/>
+    <rect width="282" height="130" rx="9" class="outline"/>
+    <text x="141" y="43" class="name">无欠款</text>
+    <text x="141" y="107">本金与利息结清</text>
+  </g>
+  <g id="grace" class="mid" transform="translate(459 113)">
+    <rect width="282" height="130" rx="9" class="base"/>
+    <path class="cap" d="M0 65V9Q0 0 9 0H273Q282 0 282 9V65Z"/>
+    <rect width="282" height="130" rx="9" class="outline"/>
+    <text x="141" y="43" class="name">免息期内</text>
+    <text x="141" y="107">只需偿还本金</text>
+  </g>
+  <g id="accruing" class="deep" transform="translate(906 113)">
+    <rect width="282" height="130" rx="9" class="base"/>
+    <path class="cap" d="M0 65V9Q0 0 9 0H273Q282 0 282 9V65Z"/>
+    <rect width="282" height="130" rx="9" class="outline"/>
+    <text x="141" y="43" class="name">超过免息期</text>
+    <text x="141" y="107">按未还本金逐日计息</text>
+  </g>
+  <path class="edge arrow" d="M301 178H450"/>
+  <text x="376.5" y="159">透支</text>
+  <path class="edge arrow" d="M748 178H897"/>
+  <text x="823.5" y="159">免息期结束</text>
+  <path class="edge arrow" d="M600 106V59Q600 43 584 43H498 M255 43H169Q153 43 153 59V104"/>
+  <text x="376.5" y="52">免息期内还清本金</text>
+  <path class="edge arrow" d="M1047 250V297Q1047 313 1031 313H748 M452 313H169Q153 313 153 297V252"/>
+  <text x="600" y="322">先还利息，再还清本金</text>
+</svg>

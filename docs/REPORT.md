@@ -1,6 +1,6 @@
 # 实验报告与生成说明
 
-报告沿用天津大学课程实践 LaTeX 模板，提供 [PDF 阅读稿](软件工程中级实践-饿了吧平台演进实验报告.pdf)、[Word 可编辑稿](软件工程中级实践-饿了吧平台演进实验报告.docx) 与 [LaTeX 源码](source/tjumain.tex)。本轮修订于 2026 年 12 月 13 日。表 1-1 的 GitHub 账号来自旧仓库 [PR 18](https://github.com/Fwlyii/lightweight-takeout-platform/pull/18)、[PR 17](https://github.com/Fwlyii/lightweight-takeout-platform/pull/17)、[PR 21](https://github.com/Fwlyii/lightweight-takeout-platform/pull/21)、[PR 20](https://github.com/Fwlyii/lightweight-takeout-platform/pull/20) 的作者。
+报告沿用天津大学课程实践 LaTeX 模板，提供 [PDF 阅读稿](软件工程中级实践-饿了么平台演进实验报告.pdf)、[Word 可编辑稿](软件工程中级实践-饿了吧平台演进实验报告.docx) 与 [LaTeX 源码](source/tjumain.tex)。本轮修订于 2026 年 12 月 13 日。表 1-1 的 GitHub 账号来自旧仓库 [PR 18](https://github.com/Fwlyii/lightweight-takeout-platform/pull/18)、[PR 17](https://github.com/Fwlyii/lightweight-takeout-platform/pull/17)、[PR 21](https://github.com/Fwlyii/lightweight-takeout-platform/pull/21)、[PR 20](https://github.com/Fwlyii/lightweight-takeout-platform/pull/20) 的作者。
 
 12 月 13 日修复积分缓存失效失败后重新读取旧值的问题，测试记录见 [缓存恢复测试](report-assets/evidence/cache-recovery/)。本次默认后端测试 405 项，401 通过、4 跳过。表 5-1 与旧版环境日志保留 12 月 12 日的运行记录。
 

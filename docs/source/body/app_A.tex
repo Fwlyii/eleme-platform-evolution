@@ -8,7 +8,7 @@
 
 脚本 007 和 008 共创建 19 张表。新库按下表建表，已执行旧版脚本的数据库需用 \code{009\_\allowbreak points\_\allowbreak snapshot.sql} 补齐积分事件的三个奖励字段和积分流水的来源字段。
 
-\textbf{数据表名称} \code{platform\_\allowbreak policy}（来源脚本：\code{007\_\allowbreak platform\_\allowbreak evolution.\allowbreak sql}；约束：\code{主键单列约束}）
+\textbf{数据表名称} \code{platform\_\allowbreak policy}（来源脚本：\code{007\_\allowbreak platform\_\allowbreak evolution.\allowbreak sql}；\mbox{单列主键}）
 
 {
 \wuhao\song
@@ -27,11 +27,11 @@
 \bottomrule
 \endfoot
 \code{policy\_\allowbreak key} & \code{VARCHAR(\allowbreak 60)} & PK & 策略配置主键（wallet /\allowbreak  points /\allowbreak  loyalty /\allowbreak  monitoring /\allowbreak  monitoring-\allowbreak email /\allowbreak  expiry-\allowbreak warning） \\
-\code{policy\_\allowbreak value} & \code{TEXT} & NOT NULL & JSON 格式序列化的策略配置详情文本 \\
+\code{policy\_\allowbreak value} & \code{TEXT} & NOT NULL & 序列化为 JSON 的策略配置 \\
 \end{longtable}
 }
 
-\textbf{数据表名称} \code{virtual\_\allowbreak wallet}（来源脚本：\code{007\_\allowbreak platform\_\allowbreak evolution.\allowbreak sql}；约束：\code{UNIQUE KEY uk\_\allowbreak wallet\_\allowbreak owner (\allowbreak owner\_\allowbreak type,\allowbreak owner\_\allowbreak id)}）
+{\raggedright\noindent \textbf{数据表名称} \code{virtual\_\allowbreak wallet}（来源脚本：\code{007\_\allowbreak platform\_\allowbreak evolution.\allowbreak sql}；约束：\code{UNIQUE KEY uk\_\allowbreak wallet\_\allowbreak owner (\allowbreak owner\_\allowbreak type,\allowbreak owner\_\allowbreak id)}）\par}
 
 {
 \wuhao\song
@@ -62,7 +62,7 @@
 \end{longtable}
 }
 
-\textbf{数据表名称} \code{wallet\_\allowbreak transaction}（来源脚本：\code{007\_\allowbreak platform\_\allowbreak evolution.\allowbreak sql}；约束：\code{KEY idx\_\allowbreak wallet\_\allowbreak from (\allowbreak from\_\allowbreak wallet\_\allowbreak id,\allowbreak id)；KEY idx\_\allowbreak wallet\_\allowbreak to (\allowbreak to\_\allowbreak wallet\_\allowbreak id,\allowbreak id)；KEY idx\_\allowbreak wallet\_\allowbreak order (\allowbreak order\_\allowbreak id,\allowbreak type)；FOREIGN KEY (\allowbreak from\_\allowbreak wallet\_\allowbreak id) REFERENCES virtual\_\allowbreak wallet(\allowbreak id)；FOREIGN KEY (\allowbreak to\_\allowbreak wallet\_\allowbreak id) REFERENCES virtual\_\allowbreak wallet(\allowbreak id)}）
+{\raggedright\noindent \textbf{数据表名称} \code{wallet\_\allowbreak transaction}（来源脚本：\code{007\_\allowbreak platform\_\allowbreak evolution.\allowbreak sql}；约束：\code{KEY idx\_\allowbreak wallet\_\allowbreak from (\allowbreak from\_\allowbreak wallet\_\allowbreak id,\allowbreak id)；KEY idx\_\allowbreak wallet\_\allowbreak to (\allowbreak to\_\allowbreak wallet\_\allowbreak id,\allowbreak id)；KEY idx\_\allowbreak wallet\_\allowbreak order (\allowbreak order\_\allowbreak id,\allowbreak type)；FOREIGN KEY (\allowbreak from\_\allowbreak wallet\_\allowbreak id) REFERENCES virtual\_\allowbreak wallet(\allowbreak id)；FOREIGN KEY (\allowbreak to\_\allowbreak wallet\_\allowbreak id) REFERENCES virtual\_\allowbreak wallet(\allowbreak id)}）\par}
 
 {
 \wuhao\song
@@ -88,7 +88,7 @@
 \code{amount} & \code{DECIMAL(\allowbreak 18,\allowbreak 2)} & NOT NULL & 交易主金额（2 位小数，正数） \\
 \code{fee} & \code{DECIMAL(\allowbreak 18,\allowbreak 2)} & NOT NULL,\allowbreak  默认 0 & 手续费金额（提现时按 withdrawal\allowbreak Fee\allowbreak Rate 向上取整记录） \\
 \code{bonus} & \code{DECIMAL(\allowbreak 18,\allowbreak 2)} & NOT NULL,\allowbreak  默认 0 & 关联奖励金额（充值时为获赠奖励，提现时为按比例回收奖励，支付时为消费奖励） \\
-\code{borrowed} & \code{DECIMAL(\allowbreak 18,\allowbreak 2)} & NOT NULL,\allowbreak  默认 0 & 本次支付中使用会员透支额度的借款金额 \\
+\code{borrowed} & \code{DECIMAL(\allowbreak 18,\allowbreak 2)} & NOT NULL,\allowbreak  默认 0 & 本次支付使用的会员透支金额 \\
 \code{order\_\allowbreak id} & \code{BIGINT} & INDEX & 关联订单 ID（订单支付/\allowbreak 退款/\allowbreak 解冻关联，非订单操作为 NULL） \\
 \code{status} & \code{VARCHAR(\allowbreak 20)} & NOT NULL & 交易状态：FROZEN（支付冻结商家货款）/\allowbreak  COMPLETED /\allowbreak  REFUNDED \\
 \code{created\_\allowbreak at} & \code{TIMESTAMP} & NOT NULL,\allowbreak  默认 CURRENT\_\allowbreak TIMESTAMP & 流水创建时间戳 \\
@@ -117,7 +117,7 @@
 \end{longtable}
 }
 
-\textbf{数据表名称} \code{points\_\allowbreak batch}（来源脚本：\code{007\_\allowbreak platform\_\allowbreak evolution.\allowbreak sql}；约束：\code{KEY idx\_\allowbreak points\_\allowbreak expiry (\allowbreak user\_\allowbreak id,\allowbreak expires\_\allowbreak at,\allowbreak id)；FOREIGN KEY (\allowbreak user\_\allowbreak id) REFERENCES points\_\allowbreak account(\allowbreak user\_\allowbreak id)}）
+{\raggedright\noindent \textbf{数据表名称} \code{points\_\allowbreak batch}（来源脚本：\code{007\_\allowbreak platform\_\allowbreak evolution.\allowbreak sql}；约束：\code{KEY idx\_\allowbreak points\_\allowbreak expiry (\allowbreak user\_\allowbreak id,\allowbreak expires\_\allowbreak at,\allowbreak id)；FOREIGN KEY (\allowbreak user\_\allowbreak id) REFERENCES points\_\allowbreak account(\allowbreak user\_\allowbreak id)}）\par}
 
 {
 \wuhao\song
@@ -138,14 +138,14 @@
 \code{id} & \code{BIGINT} & PK/\allowbreak INDEX,\allowbreak  默认 AUTO\_\allowbreak INCREMENT & 积分批次自增主键（临期优先扣减的次级排序键） \\
 \code{user\_\allowbreak id} & \code{BIGINT} & INDEX/\allowbreak FK & 积分所属用户 ID \\
 \code{original\_\allowbreak points} & \code{INT} & NOT NULL & 该批次初始发放积分数量 \\
-\code{remaining} & \code{INT} & NOT NULL & 该批次当前尚未消耗且未过期的剩余可用积分 \\
+\code{remaining} & \code{INT} & NOT NULL & 该批次未消费且未过期的积分 \\
 \code{expires\_\allowbreak at} & \code{TIMESTAMP} & INDEX & 批次失效时间戳（优先扣减最早到期的未过期批次） \\
-\code{source} & \code{VARCHAR(\allowbreak 30)} & NOT NULL & 积分来源，如订单、评价、签到、会员、生日、抽奖、行为奖励和历史转入 \\
+\code{source} & \code{VARCHAR(\allowbreak 30)} & NOT NULL & 积分来源，如订单、评价、签到、会员、生日、抽奖、行为奖励和\mbox{历史转入} \\
 \code{reference\_\allowbreak key} & \code{VARCHAR(\allowbreak 150)} & UNIQUE & 发放幂等业务键，防止同一事件重复生成积分批次 \\
 \end{longtable}
 }
 
-\textbf{数据表名称} \code{points\_\allowbreak operation}（来源脚本：\code{007\_\allowbreak platform\_\allowbreak evolution.\allowbreak sql}；约束：\code{UNIQUE KEY uk\_\allowbreak points\_\allowbreak operation (\allowbreak user\_\allowbreak id,\allowbreak kind,\allowbreak reference\_\allowbreak key)；KEY idx\_\allowbreak points\_\allowbreak history (\allowbreak user\_\allowbreak id,\allowbreak id)}）
+{\raggedright\noindent \textbf{数据表名称} \code{points\_\allowbreak operation}（来源脚本：\code{007\_\allowbreak platform\_\allowbreak evolution.\allowbreak sql}；约束：\code{UNIQUE KEY uk\_\allowbreak points\_\allowbreak operation (\allowbreak user\_\allowbreak id,\allowbreak kind,\allowbreak reference\_\allowbreak key)；KEY idx\_\allowbreak points\_\allowbreak history (\allowbreak user\_\allowbreak id,\allowbreak id)}）\par}
 
 {
 \wuhao\song
@@ -166,7 +166,7 @@
 \code{id} & \code{BIGINT} & PK/\allowbreak INDEX,\allowbreak  默认 AUTO\_\allowbreak INCREMENT & 积分变更审计流水自增主键 \\
 \code{user\_\allowbreak id} & \code{BIGINT} & UK/\allowbreak INDEX & 用户 ID \\
 \code{kind} & \code{VARCHAR(\allowbreak 30)} & UK & 流水类型：EARN /\allowbreak  SPEND /\allowbreak  REFUND /\allowbreak  EXPIRE /\allowbreak  UNFREEZE /\allowbreak  REVOKE \\
-\code{source} & \code{VARCHAR(30)} & 可为空 & 记录积分变动来源，旧流水可能没有此字段 \\
+\code{source} & \code{VARCHAR(30)} & 可为空 & 积分变动来源，旧流水可为空 \\
 \code{reference\_\allowbreak key} & \code{VARCHAR(\allowbreak 150)} & UK & 关联业务幂等键（联合 uk\_\allowbreak points\_\allowbreak operation 保证操作唯一记录） \\
 \code{points\_\allowbreak delta} & \code{INT} & NOT NULL & 积分变化量（入账/\allowbreak 退回为正，抵扣/\allowbreak 兑换/\allowbreak 过期清零为负） \\
 \code{description} & \code{VARCHAR(\allowbreak 200)} & NOT NULL & 面向用户展示的可读中文流水说明 \\
@@ -174,7 +174,7 @@
 \end{longtable}
 }
 
-\textbf{数据表名称} \code{points\_\allowbreak allocation}（来源脚本：\code{007\_\allowbreak platform\_\allowbreak evolution.\allowbreak sql}；约束：\code{PRIMARY KEY (\allowbreak user\_\allowbreak id,\allowbreak reference\_\allowbreak key,\allowbreak batch\_\allowbreak id)；FOREIGN KEY (\allowbreak batch\_\allowbreak id) REFERENCES points\_\allowbreak batch(\allowbreak id)}）
+{\raggedright\noindent \textbf{数据表名称} \code{points\_\allowbreak allocation}（来源脚本：\code{007\_\allowbreak platform\_\allowbreak evolution.\allowbreak sql}；约束：\code{PRIMARY KEY (\allowbreak user\_\allowbreak id,\allowbreak reference\_\allowbreak key,\allowbreak batch\_\allowbreak id)；FOREIGN KEY (\allowbreak batch\_\allowbreak id) REFERENCES points\_\allowbreak batch(\allowbreak id)}）\par}
 
 {
 \wuhao\song
@@ -199,7 +199,7 @@
 \end{longtable}
 }
 
-\textbf{数据表名称} \code{points\_\allowbreak rule}（来源脚本：\code{007\_\allowbreak platform\_\allowbreak evolution.\allowbreak sql}；约束：\code{主键单列约束}）
+\textbf{数据表名称} \code{points\_\allowbreak rule}（来源脚本：\code{007\_\allowbreak platform\_\allowbreak evolution.\allowbreak sql}；\mbox{单列主键}）
 
 {
 \wuhao\song
@@ -225,8 +225,8 @@
 \code{minimum\_\allowbreak amount} & \code{DECIMAL(\allowbreak 18,\allowbreak 2)} & NOT NULL,\allowbreak  默认 0 & 触发规则所需的最低消费金额门槛 \\
 \code{validity\_\allowbreak days} & \code{INT} & NOT NULL & 所获积分的有效天数（用于计算 expires\_\allowbreak at） \\
 \code{priority} & \code{INT} & NOT NULL,\allowbreak  默认 0 & 同来源多规则存在时的优先级（高优先级优先匹配） \\
-\code{starts\_\allowbreak at} & \code{TIMESTAMP} & NULL 允许 & 规则生效起始时间（NULL 表示立即生效） \\
-\code{ends\_\allowbreak at} & \code{TIMESTAMP} & NULL 允许 & 规则失效结束时间（NULL 表示长期有效） \\
+\code{starts\_\allowbreak at} & \code{TIMESTAMP} & NULL 允许 & 生效时间，NULL 表示立即生效 \\
+\code{ends\_\allowbreak at} & \code{TIMESTAMP} & NULL 允许 & 失效时间，NULL 表示长期有效 \\
 \code{enabled} & \code{BOOLEAN} & NOT NULL,\allowbreak  默认 TRUE & 规则启用开关（TRUE 启用 /\allowbreak  FALSE 停用） \\
 \end{longtable}
 }
@@ -265,7 +265,7 @@
 \end{longtable}
 }
 
-\textbf{数据表名称} \code{points\_\allowbreak product}（来源脚本：\code{007\_\allowbreak platform\_\allowbreak evolution.\allowbreak sql}；约束：\code{主键单列约束}）
+\textbf{数据表名称} \code{points\_\allowbreak product}（来源脚本：\code{007\_\allowbreak platform\_\allowbreak evolution.\allowbreak sql}；\mbox{单列主键}）
 
 {
 \wuhao\song
@@ -291,7 +291,7 @@
 \end{longtable}
 }
 
-\textbf{数据表名称} \code{points\_\allowbreak redemption}（来源脚本：\code{007\_\allowbreak platform\_\allowbreak evolution.\allowbreak sql}；约束：\code{UNIQUE KEY uk\_\allowbreak redemption\_\allowbreak request (\allowbreak user\_\allowbreak id,\allowbreak request\_\allowbreak key)}）
+{\raggedright\noindent \textbf{数据表名称} \code{points\_\allowbreak redemption}（来源脚本：\code{007\_\allowbreak platform\_\allowbreak evolution.\allowbreak sql}；约束：\code{UNIQUE KEY uk\_\allowbreak redemption\_\allowbreak request (\allowbreak user\_\allowbreak id,\allowbreak request\_\allowbreak key)}）\par}
 
 {
 \wuhao\song
@@ -345,7 +345,7 @@
 \end{longtable}
 }
 
-\textbf{数据表名称} \code{loyalty\_\allowbreak reward\_\allowbreak claim}（来源脚本：\code{008\_\allowbreak optional\_\allowbreak features.\allowbreak sql}；约束：\code{PRIMARY KEY(\allowbreak user\_\allowbreak id,\allowbreak source,\allowbreak reference\_\allowbreak key)}）
+{\raggedright\noindent \textbf{数据表名称} \code{loyalty\_\allowbreak reward\_\allowbreak claim}（来源脚本：\code{008\_\allowbreak optional\_\allowbreak features.\allowbreak sql}；约束：\code{PRIMARY KEY(\allowbreak user\_\allowbreak id,\allowbreak source,\allowbreak reference\_\allowbreak key)}）\par}
 
 {
 \wuhao\song
@@ -391,11 +391,11 @@
 \code{request\_\allowbreak key} & \code{VARCHAR(\allowbreak 80)} & PK & 购买/\allowbreak 续费幂等请求键 \\
 \code{membership\_\allowbreak level} & \code{VARCHAR(\allowbreak 20)} & NOT NULL & 本次购入的目标会员等级 \\
 \code{amount} & \code{DECIMAL(\allowbreak 18,\allowbreak 2)} & NOT NULL & 实付钱包购买费用 \\
-\code{expires\_\allowbreak at} & \code{TIMESTAMP} & NOT NULL & 本次购入后的目标会员有效期截止时间 \\
+\code{expires\_\allowbreak at} & \code{TIMESTAMP} & NOT NULL & 本次购买后的会员到期时间 \\
 \end{longtable}
 }
 
-\textbf{数据表名称} \code{points\_\allowbreak frozen\_\allowbreak reward}（来源脚本：\code{008\_\allowbreak optional\_\allowbreak features.\allowbreak sql}；约束：\code{FOREIGN KEY (\allowbreak user\_\allowbreak id) REFERENCES points\_\allowbreak account(\allowbreak user\_\allowbreak id)；KEY idx\_\allowbreak frozen\_\allowbreak user(\allowbreak user\_\allowbreak id,\allowbreak expires\_\allowbreak at)}）
+{\raggedright\noindent \textbf{数据表名称} \code{points\_\allowbreak frozen\_\allowbreak reward}（来源脚本：\code{008\_\allowbreak optional\_\allowbreak features.\allowbreak sql}；约束：\code{FOREIGN KEY (\allowbreak user\_\allowbreak id) REFERENCES points\_\allowbreak account(\allowbreak user\_\allowbreak id)；KEY idx\_\allowbreak frozen\_\allowbreak user(\allowbreak user\_\allowbreak id,\allowbreak expires\_\allowbreak at)}）\par}
 
 {
 \wuhao\song
@@ -445,7 +445,7 @@
 \end{longtable}
 }
 
-\textbf{数据表名称} \code{wallet\_\allowbreak loan}（来源脚本：\code{008\_\allowbreak optional\_\allowbreak features.\allowbreak sql}；约束：\code{KEY idx\_\allowbreak loan\_\allowbreak wallet(\allowbreak wallet\_\allowbreak id,\allowbreak id)；FOREIGN KEY(\allowbreak wallet\_\allowbreak id) REFERENCES virtual\_\allowbreak wallet(\allowbreak id)}）
+{\raggedright\noindent \textbf{数据表名称} \code{wallet\_\allowbreak loan}（来源脚本：\code{008\_\allowbreak optional\_\allowbreak features.\allowbreak sql}；约束：\code{KEY idx\_\allowbreak loan\_\allowbreak wallet(\allowbreak wallet\_\allowbreak id,\allowbreak id)；FOREIGN KEY(\allowbreak wallet\_\allowbreak id) REFERENCES virtual\_\allowbreak wallet(\allowbreak id)}）\par}
 
 {
 \wuhao\song
@@ -475,7 +475,7 @@
 \end{longtable}
 }
 
-\textbf{数据表名称} \code{points\_\allowbreak lottery\_\allowbreak draw}（来源脚本：\code{008\_\allowbreak optional\_\allowbreak features.\allowbreak sql}；约束：\code{UNIQUE KEY uk\_\allowbreak lottery\_\allowbreak request(\allowbreak user\_\allowbreak id,\allowbreak request\_\allowbreak key)；KEY idx\_\allowbreak lottery\_\allowbreak quota(\allowbreak user\_\allowbreak id,\allowbreak month\_\allowbreak key)}）
+{\raggedright\noindent \textbf{数据表名称} \code{points\_\allowbreak lottery\_\allowbreak draw}（来源脚本：\code{008\_\allowbreak optional\_\allowbreak features.\allowbreak sql}；约束：\code{UNIQUE KEY uk\_\allowbreak lottery\_\allowbreak request(\allowbreak user\_\allowbreak id,\allowbreak request\_\allowbreak key)；KEY idx\_\allowbreak lottery\_\allowbreak quota(\allowbreak user\_\allowbreak id,\allowbreak month\_\allowbreak key)}）\par}
 
 {
 \wuhao\song
@@ -504,7 +504,7 @@
 \end{longtable}
 }
 
-\textbf{数据表名称} \code{points\_\allowbreak promotion}（来源脚本：\code{008\_\allowbreak optional\_\allowbreak features.\allowbreak sql}；约束：\code{主键单列约束}）
+\textbf{数据表名称} \code{points\_\allowbreak promotion}（来源脚本：\code{008\_\allowbreak optional\_\allowbreak features.\allowbreak sql}；\mbox{单列主键}）
 
 {
 \wuhao\song
@@ -523,13 +523,13 @@
 \bottomrule
 \endfoot
 \code{id} & \code{BIGINT} & PK,\allowbreak  默认 AUTO\_\allowbreak INCREMENT & 组合促销活动自增主键 \\
-\code{name} & \code{VARCHAR(\allowbreak 100)} & NOT NULL & 活动名称（如“钻石会员满200双倍积分”） \\
-\code{description} & \code{VARCHAR(\allowbreak 500)} & NOT NULL & 首页卡片与活动页展示的规则说明文案 \\
+\code{name} & \code{VARCHAR(\allowbreak 100)} & NOT NULL & 活动名称，如“钻石会员满200\mbox{双倍积分}” \\
+\code{description} & \code{VARCHAR(\allowbreak 500)} & NOT NULL & 首页和活动页展示的规则说明 \\
 \code{minimum\_\allowbreak level} & \code{VARCHAR(\allowbreak 20)} & NOT NULL & 参与活动的最低会员等级要求（NORMAL \textasciitilde{} DIAMOND） \\
 \code{minimum\_\allowbreak amount} & \code{DECIMAL(\allowbreak 18,\allowbreak 2)} & NOT NULL & 订单实付最小金额门槛 \\
 \code{maximum\_\allowbreak amount} & \code{DECIMAL(\allowbreak 18,\allowbreak 2)} & NULL 允许 & 订单实付最大金额上限（NULL 表示不封顶） \\
 \code{food\_\allowbreak ids} & \code{TEXT} & NOT NULL & JSON 数组形式的指定参与菜品 ID 列表（[] 表示全场商品） \\
-\code{multiplier} & \code{DECIMAL(\allowbreak 8,\allowbreak 3)} & NOT NULL & 命中活动后赋予的积分倍率（支持 3 位小数） \\
+\code{multiplier} & \code{DECIMAL(\allowbreak 8,\allowbreak 3)} & NOT NULL & 活动积分倍率，保留三位小数 \\
 \code{priority} & \code{INT} & NOT NULL & 活动匹配优先级（同订单命中多个活动时取最高优先级） \\
 \code{starts\_\allowbreak at} & \code{TIMESTAMP} & NULL 允许 & 活动开始时间 \\
 \code{ends\_\allowbreak at} & \code{TIMESTAMP} & NULL 允许 & 活动结束时间 \\

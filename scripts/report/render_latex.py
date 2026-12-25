@@ -11,7 +11,7 @@ import json
 ROOT = Path(__file__).resolve().parents[2]
 SOURCE_DIR = ROOT / 'docs/source'
 BODY_DIR = SOURCE_DIR / 'body'
-OUT_PDF = ROOT / 'docs/软件工程中级实践-饿了吧平台演进实验报告.pdf'
+OUT_PDF = ROOT / 'docs/软件工程中级实践-饿了么平台演进实验报告.pdf'
 
 TEX_ESCAPES = {
     '\\': r'\textbackslash{}',
