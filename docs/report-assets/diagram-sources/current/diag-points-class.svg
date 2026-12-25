@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="680" height="380" viewBox="0 0 680 380" font-family="Arial, PingFang SC, PingFang SC, sans-serif" fill="#252525" stroke-width="2.1" stroke-linejoin="round">
+<rect x="0" y="0" width="680" height="380" rx="0" fill="#ffffff" stroke="none" />
+<rect x="16.0" y="8" width="316" height="36" rx="0" fill="#78A1E4" stroke="#505050" />
+<text x="174" y="32.30" text-anchor="middle" font-size="18" data-limit="304" font-family="Arial, Source Han Sans SC, sans-serif" font-weight="400">PointsEventService</text>
+<rect x="16.0" y="44" width="316" height="36" rx="0" fill="#ffffff" stroke="#505050" />
+<text x="29.0" y="67.95" text-anchor="start" font-size="17" data-limit="294" font-family="Arial, Source Han Sans SC, sans-serif" font-weight="400">+ enqueue() / process()</text>
+<rect x="348.0" y="8" width="316" height="36" rx="0" fill="#78A1E4" stroke="#505050" />
+<text x="506" y="32.30" text-anchor="middle" font-size="18" data-limit="304" font-family="Arial, Source Han Sans SC, sans-serif" font-weight="400">PointsMallService</text>
+<rect x="348.0" y="44" width="316" height="36" rx="0" fill="#ffffff" stroke="#505050" />
+<text x="361.0" y="67.95" text-anchor="start" font-size="17" data-limit="294" font-family="Arial, Source Han Sans SC, sans-serif" font-weight="400">+ redeem()</text>
+<rect x="16.0" y="142" width="316" height="36" rx="0" fill="#8AC099" stroke="#505050" />
+<text x="174" y="166.30" text-anchor="middle" font-size="18" data-limit="304" font-family="Arial, Source Han Sans SC, sans-serif" font-weight="400">PointsService</text>
+<rect x="16.0" y="178" width="316" height="60" rx="0" fill="#ffffff" stroke="#505050" />
+<text x="29.0" y="201.95" text-anchor="start" font-size="17" data-limit="294" font-family="Arial, Source Han Sans SC, sans-serif" font-weight="400">+ award() / consume()</text>
+<text x="29.0" y="225.95" text-anchor="start" font-size="17" data-limit="294" font-family="Arial, Source Han Sans SC, sans-serif" font-weight="400">+ refundOrder() / settleReward()</text>
+<rect x="348.0" y="142" width="316" height="36" rx="0" fill="#EACC76" stroke="#505050" />
+<text x="506" y="166.30" text-anchor="middle" font-size="18" data-limit="304" font-family="Arial, Source Han Sans SC, sans-serif" font-weight="400">PointsMallRepository</text>
+<rect x="348.0" y="178" width="316" height="36" rx="0" fill="#ffffff" stroke="#505050" />
+<text x="361.0" y="201.95" text-anchor="start" font-size="17" data-limit="294" font-family="Arial, Source Han Sans SC, sans-serif" font-weight="400">+ takeStock() / redeem()</text>
+<rect x="348.0" y="276" width="316" height="36" rx="0" fill="#EACC76" stroke="#505050" />
+<text x="506" y="300.30" text-anchor="middle" font-size="18" data-limit="304" font-family="Arial, Source Han Sans SC, sans-serif" font-weight="400">PointsRepository</text>
+<rect x="348.0" y="312" width="316" height="60" rx="0" fill="#ffffff" stroke="#505050" />
+<text x="361.0" y="335.95" text-anchor="start" font-size="17" data-limit="294" font-family="Arial, Source Han Sans SC, sans-serif" font-weight="400">+ batches() / allocations()</text>
+<text x="361.0" y="359.95" text-anchor="start" font-size="17" data-limit="294" font-family="Arial, Source Han Sans SC, sans-serif" font-weight="400">+ change() / log()</text>
+<rect x="16.0" y="276" width="316" height="36" rx="0" fill="#8AC099" stroke="#505050" />
+<text x="174" y="300.30" text-anchor="middle" font-size="18" data-limit="304" font-family="Arial, Source Han Sans SC, sans-serif" font-weight="400">PointsRule</text>
+<rect x="16.0" y="312" width="316" height="36" rx="0" fill="#ffffff" stroke="#505050" />
+<text x="29.0" y="335.95" text-anchor="start" font-size="17" data-limit="294" font-family="Arial, Source Han Sans SC, sans-serif" font-weight="400">+ calculate()</text>
+<polyline points="174,80 174,142" fill="none" stroke="#505050" stroke-dasharray="6 5" />
+<path transform="translate(174 142) rotate(90)" d="M-9 -4 L0 0 L-9 4 Z" fill="#505050" />
+<polyline points="422,80 422,111 260,111 260,142" fill="none" stroke="#505050" stroke-dasharray="6 5" />
+<path transform="translate(260 142) rotate(90)" d="M-9 -4 L0 0 L-9 4 Z" fill="#505050" />
+<polyline points="506,80 506,142" fill="none" stroke="#505050" stroke-dasharray="6 5" />
+<path transform="translate(506 142) rotate(90)" d="M-9 -4 L0 0 L-9 4 Z" fill="#505050" />
+<polyline points="174,238 174,257 506,257 506,276" fill="none" stroke="#505050" stroke-dasharray="6 5" />
+<path transform="translate(506 276) rotate(90)" d="M-9 -4 L0 0 L-9 4 Z" fill="#505050" />
+<polyline points="80,80 80,101 7,101 7,312 16,312" fill="none" stroke="#505050" stroke-dasharray="6 5" />
+<path transform="translate(16 312) rotate(0)" d="M-9 -4 L0 0 L-9 4 Z" fill="#505050" />
+</svg>

@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="930" viewBox="0 0 1440 930"><title>新充值请求的奖励确认与记账</title><desc>首次充值锁定钱包，按现行策略核对奖励。确认值一致后保存余额和流水</desc>
+<rect width="1440" height="930" fill="white"/>
+<path d="M180 94 L180 836" fill="none" stroke="#A8B4BF" stroke-width="2.5" stroke-linejoin="round"/>
+<rect x="35.0" y="22.0" width="290" height="72" rx="7" fill="#83CFBD" stroke="none" stroke-width="2"/>
+<rect x="35.0" y="836.0" width="290" height="72" rx="7" fill="#83CFBD" stroke="none" stroke-width="2"/>
+<path d="M540 94 L540 836" fill="none" stroke="#A8B4BF" stroke-width="2.5" stroke-linejoin="round"/>
+<rect x="395.0" y="22.0" width="290" height="72" rx="7" fill="#83CFBD" stroke="none" stroke-width="2"/>
+<rect x="395.0" y="836.0" width="290" height="72" rx="7" fill="#83CFBD" stroke="none" stroke-width="2"/>
+<path d="M900 94 L900 836" fill="none" stroke="#A8B4BF" stroke-width="2.5" stroke-linejoin="round"/>
+<rect x="755.0" y="22.0" width="290" height="72" rx="7" fill="#83CFBD" stroke="none" stroke-width="2"/>
+<rect x="755.0" y="836.0" width="290" height="72" rx="7" fill="#83CFBD" stroke="none" stroke-width="2"/>
+<path d="M1260 94 L1260 836" fill="none" stroke="#A8B4BF" stroke-width="2.5" stroke-linejoin="round"/>
+<rect x="1115.0" y="22.0" width="290" height="72" rx="7" fill="#83CFBD" stroke="none" stroke-width="2"/>
+<rect x="1115.0" y="836.0" width="290" height="72" rx="7" fill="#83CFBD" stroke="none" stroke-width="2"/>
+<rect x="529" y="179" width="22" height="616" rx="2" fill="#2563B8" stroke="none" stroke-width="2"/>
+<rect x="889" y="443" width="22" height="176" rx="2" fill="#13847E" stroke="none" stroke-width="2"/>
+<rect x="1249" y="267" width="22" height="88" rx="2" fill="#13847E" stroke="none" stroke-width="2"/>
+<rect x="1249" y="707" width="22" height="32" rx="2" fill="#13847E" stroke="none" stroke-width="2"/>
+<path d="M180 179 L529 179" fill="none" stroke="#2563B8" stroke-width="4.5" stroke-linejoin="round"/>
+<path d="M529 179 L507 167 L507 191Z" fill="#2563B8"/>
+<rect x="216.54250000000002" y="133.47" width="274.91499999999996" height="34.22" rx="0" fill="#FFFFFF" stroke="none" stroke-width="2"/>
+<path d="M551 267 L1249 267" fill="none" stroke="#2563B8" stroke-width="4.5" stroke-linejoin="round"/>
+<path d="M1249 267 L1227 255 L1227 279Z" fill="#2563B8"/>
+<rect x="747.825" y="221.47" width="304.34999999999997" height="34.22" rx="0" fill="#FFFFFF" stroke="none" stroke-width="2"/>
+<path d="M1249 355 L551 355" fill="none" stroke="#13847E" stroke-width="4.5" stroke-linejoin="round" stroke-dasharray="13 9"/>
+<path d="M551 355 L573 367 L573 343Z" fill="#13847E"/>
+<rect x="777.26" y="309.47" width="245.48" height="34.22" rx="0" fill="#FFFFFF" stroke="none" stroke-width="2"/>
+<path d="M551 443 L889 443" fill="none" stroke="#2563B8" stroke-width="4.5" stroke-linejoin="round"/>
+<path d="M889 443 L867 431 L867 455Z" fill="#2563B8"/>
+<rect x="582.5425" y="397.47" width="274.91499999999996" height="34.22" rx="0" fill="#FFFFFF" stroke="none" stroke-width="2"/>
+<path d="M911 499 L969 499 L969 544 L911 544" fill="none" stroke="#2563B8" stroke-width="4.5" stroke-linejoin="round"/>
+<path d="M911 544 L933 556 L933 532Z" fill="#2563B8"/>
+<rect x="995.6725" y="503.47" width="392.655" height="34.22" rx="0" fill="#FFFFFF" stroke="none" stroke-width="2"/>
+<path d="M889 619 L551 619" fill="none" stroke="#13847E" stroke-width="4.5" stroke-linejoin="round" stroke-dasharray="13 9"/>
+<path d="M551 619 L573 631 L573 607Z" fill="#13847E"/>
+<rect x="597.26" y="573.47" width="245.48" height="34.22" rx="0" fill="#FFFFFF" stroke="none" stroke-width="2"/>
+<path d="M551 707 L1249 707" fill="none" stroke="#2563B8" stroke-width="4.5" stroke-linejoin="round"/>
+<path d="M1249 707 L1227 695 L1227 719Z" fill="#2563B8"/>
+<rect x="762.5425" y="661.47" width="274.91499999999996" height="34.22" rx="0" fill="#FFFFFF" stroke="none" stroke-width="2"/>
+<path d="M529 795 L180 795" fill="none" stroke="#13847E" stroke-width="4.5" stroke-linejoin="round" stroke-dasharray="13 9"/>
+<path d="M180 795 L202 807 L202 783Z" fill="#13847E"/>
+<rect x="260.695" y="749.47" width="186.60999999999999" height="34.22" rx="0" fill="#FFFFFF" stroke="none" stroke-width="2"/>
+<text x="180" y="70" text-anchor="middle" font-family="PingFang SC, sans-serif" font-weight="600" font-size="33" fill="#000000">顾客端</text>
+<text x="180" y="884" text-anchor="middle" font-family="PingFang SC, sans-serif" font-weight="600" font-size="33" fill="#000000">顾客端</text>
+<text x="540" y="70" text-anchor="middle" font-family="PingFang SC, sans-serif" font-weight="600" font-size="33" fill="#000000">钱包服务</text>
+<text x="540" y="884" text-anchor="middle" font-family="PingFang SC, sans-serif" font-weight="600" font-size="33" fill="#000000">钱包服务</text>
+<text x="900" y="70" text-anchor="middle" font-family="PingFang SC, sans-serif" font-weight="600" font-size="33" fill="#000000">钱包对象</text>
+<text x="900" y="884" text-anchor="middle" font-family="PingFang SC, sans-serif" font-weight="600" font-size="33" fill="#000000">钱包对象</text>
+<text x="1260" y="70" text-anchor="middle" font-family="PingFang SC, sans-serif" font-weight="600" font-size="33" fill="#000000">钱包仓储</text>
+<text x="1260" y="884" text-anchor="middle" font-family="PingFang SC, sans-serif" font-weight="600" font-size="33" fill="#000000">钱包仓储</text>
+<text x="354" y="160" text-anchor="middle" font-family="PingFang SC, sans-serif" font-weight="400" font-size="29" fill="#000000">确认充值与赠送金额</text>
+<text x="900" y="248" text-anchor="middle" font-family="PingFang SC, sans-serif" font-weight="400" font-size="29" fill="#000000">锁定钱包并查询原交易</text>
+<text x="900" y="336" text-anchor="middle" font-family="PingFang SC, sans-serif" font-weight="400" font-size="29" fill="#000000">未查到同编号记录</text>
+<text x="720" y="424" text-anchor="middle" font-family="PingFang SC, sans-serif" font-weight="400" font-size="29" fill="#000000">传入金额与当前策略</text>
+<text x="1192" y="530" text-anchor="middle" font-family="PingFang SC, sans-serif" font-weight="400" font-size="29" fill="#000000">按门槛计算奖励并核对确认值</text>
+<text x="720" y="600" text-anchor="middle" font-family="PingFang SC, sans-serif" font-weight="400" font-size="29" fill="#000000">更新余额与奖励金</text>
+<text x="900" y="688" text-anchor="middle" font-family="PingFang SC, sans-serif" font-weight="400" font-size="29" fill="#000000">保存钱包和充值流水</text>
+<text x="354" y="776" text-anchor="middle" font-family="PingFang SC, sans-serif" font-weight="400" font-size="29" fill="#000000">返回账户快照</text></svg>

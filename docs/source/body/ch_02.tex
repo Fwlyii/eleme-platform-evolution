@@ -1,241 +1,291 @@
-\chapter{代码组织与重构实践}
+\chapter{面向对象设计与代码重构}
 
-\section{支付和退款代码的调整}
+一笔订单在付款前和付款后都可能取消。两种情况下，顾客最后看到的都是“已取消”，程序要做的事却不相同。前一种需要恢复预占的商品库存，后一种还得查明顾客付了多少钱、用了哪几批积分、商家的货款是否已经冻结。因此，程序必须在变更状态前判断是否需要退款。
 
-重构前，我们先从订单状态更新的方法往下看。顾客付款、取消和确认收货都会经过这里。以取消为例，待付款和待接单的订单都能取消，但前一种只需恢复预占的库存，后一种还得把已经扣掉的钱和积分退回。只看取消后的状态，已经分不清这两种情况了。
+我们按这个判断划分职责。订单决定\textbf{何时允许操作}，结算服务负责\textbf{把同一笔交易涉及的账目一起处理}，确保各方余额一致。本章先以支付和充值为例说明职责的调整，再结合积分扣减、接口告警和缓存恢复，讨论哪些处理适合共用，哪些规则应当分开。
 
+\section{订单结算职责的划分}
 
-\begin{figure}[htb]
-\centering
-\begin{minipage}[t]{0.48\linewidth}
-\centering
-\includegraphics[width=\linewidth,height=0.33\textheight,keepaspectratio]{../report-assets/diagrams/diag-refactoring-before-after.pdf}
-\caption{重构后的订单结算流程}
-\end{minipage}\hfill
-\begin{minipage}[t]{0.48\linewidth}
-\centering
-\includegraphics[width=\linewidth,height=0.33\textheight,keepaspectratio]{../report-assets/diagrams/diag-class-domain-overview.pdf}
-\caption{订单、钱包和积分模块之间的关系}
-\end{minipage}
-\end{figure}
+\subsection{从订单状态到结算动作}
 
-\paragraph{统一结算入口}
+商家接单前，订单服务先判断当前状态是否允许取消，再根据原订单状态确认顾客是否已经付款，随后调用取消方法。钱包模块处理资金和债务，积分模块负责扣减与发放，运营配置与会员模块分别提供适用的规则和权益。
 
-我们让订单服务先判断顾客能否取消，并记下取消前是否已经付款，再交给 OrderSettlementService 处理。这个类里有三个主要方法，分别负责支付、取消和确认收货。下面是支付方法的实现，可以看到优惠券和积分的扣减顺序，以及最后传给钱包的金额是怎么算出来的。
+\paragraph{付款与收货} 顾客选择钱包支付后，系统根据订单、优惠券和积分重新计算应付金额，扣减顾客钱包的同时增加商家的冻结货款。到确认收货时，订单服务只需通知结算服务该订单已经完成，后者再按订单编号解冻货款和积分。同一笔付款若再次调用 \code{payOrder}，程序核对原流水后就会返回，已经冻结的货款仍旧不能支取。确认收货时调用的是 \code{completeOrder}，它只解冻仍处于冻结状态的原付款。
 
+\paragraph{取消与退款} 取消方法接收订单对象和表示原付款情况的 \code{paid}。\textbf{恢复库存和释放优惠券}是两种取消路径都要经过的步骤，撤销订单奖励则只对已付款订单执行。至于应退哪些资产，还要检查钱包付款标记和实际抵扣的积分数。例如一笔订单没有从钱包扣款，但使用过积分，退款时仍要找回抵扣记录。因此调用方只需说明取消前的付款状态，至于退款金额和积分批次，结算服务可以沿着原有交易记录查找，页面无需重新提交一份退款清单。
 
-\needspace{6\baselineskip}
-\begin{lstlisting}[caption={Order\allowbreak Settlement\allowbreak Service.\allowbreak java — settle\allowbreak Payment}]
-    @Transactional
-    public void settlePayment(Order order, Long userId, String requestedMethod,
-                              Integer requestedPoints, Long couponId) {
-        String method = normalizePaymentMethod(requestedMethod);
-        boolean wallet = "wallet".equals(method);
-        int points = normalizePoints(requestedPoints);
-        BigDecimal orderAmount = zero(order.getOrderTotal());
+\subsection{实付金额的计算与复核}
 
-        UserCoupon coupon = validateCoupon(couponId, userId, order, orderAmount);
-        BigDecimal couponDiscount = couponDiscount(coupon, order, orderAmount);
-        BigDecimal afterCoupon = orderAmount.subtract(couponDiscount).max(BigDecimal.ZERO);
-        lockAssets(userId);
-        BigDecimal pointDiscount = pointsService.useForOrder(userId, order.getId(), points, afterCoupon);
-        BigDecimal payable = afterCoupon.subtract(pointDiscount)
-                .max(BigDecimal.ZERO).setScale(2, RoundingMode.HALF_UP);
-        deductWallet(order, userId, wallet, payable);
-        consumeCoupon(coupon, order.getId());
+在页面上，顾客只需确认一个应付金额，后台却必须区分商品总价、用券后金额和最终应付金额。代码清单 2.1 节选自 \code{settlePayment}，其中三次计算有严格的先后关系，若直接以商品总价为基数计算积分上限，顾客可能在用券之后多抵扣一部分积分。
 
-        String storedMethod = wallet ? "WALLET" : "SIMULATED";
-        if (ordersMapper.updateOrderPayment(order.getId(), payable, storedMethod, points, wallet, userId) != 1) {
-            throw new APIException("支付记录保存失败，请重试");
-        }
-        order.setOrderTotal(payable);
-        order.setPointsUsed(points);
-        order.setWalletPaid(wallet);
-        order.setPaymentStatus("PAID");
-        pointsEvents.enqueue(userId,"ORDER","ORDER_REWARD:"+order.getId(),payable);
-    }
+\begin{codeblock}{Java}{订单结算中对实付金额的复核}
+\begin{lstlisting}[]
+UserCoupon coupon = validateCoupon(couponId, userId, order, orderAmount);
+BigDecimal couponDiscount = couponDiscount(coupon, order, orderAmount);
+BigDecimal afterCoupon = orderAmount.subtract(couponDiscount).max(BigDecimal.ZERO);
+lockAssets(userId);
+BigDecimal pointDiscount = pointsService.useForOrder(userId, order.getId(), points, afterCoupon);
+BigDecimal payable = afterCoupon.subtract(pointDiscount)
+        .max(BigDecimal.ZERO).setScale(2, RoundingMode.HALF_UP);
+// 只用客户端确认值做比对。金额变化时，订单状态和已分配的积分随事务一起回滚。
+if (expectedPayable != null && payable.compareTo(expectedPayable) != 0) {
+    throw new APIException("QUOTE_CHANGED", "实付金额已变化，请重新确认");
+}
+deductWallet(order, userId, wallet, payable);
+consumeCoupon(coupon, order.getId());
 \end{lstlisting}
+\end{codeblock}
 
-\paragraph{原来资产中心的充值功能怎么改}
+\paragraph{抵扣基数} \code{afterCoupon} 由订单金额扣除优惠券金额得到，最小值为零。积分服务以此为基数检查抵扣比例，再返回可折抵的金额 \code{pointDiscount}，两者之差才是交给钱包的 \code{payable}。积分服务接收的是积分数量，返回的是金额，这两项在计算时不能直接相减。
 
-我们先从原项目的充值方法入手。旧版 AssetServiceImpl.recharge 在同一方法内校验单次充值 1 至 500 元、判断余额是否超过 2000 元、更新余额并插入流水。新需求允许管理员修改返利门槛，且提现时需要知道余额中还有多少奖励金。我们把充值、提现的计算移入 VirtualWallet，由 WalletService 加锁并保存账户和流水。这样，单独测试返利规则时只需构造钱包和策略。
+举例来说，假设商品总价为 50 元，优惠券可减 10 元，每 100 分抵 1 元，抵扣上限为用券后金额的 20\%。此时最多抵扣 8 元，即 800 分。若先按 50 元计算，就会允许抵扣 1000 分，虽然两次都使用了相同的比例，结果却相差 2 元。提交订单时，若顾客填写了抵扣积分却没有提交确认金额，服务端会要求重新报价，顾客可以先看清本次抵扣能省多少钱，再决定是否付款。
 
+\paragraph{确认金额} \code{expectedPayable} 保存顾客在页面上确认的金额。使用积分时若缺少这项确认，方法在分配积分之前便拒绝请求，若提交时的规则已变化，重算结果与确认值不符，清单中的比较会抛出 \code{QUOTE\_CHANGED}，本次分配的积分随事务回滚。由此，页面负责传回顾客确认过的金额，实际扣款以\textbf{服务端重算且核对一致的结果}为准。
 
-我们把原项目里的这一段检查单独摘了出来。按旧写法，即使管理员把返利门槛设成 1000 元，顾客也不可能靠一笔充值拿到奖励。分两次各充 500 元，总额虽然一样，每次都没有达到门槛。
+\paragraph{事务范围} 只检查扣款方法的返回值，还不能判断订单是否结算成功。扣减积分在前，钱包支付在后，之后还要核销优惠券、更新付款记录并写入奖励事件。任何一步失败，都不能把前几步的结果单独留下。第 5 章用订单 506 验证这一点，分别检查积分余额、消费流水和订单付款状态。
 
+\section{原有资产服务的重构}
 
-\needspace{6\baselineskip}
-\begin{lstlisting}[caption={原项目 Asset\allowbreak Service\allowbreak Impl 中的单次充值限制（节选）}]
+\subsection{充值限制与奖励规则的冲突}
+
+原系统的充值功能只有一个入口，\code{AssetServiceImpl} 同时检查金额、修改账户余额并写入流水。单次充值额限定在 1 至 500 元，充值后的余额不得超过 2000 元。代码清单 2.2 保留了原实现中判断单次金额的分支。
+
+\begin{codeblock}{Java}{原资产中心对单笔充值金额的限制}
+\begin{lstlisting}[]
 if (amount == null || amount.compareTo(BigDecimal.ONE) < 0
         || amount.compareTo(new BigDecimal("500")) > 0) {
     throw new APIException("充值金额需在1-500元之间");
 }
 \end{lstlisting}
+\end{codeblock}
 
-我们保留了资产中心原来的充值入口。现在这里仍要检查是否允许模拟充值，但金额如何处理交给钱包服务。同样一笔充值，从钱包页进来或从旧入口进来，都由同一个钱包对象计算奖励。
+原有上限与本次实践中的单笔奖励直接冲突。按演示配置，单次充入 1000 元可获得 100 元奖励，而原入口在收到 1000 元时已经报错。分两次各充入 500 元虽然本金相同，却没有一笔达到返利门槛。若只把代码里的 500 改成 1000，下一次调整门槛仍然需要改代码，钱包页和原资产中心也可能给出不同的结果。
 
+\subsection{充值入口兼容与奖励校验}
 
-\needspace{6\baselineskip}
-\begin{lstlisting}[caption={Asset\allowbreak Service\allowbreak Impl.\allowbreak java — recharge}]
-    @Override
-    @Transactional
-    public AssetVO recharge(BigDecimal amount) {
-        requireDemoFeature("模拟充值");
-        Long userId = current().getId();
-        wallets.recharge(userId, amount, java.util.UUID.randomUUID().toString());
-        return snapshot(userId);
-    }
-\end{lstlisting}
+我们保留了原资产中心的返回格式，把会改变本金与奖励金的操作交给钱包服务。对照代码清单 2.2 和 2.3，原方法中固定的单笔金额限制已移出，调用时增加了请求编号和顾客确认的奖励金额（见图 2-1）。
 
-新方法中的请求编号由旧接口临时生成。钱包服务能够识别同一编号的重复请求，但顾客重新调用旧接口会得到新编号。因此，检查重复充值时，我们用的是可以保留原请求编号的钱包接口。
-
-
-表 2-1 中，充值是从上一次实践延续下来的功能。积分商城和事件重试是这次新增的，表中比较的是它们在本次开发中调整前后的写法。
-
-
-\begin{table}[htbp]
+\begin{figure}[!htbp]
 \centering
-\caption{重构前后的职责对照}
-\footnotesize
-\setlength{\tabcolsep}{3pt}
-\renewcommand{\arraystretch}{1.15}
-\begin{tabular}{L{0.22\linewidth}L{0.28\linewidth}L{0.44\linewidth}}
-\toprule
-\textbf{操作} & \textbf{调整前的处理} & \textbf{重构后的处理} \\
-\midrule
-充值 & 资产服务检查固定金额上限并写库 & 领域对象根据策略计算奖励，应用服务统一记账 \\
-积分商城 & 控制器直接查询商品和兑换表 & 商城服务读取商品并组装展示信息，兑换与扣分共用事务 \\
-事件重试 & 提交更新后直接提示成功 & 仅允许失败事件重试，按更新行数判断结果 \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-\section{面向对象设计原则的应用}
-
-\paragraph{单一职责与封装}
-
-商家提现时，有一项检查是“这家店是不是当前用户的”，另一项是“钱包里的钱够不够提”。前一项要查店铺资料，后一项只需要钱包自己的余额和奖励金。我们把店铺归属检查放在 BusinessWalletAccess 里，把可提现金额的计算放在 VirtualWallet 里。这样就能单独测试提现规则了。
-
-
-\paragraph{开闭原则与依赖倒置}
-
-最初要监控的是 TPS，后来我们还想知道接口的错误率和平均耗时。如果把三种计算方法和三种通知方式全写在一起，每增加一项就要改原来的判断。我们把计算指标的方法放在 AlertCondition 接口里，把发送通知的方法放在 AlertChannel 接口里。比如增加邮件通知时，只需实现发送邮件的部分，判断是否超出阈值的代码可以原样使用。
-
-
-\begin{figure}[htb]
-\centering
-\includegraphics[width=0.92\linewidth,height=0.54\textheight,keepaspectratio]{../report-assets/diagrams/diag-monitoring-class.pdf}
-\caption{以条件和通道接口隔离监控变化}
+\includegraphics[width=0.98\linewidth,height=0.49\textheight,keepaspectratio]{../report-assets/plates/design-2-03.png}
+\caption{资产中心充值入口的职责迁移}
+\write16{PLATE-2-1-PAGE-\thepage}
 \end{figure}
 
-\begin{figure}[htb]
+\begin{codeblock}{Java}{重构后资产中心对充值请求的处理}
+\begin{lstlisting}[]
+@Override
+@Transactional
+public AssetVO recharge(BigDecimal amount, String requestKey, BigDecimal expectedBonus) {
+    requireDemoFeature("模拟充值");
+    Long userId = current().getId();
+    assetMapper.ensure(userId);
+    wallets.recharge(userId, amount, requestKey, expectedBonus);
+    return snapshot(userId);
+}
+\end{lstlisting}
+\end{codeblock}
+
+\paragraph{入口保留的职责} \code{requireDemoFeature} 检查当前环境是否开放模拟充值，\code{current()} 取得登录用户。旧资产页面还需要读取原有账户信息，因此入口仍会调用 \code{assetMapper.ensure}，充值结束后按原页面需要返回资产概览。
+
+\paragraph{重复提交的识别} 假设顾客充入 1000 元后没有收到响应，刷新余额前又点了一次确认。仅凭两次金额相同，无法判断这是重试还是第二笔充值。钱包服务把操作类型、所有者类型、顾客或店铺编号和 \code{requestKey} 组合起来检索原流水。命中同一编号且金额相同时返回当前账户概览，金额不同则拒绝复用该编号。由此可以判断前端应在何时更换编号。上次提交的结果尚未查明时，重试必须沿用原编号，只有顾客明确发起另一笔充值时，才应生成新的编号。
+
+\paragraph{奖励金额的确认} \code{expectedBonus} 表示顾客确认时看到的奖励。钱包取得当前策略后自行计算应赠金额，再与传入值核对。代码清单 2.4 中，校验位于两次余额赋值之前。一旦规则发生变化，顾客可以先看到新的报价，再决定是否继续充值。
+
+\begin{codeblock}{Java}{钱包对确认奖励的复核与余额更新}
+\begin{lstlisting}[]
+public BigDecimal recharge(BigDecimal amount, WalletPolicy policy, BigDecimal expectedBonus) {
+    BigDecimal reward = rechargeReward(amount, policy);
+    if (expectedBonus != null && reward.compareTo(expectedBonus) != 0) {
+        throw new APIException("QUOTE_CHANGED", "充值奖励已变化，请重新确认");
+    }
+    balance = balance.add(amount).add(reward);
+    bonus = bonus.add(reward);
+    verify();
+    return reward;
+}
+\end{lstlisting}
+\end{codeblock}
+
+这段实现也解释了余额与奖励金的关系。充值之后，\code{balance} 增加的是本金与奖励之和，\code{bonus} 只增加奖励。假如余额为 1100 元，其中奖励金为 100 元，把两个字段相加会把这笔奖励计算两次。提现和还款必须分别依据允许使用的资金种类计算，不能把页面顶部的余额直接当成可提现本金。
+
+图 2-2 左侧标出的金额判断曾经挡住了整笔充值。右侧同一入口现在把请求编号和顾客确认的奖励一并交给钱包服务，沿这次调用继续读到清单 2.4，可以看到奖励复核仍在修改余额之前完成。
+
+\begin{figure}[H]
 \centering
-\includegraphics[width=0.90\linewidth,height=0.54\textheight,keepaspectratio]{../report-assets/diagrams/diag-refactoring-patterns.pdf}
-\caption{领域建模、策略与门面的应用位置}
+\includegraphics[width=0.98\linewidth,height=0.49\textheight,keepaspectratio]{../report-assets/plates/recharge-code.png}
+\caption{充值入口的参数与金额校验对照（代码节选）}
+\write16{PLATE-2-2-PAGE-\thepage}
 \end{figure}
 
-\paragraph{合成复用与最少知识}
+\section{设计原则与对象职责}
 
-订单结算要用到钱包和积分，但订单服务没有必要知道哪张表存了奖励金，也不必自己逐批扣积分。我们让结算服务调用钱包和积分服务，再由它们各自完成计算和保存。这样积分商城也可以直接使用同一套扣分方法，兑换商品和点餐抵扣就不会出现两种扣分顺序。
+\subsection{同一个请求涉及哪些对象}
 
+以商家提现为例，受理申请之前要判断两件事。第一，登录用户能否操作这家店铺，第二，可提现本金是否足够。前一项依赖店铺与店主的关系，后一项只依赖钱包本身和提现规则。即使两个判断常在同一请求中出现，改变店铺授权方式也不应影响手续费的计算。
 
-\section{从页面请求到数据库查询}
-
-前端和后端联调时，我们发现，同一个“余额”在不同地方的用法并不相同。数据库要存下账户的各项金额，计算利息时还要用到上次结息日期，而页面上最先要告诉顾客的是现在能花多少钱。我们以查询钱包为例，说明这几个步骤分别写在哪里。
-
-
-WalletRepository 根据数据行构造 VirtualWallet，WalletService 计算当日利息和可用额度，再由 WalletView 返回页面所需的金额、日期和策略。我们把商家身份核对提取到 BusinessWalletAccess，商家查余额、查流水和提现时都要经过同一项归属检查。积分商城也采用相同的分层方式，商品列表和兑换记录分别用 ProductView 和 RedemptionView 表示。
-
-
-\section{设计模式的使用}
-
-这次用到的门面模式可以从订单服务的调用过程看出来。订单服务调用一次结算方法，结算服务再依次处理优惠券、积分和钱包。原来的资产中心则保留了旧接口，由 AssetServiceImpl 把原来的请求转交给新服务，这是适配器模式在项目中的用法。监控模块里，几种指标可以换用不同的计算方法，我们采用了策略模式。
-
-
-我们把同步和异步操作的分界放在订单金额上。积分抵扣会影响本次实付金额，需要立即得出结果。订单奖励则可以稍后发放，支付事务只需写入待处理事件。这样既能保证扣款和扣分一起提交，也便于单独处理暂时失败的奖励事件。
-
-
-\section{编码约定与回归检查}
-
-处理金额时，我们统一用 BigDecimal，并在计算奖励、手续费和利息时分别指定保留的小数位数。订单状态也尽量使用有含义的常量。比如在页面里看到 WAITING\_MERCHANT\_ACCEPT，就知道这笔订单已经付款、正在等商家接单，不必再翻表查数字 1 代表什么。
-
-
-\begin{table}[htbp]
-\centering
-\caption{提交前检查范围与结果}
-\footnotesize
-\setlength{\tabcolsep}{3pt}
-\renewcommand{\arraystretch}{1.15}
-\begin{tabular}{L{0.22\linewidth}L{0.28\linewidth}L{0.44\linewidth}}
-\toprule
-\textbf{检查类别} & \textbf{覆盖内容} & \textbf{本次结果} \\
-\midrule
-架构约束 & 依赖方向、接口调用、状态常量与角色边界 & 18 项全部通过 \\
-仓库检查 & 文档链接、部署配置、可移植路径与挂载 & 检查通过 \\
-脚本测试 & 检查脚本自身的输入与输出约定 & 3 项通过，0 失败 \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-这些检查能帮我们找出页面里直接用数字判断订单状态的写法。至于待接单时页面上应该出现哪些按钮，还得实际下一笔订单才能看出来。我们后来就是在补做取消订单测试时发现了这个问题。
-
-
-\section{用测试驱动开发修复积分查询}
-
-修复积分缓存时，我们采用了测试驱动开发（TDD）。当时最难复查的现象是，顾客签到后明明有 459 分，刷新页面却只剩下 454 分。再过一会儿，积分又对了。如果等我们打开数据库、核对流水后才刷新页面，很可能已经错过了出问题的那一次查询。
-
-
-\subsection{先写出第一次查询应当返回的结果}
-
-我们把原来要手动完成的操作缩成一个测试。先让缓存里留着 454 分，数据库里的余额是签到后的 459 分。第一次查询要命中缓存，所以我们还检查了一次数据库有没有被调用。这样就能排除从头到尾都在查库，碰巧拿到正确余额的情况。
-
-
-\needspace{6\baselineskip}
-\begin{lstlisting}[caption={签到后第一次读取积分的测试}]
-    @Test
-    void firstReadAfterCheckInUsesNewBalance() {
-        assertEquals(454, queries.snapshot(1).available());
-        verifyNoInteractions(database);
-        when(values.increment("points:version:1")).thenThrow(new IllegalStateException("offline"));
-        cache.evict(1);
-        assertEquals(459, queries.snapshot(1).available());
-        verify(database).snapshot(1);
+\begin{codeblock}{Java}{商家钱包访问前的店铺归属检查}
+\begin{lstlisting}[breakatwhitespace=true]
+public void requireOwner(long businessId, long userId) {
+    var business = businesses.selectBusinessById(businessId);
+    if (business == null || !Objects.equals(business.getUserId(), userId)) {
+        throw new AccessDeniedException("只能查看自己的商家钱包");
     }
+}
 \end{lstlisting}
+\end{codeblock}
 
-接下来我们只让更新版本号这一步抛出异常，缓存仍然可以读。第一次运行时，最后一次查询返回了 454 分，和实机上出现过的情况一样。顺着查询代码往回找，我们发现积分已经入账，旧版本号却还指向签到前的结果。
+代码清单 2.5 中，\code{businessId} 指向要操作的店铺，\code{userId} 来自登录身份。\textbf{找不到店铺或店主与当前用户不一致时}，访问检查直接终止。商家查账、读取交易流水和发起提现都能复用这项判断，钱包对象则不必依赖店铺数据表。
 
+\paragraph{单一职责} 判断职责是否清楚，可以看需求变化时要修改哪些地方。调整手续费的取整方法，只需检查钱包的试算逻辑和相关测试，增加店铺归属限制，首先要检查访问控制及其调用入口。将这两类变化分开后，构造一个钱包对象就可以检验金额边界，验证店主身份时也无需先准备一笔充值。
 
-\subsection{修改后用原来的断言复查}
+\paragraph{封装} 若调用方可以分别修改余额和奖励金，便可能只扣了本金，却留下本应收回的奖励。现在由 \code{VirtualWallet} 同时更新各项金额，调用结束前执行 \code{verify()} 检查约束。这项检查可发现奖励金大于余额等非法状态，但它无法判断一笔请求是否重复，后者必须由能够查阅历史流水的钱包服务负责。例如，同一笔充值若按相同的比例记账两次，余额与奖励金之间的大小关系仍然成立。单独检验金额约束发现不了这类错误，还需要按请求编号检查流水的条数。
 
-最直接的办法是等旧数据过期。可顾客刚签到就去付款，恰好会在这段时间里用到积分。我们给当前服务加了一个标记，更新版本号失败就记下来。下一次查询先尝试更新账户和抵扣规则共用的版本号。如果仍然连不上 Redis，这次就从数据库读取。
+\subsection{业务对象、存储记录与页面数据}
 
+页面上的“可用透支”依赖会员权益和已有欠款，钱包记录中的余额无法直接回答这个问题。查询时，\code{WalletRepository} 将保存的资金状态还原为钱包对象，\code{WalletService} 结合借款记录、结息日期和当前权益组织查询结果，页面通过 \code{WalletView} 读取需要展示的字段。
 
-\begin{figure}[htb]
+同一笔借款，数据库需要保留关联支付和未还本金，页面更关心免息截止日与当前状态。两者分开后，增加一个展示字段可以从已有信息推导，无须为页面上的每一种提示都增加一列。若要保留借款当时的日利率，情况就不同了，后续调价会改变当前配置，这个值必须随借款记录保存。
+
+\section{设计模式在业务变化中的应用}
+
+\subsection{监控指标和通知方式的独立扩展}
+
+假设管理员希望同时增加最大响应时间监控和 Webhook 通知。第一个变化关心如何从一段请求记录中求最大值，第二个变化关心告警发往何处。两者若共用一套条件分支，每增加一个通道，都要逐项检查它与现有指标是否兼容。
+
+如图 2-3 所示，告警服务 \code{MonitoringService} 从 \code{ApiMetrics} 取得统计快照，由 \code{AlertCondition} 提供待比较的指标值，超过阈值并满足冷却条件后，再通过 \code{AlertChannel} 发送告警。图中列出了日志、站内信、邮件和默认关闭的 Webhook 通道。
+
+\begin{figure}[!htbp]
 \centering
-\includegraphics[width=0.92\linewidth,height=0.54\textheight,keepaspectratio]{../report-assets/diagrams/diag-cache-recovery.pdf}
-\caption{缓存更新失败后两项测试的首次查询结果}
+\includegraphics[width=0.98\linewidth,height=0.49\textheight,keepaspectratio]{../report-assets/plates/design-2-05.png}
+\caption{告警条件与通知通道的独立扩展}
+\write16{PLATE-2-3-PAGE-\thepage}
 \end{figure}
 
-还有一个容易忽略的地方。原先每 100 分抵 1 元，管理员把它改成每 50 分抵 1 元以后，即使顾客的总积分没有变化，结算结果也会变。所以我们又写了一个针对抵扣比例的测试。原代码在这两项测试中都读到了旧值，修改后两项都通过了。
+\paragraph{策略的选择} 代码清单 2.6 中，\code{metric()} 用来识别指标，\code{value()} 读取快照中的数值。对于一次巡检横跨多个完整秒的情形，接口另外提供 \code{valueSince}，允许某项指标重新定义统计范围。
 
+\begin{codeblock}{Java}{监控指标的取值接口}
+\begin{lstlisting}[]
+public interface AlertCondition {
+    String metric();
+    double value(ApiMetrics.Snapshot snapshot);
 
-\subsection{把两处重复的处理合在一起}
-
-最初改完时，查积分和查抵扣比例各有一处恢复调用。两处最后都要读策略版本号，我们就把这一步放进 policyVersion 方法。这样以后再增加读取入口时，只要使用这个方法，就不用重新写一遍恢复流程。
-
-
-\needspace{6\baselineskip}
-\begin{lstlisting}[caption={Points\allowbreak Cache.\allowbreak java — policy\allowbreak Version}]
-    private String policyVersion() {
-        Object marker = pending.get();
-        if (marker != null) {
-            // 账户和策略共用这个版本。失败时让调用方查库，后续读取再试。
-            redis.opsForValue().increment(POLICY_VERSION);
-            pending.compareAndSet(marker, null);
-        }
-        return value(POLICY_VERSION);
+    default double valueSince(ApiMetrics.Snapshot snapshot, int completedSeconds) {
+        return value(snapshot);
     }
+}
 \end{lstlisting}
+\end{codeblock}
 
-这里还要考虑两笔请求先后交错的情况。第一笔请求正在更新版本号时，第二笔写入也可能失败。如果第一笔请求结束时直接清空标记，第二笔留下的记录就丢了。我们让每次失败都留下一个新标记，只有手里的标记和当前标记相同时才可以清除。第五章给出了这项检查的结果。
+每秒请求数是需要单独处理的例子。假设连续三个完整秒内分别完成 2、0、0 次请求，巡检恰好在第三秒结束后执行。只取上一秒得到 0，回看这三秒则能找到峰值 2。附录 F 的实现覆盖了默认方法，使看板可以显示上一秒的值，告警判断仍能捕捉期间的高峰。
+
+\paragraph{开闭原则的适用范围} 增加一种通知方式时，通道实现只需接收已经形成的告警，不参与阈值计算。增加一种指标却还需要确认快照里有无对应数据。例如最大耗时不能从平均值还原，必须在采集时保存每个时间段的最大值。接口能够隔离发送方式的变化，却不能替代缺失的采集数据。因此，评估一项新指标时，可以先看两组原始请求是否可能得到完全相同的快照，却要求发出不同的告警。若存在这样的情形，就得补充采集数据。
+
+\subsection{结算门面与原有入口的适配}
+
+从订单服务看，\code{OrderSettlementService} 提供付款、取消、确认收货等业务操作，调用者不需要逐个访问积分批次和钱包表。从旧资产中心看，\code{AssetServiceImpl} 仍接收原入口的请求，内部转调钱包服务，并把结果组织成原页面使用的形式。
+
+前者采用门面模式，作用是将多项协作集中在一次业务调用内，后者承担接口适配的职责，保留原入口的使用方式。两处代码都会调用钱包服务，但要检查的结果不同。结算路径需要证明中途失败时各项修改能一起撤销，旧入口还要验证新旧页面显示的余额是否一致。
+
+\subsection{订单抵扣与商城兑换的共同部分}
+
+积分抵扣受订单金额和抵扣上限约束，商城兑换则要检查商品价格、库存和地址。若把两种操作从入口起合并，方法里会出现大量与另一条路径无关的参数。两条路径真正需要共用的是\textbf{选取有效批次、扣减积分}以及记下每一批扣了多少分的过程（见图 2-4）。
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.98\linewidth,height=0.49\textheight,keepaspectratio]{../report-assets/plates/design-2-06.png}
+\caption{订单与商城共用积分分摊逻辑}
+\write16{PLATE-2-4-PAGE-\thepage}
+\end{figure}
+
+\begin{codeblock}{Java}{积分消费中按批扣减和分摊的循环}
+\begin{lstlisting}[]
+int pending = amount;
+for (var batch : batches) {
+    int consumed = Math.min(pending, batch.remaining());
+    points.change(batch.id(), -consumed);
+    points.allocate(userId, reference, batch.id(), consumed);
+    pending -= consumed;
+    if (pending == 0) break;
+}
+\end{lstlisting}
+\end{codeblock}
+
+代码清单 2.7 中，\code{pending} 表示还需要扣除的积分，\code{consumed} 是当前批次能承担的部分。每扣一批便写一条分摊记录，下一次循环只处理差额。订单和商城各自提供业务编号，因而既能共用到期优先的扣减顺序，又能在订单退款时单独找回原来使用的批次。
+
+\section{重构后的验证依据}
+
+\paragraph{金额边界} 在金额计算中，保留两位小数只是精度要求，向哪个方向取整仍要结合业务判断。提现 0.01 元时，按 10\% 计算的手续费不足一分，向上取整后恰好抵掉全部本金。若测试只检查手续费没有超过申请额，就会漏掉实际到账为零的情况。第 5 章记录了这次试算的返回状态和页面提示。
+
+\paragraph{状态边界} 订单列表和详情页都需要知道待接单的订单能否取消。使用 \code{WAITING\_MERCHANT\_ACCEPT} 可以避免在不同页面重复解释状态值 1，至于按钮是否真的可见，还需要在页面上完成一次付款和取消。附录 H 列出的架构检查与第 5 章的页面验证分别对应这两层问题。
+
+\section{积分缓存恢复的测试驱动重构}
+
+\subsection{恢复后首次查询的失败复现}
+
+12 月 7 日的联调记录中，顾客签到后积分从 454 增至 459，缓存服务恢复后第一次查询又显示 454，稍后查询才回到 459。只在实验结束时读取余额，这个用例会通过。为此，我们在\textbf{缓存恢复后的第一次读取}时就检查余额。
+
+12 月 13 日的回归测试保留了旧快照和可用的读取接口，仅令版本号递增失败。代码清单 2.8 的前两个检查用来确认测试起点，查询返回 454 分且没有访问数据库。若省去第二个检查，即使缓存根本没有生效，测试也可能得到正确的最终余额。
+
+\begin{codeblock}{Java}{签到后第一次查询的回归测试}
+\begin{lstlisting}[]
+@Test
+void firstReadAfterCheckInUsesNewBalance() {
+    assertEquals(454, queries.snapshot(1).available());
+    verifyNoInteractions(database);
+    when(values.increment("points:version:1")).thenThrow(new IllegalStateException("offline"));
+    cache.evict(1);
+    assertEquals(459, queries.snapshot(1).available());
+    verify(database).snapshot(1);
+}
+\end{lstlisting}
+\end{codeblock}
+
+\code{cache.evict(1)} 模拟账户变更提交后应执行的失效操作。我们让它无法递增账户版本，再查询同一用户，期望返回数据库中的 459 分。另一个用例将抵扣比例从每元 100 分改为每元 50 分，余额虽然没有变化，旧的抵扣比例同样会使结算出错。
+
+\subsection{从失败断言到恢复结果}
+
+旧实现少显示了 5 分，同时仍按每元 100 分计算抵扣。两项偏差的方向恰好相反，不能将问题归结为少加了一笔签到奖励。两项测试中，写入都已成功，随后的第一次查询却仍然读到了旧版本。
+
+代码清单 2.9 摘录自同一天的两份测试日志，每组都只运行上述两个用例。第一组在旧实现上运行，第二组加入更新失败标记后复测。两次使用相同的预期值，因而可以直接比较修复前后的失败数。这两次比较还要求旧缓存一直留到读取时。若测试过程中主动清空了缓存，两个实现都会读到数据库中的新值，日志中的差异也就无从观察。
+
+\begin{codeblock}{Log}{12 月 13 日同一组测试的两次运行摘要}
+\begin{lstlisting}[language={}]
+[ERROR] Tests run: 2, Failures: 2, Errors: 0, Skipped: 0
+[INFO] BUILD FAILURE
+[INFO] Finished at: 2026-12-13T12:30:36+08:00
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+[INFO] Finished at: 2026-12-13T12:31:07+08:00
+\end{lstlisting}
+\end{codeblock}
+
+\FloatBarrier
+\subsection{共享版本号的补偿更新}
+
+积分账户缓存的键同时包含用户版本和策略版本，抵扣规则缓存的键包含策略版本。两者都要读取策略版本，因此我们把恢复步骤放在 \code{policyVersion()} 中。只要进程内仍有失败标记，下一次读取就先尝试补增共享版本，若缓存仍不可用，这次请求改查数据库。
+
+\begin{codeblock}{Java}{读取共享版本时补做失效操作}
+\begin{lstlisting}[]
+private String policyVersion() {
+    Object marker = pending.get();
+    if (marker != null) {
+        // 账户和策略共用这个版本。失败时让调用方查库，后续读取再试。
+        redis.opsForValue().increment(POLICY_VERSION);
+        pending.compareAndSet(marker, null);
+    }
+    return value(POLICY_VERSION);
+}
+\end{lstlisting}
+\end{codeblock}
+
+代码清单 2.10 中的 \code{compareAndSet} 解决了两次写入交错的问题。假设第一次恢复已经读出标记，第二次更新却在恢复结束之前又失败了，此时留下的是一个新标记。若第一次恢复直接清空标记，第二次失败就会被忽略。将读取时的标记与当前标记比较后再清除，下一次请求仍能发现第二次失败（见图 2-5）。
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.98\linewidth,height=0.49\textheight,keepaspectratio]{../report-assets/plates/design-2-08.png}
+\caption{版本更新失败时的补偿与并发保护}
+\write16{PLATE-2-5-PAGE-\thepage}
+\end{figure}
+
+在原来的两个用例之外，我们增加了恢复期间再次写入失败的用例，和已有的 8 项基础设施测试一起执行，11 项均通过。日志见附录 G 所列的缓存恢复记录。这组结果验证了同一进程内的恢复顺序，进程重启或请求转到另一台服务实例的情况仍需另行检验。

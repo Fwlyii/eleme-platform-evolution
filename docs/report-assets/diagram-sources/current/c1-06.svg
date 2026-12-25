@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1084" viewBox="0 0 1800 1084"><defs><marker id="open" viewBox="0 0 22 20" markerWidth="22" markerHeight="20" markerUnits="userSpaceOnUse" refX="20" refY="10" orient="auto"><path d="M2 1L20 10L2 19" fill="none" stroke="black" stroke-width="3.6"/></marker><marker id="lead" markerWidth="20" markerHeight="16" markerUnits="userSpaceOnUse" refX="19" refY="8" orient="auto"><path d="M0 0L19 8L0 16Z" fill="#CB251B"/></marker></defs><rect width="1800" height="1084" fill="white"/>
+<rect x="209" y="26" width="1382" height="944" rx="0" stroke="#000000" stroke-width="3.6" fill="white"/>
+<path d="M209 96H1591" stroke="#000000" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+<text x="242" y="74" text-anchor="start" font-size="36" fill="#000000" font-family="Arial, Source Han Sans SC, sans-serif" font-weight="400">订单取消与收货结算</text>
+<text x="1556" y="71" text-anchor="end" font-size="27" fill="#000000" font-family="Arial, Source Han Sans SC, sans-serif" font-weight="400">«include»  必含用例       «extend»  条件扩展</text>
+<path d="M148 420L275 182" stroke="#000000" fill="none" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M148 420L275 392" stroke="#000000" fill="none" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M148 420L275 812" stroke="#000000" fill="none" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" />
+<circle cx="103" cy="363" r="25" fill="white" stroke="black" stroke-width="4"/>
+<path d="M103 388v92l-43 55M103 480l43 55M58 420h90" stroke="#000000" fill="none" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
+<text x="103" y="584" text-anchor="middle" font-size="31" fill="#000000" font-family="Arial, Source Han Sans SC, sans-serif" font-weight="400">顾客</text>
+<path d="M1652 287.0L1525 182" stroke="#000000" fill="none" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M1652 287.0L1525 392" stroke="#000000" fill="none" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" />
+<circle cx="1697" cy="230.0" r="25" fill="white" stroke="black" stroke-width="4"/>
+<path d="M1697 255.0v92l-43 55M1697 347.0l43 55M1652 287.0h90" stroke="#000000" fill="none" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
+<text x="1697" y="451.0" text-anchor="middle" font-size="31" fill="#000000" font-family="Arial, Source Han Sans SC, sans-serif" font-weight="400">商家</text>
+<path d="M1652 707.0L1525 602" stroke="#000000" fill="none" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M1652 707.0L1525 812" stroke="#000000" fill="none" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" />
+<circle cx="1697" cy="650.0" r="25" fill="white" stroke="black" stroke-width="4"/>
+<path d="M1697 675.0v92l-43 55M1697 767.0l43 55M1652 707.0h90" stroke="#000000" fill="none" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
+<text x="1697" y="871.0" text-anchor="middle" font-size="31" fill="#000000" font-family="Arial, Source Han Sans SC, sans-serif" font-weight="400">超时调度</text>
+<path d="M747.0 182.0L584.0 182.0" stroke="#000000" fill="none" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="12 9" marker-end="url(#open)"/>
+<path d="M581.0 392.0L744.0 392.0" stroke="#000000" fill="none" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="12 9" marker-end="url(#open)"/>
+<path d="M1219.0 392.0L1056.0 392.0" stroke="#000000" fill="none" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="12 9" marker-end="url(#open)"/>
+<path d="M547 564L784 427" stroke="#000000" fill="none" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="12 9" marker-end="url(#open)"/>
+<path d="M1219.0 602.0L1056.0 602.0" stroke="#000000" fill="none" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="12 9" marker-end="url(#open)"/>
+<path d="M900.0 450.0L900.0 541.0" stroke="#000000" fill="none" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="12 9" marker-end="url(#open)"/>
+<path d="M581.0 812.0L744.0 812.0" stroke="#000000" fill="none" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="12 9" marker-end="url(#open)"/>
+<path d="M1219.0 812.0L1056.0 812.0" stroke="#000000" fill="none" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="12 9" marker-end="url(#open)"/>
+<path d="M348 1011Q348 985 428 878" stroke="#CB251B" fill="none" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#lead)"/>
+<path d="M899 1011Q899 985 900 878" stroke="#CB251B" fill="none" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#lead)"/>
+<path d="M1450 1011Q1450 985 1372 878" stroke="#CB251B" fill="none" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#lead)"/>
+<ellipse cx="428" cy="182" rx="153" ry="58" stroke="black" stroke-width="3.6" fill="white"/>
+<text x="428" y="193" text-anchor="middle" font-size="32" fill="#000000" font-family="Arial, Source Han Sans SC, sans-serif" font-weight="400">确认付款</text>
+<ellipse cx="900" cy="182" rx="153" ry="58" stroke="black" stroke-width="3.6" fill="white"/>
+<text x="900" y="193" text-anchor="middle" font-size="32" fill="#000000" font-family="Arial, Source Han Sans SC, sans-serif" font-weight="400">抵扣积分</text>
+<ellipse cx="1372" cy="182" rx="153" ry="58" stroke="black" stroke-width="3.6" fill="white"/>
+<text x="1372" y="193" text-anchor="middle" font-size="32" fill="#000000" font-family="Arial, Source Han Sans SC, sans-serif" font-weight="400">确认接单</text>
+<ellipse cx="428" cy="392" rx="153" ry="58" stroke="black" stroke-width="3.6" fill="white"/>
+<text x="428" y="403" text-anchor="middle" font-size="32" fill="#000000" font-family="Arial, Source Han Sans SC, sans-serif" font-weight="400">主动取消订单</text>
+<ellipse cx="900" cy="392" rx="153" ry="58" stroke="black" stroke-width="3.6" fill="white"/>
+<text x="900" y="403" text-anchor="middle" font-size="32" fill="#000000" font-family="Arial, Source Han Sans SC, sans-serif" font-weight="400">撤销订单结算</text>
+<ellipse cx="1372" cy="392" rx="153" ry="58" stroke="black" stroke-width="3.6" fill="white"/>
+<text x="1372" y="403" text-anchor="middle" font-size="32" fill="#000000" font-family="Arial, Source Han Sans SC, sans-serif" font-weight="400">拒绝接单</text>
+<ellipse cx="428" cy="602" rx="153" ry="58" stroke="black" stroke-width="3.6" fill="white"/>
+<text x="428" y="613" text-anchor="middle" font-size="32" fill="#000000" font-family="Arial, Source Han Sans SC, sans-serif" font-weight="400">退还钱包款</text>
+<ellipse cx="900" cy="602" rx="153" ry="58" stroke="black" stroke-width="3.6" fill="white"/>
+<text x="900" y="613" text-anchor="middle" font-size="32" fill="#000000" font-family="Arial, Source Han Sans SC, sans-serif" font-weight="400">恢复订单库存</text>
+<ellipse cx="1372" cy="602" rx="153" ry="58" stroke="black" stroke-width="3.6" fill="white"/>
+<text x="1372" y="613" text-anchor="middle" font-size="32" fill="#000000" font-family="Arial, Source Han Sans SC, sans-serif" font-weight="400">取消超时未付单</text>
+<ellipse cx="428" cy="812" rx="153" ry="58" stroke="black" stroke-width="3.6" fill="white"/>
+<text x="428" y="823" text-anchor="middle" font-size="32" fill="#000000" font-family="Arial, Source Han Sans SC, sans-serif" font-weight="400">确认收货</text>
+<ellipse cx="900" cy="812" rx="153" ry="58" stroke="black" stroke-width="3.6" fill="white"/>
+<text x="900" y="823" text-anchor="middle" font-size="32" fill="#000000" font-family="Arial, Source Han Sans SC, sans-serif" font-weight="400">结算商家货款</text>
+<ellipse cx="1372" cy="812" rx="153" ry="58" stroke="black" stroke-width="3.6" fill="white"/>
+<text x="1372" y="823" text-anchor="middle" font-size="32" fill="#000000" font-family="Arial, Source Han Sans SC, sans-serif" font-weight="400">自动确认收货</text>
+<text x="664.0" y="166" text-anchor="middle" font-size="27" fill="#000000" font-family="Arial, Source Han Sans SC, sans-serif" font-weight="400">«extend»</text>
+<text x="664.0" y="219" text-anchor="middle" font-size="26" fill="#000000" font-family="Arial, Source Han Sans SC, sans-serif" font-weight="400">[使用积分]</text>
+<text x="664.0" y="376" text-anchor="middle" font-size="27" fill="#000000" font-family="Arial, Source Han Sans SC, sans-serif" font-weight="400">«include»</text>
+<text x="1136.0" y="376" text-anchor="middle" font-size="27" fill="#000000" font-family="Arial, Source Han Sans SC, sans-serif" font-weight="400">«include»</text>
+<text x="568" y="473" text-anchor="middle" font-size="26" fill="#000000" font-family="Arial, Source Han Sans SC, sans-serif" font-weight="400">«extend»</text>
+<text x="553" y="507" text-anchor="middle" font-size="25" fill="#000000" font-family="Arial, Source Han Sans SC, sans-serif" font-weight="400">[钱包已扣款]</text>
+<text x="1136.0" y="586" text-anchor="middle" font-size="27" fill="#000000" font-family="Arial, Source Han Sans SC, sans-serif" font-weight="400">«include»</text>
+<text x="920" y="506.0" text-anchor="start" font-size="26" fill="#000000" font-family="Arial, Source Han Sans SC, sans-serif" font-weight="400">«include»</text>
+<text x="664.0" y="796" text-anchor="middle" font-size="27" fill="#000000" font-family="Arial, Source Han Sans SC, sans-serif" font-weight="400">«include»</text>
+<text x="1136.0" y="796" text-anchor="middle" font-size="27" fill="#000000" font-family="Arial, Source Han Sans SC, sans-serif" font-weight="400">«include»</text>
+<text x="348" y="1049" text-anchor="middle" font-size="28" fill="#CB251B" font-family="Arial, Source Han Sans SC, sans-serif" font-weight="400">配送订单须先由骑手标记送达</text>
+<text x="899" y="1049" text-anchor="middle" font-size="28" fill="#CB251B" font-family="Arial, Source Han Sans SC, sans-serif" font-weight="400">原支付已结算时不可再次解冻</text>
+<text x="1450" y="1049" text-anchor="middle" font-size="28" fill="#CB251B" font-family="Arial, Source Han Sans SC, sans-serif" font-weight="400">启用调度且送达满 24 小时后执行</text>
+</svg>

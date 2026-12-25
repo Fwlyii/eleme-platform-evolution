@@ -3,46 +3,92 @@
 \definecolor{tjublue}{HTML}{00558C}
 \newcommand{\ReportTriangle}{\textcolor{tjublue}{\raisebox{0.08ex}{\scalebox{1.15}{\ensuremath{\triangleright}}}}}
 \newcommand{\reporttocappendices}{\vspace{0.25em}}
-\newcommand{\code}[1]{{\ttfamily\small #1}}
+\newcommand{\code}[1]{{\ttfamily\wuhao #1}}
 \newcommand{\note}[1]{\begin{quote}\wuhao #1\end{quote}}
 \newcommand{\reportcallout}[2]{%
   \needspace{5\baselineskip}%
   \par\medskip\noindent
   {\setlength{\fboxsep}{8pt}%
-  \fcolorbox{black!25}{black!3}{%
+  \fcolorbox{black!25}{syntaxpaper}{%
     \parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}{%
       \wuhao\textbf{#1}\par\smallskip #2%
     }%
   }}\par\medskip
 }
 \renewcommand{\lstlistingname}{代码清单}
+\definecolor{syntaxkeyword}{HTML}{B82535}
+\definecolor{syntaxname}{HTML}{6539A4}
+\definecolor{syntaxstr}{HTML}{084882}
+\definecolor{syntaxcomment}{HTML}{536471}
+\definecolor{syntaxpaper}{HTML}{F6F8FA}
+\definecolor{syntaxbase}{HTML}{1F2937}
 \lstset{
-  basicstyle=\ttfamily\footnotesize,
+  language=Java,
+  numbers=left,numberstyle=\ttfamily\wuhao\color{syntaxcomment},numbersep=6pt,
+  keywordstyle=\color{syntaxkeyword},
+  stringstyle=\color{syntaxstr},
+  commentstyle=\color{syntaxcomment},
+  morekeywords=[2]{BigDecimal,RequestKeys,Objects,AlertCondition,AlertChannel,VirtualWallet,WalletPolicy,LocalDateTime,Order,Math,APIException,AssetVO,RuntimeException,RoundingMode,assertEquals,assertTrue,assertFalse,verify,verifyNoInteractions,when,assertThrows,IllegalStateException,Override,Transactional,Test},
+  keywordstyle=[2]\color{syntaxname},
+  basicstyle=\ttfamily\wuhao\color{syntaxbase},
   breaklines=true,
   breakatwhitespace=false,
   frame=single,
   rulecolor=\color{black!25},
-  backgroundcolor=\color{black!3},
+  backgroundcolor=\color{syntaxpaper},
   columns=fullflexible,
   keepspaces=true,
   showstringspaces=false,
   captionpos=t,
-  aboveskip=2pt,
+  breakindent=1.5em,
+  breakautoindent=true,
+  framesep=4pt,
+  aboveskip=4pt,
   belowskip=2pt,
-  lineskip=-0.4pt,
-  xleftmargin=2pt,
-  xrightmargin=2pt,
-  framexleftmargin=4pt,
-  framexrightmargin=4pt
+  lineskip=0pt,
+  xleftmargin=24pt,
+  xrightmargin=5pt,
+  framexleftmargin=19pt,
+  framexrightmargin=0pt
 }
+\definecolor{ink}{HTML}{17202C}
+\definecolor{kw}{HTML}{087344}
+\definecolor{type}{HTML}{2453B3}
+\definecolor{func}{HTML}{6633A4}
+\definecolor{edge}{HTML}{687079}
+\lstset{numbers=none,literate={-}{{\char45}}1,frame=none,backgroundcolor={},xleftmargin=0pt,xrightmargin=0pt,
+basicstyle=\ttfamily\fontsize{10.5pt}{16.6pt}\selectfont\color{ink},
+keywordstyle=\color{kw}\bfseries,keywordstyle=[2]\color{type},
+morekeywords=[2]{List,Long,ArrayList,Math},morekeywords=[1]{var,null},
+morekeywords=[3]{get,max,add},keywordstyle=[3]\color{func},
+aboveskip=0pt,belowskip=0pt,lineskip=0pt}
+
+\newsavebox{\listingframe}
+\newcounter{reportlisting}[chapter]
+\newcommand{\listingnumber}{\begingroup\setcounter{lstlisting}{\value{reportlisting}}\thelstlisting\endgroup}
+\newcommand{\badgeJava}{\raisebox{-4pt}{\includegraphics[height=17pt]{figures/java.pdf}}}
+\newcommand{\badgeSQL}{{\ttfamily\bfseries\color{type}SQL}}
+\newcommand{\badgeShell}{{\ttfamily\bfseries\color{kw}>\_}}
+\newcommand{\badgeLog}{{\ttfamily\bfseries\color{func}LOG}}
+\newenvironment{codeblock}[2]{%
+\par\addvspace{12pt}\stepcounter{reportlisting}%
+\setlength{\fboxsep}{12pt}\setlength{\fboxrule}{.55pt}%
+\begin{lrbox}{\listingframe}\begin{minipage}{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}
+\renewcommand{\baselinestretch}{1}\wuhao
+\noindent\csname badge#1\endcsname\hspace{7pt}{\hei 代码清单 \listingnumber}\hspace{10pt}#2\par
+\vspace{9pt}
+\noindent\hspace*{7.8pt}\vrule width .95pt\hspace{13pt}%
+\begin{minipage}{\dimexpr\linewidth-24pt\relax}
+}{\end{minipage}\end{minipage}\end{lrbox}%
+\noindent\fcolorbox{edge}{white}{\usebox{\listingframe}}\par\addvspace{11pt}}
 \providecommand{\tightlist}{\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
 
 \makeatletter
 \renewcommand*\l@chapter[2]{%
   \ifnum \c@tocdepth >\m@ne
     \addpenalty{-\@highpenalty}%
-    \needspace{9\baselineskip}%
-    \vskip 0.75em \@plus\p@
+    \needspace{3\baselineskip}%
+    \vskip 0.57em \@plus\p@
     \setlength\@tempdima{4.8em}%
     \begingroup
       \parindent \z@ \rightskip \@pnumwidth
@@ -63,9 +109,9 @@
   \endgroup}
 \def\LT@makecaption#1#2#3{%
   \LT@mcol\LT@cols c{\hbox to\z@{\hss\parbox[t]\LTcapwidth{%
-    \sbox\@tempboxa{\wuhao\hei #1{#2\quad}#3}%
+    \sbox\@tempboxa{\wuhao\song #1{#2\quad}#3}%
     \ifdim\wd\@tempboxa>\hsize
-      \wuhao\hei #1{#2\quad}#3%
+      \wuhao\song #1{#2\quad}#3%
     \else
       \hbox to\hsize{\hfil\box\@tempboxa\hfil}%
     \fi

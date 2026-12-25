@@ -1,0 +1,135 @@
+\chapter{业务用例与联调记录}
+\renewcommand{\thetable}{H-\arabic{table}}
+\section{取消、兑换与告警}
+\subsection{顾客取消已支付的订单}
+
+{
+\wuhao\song
+\setlength{\tabcolsep}{2.8pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{longtable}{L{0.28\linewidth}L{0.66\linewidth}}
+\caption{接单前取消订单用例}\\
+\toprule
+\textbf{用例要素} & \textbf{具体说明} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{用例要素} & \textbf{具体说明} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+参与者 & 顾客、商家，系统自动完成退款与库存恢复。 \\
+前置条件 & 顾客已登录，订单属于本人，付款已完成，商家尚未接单。 \\
+基本流程 & 顾客选择订单并确认取消。系统核对状态，撤销冻结货款，恢复库存和有效积分，更新订单列表。 \\
+备选流程 & 顾客在确认框选择“再想想”，页面返回订单列表，保留原订单及支付状态。 \\
+异常流程 & 若商家已接单，后台拒绝取消。若退款过程中发生错误，事务回滚，订单保持原状态。 \\
+后置条件 & 成功后订单显示已取消，商家无法再次接单。已过期积分不再退回，退款保留原支付关联。 \\
+\end{longtable}
+}
+
+\subsection{用积分兑换最后一件商品}
+
+在积分商城里，两名顾客打开同一张商品卡片时，都可能看到“库存 1 件”。如果只在打开页面时检查库存，他们就都能提交兑换。我们把能否兑换的判断放到了提交请求这一步。
+
+{
+\wuhao\song
+\setlength{\tabcolsep}{2.8pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{longtable}{L{0.28\linewidth}L{0.66\linewidth}}
+\caption{积分商城兑换用例}\\
+\toprule
+\textbf{用例要素} & \textbf{具体说明} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{用例要素} & \textbf{具体说明} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+参与者与前提 & 顾客已登录，选好本人的收货地址。商品已上架，库存只剩一件。 \\
+正常流程 & 核对请求编号、商品和地址，扣减库存，扣除积分，保存兑换记录。 \\
+两人同时提交 & 只有一人能扣减库存。另一人收到库存不足的提示，积分保持原值。 \\
+积分不足 & 即使已经扣过库存，也要随这笔事务一起回滚。 \\
+重复提交 & 相同编号、商品和地址返回原记录。沿用旧编号更换商品或地址时拒绝办理。 \\
+完成后 & 记录中保留当时的商品名称和地址。修改常用地址不影响已经提交的兑换。 \\
+\end{longtable}
+}
+
+\subsection{管理员收到接口告警}
+
+我们用每秒 1 次作为测试上限。正好 1 次时不发通知，达到 2 次时通知管理员。假如接口接下来一直很忙，管理员也不必每秒都收一封相同的邮件。
+
+\begin{table}[htbp]
+\centering
+\caption{接口监控与告警用例}
+\wuhao\song
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{L{0.28\linewidth}L{0.66\linewidth}}
+\toprule
+\textbf{用例要素} & \textbf{具体说明} \\
+\midrule
+参与者与前提 & 管理员已启用告警规则，选定接口、统计指标、阈值和冷却时间。 \\
+正常流程 & 请求结束后记入对应的秒。定时检查发现超过阈值，保存记录并发送通知。 \\
+检查延迟 & 在最近一分钟内补查间隔中已经结束的各秒，取其中的最高 TPS。 \\
+通道异常 & 某个通道发送失败时继续尝试其他通道。管理员可以到看板查看记录。 \\
+重复告警 & 同一接口、同一指标在冷却期内不重复通知。其他接口单独判断。 \\
+\bottomrule
+\end{tabular}
+\end{table}
+\setlength{\intextsep}{4pt}
+\section{工程检查与角色分工记录}
+\begin{table}[H]
+\centering
+\caption{12 月 12 日的工程检查记录}
+\wuhao\song
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.28}
+\begin{tabular}{L{0.22\linewidth}L{0.28\linewidth}L{0.44\linewidth}}
+\toprule
+\textbf{检查类别} & \textbf{覆盖内容} & \textbf{本次结果} \\
+\midrule
+架构约束 & 依赖方向、接口调用、状态常量与角色边界 & 18 项全部通过 \\
+仓库检查 & 文档链接、部署配置、可移植路径与挂载 & 检查通过 \\
+脚本测试 & 检查脚本自身的输入与输出约定 & 3 项通过，0 失败 \\
+\bottomrule
+\end{tabular}
+\end{table}
+\clearpage
+\begin{table}[H]
+\centering
+\caption{身份、资源归属与响应状态核对}
+\wuhao\song
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.28}
+\begin{tabular}{L{0.15\linewidth}L{0.27\linewidth}L{0.15\linewidth}L{0.37\linewidth}}
+\toprule
+\textbf{请求身份} & \textbf{访问目标} & \textbf{实际响应} & \textbf{核对含义} \\
+\midrule
+未登录 & 钱包读取、充值 & 401 & 认证上下文缺失时先拒绝 \\
+顾客 & 管理员规则、商家钱包 & 403 & 角色不具备管理或经营权限 \\
+商家 & 非本人店铺钱包 & 403 & 角色正确但资源归属不符 \\
+管理员 & 运营规则 & 200 & 具备权限时正常返回配置 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{四端联调记录}
+\wuhao\song
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.28}
+\begin{tabular}{L{0.22\linewidth}L{0.28\linewidth}L{0.44\linewidth}}
+\toprule
+\textbf{参与角色} & \textbf{操作步骤} & \textbf{核对结果} \\
+\midrule
+顾客 & 充值、积分抵扣支付、确认收货、发起取消 & 1034 实付 54.59 元；1035 取消后 300 分恢复，可用 654 分、冻结 0 分 \\
+商家 & 查看冻结货款、接单配送、观察解冻 & 订单 1034 的 54.59 元由冻结转为可用 \\
+骑手 & 接单、取送、标记送达 & 在订单 1036 中核对配送入口和地址 \\
+管理员 & 调整策略、查看告警与事件状态 & 规则可保存；告警与 Outbox 状态可在运营页查看 \\
+\bottomrule
+\end{tabular}
+\end{table}

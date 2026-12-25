@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1600" height="1330" viewBox="0 0 1600 1330"><rect width="100%" height="100%" fill="white"/><defs>
+<marker id="m2563B8" orient="auto" markerUnits="userSpaceOnUse" refX="18" refY="10" markerWidth="19" markerHeight="20"><path d="M0 0L19 10L0 20Z" fill="#2563B8"/></marker>
+<marker id="m17365D" orient="auto" markerUnits="userSpaceOnUse" refX="18" refY="10" markerWidth="19" markerHeight="20"><path d="M0 0L19 10L0 20Z" fill="#17365D"/></marker>
+<marker id="m13847E" orient="auto" markerUnits="userSpaceOnUse" refX="18" refY="10" markerWidth="19" markerHeight="20"><path d="M0 0L19 10L0 20Z" fill="#13847E"/></marker>
+<marker id="mB72F3F" orient="auto" markerUnits="userSpaceOnUse" refX="18" refY="10" markerWidth="19" markerHeight="20"><path d="M0 0L19 10L0 20Z" fill="#B72F3F"/></marker>
+</defs>
+<rect x="499.0" y="23.5" width="602" height="87" fill="#17365D" stroke="none" stroke-width="3" rx="9"/>
+<text x="800" y="78.0" text-anchor="middle" font-family="PingFang SC" font-size="31" font-weight="600" fill="#FFFFFF">顾客提交积分商城兑换请求</text>
+<path d="M800 111V159" stroke="#2563B8" stroke-width="4" stroke-linejoin="round" fill="none" marker-end="url(#m2563B8)" />
+<rect x="383.5" y="159.0" width="833" height="98" fill="#2563B8" stroke="none" stroke-width="3" rx="9"/>
+<text x="800" y="219.0" text-anchor="middle" font-family="PingFang SC" font-size="31" font-weight="600" fill="#FFFFFF">校验请求编号，锁定积分账户并清理过期积分</text>
+<path d="M800 257V305" stroke="#2563B8" stroke-width="4" stroke-linejoin="round" fill="none" marker-end="url(#m2563B8)" />
+<path d="M800 305.0 l280.0 83.0 l-280.0 83.0 l-280.0 -83.0Z" fill="#FFB65C"/>
+<text x="800" y="398" text-anchor="middle" font-family="PingFang SC" font-size="29" font-weight="600" fill="#10161B">该账户已有同号兑换</text>
+<path d="M520 388H320V505" stroke="#2563B8" stroke-width="4" stroke-linejoin="round" fill="none" marker-end="url(#m2563B8)" />
+<text x="417" y="361" text-anchor="middle" font-family="PingFang SC" font-size="28" font-weight="500" fill="#2563B8">是</text>
+<path d="M1080 388H1274V504" stroke="#2563B8" stroke-width="4" stroke-linejoin="round" fill="none" marker-end="url(#m2563B8)" />
+<text x="1179" y="361" text-anchor="middle" font-family="PingFang SC" font-size="28" font-weight="500" fill="#2563B8">否</text>
+<path d="M320 505.0 l284.0 81.0 l-284.0 81.0 l-284.0 -81.0Z" fill="#FFB65C"/>
+<text x="320" y="596" text-anchor="middle" font-family="PingFang SC" font-size="29" font-weight="600" fill="#10161B">商品和地址编号均相同</text>
+<path d="M320 667V724H170V793" stroke="#2563B8" stroke-width="4" stroke-linejoin="round" fill="none" marker-end="url(#m2563B8)" />
+<path d="M320 724H483V793" stroke="#B72F3F" stroke-width="4" stroke-linejoin="round" fill="none" marker-end="url(#mB72F3F)" />
+<text x="102" y="763" text-anchor="middle" font-family="PingFang SC" font-size="28" font-weight="500" fill="#2563B8">是</text>
+<text x="548" y="763" text-anchor="middle" font-family="PingFang SC" font-size="28" font-weight="500" fill="#B72F3F">否</text>
+<rect x="36.5" y="793.0" width="267" height="128" fill="#83CFBD" stroke="none" stroke-width="3" rx="9"/>
+<text x="170" y="847.0" text-anchor="middle" font-family="PingFang SC" font-size="29" font-weight="600" fill="#10161B">返回原记录</text>
+<text x="170" y="886.0" text-anchor="middle" font-family="PingFang SC" font-size="27" font-weight="500" fill="#10161B">不重复扣分</text>
+<rect x="348.0" y="793.0" width="270" height="128" fill="#FFFFFF" stroke="#17365D" stroke-width="3" rx="9"/>
+<text x="483" y="847.0" text-anchor="middle" font-family="PingFang SC" font-size="29" font-weight="600" fill="#10161B">拒绝复用编号</text>
+<text x="483" y="886.0" text-anchor="middle" font-family="PingFang SC" font-size="27" font-weight="500" fill="#10161B">保留原记录</text>
+<rect x="996.5" y="504.0" width="555" height="118" fill="#83CFBD" stroke="none" stroke-width="3" rx="9"/>
+<text x="1274" y="553.0" text-anchor="middle" font-family="PingFang SC" font-size="31" font-weight="600" fill="#10161B">锁定对应商品行</text>
+<text x="1274" y="594.0" text-anchor="middle" font-family="PingFang SC" font-size="29" font-weight="500" fill="#10161B">SELECT … FOR UPDATE</text>
+<path d="M1274 622V689" stroke="#2563B8" stroke-width="4" stroke-linejoin="round" fill="none" marker-end="url(#m2563B8)" />
+<rect x="996.5" y="689.0" width="555" height="118" fill="#83CFBD" stroke="none" stroke-width="3" rx="9"/>
+<text x="1274" y="738.0" text-anchor="middle" font-family="PingFang SC" font-size="31" font-weight="600" fill="#10161B">校验商品确认值与地址归属</text>
+<text x="1274" y="779.0" text-anchor="middle" font-family="PingFang SC" font-size="29" font-weight="500" fill="#10161B">只可使用本人有效地址</text>
+<path d="M1274 807V852" stroke="#2563B8" stroke-width="4" stroke-linejoin="round" fill="none" marker-end="url(#m2563B8)" />
+<path d="M1274 852.0 l296.0 83.0 l-296.0 83.0 l-296.0 -83.0Z" fill="#FFB65C"/>
+<text x="1274" y="945" text-anchor="middle" font-family="PingFang SC" font-size="29" font-weight="600" fill="#10161B">商品上架且库存大于零</text>
+<path d="M978 935H926" stroke="#B72F3F" stroke-width="4" stroke-linejoin="round" fill="none" marker-end="url(#mB72F3F)" />
+<text x="954" y="913" text-anchor="middle" font-family="PingFang SC" font-size="27" font-weight="500" fill="#B72F3F">否</text>
+<rect x="647.0" y="883.5" width="278" height="103" fill="#FFFFFF" stroke="#17365D" stroke-width="3" rx="9"/>
+<text x="786" y="925.5" text-anchor="middle" font-family="PingFang SC" font-size="28" font-weight="600" fill="#10161B">库存不足或下架</text>
+<text x="786" y="963.5" text-anchor="middle" font-family="PingFang SC" font-size="26" font-weight="500" fill="#10161B">事务失败</text>
+<path d="M1274 1018V1072" stroke="#2563B8" stroke-width="4" stroke-linejoin="round" fill="none" marker-end="url(#m2563B8)" />
+<text x="1320" y="1050" text-anchor="middle" font-family="PingFang SC" font-size="28" font-weight="500" fill="#2563B8">是</text>
+<rect x="996.5" y="1072.0" width="555" height="112" fill="#17365D" stroke="none" stroke-width="3" rx="9"/>
+<text x="1274" y="1118.0" text-anchor="middle" font-family="PingFang SC" font-size="31" font-weight="600" fill="#FFFFFF">条件更新扣减一件库存</text>
+<text x="1274" y="1159.0" text-anchor="middle" font-family="PingFang SC" font-size="29" font-weight="500" fill="#FFFFFF">扣除积分并写入兑换记录</text>
+<path d="M1274 1184V1220" stroke="#2563B8" stroke-width="4" stroke-linejoin="round" fill="none" marker-end="url(#m2563B8)" />
+<rect x="996.5" y="1220.0" width="555" height="82" fill="#13847E" stroke="none" stroke-width="3" rx="9"/>
+<text x="1274" y="1272.0" text-anchor="middle" font-family="PingFang SC" font-size="31" font-weight="600" fill="#FFFFFF">事务提交后返回兑换记录</text>
+<rect x="33" y="1031" width="889" height="267" fill="#FFFFFF" stroke="#17365D" stroke-width="3" rx="9"/>
+<text x="478" y="1086" text-anchor="middle" font-family="PingFang SC" font-size="32" font-weight="600" fill="#17365D">两个不同账户争抢最后一件商品</text>
+<rect x="78.0" y="1125.5" width="316" height="77" fill="#83CFBD" stroke="none" stroke-width="3" rx="9"/>
+<text x="236" y="1174.0" text-anchor="middle" font-family="PingFang SC" font-size="29" font-weight="600" fill="#10161B">先获得商品锁</text>
+<path d="M394 1164H541" stroke="#2563B8" stroke-width="4" stroke-linejoin="round" fill="none" marker-end="url(#m2563B8)" />
+<rect x="542.0" y="1125.5" width="326" height="77" fill="#83CFBD" stroke="none" stroke-width="3" rx="9"/>
+<text x="705" y="1174.0" text-anchor="middle" font-family="PingFang SC" font-size="29" font-weight="600" fill="#10161B">提交后库存变为零</text>
+<rect x="78.0" y="1217.0" width="316" height="68" fill="#FFB65C" stroke="none" stroke-width="3" rx="9"/>
+<text x="236" y="1261.0" text-anchor="middle" font-family="PingFang SC" font-size="29" font-weight="600" fill="#10161B">后获得商品锁</text>
+<path d="M394 1251H541" stroke="#2563B8" stroke-width="4" stroke-linejoin="round" fill="none" marker-end="url(#m2563B8)" />
+<rect x="542.0" y="1217.0" width="326" height="68" fill="#FFB65C" stroke="none" stroke-width="3" rx="9"/>
+<text x="705" y="1261.0" text-anchor="middle" font-family="PingFang SC" font-size="29" font-weight="600" fill="#10161B">扣减失败，不扣分</text></svg>

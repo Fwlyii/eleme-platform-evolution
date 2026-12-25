@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="882" viewBox="0 0 1440 882"><title>消息投递成功后的积分发放路径</title><desc>以具备发放资格的待办奖励为例，队列只传递编号，处理端按编号从数据库读取奖励快照和最新订单状态</desc>
+<rect width="1440" height="882" fill="white"/>
+<rect x="56.0" y="25.0" width="432" height="68" rx="7" fill="#83CFBD" stroke="none" stroke-width="2"/>
+<rect x="504.0" y="25.0" width="432" height="68" rx="7" fill="#83CFBD" stroke="none" stroke-width="2"/>
+<path d="M496.0 106 L496.0 858" fill="none" stroke="#A8B4BF" stroke-width="2" stroke-linejoin="round"/>
+<rect x="952.0" y="25.0" width="432" height="68" rx="7" fill="#83CFBD" stroke="none" stroke-width="2"/>
+<path d="M944.0 106 L944.0 858" fill="none" stroke="#A8B4BF" stroke-width="2" stroke-linejoin="round"/>
+<rect x="84.0" y="140.0" width="376" height="76" rx="7" fill="#17365D" stroke="none" stroke-width="2"/>
+<path d="M272.0 216 L272.0 264" fill="none" stroke="#2563B8" stroke-width="4.0" stroke-linejoin="round"/>
+<path d="M272.0 264 L284.0 242 L260.0 242Z" fill="#2563B8"/>
+<rect x="84.0" y="264.0" width="376" height="76" rx="7" fill="#FFB65C" stroke="none" stroke-width="2"/>
+<path d="M272.0 340 L272.0 364 L720.0 364 L720.0 388" fill="none" stroke="#2563B8" stroke-width="4.0" stroke-linejoin="round"/>
+<path d="M720.0 388 L732.0 366 L708.0 366Z" fill="#2563B8"/>
+<rect x="532.0" y="388.0" width="376" height="76" rx="7" fill="#FFB65C" stroke="none" stroke-width="2"/>
+<path d="M720.0 464 L720.0 488 L1168.0 488 L1168.0 512" fill="none" stroke="#2563B8" stroke-width="4.0" stroke-linejoin="round"/>
+<path d="M1168.0 512 L1180.0 490 L1156.0 490Z" fill="#2563B8"/>
+<rect x="980.0" y="512.0" width="376" height="76" rx="7" fill="#FFB65C" stroke="none" stroke-width="2"/>
+<path d="M1168.0 588 L1168.0 636" fill="none" stroke="#2563B8" stroke-width="4.0" stroke-linejoin="round"/>
+<path d="M1168.0 636 L1180.0 614 L1156.0 614Z" fill="#2563B8"/>
+<rect x="980.0" y="636.0" width="376" height="76" rx="7" fill="#FFB65C" stroke="none" stroke-width="2"/>
+<path d="M1168.0 712 L1168.0 760" fill="none" stroke="#13847E" stroke-width="4.0" stroke-linejoin="round"/>
+<path d="M1168.0 760 L1180.0 738 L1156.0 738Z" fill="#13847E"/>
+<rect x="980.0" y="760.0" width="376" height="76" rx="7" fill="#83CFBD" stroke="none" stroke-width="2"/>
+<text x="272.0" y="71" text-anchor="middle" font-family="PingFang SC, sans-serif" font-weight="600" font-size="33" fill="#000000">后台调度</text>
+<text x="720.0" y="71" text-anchor="middle" font-family="PingFang SC, sans-serif" font-weight="600" font-size="33" fill="#000000">消息队列</text>
+<text x="1168.0" y="71" text-anchor="middle" font-family="PingFang SC, sans-serif" font-weight="600" font-size="33" fill="#000000">事件处理</text>
+<text x="272.0" y="189" text-anchor="middle" font-family="PingFang SC, sans-serif" font-weight="600" font-size="31" fill="#FFFFFF">查询待处理事件编号</text>
+<text x="272.0" y="313" text-anchor="middle" font-family="PingFang SC, sans-serif" font-weight="600" font-size="31" fill="#000000">尝试发送事件编号</text>
+<text x="720.0" y="437" text-anchor="middle" font-family="PingFang SC, sans-serif" font-weight="600" font-size="31" fill="#000000">传递事件编号</text>
+<text x="1168.0" y="561" text-anchor="middle" font-family="PingFang SC, sans-serif" font-weight="600" font-size="31" fill="#000000">按编号锁定待处理事件</text>
+<text x="1168.0" y="685" text-anchor="middle" font-family="PingFang SC, sans-serif" font-weight="600" font-size="31" fill="#000000">读取快照与订单状态</text>
+<text x="1168.0" y="809" text-anchor="middle" font-family="PingFang SC, sans-serif" font-weight="600" font-size="31" fill="#000000">发放积分并标记完成</text></svg>

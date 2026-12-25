@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="486" viewBox="0 0 1440 486"><title>重试、续费与首次升级的区别</title><desc>相同编号重试不影响期限。有效期内同级续费与首次升级均延长 30 天，开通礼按用户和等级限领</desc>
+<rect width="1440" height="486" fill="white"/>
+<rect x="320.0" y="21.0" width="800" height="74" rx="7" fill="#17365D" stroke="none" stroke-width="2"/>
+<path d="M720 95 L720 125 L258 125 L258 172" fill="none" stroke="#2563B8" stroke-width="4.5" stroke-linejoin="round"/>
+<path d="M258 172 L270 150 L246 150Z" fill="#2563B8"/>
+<rect x="43.0" y="172.0" width="430" height="76" rx="7" fill="#FFB65C" stroke="none" stroke-width="2"/>
+<path d="M258 248 L258 278" fill="none" stroke="#2563B8" stroke-width="4.5" stroke-linejoin="round"/>
+<path d="M258 278 L270 256 L246 256Z" fill="#2563B8"/>
+<path d="M258 341 L258 380" fill="none" stroke="#13847E" stroke-width="4.5" stroke-linejoin="round"/>
+<path d="M258 380 L270 358 L246 358Z" fill="#13847E"/>
+<rect x="43.0" y="380.0" width="430" height="80" rx="7" fill="#83CFBD" stroke="none" stroke-width="2"/>
+<path d="M720 95 L720 172" fill="none" stroke="#2563B8" stroke-width="4.5" stroke-linejoin="round"/>
+<path d="M720 172 L732 150 L708 150Z" fill="#2563B8"/>
+<rect x="505.0" y="172.0" width="430" height="76" rx="7" fill="#FFB65C" stroke="none" stroke-width="2"/>
+<path d="M720 248 L720 278" fill="none" stroke="#2563B8" stroke-width="4.5" stroke-linejoin="round"/>
+<path d="M720 278 L732 256 L708 256Z" fill="#2563B8"/>
+<path d="M720 341 L720 380" fill="none" stroke="#13847E" stroke-width="4.5" stroke-linejoin="round"/>
+<path d="M720 380 L732 358 L708 358Z" fill="#13847E"/>
+<rect x="505.0" y="380.0" width="430" height="80" rx="7" fill="#83CFBD" stroke="none" stroke-width="2"/>
+<path d="M720 95 L720 125 L1182 125 L1182 172" fill="none" stroke="#2563B8" stroke-width="4.5" stroke-linejoin="round"/>
+<path d="M1182 172 L1194 150 L1170 150Z" fill="#2563B8"/>
+<rect x="967.0" y="172.0" width="430" height="76" rx="7" fill="#FFB65C" stroke="none" stroke-width="2"/>
+<path d="M1182 248 L1182 278" fill="none" stroke="#2563B8" stroke-width="4.5" stroke-linejoin="round"/>
+<path d="M1182 278 L1194 256 L1170 256Z" fill="#2563B8"/>
+<path d="M1182 341 L1182 380" fill="none" stroke="#13847E" stroke-width="4.5" stroke-linejoin="round"/>
+<path d="M1182 380 L1194 358 L1170 358Z" fill="#13847E"/>
+<rect x="967.0" y="380.0" width="430" height="80" rx="7" fill="#83CFBD" stroke="none" stroke-width="2"/>
+<text x="720" y="70" text-anchor="middle" font-family="PingFang SC, sans-serif" font-weight="600" font-size="33" fill="#FFFFFF">核对购卡请求编号和目标等级</text>
+<text x="258" y="221" text-anchor="middle" font-family="PingFang SC, sans-serif" font-weight="600" font-size="31" fill="#000000">相同编号与相同等级</text>
+<text x="258" y="321" text-anchor="middle" font-family="PingFang SC, sans-serif" font-weight="400" font-size="29" fill="#000000">读取当前会员状态</text>
+<text x="258" y="431" text-anchor="middle" font-family="PingFang SC, sans-serif" font-weight="600" font-size="31" fill="#000000">不重复扣款或延长</text>
+<text x="720" y="221" text-anchor="middle" font-family="PingFang SC, sans-serif" font-weight="600" font-size="31" fill="#000000">新编号，同等级续费</text>
+<text x="720" y="321" text-anchor="middle" font-family="PingFang SC, sans-serif" font-weight="400" font-size="29" fill="#000000">有效期内按原到期日顺延</text>
+<text x="720" y="431" text-anchor="middle" font-family="PingFang SC, sans-serif" font-weight="600" font-size="31" fill="#000000">增加 30 天，不重复送礼</text>
+<text x="1182" y="221" text-anchor="middle" font-family="PingFang SC, sans-serif" font-weight="600" font-size="31" fill="#000000">新编号，首次付费升级</text>
+<text x="1182" y="321" text-anchor="middle" font-family="PingFang SC, sans-serif" font-weight="400" font-size="29" fill="#000000">有效期内保留剩余时长</text>
+<text x="1182" y="431" text-anchor="middle" font-family="PingFang SC, sans-serif" font-weight="600" font-size="31" fill="#000000">增加 30 天并处理开通礼</text></svg>

@@ -1,152 +1,188 @@
-\chapter{主要功能的实现}
+\chapter{核心模块设计与实现}
 
-在顾客的订单页上，付款只需要点一次“确认支付”。这一步完成后，顾客的钱包少了钱，商家却还不能提现，积分明细里也可能同时出现扣分和加分。下面我们分开说明这几笔账是怎么算的。
+在订单 100 中，顾客充值 1000 元后支付了 1200 元，商家的可用余额却没有增加。顾客的积分明细中也有一笔冻结奖励，账户共计 1200 分，下一笔订单只能动用其中的 600 分。核对这笔交易时，我们先查顾客用了多少本金和授信，再查货款与奖励积分分别在何时解冻。
 
+订单 100 来自独立的 H2 演示库。为对照收货与退款两种结果，我们还选取了 MySQL 演示库中的订单 1034 和 1035。第 4.1 节核对支付双方的流水，第 4.2、4.3 节追溯积分来源、扣减顺序和会员权益。奖励延迟发放时的处理见第 4.4 节，接口监控和规则调整分别见第 4.5、4.6 节。
 
-\section{虚拟钱包}
+\needspace{6\baselineskip}
+\section{虚拟钱包与订单结算}
 
-\subsection{钱包里需要记录哪些金额}
+\needspace{6\baselineskip}
+\subsection{钱包余额的构成与约束}
 
-我们最先遇到的问题是，页面上显示有 1100 元，为什么只能提 1000 元？原因是多出的 100 元是充值时赠送的，可以用来点餐，却不能提现。所以钱包除了记录余额 balance，还要单独记下其中的奖励金 bonus。商家尚未解冻的货款记在 frozen 中，顾客透支的本金和利息则分开记在 debt 和 interest 中。
+\paragraph{账户中的五项金额} 顾客在充值活动期间充入 1000 元，平台赠送 100 元，钱包可用余额（balance）增加 1100 元，其中已有 100 元计入奖励金（bonus）。如果把两项相加，就会重复计算奖励。奖励可以支付餐费，不能用于提现或还款，因此在没有其他交易时，顾客最多能提取 1000 元本金。
 
+商家端的冻结货款（frozen）与可用余额分开记录。顾客端另外保存尚未归还的透支本金（debt）及利息（interest），前者决定还可以借多少，后者影响还款时应支付的金额。用一项余额表示这五类资金，便无法回答同一账户在付款、提现和还款时分别能动用多少钱。
 
-\begin{figure}[htb]
+\begin{figure}[H]
 \centering
-\includegraphics[width=0.92\linewidth,height=0.54\textheight,keepaspectratio]{../report-assets/diagrams/diag-wallet-class.pdf}
-\caption{钱包领域对象、应用服务与持久化协作}
+\includegraphics[width=0.98\linewidth,height=0.49\textheight,keepaspectratio]{../report-assets/plates/design-2-04.png}
+\caption{钱包对象、应用服务与持久化}
+\write16{PLATE-4-1-PAGE-\thepage}
 \end{figure}
 
-为了防止某处代码只改了余额，却忘了同时修改奖励金，我们把这些金额的修改都放进 VirtualWallet 类里。例如提现时，外部只传入提现金额和当前规则，由钱包自己判断本金是否足够，再计算手续费和需要收回的奖励金。每次修改后，verify 方法都会检查各项金额是否为负、奖励金是否超过余额。这就是我们在钱包中采用的充血模型。
+\paragraph{金额变动的职责归属} 图 4-1 中，VirtualWallet 持有当前账户的金额，同时封装对这些金额的操作。以提现为例，扣除本金后还要按比例收回未使用的奖励金，若两处修改分散在不同的接口中，便可能出现余额已变、可提现本金仍按旧奖励计算的情况。我们将这两步放进钱包对象，由 verify 检查各项金额非负、奖励金不超过余额，这也是我们采用\textbf{充血模型}的直接原因。
 
+单个钱包只能检查自身的金额约束。涉及两个钱包时，WalletService 负责确定本次交易的参与方和加锁顺序，WalletRepository 读写账户、借款单及流水。把交易边界放在服务层，才能使两个各自满足约束的钱包在同一次支付中保持收支相符。
 
-\subsection{充值时送的奖励，提现时怎么算}
+\needspace{6\baselineskip}
+\subsection{充值奖励与提现试算}
 
-\paragraph{规则与计算}
+图 4-2 给出了充值时的奖励确认与记账过程。单笔充值达到门槛时，以充值金额乘以赠送比例，舍去不足一分的部分。提现则需要区分两笔扣减，手续费从\textbf{申请的本金}中扣除，回收的奖励金从\textbf{钱包余额}中另行扣除。前者影响顾客实际到账的金额，后者影响提现后还剩多少可用余额。
 
-充值时，系统先判断金额有没有达到返利门槛。达到门槛后，用充值金额乘以奖励比例，算出的奖励保留到分，多余的小数舍去。提现时先从余额中减去奖励金，得到可提现的本金。再按提取的比例收回奖励。
-
-
-\begin{figure}[htb]
+\begin{figure}[H]
 \centering
-\includegraphics[width=0.92\linewidth,height=0.54\textheight,keepaspectratio]{../report-assets/diagrams/diag-wallet-recharge-withdraw-activity.pdf}
-\caption{充值、提现与奖励回收处理流程}
+\includegraphics[width=0.98\linewidth,height=0.49\textheight,keepaspectratio]{../report-assets/plates/flow-01-recharge.png}
+\caption{新充值请求的奖励确认与记账}
+\write16{PLATE-4-2-PAGE-\thepage}
 \end{figure}
 
-\paragraph{两次提现的结果为什么不同}
+\paragraph{相同提现金额下的余额差异} 图 4-3 对应一个充值前余额为零的演示账户。充值 1000 元后，账户有 1000 元本金和 100 元奖励金。若申请提取全部本金，按 10\% 计算的手续费为 100 元，预计到账 900 元。由于未使用的 100 元奖励也将全部收回，这笔提现完成后余额归零。
 
-第一次用演示账户测试提现时，我们充了 1000 元，又把 1000 元本金提了出来。按当时的设置，充值送 100 元，提现收 10\% 的手续费。实际到账 900 元，和预想的一样。让我们有些意外的是，钱包里还剩 8.50 元，其中奖励金还有 0.76 元。
-
-
-\begin{figure}[htb]
+\begin{figure}[H]
 \centering
-\includegraphics[width=0.91\linewidth,height=0.40\textheight,keepaspectratio]{../report-assets/screens/ui-refresh-wallet-withdraw.png}
+\includegraphics[width=0.98\linewidth,height=0.49\textheight,keepaspectratio]{../report-assets/plates/screen-03.png}
 \caption{提现金额与费用预估分区展示}
+\write16{PLATE-4-3-PAGE-\thepage}
 \end{figure}
 
-我们换了一个余额为零的测试账户，重复刚才的操作。这一次充值后余额为 1100 元，提现后正好为零。再看第一个账户的流水，才发现充值前里面已经有 7.74 元了。
+在另一组联调记录中，同样充值并提取 1000 元，到账金额仍是 900 元，钱包却剩下 8.50 元。核对充值前的流水后可以看到，该账户原有 7.74 元本金，因此本次取走的只是 1007.74 元本金中的一部分。应回收的奖励为 100 × 1000 ÷ 1007.74，向上取整到分得 99.24 元，未收回的 0.76 元与原有的 7.74 元合计正好是 8.50 元。
 
+\paragraph{金额精度与最小到账额} 提现方法中的 requested 表示申请提取的本金，principal 是扣除奖励后的可提现本金。调用 previewWithdrawal 时只计算并返回预期结果，便于在实际扣款前核对手续费、到账金额及回收的奖励。代码清单 4.1 给出了从校验本金到返回试算结果的过程。
 
-这样一来，第一个账户的本金实际是 1007.74 元。提走 1000 元时，应收回的奖励金为 100 × 1000 ÷ 1007.74，向上取整到分是 99.24 元。剩下的 0.76 元奖励加上原有的 7.74 元本金，正好是页面上显示的 8.50 元。
-
+手续费 fee 和回收奖励 reclaimed 都向上取整到分，前者按申请金额和费率计算，后者按提取本金占可提现本金的比例计算。以 10\% 的手续费率为例，申请 0.01 元时，即使本金足够，手续费取整后也达到 0.01 元，netReceived 等于零，试算随即终止。申请 0.02 元时，手续费同样是 0.01 元，已有 0.01 元可到账。因而这里应检查\textbf{扣费后的到账金额}，直接规定最低提现额为 0.02 元，会误拒费率为零时本可完成的交易。
 
 \needspace{6\baselineskip}
-\begin{lstlisting}[caption={Virtual\allowbreak Wallet.\allowbreak java — withdraw}]
-    public Withdrawal withdraw(BigDecimal amount, WalletPolicy policy) {
-        amount = positiveMoney(amount);
-        BigDecimal principal = balance.subtract(bonus);
-        if (amount.compareTo(principal) > 0) throw new APIException("可提现本金不足，奖励金和冻结资金不可提现");
-        BigDecimal reclaimed = principal.signum() == 0 ? money(BigDecimal.ZERO)
-                : bonus.multiply(amount).divide(principal, 2, RoundingMode.UP).min(bonus);
-        BigDecimal fee = amount.multiply(policy.withdrawalFeeRate()).setScale(2, RoundingMode.UP).min(amount);
-        balance = balance.subtract(amount).subtract(reclaimed);
-        bonus = bonus.subtract(reclaimed);
-        verify();
-        return new Withdrawal(amount.subtract(fee), fee, reclaimed);
-    }
+\begin{codeblock}{Java}{{\ttfamily Virtual\allowbreak Wallet.\allowbreak java}\hfill {\ttfamily previewWithdrawal}}
+\begin{lstlisting}[gobble=4]
+    public WithdrawalPreview previewWithdrawal(BigDecimal amount, WalletPolicy policy) {
+        BigDecimal requested = positiveMoney(amount);
+        BigDecimal principal = withdrawablePrincipal();
+        if (requested.compareTo(principal) > 0) {
+            throw new APIException("可提现本金不足，奖励金和冻结资金不可提现");
+        }
+        BigDecimal fee = requested.multiply(policy.withdrawalFeeRate()).setScale(2, RoundingMode.UP);
+        BigDecimal netReceived = requested.subtract(fee);
+        if (netReceived.signum() <= 0) {
+            throw new APIException("PARAM_VERIFIED_FAILED", "扣除手续费后到账金额须大于 0 元，请提高提现金额");
+        }
+        BigDecimal reclaimed = bonus.multiply(requested).divide(principal, 2, RoundingMode.UP).min(bonus);
+        BigDecimal remainingBalance = balance.subtract(requested).subtract(reclaimed);
+        BigDecimal remainingBonus = bonus.subtract(reclaimed);
+        return new WithdrawalPreview(
+                requested, principal, fee, reclaimed, netReceived, remainingBalance, remainingBonus
+        );
+
 \end{lstlisting}
+\end{codeblock}
 
-\subsection{顾客付款和商家收款}
-
-我们用一条流水同时记录付款钱包、收款钱包和订单号。付款时，WalletService 先按钱包编号从小到大的顺序锁定两个账户，再查这笔订单有没有付过款。如果是第一次支付，就从顾客钱包扣款，给商家增加等额的冻结货款。两边的余额和这条流水在同一个事务里保存，出错时一起回滚。
-
-
-\begin{figure}[htb]
-\centering
-\includegraphics[width=0.92\linewidth,height=0.54\textheight,keepaspectratio]{../report-assets/diagrams/diag-wallet-sequence.pdf}
-\caption{钱包支付、货款冻结与确认收货时序}
-\end{figure}
-
-顾客确认收货后，这笔支付的状态由 FROZEN 变为 COMPLETED，对应的货款从冻结金额转入商家的可用余额。如果顾客在商家接单前取消，系统就从冻结金额里扣回这笔钱，按原支付记录退款。原来用掉的奖励金退回后仍然是奖励金。
-
-
-\begin{figure}[htb]
-\centering
-\includegraphics[width=0.91\linewidth,height=0.40\textheight,keepaspectratio]{../report-assets/screens/ui-refresh-merchant-frozen.png}
-\caption{商家冻结货款单独呈现}
-\end{figure}
-
-例如，顾客为订单 1034 支付了 54.59 元。我们打开商家的钱包，看到可用余额为 0 元，冻结货款为 54.59 元。等顾客确认收货后再刷新，冻结货款变为 0 元，可用余额变为 54.59 元。整个过程中商家只收到一次钱，变化的是这笔钱能不能使用。
-
-
-\subsection{会员透支、计息与还款}
-
-会员付款时，如果钱包里的钱不够，我们先算出还差多少，再看剩余的透支额度能不能补上。比如钱包里有 20 元，一笔订单需要支付 50 元，实际借款就是 30 元。会员到期后不能再借，原来的欠款仍然要还。还款时先息后本。
-
-
-\begin{figure}[htb]
-\centering
-\includegraphics[width=0.91\linewidth,height=0.40\textheight,keepaspectratio]{../report-assets/screens/ui-refresh-wallet-loans.png}
-\caption{借款本金、免息日期与状态}
-\end{figure}
-
-\paragraph{页面操作与结果}
-
-\begin{itemize}
-\item \textbf{从哪天开始算？} 从账户第一次出现欠款的那天算起，免息期内不收利息。
-\item \textbf{已经算过的利息怎么办？} 钱包会记住上次结息的日期。当天多查几次余额，也不会多收利息。
-\end{itemize}
-
-我们按账户汇总本金计算利息，借款单则记录每笔借款的来源。例如顾客先后透支两笔，取消第二笔订单时，系统优先冲减与该订单关联的未还本金。日利率和免息天数由运营端设置，计息时读取当前策略。若以后改为分笔计息，还需为每笔借款分别维护计息日期。
-
-
-\section{积分批次、冻结奖励与商城兑换}
-
-\subsection{获取规则与冻结奖励}
-
-对于签到，我们可以直接设置每次送多少分。对于点餐，奖励通常和实付金额有关，还要考虑活动的起止时间。我们把这两种情况放在同一张规则表中，分别设置固定分值和每消费一元能得到的积分。遇到多条规则同时适用时，先选优先级高的那一条。
-
-
-\begin{figure}[htb]
-\centering
-\includegraphics[width=0.92\linewidth,height=0.54\textheight,keepaspectratio]{../report-assets/diagrams/diag-points-class.pdf}
-\caption{积分规则、批次和商城兑换的关系}
-\end{figure}
-
-付款和发放积分由两段程序分别处理，所以我们得考虑哪一步先完成。通常是顾客付完钱，奖励先冻结，收货后再转为可用。有时后台处理得慢，开始发积分时顾客已经收货了，这时就直接发放可用积分。如果查到订单已经取消，就不再发放。
-
-
-\begin{figure}[htb]
-\centering
-\includegraphics[width=0.91\linewidth,height=0.40\textheight,keepaspectratio]{../report-assets/screens/ui-refresh-points-account.png}
-\caption{可用、冻结与总积分分层展示}
-\end{figure}
-
-查订单 1034 时，页面上显示总积分为 79 分，但这笔订单只奖励了 54 分。我们打开明细才看清，另外 25 分来自其他还没有完成的订单，仍然处于冻结状态。这也是我们在积分页同时列出可用、冻结和总积分的原因。
-
-
-\subsection{先扣哪一批积分，退款时又退到哪里}
-
-一个顾客可能有好几批积分，每批的到期时间都不一样。我们先去掉已经过期的积分，再按到期时间从早到晚扣。两批积分同时到期，就先用编号较小的那批。每扣一笔，都在 points\_allocation 里记下批次编号和扣除数量，退款时再按这份记录逐笔处理。
-
-
-\begin{figure}[htb]
-\centering
-\includegraphics[width=0.92\linewidth,height=0.54\textheight,keepaspectratio]{../report-assets/diagrams/diag-points-fifo-activity.pdf}
-\caption{临期优先扣分与原批次退款}
-\end{figure}
+试算与确认之间允许顾客继续浏览页面，管理员也可能调整策略。实际提现时，服务端锁定钱包，按最新余额和费率重新计算，只有到账金额与回收奖励均符合顾客确认的数值，才用 remainingBalance 和 remainingBonus 更新账户。第 4.6 节以同一笔申请在两种费率下的结果说明这一检查。
 
 \needspace{6\baselineskip}
-\begin{lstlisting}[caption={Points\allowbreak Service.\allowbreak java — refund\allowbreak Order}]
+\subsection{双钱包流水与商家货款结算}
+
+\paragraph{一笔支付的记录方式} 订单 100 支付前，顾客的 1100 元余额中含 100 元奖励，尚有 100 元缺口。白银会员的可用额度能够覆盖这一差额，钱包先用完奖励和本金，再将 100 元记为透支。商家收到的冻结货款是全部 1200 元，不能只按顾客的余额减少量记作 1100 元，否则两端相差的正是本次借款。
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.98\linewidth,height=0.49\textheight,keepaspectratio]{../report-assets/plates/flow-04-payment.png}
+\caption{双钱包记账与冻结货款的两条结算路径}
+\write16{PLATE-4-4-PAGE-\thepage}
+\end{figure}
+
+沿图 4-4 的支付路径，服务层按钱包编号从小到大锁定两个账户，再以订单号组成业务键 ORDER:100 查找已有支付。若键已存在，只有金额、付款钱包和收款钱包三者均一致，才将该请求视为重试。金额不同或收付款人变化时，沿用原订单编号会造成错账，系统直接拒绝这次请求。
+
+首次支付在同一个数据库事务中更新两个钱包，保存借款明细，并在钱包交易表中写入一条\textbf{同时指向顾客和商家}的支付流水。顾客查询支出与商家查询收入时，都能沿这条记录查回同一笔订单。\textbf{冻结阶段的支付状态为 FROZEN}，此时若出现异常，前面已经发生的扣款与记账一并回滚。
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.98\linewidth,height=0.49\textheight,keepaspectratio]{../report-assets/plates/screen-04.png}
+\caption{商家冻结货款单独呈现}
+\write16{PLATE-4-5-PAGE-\thepage}
+\end{figure}
+
+图 4-5 展示了这笔演示订单在商家端的状态。1200 元记在冻结货款下，只有在顾客确认收货后，才将相同金额从冻结项转到可用余额，并把原支付标记为 COMPLETED。再次收到完结请求时，服务层会在锁内重查状态，已完成的支付不再解冻。另一笔订单 1034 的结算顺序见图 4-6。
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.98\linewidth,height=0.49\textheight,keepaspectratio]{../report-assets/plates/sequence.png}
+\caption{订单 1034 确认收货时的结算顺序}
+\write16{PLATE-4-6-PAGE-\thepage}
+\end{figure}
+
+\paragraph{账户总额与单笔货款} MySQL 演示库中的两笔订单说明了按订单号核对的必要性。订单 1034 确认收货时，商家的冻结货款由 54.59 元变为零，可用余额由零增至 54.59 元。稍后再查商家总账，冻结金额又变为 16.86 元，此时订单 1035 已付款，尚未退款。若只比较两次查询的总额，就无法判断前一笔货款是否全部解冻。
+
+订单 1035 在接单前经接口取消，原支付改为 REFUNDED，同时增加反向流水 REFUND:1035，金额为 16.86 元。付款时用过的奖励按原属性退回，发生过透支的部分则要先查该笔借款尚欠多少。保留原支付和退款两条记录，使商家与顾客都能查清这次取消所影响的资金。
+
+\needspace{6\baselineskip}
+\subsection{循环授信与分笔计息}
+
+\paragraph{借款条件的确定} 图 4-7 是 12 月 7 日演示环境中订单 100 的借款记录，借款本金与未还本金均为 100 元，免息截止日为次年 1 月 6 日。该图保留了当时的六列表格，现行页面另列逾期日利率。借款单中的 due\_date 和 daily\_rate 共同决定每笔未还本金从何时开始计息、按什么比例计息。
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.98\linewidth,height=0.49\textheight,keepaspectratio]{../report-assets/plates/screen-05.png}
+\caption{借款本金、免息日期与状态}
+\write16{PLATE-4-7-PAGE-\thepage}
+\end{figure}
+
+同一借款周期内追加透支，沿用首笔借款的免息截止日和日利率。这样即便用户在免息期的最后一天再下一单，也不能借此延长前一笔欠款的免息期。会员失效后无法新增透支，已有欠款仍可归还。结清本金后再次借款，才按当时的规则建立新周期。
+
+\paragraph{计息区间与利息精度} 变更本金前先结算利息。每笔借款取上次结息日与免息截止日中较晚的一天作为起点，再以未还本金乘以日利率和已过的自然日数。各笔利息相加后在内部保留八位小数，实际应还利息截取到分。这样，同一天多次查询不会重复计息，分多天查询也不会每天丢掉不足一分的利息。迁移前仅有汇总欠款的账户中，缺少借款明细的那部分本金仍按账户起息日和当前策略计算。例如，顾客在免息期结束后归还部分本金，若先扣除还款额再计算利息，还款前的几天也会按较低的本金计息。先结息可以把还款日前后的两段本金区分开来。
+
+在变更借款策略的回归用例中，订单 981 透支 100 元后，测试将免息期从 30 天改为 5 天，日利率从 0.05\% 调至 0.1\%，再用订单 982 追加透支 100 元。两张借款单仍保留原条款。将到期日设在两天前，得到的利息为 200 × 0.05\% × 2，即 0.20 元。归还 200.20 元后，订单 983 新借的 30 元才采用 5 天免息期和新的日利率（见图 4-8）。
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.98\linewidth,height=0.49\textheight,keepaspectratio]{../report-assets/plates/flow-07-terms.png}
+\caption{订单 982 为什么沿用旧利率}
+\write16{PLATE-4-8-PAGE-\thepage}
+\end{figure}
+
+\paragraph{还款与退款的区别} 主动还款时，系统从非奖励余额中先扣除利息，再按借款顺序冲减本金。取消订单时则受原支付关系约束，退款只能用于冲抵\textbf{该订单尚未归还}的本金。以订单 991 和 992 的测试为例，前一笔借款 100 元、已还 40 元，后一笔借款 60 元。取消 991 时，退款中的 60 元结清该笔欠款，余下 40 元退回余额。重复提交退款后，账户仍欠 60 元，全部属于订单 992。
+
+\needspace{6\baselineskip}
+\section{积分账户、批次与兑换}
+
+\needspace{6\baselineskip}
+\subsection{奖励规则与发放时点}
+
+图 4-9 中，积分规则决定一次行为能获得多少积分，批次记录这些积分从何而来、何时失效，消费时再把扣减数量分配到具体批次。三者分开后，调整明天开始的活动并不会改变昨天已经入账的积分，退款时也能找回每笔抵扣原有的有效期。
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.96\linewidth,height=0.345\textheight,keepaspectratio]{../report-assets/plates/diag-points-class.png}
+\caption{积分规则、批次和商城兑换的关系}
+\write16{PLATE-4-9-PAGE-\thepage}
+\end{figure}
+
+\paragraph{奖励计算} 签到和评价没有对应的实付金额，基础规则采用固定分值。订单则以优惠和积分抵扣后的实付金额为基数。系统在同一来源下筛选已启用、处于有效时段且满足最低金额的规则，按优先级降序、编号升序取第一条。将实付金额依次乘以基础规则比例、会员每元积分比例及促销倍率，再加上固定积分，最终向下取整。
+
+订单 100 的实付金额为 1200 元，基础比例为 1，白银会员每元积 0.5 分，在没有额外促销与固定积分的情况下，奖励为 600 分。图 4-10 所示账户原本还有 600 分可用积分，这次支付使总积分增加到 1200 分，却没有改变顾客下一笔订单可用的分数。
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.98\linewidth,height=0.49\textheight,keepaspectratio]{../report-assets/plates/screen-06.png}
+\caption{可用、冻结与总积分分层展示}
+\write16{PLATE-4-10-PAGE-\thepage}
+\end{figure}
+
+\paragraph{入队时确定奖励，发放时核对订单} 付款和后台发放之间可能发生两类变化。管理员调整倍率或顾客升级会员，不应影响已经确定的奖励，顾客取消订单，却必须阻止后台继续发奖。为此，首次写入积分事件时保存分值、有效天数和说明，处理事件时再查订单。若已退款则结束处理，已收货则直接发放可用积分，其余已付款订单的积分先冻结。
+
+订单 911 的测试分别验证了入队与发放两个时点。订单实付 100 元，首次入队时应奖励 10 分，有效期 30 天。随后将基础比例改为 5，有效期改为 1 天，并为顾客开通白银会员。对同一事件发起重试，再连续处理两次，测试核对到的仍是一个 10 分的冻结批次，到期时间晚于发放后第 29 天，流水也保留原规则名称。
+
+\paragraph{零分奖励的留存} 若付款时没有适用规则，后台重试不能因后来新增活动而补发积分。只有升级前未保存快照的事件才沿用原有计算路径。批次的有效期从实际发放时起算，收货解冻时保留原到期时间，冻结期间已过期的奖励不再转入可用账户。
+
+\needspace{6\baselineskip}
+\subsection{临期优先扣减与原批次退回}
+
+\paragraph{从一笔消费追溯多个批次} 扣分前先锁定账户，清理过期的可用批次和冻结奖励，再按到期时间从早到晚使用积分。同一时刻到期的批次按编号先后扣减。每用完一批，就把该批次编号和本次用量记入分摊表 points\_allocation，直至抵扣所需数量全部分配完毕。
+
+订单 1034 共使用 1000 分，其中 700 分来自迁入余额、200 分来自会员奖励，余下 100 分取自生日奖励。单看消费流水只能读到总额，按 ORDER:1034 查分摊表才能找到这三笔来源。下面的退款方法使用同一个 reference 取回分摊记录，逐批判断退款时是否仍在有效期内。
+
+\needspace{6\baselineskip}
+\begin{codeblock}{Java}{{\ttfamily Points\allowbreak Service.\allowbreak java}\hfill {\ttfamily refund\allowbreak Order}}
+\begin{lstlisting}[gobble=4]
     @Transactional
     public void refundOrder(long userId, long orderId, int legacyPoints) {
         lockAndExpire(userId);
@@ -164,183 +200,199 @@
             points.add(userId, legacyPoints, LocalDateTime.now().plusDays(30), "LEGACY_REFUND", "REFUND:" + orderId);
             restored = legacyPoints;
         }
-        points.log(userId, "REFUND", reference, restored, "订单退款；已过有效期的抵扣积分不恢复");
+        points.log(userId, "REFUND", "ORDER", reference, restored, "订单退款；已过有效期的抵扣积分不恢复");
         cache.evict(userId);
     }
+
 \end{lstlisting}
+\end{codeblock}
 
-假设顾客有 800 分，其中 300 分明天到期，另外 500 分一个月后到期。这次点餐用了 400 分，就先用完前一批，再从后一批扣 100 分。如果等到前一批过期后才退款，能退回的只有后一批的 100 分。加上原来剩下的 400 分，顾客最后能用的是 500 分。
+代码清单 4.2 中的 restored 只累计可以退回的分数。退款流水一旦存在，同一订单的后续退款请求便直接返回。对早期订单，还要同时确认分摊记录与消费流水都不存在、旧订单有明确的抵扣数量，才能建立有效期为 30 天的兼容批次，避免对已经正常抵扣的订单重新延长有效期。若原有批次全部过期，可退分数为零，仍需记录这次退款。否则，后来核对订单时，很难区分系统已经检查过所有批次，还是退款请求从未到达积分模块。
 
+假设顾客持有次日到期的 300 分和一个月后到期的 500 分，消费 400 分后只剩第二批的 400 分。若在第一批失效前退款，两批均可恢复，若第一批已失效，只有第二批用掉的 100 分能够退回，此时账户共有 500 分可用。
 
-\begin{figure}[htb]
+\begin{figure}[H]
 \centering
-\includegraphics[width=0.92\linewidth,height=0.54\textheight,keepaspectratio]{../report-assets/diagrams/diag-allocation-refund.pdf}
-\caption{两批积分在抵扣和退款前后的变化}
-\end{figure}
-
-\begin{figure}[htb]
-\centering
-\includegraphics[width=0.91\linewidth,height=0.40\textheight,keepaspectratio]{../report-assets/screens/ui-refresh-points-batches.png}
+\includegraphics[width=0.98\linewidth,height=0.49\textheight,keepaspectratio]{../report-assets/plates/screen-07.png}
 \caption{积分批次与到期时间}
+\write16{PLATE-4-11-PAGE-\thepage}
 \end{figure}
 
-\paragraph{页面操作与结果}
-
-\begin{itemize}
-\item \textbf{快到期的积分有多少？} 每一行列出一批积分的来源、剩余数量和到期时间。
-\item \textbf{本次能用多少？} 还在冻结中的积分要等确认收货后才能使用。
-\end{itemize}
-
-\subsection{订单抵扣与积分商城}
-
-我们在结算页读取积分政策和可用积分，按整元计算抵扣上限。默认每 100 分抵扣 1 元，最多抵扣当前金额的 20\%。顾客可以使用最多积分，也可以选择纯现金支付。页面先计算预计实付金额，点击确认支付后，服务器重新核验积分步长、比例及余额，再执行扣分和转账。
-
-
-\begin{figure}[htb]
-\centering
-\includegraphics[width=0.92\linewidth,height=0.54\textheight,keepaspectratio]{../report-assets/diagrams/diag-points-mall-sequence.pdf}
-\caption{积分商城库存、扣分与地址快照事务}
-\end{figure}
-
-顾客在积分商城选好商品和收货地址后，我们先检查地址是否属于本人。商品还在上架并且有库存时，才把库存减一。接下来扣积分、保存兑换记录。如果扣分时发现积分不足，刚才减掉的库存也会恢复。顾客以后改了常用地址，已经提交的兑换记录仍然保留当时填写的地址。
-
-
-我们选了一套需要 200 分的环保餐具。刚打开页面时，库存有 100 套，没选收货地址，兑换按钮是灰色的。选好地址后再兑换，库存变成了 99 套，兑换记录里也多了一条收货信息。兑换前有 654 分，之后再查还剩 454 分。
-
-
-\begin{figure}[htb]
-\centering
-\begin{minipage}[t]{0.48\linewidth}
-\centering
-\setlength{\fboxsep}{2pt}\setlength{\fboxrule}{0.35pt}\fcolorbox{black!22}{white}{\begin{minipage}[c][0.8718\linewidth][c]{0.97\linewidth}\centering\includegraphics[width=\linewidth]{../report-assets/screens/ui-refresh-mall-before.png}\end{minipage}}
-\caption{兑换前的商品卡片}
-\end{minipage}\hfill
-\begin{minipage}[t]{0.48\linewidth}
-\centering
-\setlength{\fboxsep}{2pt}\setlength{\fboxrule}{0.35pt}\fcolorbox{black!22}{white}{\begin{minipage}[c][0.8718\linewidth][c]{0.97\linewidth}\centering\includegraphics[width=\linewidth]{../report-assets/screens/ui-refresh-mall-after.png}\end{minipage}}
-\caption{兑换后的库存变化}
-\end{minipage}
-\end{figure}
-
-\section{会员、生日奖励与组合促销}
-
-我们给平台设置了普通、白银、黄金和钻石四个等级。不同等级的透支额度、消费积分倍率和每月抽奖次数都可以在管理端修改。下面以开通会员、抽奖和领取生日积分为例，说明这些设置对顾客有什么影响。
-
-
-\begin{figure}[htb]
-\centering
-\includegraphics[width=0.92\linewidth,height=0.54\textheight,keepaspectratio]{../report-assets/diagrams/diag-loyalty-promotion-activity.pdf}
-\caption{购卡续费、抽奖与组合促销流程}
-\end{figure}
-
-\paragraph{购卡与续费}
-
-开通会员只能用钱包里已有的钱，不能使用透支额度。我们把扣款、修改会员到期时间和发放开通礼放在同一个事务里。如果付款没有成功，用户的等级和积分都保持不变。会员还没到期就续费，新增的时间接在原到期日之后。
-
-
-\begin{figure}[htb]
-\centering
-\begin{minipage}[t]{0.48\linewidth}
-\centering
-\setlength{\fboxsep}{2pt}\setlength{\fboxrule}{0.35pt}\fcolorbox{black!22}{white}{\begin{minipage}[c][0.3263\linewidth][c]{0.97\linewidth}\centering\includegraphics[width=\linewidth]{../report-assets/screens/ui-refresh-membership-before.png}\end{minipage}}
-\caption{白银会员权益卡}
-\end{minipage}\hfill
-\begin{minipage}[t]{0.48\linewidth}
-\centering
-\setlength{\fboxsep}{2pt}\setlength{\fboxrule}{0.35pt}\fcolorbox{black!22}{white}{\begin{minipage}[c][0.3263\linewidth][c]{0.97\linewidth}\centering\includegraphics[width=\linewidth]{../report-assets/screens/ui-refresh-membership-after.png}\end{minipage}}
-\caption{购卡后的黄金会员权益}
-\end{minipage}
-\end{figure}
-
-我们用白银会员账号开通了黄金会员。原来的会员有效期到 2027 年 1 月 6 日，升级后延长到了 2 月 5 日。页面上每月可以抽奖的次数也从 1 次变成了 2 次。我们连抽两次，第一次是“谢谢参与”，第二次中了 100 积分。这时剩余次数变为 0，抽奖按钮也变成了灰色。
-
-
-\paragraph{抽奖与活动匹配}
-
-顾客点击抽奖时，系统先查这个月已经抽了几次，再按奖池里设置的概率抽取奖品。为了防止连续点击多用一次机会，我们在查询和扣减次数时锁定同一份会员资料。商品促销则要同时检查活动时间、消费金额、会员等级和所购商品，多项活动都符合时按优先级选取。
-
-
-生日奖励每人每年只能领一次。为了防止同一个人反复修改生日领取积分，我们把生日设为只能填写一次，发奖时还会检查当年的领取记录。快到期的积分也会通过站内信提醒顾客，同一批积分只提醒一次。
-
-
-\begin{figure}[htb]
-\centering
-\includegraphics[width=0.91\linewidth,height=0.40\textheight,keepaspectratio]{../report-assets/screens/ui-refresh-expiry-warning.png}
-\caption{临期积分提醒配置}
-\end{figure}
-
-\begin{figure}[htb]
-\centering
-\includegraphics[width=0.91\linewidth,height=0.40\textheight,keepaspectratio]{../report-assets/screens/ui-refresh-membership-lottery.png}
-\caption{实际抽奖结果与剩余次数}
-\end{figure}
-
-\paragraph{生日奖励与批次核对}
-
-测试生日奖励时，我们把演示账号的生日设为当天。保存后，页面上的日期和保存按钮都不能再修改。我们又重复领取了一次，然后查询积分明细，里面只有一笔 100 分的生日奖励。另有一笔 200 分是开通会员时送的，和生日奖励分开记录。
-
-
-\begin{figure}[htb]
-\centering
-\includegraphics[width=0.91\linewidth,height=0.40\textheight,keepaspectratio]{../report-assets/screens/ui-refresh-membership-birthday.png}
-\caption{生日绑定与年度奖励操作}
-\end{figure}
-
-\section{积分查询和后台发放}
-
-\subsection{什么时候更新积分缓存}
-
-首页、积分中心和结算页都会查询积分。每打开一个页面就重新统计所有批次，会做不少重复工作。我们先从 Redis 中读取上次的查询结果，找不到时再查数据库。这里有个细节，扣分事务还没提交时，其他请求查到的仍可能是旧余额。所以我们等事务提交成功后再更新版本号，让下一次查询使用新版本。
-
-
-查询结果最多保留 30 秒。如果有一批积分再过 5 秒就到期，这份结果也只能保留到那时。抵扣比例变化得没有余额那么频繁，最多缓存 5 分钟。Redis 连不上时，页面会改查数据库。如果写入后没有更新成功，下一次读取会按第 2 章的办法先补一次版本更新。
-
-
-\subsection{消息没发出去怎么办}
-
-假如顾客付款成功后，程序在发送奖励消息前停了，重新启动时就得知道哪些订单还没发积分。我们把待发消息和支付结果一起写入数据库，这种做法叫作事务发件箱（Outbox）。后台任务从表里取出事件编号，交给 RabbitMQ。处理消息时，增加积分和标记事件完成也在同一个事务中进行。
-
-
-如果发送失败，程序会暂停连接 RabbitMQ 30 秒，在这段时间里由后台任务直接处理数据库中的待办记录。消息也可能已经送达，只是发送方没收到确认。为了防止重发时多送一次积分，处理前还要核对事件状态和积分流水。
-
-
-\begin{figure}[htb]
-\centering
-\includegraphics[width=0.91\linewidth,height=0.40\textheight,keepaspectratio]{../report-assets/screens/ui-refresh-outbox.png}
-\caption{运营端积分事件状态标签}
-\end{figure}
-
-\paragraph{页面操作与结果}
-
-\begin{itemize}
-\item \textbf{查看记录。} 管理员可以按订单号找到奖励记录，查看处理次数和上次失败的原因。
-\item \textbf{重新处理。} 只有处理失败的记录可以重试。已经发过的积分不会再发一次。
-\end{itemize}
-
-\section{API 监控统计与告警扩展}
-
-\subsection{每秒的请求数是怎样统计的}
-
-一个顾客打开订单 1034 的详情，另一个顾客打开订单 1035 的详情，这两次访问都应该算在订单详情接口上。我们在 ApiMetricsFilter 中按请求方式和路由模板归类，在请求结束时记录响应状态和耗时。
-
-
-\begin{figure}[htb]
-\centering
-\includegraphics[width=0.92\linewidth,height=0.54\textheight,keepaspectratio]{../report-assets/diagrams/diag-monitoring-pipeline.pdf}
-\caption{请求采集、窗口统计、告警与看板流水线}
-\end{figure}
-
-假设现在是 14 点 06 分 10 秒，这一秒还没过完，直接拿来比较容易偏低。所以看板显示的是 14 点 06 分 09 秒内完成的请求数。最近一分钟的平均响应时间，用这 60 秒内所有请求的总耗时除以请求数。HTTP 状态码大于等于 400 的请求计入错误数。
-
+图 4-11 记录了实际兑换后的批次余额。演示库预先发放 300 分活动积分和 500 分评价积分，先用 200 分兑换一套环保餐具。图中的活动批次还剩 100 分，次日到期，评价批次仍有 500 分。两批相加恰好等于图 4-10 中的可用积分，随后入账的订单 100 奖励另有 600 分，计入冻结积分。
 
 \needspace{6\baselineskip}
-\begin{lstlisting}[caption={Api\allowbreak Metrics.\allowbreak java — snapshot}]
-        synchronized Snapshot snapshot(String endpoint, long second) {
-            buckets.headMap(second - 60, false).clear();
-            long count = 0;
-            long failed = 0;
-            long nanos = 0;
-            long peak = 0;
+\subsection{订单抵扣与商城兑换的校验差异}
+
+订单抵扣要先把积分换算成金额。默认每 100 分抵扣 1 元，每单最多抵扣优惠后应付金额的 20\%，且只能按整元抵扣。以应付 31.87 元的结算页为例，扣减上限为 6.374 元，按整元只能使用 600 分，剩余 25.87 元。若顾客取消抵扣，提交的积分数为零，实付金额恢复为 31.87 元。
+
+商城直接以积分标价，还要同时处理库存和收货地址。图 4-12 中，服务端先按用户与请求编号查找既有兑换记录。若该次兑换已完成，商品和地址均相同则返回原记录，若用同一编号换购其他商品或变更地址，则拒绝复用该编号。
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.98\linewidth,height=0.49\textheight,keepaspectratio]{../report-assets/plates/flow-12-mall.png}
+\caption{首次兑换时的库存与积分扣减顺序}
+\write16{PLATE-4-12-PAGE-\thepage}
+\end{figure}
+
+首次兑换时锁定商品，核对顾客确认的名称与积分价格，再校验地址归属，依次扣库存、扣积分并保存兑换记录。若扣分失败，前面扣除的库存随事务回滚。记录中保留成交时的商品名、积分数和地址快照，顾客事后修改常用地址也不会改变这次兑换的配送信息。
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.98\linewidth,height=0.49\textheight,keepaspectratio]{../report-assets/plates/group-08-09.png}
+\caption{兑换前后同一商品的库存变化}
+\write16{PLATE-4-13-PAGE-\thepage}
+\end{figure}
+
+图 4-13 并列展示了同一商品在提交前后的卡片。售价均为 200 分，兑换后库存减少一套。卡片能核对商品价格与库存，实际扣分还需查看积分明细。另一组 MySQL 演示库的记录显示，兑换前可用 654 分，兑换后剩 454 分，差额与商品标价一致。
+
+\needspace{6\baselineskip}
+\section{会员权益与组合促销}
+
+\needspace{6\baselineskip}
+\subsection{购卡、续费与等级变更}
+
+图 4-14 展示了首次购卡时的扣款和会员资料更新过程。购卡后，抽奖服务读取当月剩余次数，订单促销则按会员等级匹配规则。以订单 100 为例，白银会员每消费 1 元积 0.5 分，升级到黄金会员后每元积 1 分。调整后的比例适用于升级后首次计算奖励的订单，已冻结的 600 分仍按付款时的等级发放。
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.98\linewidth,height=0.49\textheight,keepaspectratio]{../report-assets/plates/flow-13-membership.png}
+\caption{首次付费购卡的事务顺序}
+\write16{PLATE-4-14-PAGE-\thepage}
+\end{figure}
+
+\paragraph{购卡扣款与权益生效} 顾客购买会员时只能使用钱包余额。若允许用即将取得的透支额度支付购卡费，扣款前就必须先授予顾客尚未购买的权益。为此，购卡服务先检查目标等级和顾客确认的价格，拒绝为有效期内的会员办理降级，再从现有余额中扣款。扣款、开通会员、发放开通礼和保存购买记录在同一事务中完成。
+
+网络超时后，顾客使用同一请求编号重试，若目标等级一致，服务端返回原购买记录，有效期不再延长。顾客主动续费则产生新的购买记录，有效期增加 30 天，但同一用户在同一等级只领取一次开通礼。
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.98\linewidth,height=0.49\textheight,keepaspectratio]{../report-assets/plates/group-10-11.png}
+\caption{购卡前后的会员等级、到期日与抽奖次数}
+\write16{PLATE-4-15-PAGE-\thepage}
+\end{figure}
+
+对照图 4-15 中的两张会员卡，原白银会员的到期日为 2027 年 1 月 6 日，升级后延至 2 月 5 日，当月剩余抽奖次数由 1 次变为 2 次。两张卡片的到期日相差 30 天，说明本次升级保留了尚未使用的会员时长。若会员已经过期，新增的 30 天则从本次开通时算起（见图 4-16）。
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.98\linewidth,height=0.49\textheight,keepaspectratio]{../report-assets/plates/flow-14-renew.png}
+\caption{重试、续费与首次升级的区别}
+\write16{PLATE-4-16-PAGE-\thepage}
+\end{figure}
+
+\needspace{6\baselineskip}
+\subsection{促销条件与奖励批次}
+
+\paragraph{组合条件的匹配顺序} 一项促销可以同时限定活动时段、最低消费金额、最低会员等级和指定商品。开始时刻可以参加，结束时刻不再参加，实付金额恰好达到门槛也符合要求。对于指定商品的活动，只要订单中有一项商品在活动范围内即可参与，因此购买套餐时，另加一份未参加活动的饮料不会使整单失去资格。若两场活动的结束与开始恰好落在同一时刻，交接时刻只属于后一场。核对临界时刻的奖励时，需要先确认参与计算的是哪场活动，再比较奖励倍率。
+
+若同一笔订单符合多项促销，系统按优先级选取首个符合条件的活动，将其倍率代入第 4.2 节的奖励公式。运营人员核对一笔奖励时，应先查看订单实付金额、当时的会员等级和选中的活动，再核对最终分值，不能把页面上所有可见活动的倍率相乘。
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.98\linewidth,height=0.49\textheight,keepaspectratio]{../report-assets/plates/screen-12.png}
+\caption{临期积分提醒配置}
+\write16{PLATE-4-17-PAGE-\thepage}
+\end{figure}
+
+图 4-17 给出了积分到期前的提醒设置。按图中配置，后台每 60 分钟检查一次未来 3 天内即将到期的批次，同一批次只发送一次站内信。过期清理另按分钟执行，顾客在两次清理之间使用积分时，扣分方法还会再次检查有效期。因此提醒是否送达，不影响积分能否使用。
+
+\paragraph{抽奖基数与月度次数} 图 4-18 中，顾客抽中“可用积分翻倍”，本次获得 600 分，当月还可抽奖 1 次。图 4-10 拍摄后，顾客又用 200 分兑换商品，升级黄金会员时获得 200 分开通礼，抽奖前账户仍有 600 分可用积分。冻结的 600 分未参与翻倍。新增加的 600 分单独形成一个有效期为 15 天的批次，原有积分各自的到期时间保持不变。
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.98\linewidth,height=0.49\textheight,keepaspectratio]{../report-assets/plates/screen-13.png}
+\caption{实际抽奖结果与剩余次数}
+\write16{PLATE-4-18-PAGE-\thepage}
+\end{figure}
+
+抽奖时先锁定会员资料，查找请求编号对应的抽奖记录，再核对当月已用次数。两次请求几乎同时到达时，后一个请求拿到锁后，便能读到前一次已用的次数。抽奖结果可以用来核对本次新增积分与剩余机会，单次结果无法说明各奖项的实际出现频率（见图 4-19）。先查原记录还有一个作用。顾客用完当月最后一次机会后若没有收到结果，重试仍能取得上次抽中的奖项，若先检查剩余次数，这次查询就会被拒绝。
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.98\linewidth,height=0.49\textheight,keepaspectratio]{../report-assets/plates/flow-16-draw.png}
+\caption{抽奖去重、奖池选择与积分翻倍的计算基数}
+\write16{PLATE-4-19-PAGE-\thepage}
+\end{figure}
+
+\paragraph{生日奖励的年度限制} 图 4-20 中，顾客绑定生日后无法再修改日期。服务端分别检查领取日与当年的领取记录，2 月 29 日出生的顾客在非闰年可于 2 月 28 日领取。把年度限制放在服务端，才能防止顾客刷新页面或重新登录后再次领取。
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.98\linewidth,height=0.49\textheight,keepaspectratio]{../report-assets/plates/screen-14.png}
+\caption{生日绑定与年度奖励操作}
+\write16{PLATE-4-20-PAGE-\thepage}
+\end{figure}
+
+MySQL 演示库中，重复领取后只查到一笔 100 分的生日奖励，另有一笔 200 分来自会员开通礼。两笔奖励的到期时间只相差数秒，最终都用于订单 1034。第 5 章按批次列出抵扣明细，可据此核对两笔奖励各自的来源和用量。
+
+\needspace{6\baselineskip}
+\section{积分查询与异步发放}
+
+\needspace{6\baselineskip}
+\subsection{积分缓存的有效期与更新时机}
+
+顾客在积分中心看到的可用积分，可能在进入结算页之前发生变化。例如图 4-11 中的活动批次若再过 5 秒到期，哪怕顾客没有任何操作，5 秒后可用积分也会从 600 分降到 500 分。单靠充值、消费等写入操作清除缓存，无法识别这种变化。
+
+\paragraph{余额随时间变化} 查询时，PointsCache 先按用户版本和策略版本从 Redis 读取账户快照，未命中时再从数据库汇总。账户快照最多保留 30 秒，同时受可用批次与冻结批次中最近到期时间的限制。上例中，这份快照最多只能保留 5 秒。抵扣比例等策略单独缓存，最长保留 5 分钟（见图 4-21）。
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.98\linewidth,height=0.49\textheight,keepaspectratio]{../report-assets/plates/flow-18-cache.png}
+\caption{查询未命中时的快照回填}
+\write16{PLATE-4-21-PAGE-\thepage}
+\end{figure}
+
+\paragraph{余额随交易变化} 如果在扣分事务提交前更新缓存版本，另一个请求仍可能从数据库查到扣分前的余额，并将它存入新版本。项目将版本更新放到事务提交后执行，查询端在写入快照前还要复核版本，避免把较早开始的查询结果写到已经发生变化的账户下。
+
+Redis 暂时不可用时，查询改读数据库。若更新版本失败，当前进程保留待处理标记，在后续读取时尝试更新策略版本，使旧快照失效。这一补偿依赖当前进程中的记录，无法据此保证多个实例同时清除旧值。实际扣分始终以\textbf{数据库加锁后查到的有效批次}为准。
+
+\needspace{6\baselineskip}
+\subsection{支付与积分事件的事务边界}
+
+付款后若直接向消息队列发送奖励通知，程序可能在付款提交后、消息发出前中断。重启后仅查订单能知道顾客已经付款，却无法区分哪些订单还需要发奖。为此，系统将支付结果与待处理事件一同写入数据库，这种做法称为事务发件箱（Outbox）。
+
+\paragraph{事件投递} 后台任务每轮最多读取 50 条到达处理时间的事件，只把事件编号发给 RabbitMQ，消费者再按编号读取付款时保存的奖励信息。发送端最多等待 3 秒确认，投递成功后将下一次检查时间推迟 30 秒。若连接失败，接下来的 30 秒内暂停向消息队列发送，后台任务直接处理数据库中的待办事件。
+
+\paragraph{重复投递与失败重试} 发送端没有收到确认时，消息仍有可能已经到达。无论消费者还是后台任务先取得事件，都要锁定记录并检查状态。只有待处理的事件才能继续，生成积分批次、记录流水和将事件标记为 DONE 在同一事务中完成。再次收到相同消息时，消费者查到完成状态便直接返回（见图 4-22）。如果先保存完成标记，随后写入积分失败，下一次处理就会跳过这笔奖励。反过来，若只保存了积分，重试时又可能产生第二笔奖励。
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.98\linewidth,height=0.49\textheight,keepaspectratio]{../report-assets/plates/flow-21-worker.png}
+\caption{消息投递成功后的积分发放路径}
+\write16{PLATE-4-22-PAGE-\thepage}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.98\linewidth,height=0.49\textheight,keepaspectratio]{../report-assets/plates/screen-15.png}
+\caption{运营端积分事件状态标签}
+\write16{PLATE-4-23-PAGE-\thepage}
+\end{figure}
+
+图 4-23 中，ORDER\_REWARD:100 已处理完成，REPORT\_PENDING\_EVENT 是演示时预置的待处理记录。两条记录都不属于处理失败的情况。\textbf{事件处理完成}并不代表积分已经可用。订单 100 的事件已经完成，积分仍在冻结中。若订单在处理前已经退款，事件也可以结束，此时不会新增奖励批次。
+
+处理发生异常时，服务端记录失败原因和次数，至少间隔 5 秒后再次尝试，累计失败 10 次后转为 FAILED。管理员核对失败原因后可以重新提交这类事件，系统仅在原状态仍为 FAILED 时重置计数与错误信息。若另一名管理员已先行操作，重复提交将返回 HTTP 409。
+
+\needspace{6\baselineskip}
+\section{接口监控与告警}
+
+\needspace{6\baselineskip}
+\subsection{路由归类与时间窗口}
+
+查询订单 1034 与查询订单 1035 使用同一接口。若直接按访问地址统计，每增加一笔订单，看板就可能多出一行，反而看不出订单详情接口一共承担了多少请求。如图 4-24 所示，ApiMetricsFilter 按请求方法和路由模板归类，请求结束时记录状态码和耗时，找不到路由模板的访问归入 /\allowbreak api/\allowbreak UNMATCHED。
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.98\linewidth,height=0.49\textheight,keepaspectratio]{../report-assets/plates/flow-24-filter.png}
+\caption{接口请求完成后的监控记录}
+\write16{PLATE-4-24-PAGE-\thepage}
+\end{figure}
+
+\paragraph{上一秒的请求数与一分钟的平均耗时} 假设看板在 14:06:10 刷新，此时第 10 秒尚未结束，直接用已完成的请求数估计这一秒的负载，结果会随刷新时刻变化。看板因此显示 14:06:09 这一完整秒内完成的请求数，同时列出\textbf{最近 60 个完整秒}的平均响应时间、最长响应时间和错误率。
+
+\needspace{6\baselineskip}
+\begin{codeblock}{Java}{{\ttfamily Api\allowbreak Metrics.\allowbreak java}\hfill {\ttfamily snapshot}（窗口统计节选）}
+\begin{lstlisting}[gobble=12]
             List<Long> history = new ArrayList<>();
             for (long tick = second - 60; tick < second; tick++) {
                 var bucket = buckets.get(tick);
@@ -350,67 +402,73 @@
                 if (bucket != null) {
                     failed += bucket.errors;
                     nanos += bucket.nanos;
+                    maxNanos = Math.max(maxNanos, bucket.maxNanos);
                 }
                 peak = Math.max(peak, value);
             }
             var previous = buckets.get(second - 1);
-            return new Snapshot(endpoint, total, errors, previous == null ? 0 : previous.count, peak,
-                    count / 60.0, count == 0 ? 0 : failed / (double) count,
-                    count == 0 ? 0 : nanos / 1000000.0 / count, history);
-        }
+            double averageLatencyMs = count == 0 ? 0 : nanos / 1000000.0 / count;
+
 \end{lstlisting}
+\end{codeblock}
 
-比如第 1 秒有 1 次请求，第 2 秒有 2 次，接下来两秒没有请求。如果第 1 秒结束时检查一次，下一次检查已经到了第 5 秒，直接看上一秒只能看到 0。为了保留第 2 秒的高峰，我们把每秒的次数也一并存了下来。
+代码清单 4.3 中的 snapshot 方法以 second 表示当前秒，循环从 second 减去 60 的那一秒开始，统计到上一秒为止。没有请求的秒\textbf{在 history 中补零}，保留曲线上的空闲时段。previous 指向上一完整秒，peak 则记录整个窗口中的单秒峰值，同一时刻两者可以相差很大。
 
+平均耗时的分母是请求总数 count。累加各秒的总耗时 nanos，换算成毫秒后除以 count，才能让每个请求在平均值中占相同的权重。若先算每秒的平均值再除以 60，空闲时段也会参与平均，低估顾客实际等待的时间。状态码大于或等于 400 的请求计入 failed，错误率同样以请求总数为分母。即使剔除空闲时段，直接对每秒的错误率求平均也会产生偏差，因为请求稀少的一秒与高峰期的一秒在计算中权重相同。
 
-\begin{figure}[htb]
-\centering
-\includegraphics[width=0.92\linewidth,height=0.54\textheight,keepaspectratio]{../report-assets/diagrams/diag-monitoring-window.pdf}
-\caption{两次检查相隔三秒时的请求统计示例}
-\end{figure}
+假设第 1 秒有 1 次请求，第 2 秒有 2 次，随后两秒均为零。若在第 1 秒结束时检查一次，直到第 5 秒开始才再次检查，上一秒的请求数已经回落到零。告警任务从上次检查结束的位置继续，最多回查最近 60 个完整秒，仍能在这次检查中发现第 2 秒的峰值 2。
 
-\subsection{阈值、冷却与通知通道}
+\needspace{6\baselineskip}
+\subsection{阈值判断与通知发送}
 
-MonitoringService 周期性地读取接口统计值，再调用 AlertCondition 判断是否超过阈值。为了支持不同接口设置不同上限，我们允许选择具体路由或通配符。对于同一接口的同一指标，冷却期内只发送一次通知。我们实现了日志、站内信与邮件三种 AlertChannel。
+\paragraph{规则选择与冷却时间} 同一指标同时配置通用规则和接口专用规则时，优先使用该接口已启用的专用规则。以每秒请求数（TPS）为例，上限为 1 时，完成 1 次请求不会触发告警，完成 2 次才越过阈值。冷却时间按接口和指标分别记录，因此某个接口刚发生流量告警，不会妨碍另一个接口报告异常。
 
-
-在测试中我们发现，邮件发送耗时较长时，下一次检查可能跨过几个完整秒。如果只取上一秒的请求数，短时高峰就会被漏掉。我们在每次检查后记下时间，下次从最近 60 秒中取出尚未检查的完整秒，按其中的最高 TPS 判断。看板仍显示上一完整秒的值。发送通知前先释放规则锁，某一通道发生异常时继续调用其余通道。
-
-
-\subsection{独立 Simple\allowbreak Http\allowbreak Server 与可视化}
-
-我们用 JDK 自带的 HttpServer 单独提供监控页面。启动后，在浏览器打开 http:/\allowbreak /\allowbreak 127.0.0.1:8888/\allowbreak apistat，就能看到接口统计表、最近一分钟的请求曲线和告警记录。页面定时向 /\allowbreak apistat/\allowbreak data 请求最新数据，不用手动刷新。
-
-
-\begin{figure}[htb]
-\centering
-\includegraphics[width=0.91\linewidth,height=0.40\textheight,keepaspectratio]{../report-assets/screens/ui-detail-apistat-alert.png}
-\caption{独立看板记录：14:03:29 的 TPS 8.00 超过阈值 1}
-\end{figure}
-
-为了看到告警效果，我们临时把 TPS 上限调到 1，冷却时间设为 60 秒，然后连续请求 GET /\allowbreak api/\allowbreak user。14:03:29，看板上出现了一条 TPS 为 8 的记录。我们切换到管理员账号，在站内信里也找到了这次告警。
-
-
-\section{管理员怎样修改规则}
-
-例如准备做一次周末促销，管理员可以先在运营中心选好活动商品，设置开始和结束时间，再填写消费门槛及获赠积分。顾客从首页进入活动后，就可以查看参加促销的商品。我们还把积分事件列表放在运营中心，方便管理员在顾客反映积分没到账时查询原因。
-
-
-钱包策略里有两个看起来容易混淆的比例。一个决定充值后多送多少钱，另一个决定提现时扣多少手续费。我们把两项分开看，以一个原来余额为零的账户为例，先充 1000 元，再提走 400 元本金。
-
+\paragraph{通知通道的独立处理} 日志、站内信、邮件和 Webhook（向指定地址推送通知）实现相同的 AlertChannel 接口，最后一项默认关闭。MonitoringService 在锁内判断告警条件，释放锁后再向各通道提交发送任务，管理员无需等待邮件服务器响应即可修改规则（见图 4-25）。
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=0.91\linewidth,height=0.40\textheight,keepaspectratio]{../report-assets/screens/ui-refresh-admin-wallet.png}
-\caption{管理员设置充值奖励、提现和透支规则}
+\includegraphics[width=0.98\linewidth,height=0.49\textheight,keepaspectratio]{../report-assets/plates/flow-27-dispatch.png}
+\caption{一条告警如何形成多条通道执行记录}
+\write16{PLATE-4-25-PAGE-\thepage}
 \end{figure}
 
-\begin{table}[htbp]
+通知线程池常驻 2 个线程，最多扩展到 4 个，队列容量为 256。线程与队列都已用满时，系统会统计丢弃的任务数。因此，看板出现记录只能说明规则已经触发，验证邮件送达还需要核对收件时间、接口名称和触发值。
+
+\needspace{6\baselineskip}
+\subsection{独立看板与告警记录核对}
+
+Simple\allowbreak Http\allowbreak Server 通过 JDK 自带的 HttpServer 提供监控页面。浏览器访问 http:/\allowbreak /\allowbreak 127.0.0.1:8888/\allowbreak apistat 后，页面定期从 /\allowbreak apistat/\allowbreak data 获取接口统计、请求曲线和最近的告警记录。
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.98\linewidth,height=0.49\textheight,keepaspectratio]{../report-assets/plates/screen-16.png}
+\caption{独立看板记录：14:03:29 的 TPS 8.00 超过阈值 1}
+\write16{PLATE-4-26-PAGE-\thepage}
+\end{figure}
+
+如图 4-26 所示，12 月 7 日的演示将 GET /\allowbreak api/\allowbreak user 的 TPS 上限设为 1，冷却时间设为 60 秒。14:03:29 记录的触发值为 8，管理员站内信中也有对应通知。14:06:09 同一接口再次告警，触发值为 2。第 5 章用于核对邮件的就是后一次告警，两次告警相隔 160 秒，已经超过冷却时间。
+
+\needspace{6\baselineskip}
+\section{运营规则调整与交易确认}
+
+\paragraph{规则对已有交易的影响} 图 4-27 将充值奖励、提现手续费和透支条件列在同一页面。三类参数的生效时点各不相同。已经入账的充值奖励保留原金额，当前借款周期\textbf{沿用首笔借款的免息期与日利率}，\textbf{尚未确认的提现}则需在提交时按当前费率重新计算。
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.98\linewidth,height=0.49\textheight,keepaspectratio]{../report-assets/plates/screen-17.png}
+\caption{管理员设置充值奖励、提现和透支规则}
+\write16{PLATE-4-27-PAGE-\thepage}
+\end{figure}
+
+\clearpage
+\paragraph{手续费与奖励回收的计算依据} 表 4-1 以第 4.1 节的零余额账户为例，将提取全部本金改为提取 400 元。充值后共有 1000 元本金和 100 元奖励金，顾客取走四成本金，平台按比例收回 40 元奖励。手续费也恰好是 40 元，但两笔扣减对顾客的影响不同。
+
+\begin{table}[H]
 \centering
 \caption{默认策略下的部分提现算例}
-\footnotesize
+\wuhao\song
 \setlength{\tabcolsep}{3pt}
-\renewcommand{\arraystretch}{1.15}
+\renewcommand{\arraystretch}{1.48}
 \begin{tabular}{L{0.22\linewidth}L{0.28\linewidth}L{0.44\linewidth}}
 \toprule
 \textbf{操作} & \textbf{计算过程} & \textbf{操作后账户情况} \\
@@ -422,12 +480,9 @@ MonitoringService 周期性地读取接口统计值，再调用 AlertCondition �
 \end{tabular}
 \end{table}
 
-算例中的两个 40 元恰好相等，容易让人以为手续费和收回的奖励金是同一笔钱。如果把提现手续费率改为 5\%，顾客到账就变成 380 元，但钱包剩下的仍是 660 元。
+若管理员把手续费率从 10\% 改为 5\%，手续费降至 20 元，顾客实际到账由 360 元增至 380 元。取走的本金与回收的奖励金均未改变，因此钱包仍剩 660 元。只比较提现前后的钱包余额，看不出顾客少付了 20 元手续费。反过来，若同样的本金按相同费率提现，两次到账金额也可能相同，此时仍需查看交易前尚余多少奖励金，才能核对实际回收的金额。
 
+\paragraph{试算结果发生变化时的处理} 提现请求携带顾客确认的到账金额 expectedNetReceived 和回收奖励 expectedReclaimedBonus。回归用例先向空钱包充值 100 元，未达到赠送门槛，提取全部本金时预计到账 90 元、回收奖励为零。随后管理员将手续费率调至 20\%，此时到账金额应为 80 元。
 
-\section{本章小结}
+第一次提交沿用试算时的 90 元和零奖励，服务端返回 HTTP 409。第二次把到账金额改为 80 元，却把回收奖励填成 10 元，请求仍被拒绝。只有将两项分别确认为 80 元和零元后，提现才能完成。用同一编号再次提交，钱包中仍只有一条对应的提现流水。
 
-本章介绍的几项功能可以用一次退款联系起来。顾客看到的是订单取消了，商家看到的是冻结货款减少了，积分页上则可能同时出现一笔退款和一笔奖励撤销。单看其中一个页面，很难判断这笔退款是否处理完整。
-
-
-在联调过程中，我们逐渐形成了一种检查方法。顾客端先记录订单编号，再到商家端查看同一笔货款，最后用订单编号查找积分和钱包流水。下一章以订单 1034 和 1035 为例，分别介绍正常收货和取消退款的测试过程。

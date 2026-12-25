@@ -1,29 +1,13 @@
 \def\usewhat{xelatex}
 \documentclass[12pt,openany,oneside,fontset=none]{ctexbook}
-\IfFontExistsTF{STHeiti}{
-  \setCJKmainfont[BoldFont=STHeiti,ItalicFont=STKaiti]{STSong}
-  \setCJKsansfont[AutoFakeBold=2.5]{STHeiti}
-  \setCJKmonofont{STFangsong}
-  \setCJKfamilyfont{zhsong}[BoldFont=STHeiti,ItalicFont=STKaiti]{STSong}
-  \setCJKfamilyfont{zhhei}[AutoFakeBold=2.5]{STHeiti}
-  \setCJKfamilyfont{zhkai}{STKaiti}
-  \setCJKfamilyfont{zhfs}{STFangsong}
-}{
-  \setmainfont{DejaVu Serif}
-  \setCJKmainfont[BoldFont=FandolSong-Bold.otf,ItalicFont=FandolKai-Regular.otf]{FandolSong-Regular.otf}
-  \setCJKsansfont[BoldFont=FandolHei-Bold.otf]{FandolHei-Regular.otf}
-  \setCJKmonofont{FandolFang-Regular.otf}
-  \setCJKfamilyfont{zhsong}[BoldFont=FandolSong-Bold.otf,ItalicFont=FandolKai-Regular.otf]{FandolSong-Regular.otf}
-  \setCJKfamilyfont{zhhei}[BoldFont=FandolHei-Bold.otf]{FandolHei-Regular.otf}
-  \setCJKfamilyfont{zhkai}{FandolKai-Regular.otf}
-  \setCJKfamilyfont{zhfs}{FandolFang-Regular.otf}
-}
+\input{setup/fonts}
 \input{setup/package}
 \input{setup/commands}
-\graphicspath{{../report-assets/diagrams/}{../report-assets/screens/}{figures/}}
+\graphicspath{{../report-assets/plates/}{figures/}}
 \begin{document}
 	\input{setup/format}
 	\input{setup/info}
+    \begingroup\setbox0=\hbox{\code{0}}\endgroup
 	\hypersetup{bookmarksdepth=2}
 	\frontmatter
 	\hypersetup{pageanchor=false,bookmarksdepth=2}
@@ -37,7 +21,7 @@
 
 	\input{setup/toc}
 
-	\mainmatter\hypersetup{pageanchor=true}\defaultfont\sloppy\raggedbottom
+	\mainmatter\hypersetup{pageanchor=true}\defaultfont\fussy\raggedbottom
 	\makeatletter
 	\fancypagestyle{plain}{
 		\fancyhf{}
@@ -48,11 +32,17 @@
 	}
 	\makeatother
 	\setcounter{page}{1}
-	\titleformat{\chapter}{\centering\xiaosan\hei}{\chaptername}{2em}{}
+	\titleformat{\chapter}{\centering\sanhao\hei}{\chaptername}{2em}{}
 	\titleformat{\section}{\raggedright\sihao\hei}{\thesection}{1em}{}
 	\titleformat{\subsection}{\raggedright\sihao\hei}{\thesubsection}{1em}{}
-	\titleformat{\paragraph}{\needspace{3\baselineskip}\xiaosi\hei}{}{0pt}{}
+	\titleformat{\paragraph}[runin]{\normalfont\bfseries\hei}{}{0pt}{}
+    \renewcommand{\paragraph}[1]{\par\indent\mbox{\hei #1}\nobreak\hspace{1.5em}\nobreak\ignorespaces}
+    \titlespacing{\section}{0pt}{.68\baselineskip}{.3\baselineskip}
+    \titlespacing{\subsection}{0pt}{.48\baselineskip}{.24\baselineskip}
+    \titleformat{\subsection}{\raggedright\hei\bfseries\xiaosi}{\thesubsection}{.85em}{}
+    \renewcommand{\thelstlisting}{\thechapter.\arabic{lstlisting}}
 	\emergencystretch 3em
+    \setlength{\parfillskip}{0pt plus .815\linewidth}\setlength{\parskip}{0pt}\setlength{\parindent}{2em}
 	\widowpenalty=10000
 	\clubpenalty=10000
 	\displaywidowpenalty=10000

@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1560" height="1200" viewBox="0 0 1560 1200"><rect width="1560" height="1200" fill="white"/>
+<defs><marker id="m17365D" orient="auto" markerUnits="userSpaceOnUse" markerWidth="21" markerHeight="22" refX="20" refY="11"><path fill="#17365D" d="M0 0L21 11L0 22Z"/></marker></defs>
+<defs><marker id="m2563B8" orient="auto" markerUnits="userSpaceOnUse" markerWidth="21" markerHeight="22" refX="20" refY="11"><path fill="#2563B8" d="M0 0L21 11L0 22Z"/></marker></defs>
+<defs><marker id="m13847E" orient="auto" markerUnits="userSpaceOnUse" markerWidth="21" markerHeight="22" refX="20" refY="11"><path fill="#13847E" d="M0 0L21 11L0 22Z"/></marker></defs>
+<defs><marker id="mB9323A" orient="auto" markerUnits="userSpaceOnUse" markerWidth="21" markerHeight="22" refX="20" refY="11"><path fill="#B9323A" d="M0 0L21 11L0 22Z"/></marker></defs>
+<rect x="417.5" y="23.5" width="725" height="79" rx="9" fill="#17365D" stroke="none" stroke-width="2.5"/>
+<text x="780" y="75.25" text-anchor="middle" font-family="PingFang SC, sans-serif" font-size="35" font-weight="600" fill="#FFFFFF">顾客取消已付款、待接单的订单</text>
+<path d="M780 102V146H285V190" stroke="#17365D" stroke-width="4" fill="none" marker-end="url(#m17365D)"/>
+<path d="M780 146H1060V190" stroke="#17365D" stroke-width="4" fill="none" marker-end="url(#m17365D)"/>
+<circle cx="780" cy="146" r="6" fill="#17365D"/>
+<rect x="46.0" y="191.5" width="478" height="235" rx="9" fill="#FFFFFF" stroke="#17365D" stroke-width="2.5"/>
+<rect x="47.0" y="192.0" width="476" height="69" rx="9" fill="#83CFBD" stroke="none" stroke-width="2.5"/>
+<text x="285" y="237.7" text-anchor="middle" font-family="PingFang SC, sans-serif" font-size="32" font-weight="600" fill="#000000">接口联调　MySQL</text>
+<text x="285" y="298.6666666666667" text-anchor="middle" font-family="PingFang SC, sans-serif" font-size="30" font-weight="500" fill="#000000">订单 1035</text>
+<text x="285" y="354.0" text-anchor="middle" font-family="PingFang SC, sans-serif" font-size="30" font-weight="500" fill="#000000">通过状态接口取消</text>
+<text x="285" y="409.33333333333337" text-anchor="middle" font-family="PingFang SC, sans-serif" font-size="30" font-weight="500" fill="#000000">未操作顾客端按钮</text>
+<path d="M285 427V490" stroke="#17365D" stroke-width="4" fill="none" marker-end="url(#m17365D)"/>
+<rect x="46.0" y="490.0" width="478" height="126" rx="9" fill="#17365D" stroke="none" stroke-width="2.5"/>
+<text x="285" y="543.85" text-anchor="middle" font-family="PingFang SC, sans-serif" font-size="31" font-weight="600" fill="#FFFFFF">钱包退回 16.86 元</text>
+<text x="285" y="583.85" text-anchor="middle" font-family="PingFang SC, sans-serif" font-size="31" font-weight="500" fill="#FFFFFF">抵扣积分退回 300 分</text>
+<path d="M285 616V690" stroke="#17365D" stroke-width="4" fill="none" marker-end="url(#m17365D)"/>
+<rect x="46.0" y="690.0" width="478" height="138" rx="9" fill="#FFFFFF" stroke="#17365D" stroke-width="2.5"/>
+<text x="285" y="749.85" text-anchor="middle" font-family="PingFang SC, sans-serif" font-size="31" font-weight="600" fill="#000000">能验证退款金额</text>
+<text x="285" y="789.85" text-anchor="middle" font-family="PingFang SC, sans-serif" font-size="31" font-weight="500" fill="#000000">不能验证页面入口</text>
+<path d="M559 180V1030" stroke="#BAC9D6" stroke-width="2" fill="none" />
+<rect x="610.0" y="190.0" width="900" height="78" rx="9" fill="#2563B8" stroke="none" stroke-width="2.5"/>
+<text x="1060" y="240.55" text-anchor="middle" font-family="PingFang SC, sans-serif" font-size="33" font-weight="600" fill="#FFFFFF">顾客端复测　H2</text>
+<path d="M822 268V303" stroke="#17365D" stroke-width="4" fill="none" marker-end="url(#m17365D)"/>
+<path d="M590.5 379l231.5 -76.0l231.5 76.0l-231.5 76.0Z" fill="#FFB65C"/>
+<text x="822" y="389.15" text-anchor="middle" font-family="PingFang SC, sans-serif" font-size="29" font-weight="600" fill="#000000">能否发起取消</text>
+<path d="M1054 379H1138" stroke="#B9323A" stroke-width="4" fill="none" marker-end="url(#mB9323A)"/>
+<rect x="1072.0" y="324.8" width="46.0" height="36.120000000000005" rx="9" fill="#FFFFFF" stroke="none" stroke-width="2.5"/>
+<text x="1095" y="352.8" text-anchor="middle" font-family="PingFang SC, sans-serif" font-size="28" font-weight="600" fill="#B9323A">否</text>
+<rect x="1138.5" y="308.5" width="377" height="141" rx="9" fill="#FFB65C" stroke="none" stroke-width="2.5"/>
+<text x="1327" y="369.85" text-anchor="middle" font-family="PingFang SC, sans-serif" font-size="31" font-weight="600" fill="#000000">待接单误显为配送中</text>
+<text x="1327" y="409.85" text-anchor="middle" font-family="PingFang SC, sans-serif" font-size="31" font-weight="500" fill="#000000">修正状态与按钮条件</text>
+<path d="M1327 450V489H1052V561" stroke="#13847E" stroke-width="4" fill="none" marker-end="url(#m13847E)"/>
+<path d="M822 455V561" stroke="#13847E" stroke-width="4" fill="none" marker-end="url(#m13847E)"/>
+<rect x="757.0" y="486.8" width="46.0" height="36.120000000000005" rx="9" fill="#FFFFFF" stroke="none" stroke-width="2.5"/>
+<text x="780" y="514.8" text-anchor="middle" font-family="PingFang SC, sans-serif" font-size="28" font-weight="600" fill="#13847E">是</text>
+<rect x="629.5" y="561.0" width="649" height="92" rx="9" fill="#2563B8" stroke="none" stroke-width="2.5"/>
+<text x="954" y="617.85" text-anchor="middle" font-family="PingFang SC, sans-serif" font-size="31" font-weight="600" fill="#FFFFFF">点击取消并确认请求</text>
+<path d="M822 653V714" stroke="#17365D" stroke-width="4" fill="none" marker-end="url(#m17365D)"/>
+<path d="M593.0 794l229.0 -80.0l229.0 80.0l-229.0 80.0Z" fill="#FFB65C"/>
+<text x="822" y="804.15" text-anchor="middle" font-family="PingFang SC, sans-serif" font-size="29" font-weight="600" fill="#000000">请求是否成功</text>
+<path d="M1051 794H1140" stroke="#B9323A" stroke-width="4" fill="none" marker-end="url(#mB9323A)"/>
+<rect x="1073.0" y="737.8" width="46.0" height="36.120000000000005" rx="9" fill="#FFFFFF" stroke="none" stroke-width="2.5"/>
+<text x="1096" y="765.8" text-anchor="middle" font-family="PingFang SC, sans-serif" font-size="28" font-weight="600" fill="#B9323A">否</text>
+<rect x="1138.5" y="703.5" width="377" height="183" rx="9" fill="#FFB65C" stroke="none" stroke-width="2.5"/>
+<text x="1327" y="765.85" text-anchor="middle" font-family="PingFang SC, sans-serif" font-size="31" font-weight="600" fill="#000000">页面提示未知错误</text>
+<text x="1327" y="805.85" text-anchor="middle" font-family="PingFang SC, sans-serif" font-size="31" font-weight="500" fill="#000000">定位到库存更新语句</text>
+<text x="1327" y="845.85" text-anchor="middle" font-family="PingFang SC, sans-serif" font-size="31" font-weight="500" fill="#000000">改用按商品汇总回补</text>
+<path d="M1327 703V607H1279" stroke="#13847E" stroke-width="4" fill="none" marker-end="url(#m13847E)"/>
+<rect x="1356.0" y="636.8" width="74.0" height="36.120000000000005" rx="9" fill="#FFFFFF" stroke="none" stroke-width="2.5"/>
+<text x="1393" y="664.8" text-anchor="middle" font-family="PingFang SC, sans-serif" font-size="28" font-weight="600" fill="#13847E">重试</text>
+<path d="M822 874V928" stroke="#13847E" stroke-width="4" fill="none" marker-end="url(#m13847E)"/>
+<rect x="757.0" y="882.8" width="46.0" height="36.120000000000005" rx="9" fill="#FFFFFF" stroke="none" stroke-width="2.5"/>
+<text x="780" y="910.8" text-anchor="middle" font-family="PingFang SC, sans-serif" font-size="28" font-weight="600" fill="#13847E">是</text>
+<rect x="587.0" y="928.0" width="470" height="84" rx="9" fill="#83CFBD" stroke="none" stroke-width="2.5"/>
+<text x="822" y="980.85" text-anchor="middle" font-family="PingFang SC, sans-serif" font-size="31" font-weight="600" fill="#000000">订单 101 显示已取消</text>
+<path d="M822 1012V1065" stroke="#17365D" stroke-width="4" fill="none" marker-end="url(#m17365D)"/>
+<rect x="587.0" y="1065.0" width="470" height="100" rx="9" fill="#17365D" stroke="none" stroke-width="2.5"/>
+<text x="822" y="1106.0" text-anchor="middle" font-family="PingFang SC, sans-serif" font-size="30" font-weight="600" fill="#FFFFFF">积分流水核对</text>
+<text x="822" y="1145.0" text-anchor="middle" font-family="PingFang SC, sans-serif" font-size="30" font-weight="500" fill="#FFFFFF">抵扣 600 分，退回 600 分</text>
+<rect x="46.0" y="928.0" width="478" height="84" rx="9" fill="#83CFBD" stroke="none" stroke-width="2.5"/>
+<text x="285" y="980.85" text-anchor="middle" font-family="PingFang SC, sans-serif" font-size="31" font-weight="600" fill="#000000">按订单号查反向流水</text>
+<path d="M285 828V928" stroke="#17365D" stroke-width="4" fill="none" marker-end="url(#m17365D)"/>
+<path d="M285 1012V1065" stroke="#17365D" stroke-width="4" fill="none" marker-end="url(#m17365D)"/>
+<rect x="46.0" y="1065.0" width="478" height="100" rx="9" fill="#17365D" stroke="none" stroke-width="2.5"/>
+<text x="285" y="1106.0" text-anchor="middle" font-family="PingFang SC, sans-serif" font-size="30" font-weight="600" fill="#FFFFFF">退款流水</text>
+<text x="285" y="1145.0" text-anchor="middle" font-family="PingFang SC, sans-serif" font-size="30" font-weight="500" fill="#FFFFFF">REFUND:1035</text>
+<path d="M1327 886V1065" stroke="#2563B8" stroke-width="4" fill="none" stroke-dasharray="12 9" marker-end="url(#m2563B8)"/>
+<rect x="1234.0" y="945.8" width="186.0" height="36.120000000000005" rx="9" fill="#FFFFFF" stroke="none" stroke-width="2.5"/>
+<text x="1327" y="973.8" text-anchor="middle" font-family="PingFang SC, sans-serif" font-size="28" font-weight="600" fill="#2563B8">另测库存语句</text>
+<rect x="1133.0" y="1065.0" width="388" height="100" rx="9" fill="#FFFFFF" stroke="#17365D" stroke-width="2.5"/>
+<text x="1327" y="1106.15" text-anchor="middle" font-family="PingFang SC, sans-serif" font-size="29" font-weight="600" fill="#000000">独立库存测试</text>
+<text x="1327" y="1144.15" text-anchor="middle" font-family="PingFang SC, sans-serif" font-size="29" font-weight="500" fill="#000000">米饭由 5 份恢复为 8 份</text></svg>

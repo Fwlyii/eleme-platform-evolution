@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1600" height="1300" viewBox="0 0 1600 1300"><rect width="100%" height="100%" fill="white"/><defs>
+<marker id="m2563B8" orient="auto" markerUnits="userSpaceOnUse" refX="18" refY="10" markerWidth="19" markerHeight="20"><path d="M0 0L19 10L0 20Z" fill="#2563B8"/></marker>
+<marker id="m17365D" orient="auto" markerUnits="userSpaceOnUse" refX="18" refY="10" markerWidth="19" markerHeight="20"><path d="M0 0L19 10L0 20Z" fill="#17365D"/></marker>
+<marker id="m13847E" orient="auto" markerUnits="userSpaceOnUse" refX="18" refY="10" markerWidth="19" markerHeight="20"><path d="M0 0L19 10L0 20Z" fill="#13847E"/></marker>
+<marker id="mB72F3F" orient="auto" markerUnits="userSpaceOnUse" refX="18" refY="10" markerWidth="19" markerHeight="20"><path d="M0 0L19 10L0 20Z" fill="#B72F3F"/></marker>
+</defs>
+<rect x="533.0" y="28.0" width="534" height="86" fill="#17365D" stroke="none" stroke-width="3" rx="9"/>
+<text x="800" y="82.0" text-anchor="middle" font-family="PingFang SC" font-size="31" font-weight="600" fill="#FFFFFF">顾客或商家主动申请取消</text>
+<path d="M800 114V160" stroke="#2563B8" stroke-width="4" stroke-linejoin="round" fill="none" marker-end="url(#m2563B8)" />
+<path d="M800 160.0 l262.0 77.0 l-262.0 77.0 l-262.0 -77.0Z" fill="#FFB65C"/>
+<text x="800" y="247" text-anchor="middle" font-family="PingFang SC" font-size="29" font-weight="600" fill="#10161B">身份与原状态均允许</text>
+<path d="M1062 237H1190" stroke="#B72F3F" stroke-width="4" stroke-linejoin="round" fill="none" marker-end="url(#mB72F3F)" />
+<text x="1126" y="211" text-anchor="middle" font-family="PingFang SC" font-size="28" font-weight="500" fill="#B72F3F">否</text>
+<rect x="1190.0" y="187.0" width="344" height="100" fill="#FFFFFF" stroke="#17365D" stroke-width="3" rx="9"/>
+<text x="1362" y="227.0" text-anchor="middle" font-family="PingFang SC" font-size="31" font-weight="600" fill="#10161B">拒绝本次操作</text>
+<text x="1362" y="268.0" text-anchor="middle" font-family="PingFang SC" font-size="29" font-weight="500" fill="#10161B">不改订单与资产</text>
+<text x="273" y="205" text-anchor="middle" font-family="PingFang SC" font-size="29" font-weight="500" fill="#17365D">下单顾客或店铺所有者</text>
+<text x="273" y="257" text-anchor="middle" font-family="PingFang SC" font-size="29" font-weight="500" fill="#17365D">待支付或待商家接单</text>
+<path d="M454 237H536" stroke="#17365D" stroke-width="3" stroke-linejoin="round" fill="none"  stroke-dasharray="12 9"/>
+<path d="M800 314V365" stroke="#2563B8" stroke-width="4" stroke-linejoin="round" fill="none" marker-end="url(#m2563B8)" />
+<text x="840" y="347" text-anchor="middle" font-family="PingFang SC" font-size="28" font-weight="500" fill="#2563B8">是</text>
+<rect x="469.5" y="365.0" width="661" height="108" fill="#2563B8" stroke="none" stroke-width="3" rx="9"/>
+<text x="800" y="409.0" text-anchor="middle" font-family="PingFang SC" font-size="31" font-weight="600" fill="#FFFFFF">订单转为已取消并锁定顾客资产</text>
+<text x="800" y="450.0" text-anchor="middle" font-family="PingFang SC" font-size="29" font-weight="500" fill="#FFFFFF">按取消前的状态选择结算分支</text>
+<path d="M800 473V509H412V555" stroke="#2563B8" stroke-width="4" stroke-linejoin="round" fill="none" marker-end="url(#m2563B8)" />
+<path d="M800 509H1188V555" stroke="#2563B8" stroke-width="4" stroke-linejoin="round" fill="none" marker-end="url(#m2563B8)" />
+<rect x="100.0" y="555.0" width="624" height="110" fill="#83CFBD" stroke="none" stroke-width="3" rx="9"/>
+<text x="412" y="600.0" text-anchor="middle" font-family="PingFang SC" font-size="31" font-weight="600" fill="#10161B">待支付</text>
+<text x="412" y="641.0" text-anchor="middle" font-family="PingFang SC" font-size="29" font-weight="500" fill="#10161B">未发生支付，不撤销奖励</text>
+<rect x="876.0" y="555.0" width="624" height="110" fill="#FFB65C" stroke="none" stroke-width="3" rx="9"/>
+<text x="1188" y="600.0" text-anchor="middle" font-family="PingFang SC" font-size="31" font-weight="600" fill="#10161B">待商家接单</text>
+<text x="1188" y="641.0" text-anchor="middle" font-family="PingFang SC" font-size="29" font-weight="500" fill="#10161B">处理本单已冻结的奖励</text>
+<path d="M412 665V705H800V747" stroke="#2563B8" stroke-width="4" stroke-linejoin="round" fill="none" marker-end="url(#m2563B8)" />
+<path d="M1188 665V705H800" stroke="#2563B8" stroke-width="4" stroke-linejoin="round" fill="none"  />
+<rect x="411.0" y="747.0" width="778" height="92" fill="#17365D" stroke="none" stroke-width="3" rx="9"/>
+<text x="800" y="804.0" text-anchor="middle" font-family="PingFang SC" font-size="32" font-weight="600" fill="#FFFFFF">按商品恢复库存，释放已关联的优惠券</text>
+<path d="M800 839V871H412V910" stroke="#2563B8" stroke-width="4" stroke-linejoin="round" fill="none" marker-end="url(#m2563B8)" />
+<path d="M800 871H1188V910" stroke="#2563B8" stroke-width="4" stroke-linejoin="round" fill="none" marker-end="url(#m2563B8)" />
+<rect x="100.0" y="910.0" width="624" height="110" fill="#83CFBD" stroke="none" stroke-width="3" rx="9"/>
+<text x="412" y="955.0" text-anchor="middle" font-family="PingFang SC" font-size="31" font-weight="600" fill="#10161B">未付款的支付状态</text>
+<text x="412" y="996.0" text-anchor="middle" font-family="PingFang SC" font-size="29" font-weight="500" fill="#10161B">CANCELLED</text>
+<rect x="876.0" y="910.0" width="624" height="110" fill="#FFB65C" stroke="none" stroke-width="3" rx="9"/>
+<text x="1188" y="955.0" text-anchor="middle" font-family="PingFang SC" font-size="31" font-weight="600" fill="#10161B">已付款的支付状态</text>
+<text x="1188" y="996.0" text-anchor="middle" font-family="PingFang SC" font-size="29" font-weight="500" fill="#10161B">REFUNDED</text>
+<path d="M412 1020V1092" stroke="#2563B8" stroke-width="4" stroke-linejoin="round" fill="none" marker-end="url(#m2563B8)" />
+<rect x="100.0" y="1092.0" width="624" height="148" fill="#FFFFFF" stroke="#17365D" stroke-width="3" rx="9"/>
+<text x="412" y="1156.0" text-anchor="middle" font-family="PingFang SC" font-size="31" font-weight="600" fill="#10161B">未使用钱包与积分</text>
+<text x="412" y="1197.0" text-anchor="middle" font-family="PingFang SC" font-size="29" font-weight="500" fill="#10161B">无需生成反向支付流水</text>
+<path d="M1188 1020V1054H964V1092" stroke="#2563B8" stroke-width="4" stroke-linejoin="round" fill="none" marker-end="url(#m2563B8)" />
+<path d="M1188 1054H1390V1092" stroke="#2563B8" stroke-width="4" stroke-linejoin="round" fill="none" marker-end="url(#m2563B8)" />
+<rect x="775.5" y="1092.0" width="377" height="148" fill="#83CFBD" stroke="none" stroke-width="3" rx="9"/>
+<text x="964" y="1136.0" text-anchor="middle" font-family="PingFang SC" font-size="29" font-weight="600" fill="#10161B">有钱包实付时</text>
+<text x="964" y="1175.0" text-anchor="middle" font-family="PingFang SC" font-size="27" font-weight="500" fill="#10161B">扣减商家冻结货款</text>
+<text x="964" y="1215.0" text-anchor="middle" font-family="PingFang SC" font-size="27" font-weight="500" fill="#10161B">退回余额并冲减借款</text>
+<rect x="1205.0" y="1092.0" width="370" height="148" fill="#83CFBD" stroke="none" stroke-width="3" rx="9"/>
+<text x="1390" y="1136.0" text-anchor="middle" font-family="PingFang SC" font-size="29" font-weight="600" fill="#10161B">有积分抵扣时</text>
+<text x="1390" y="1175.0" text-anchor="middle" font-family="PingFang SC" font-size="27" font-weight="500" fill="#10161B">按原消费批次追溯</text>
+<text x="1390" y="1215.0" text-anchor="middle" font-family="PingFang SC" font-size="27" font-weight="500" fill="#10161B">仅退回未过期部分</text></svg>

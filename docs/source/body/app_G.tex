@@ -1,13 +1,13 @@
 \chapter{参考资料与证据来源}
 
-我们主要参考了本学期的任务书和往年两份报告中的用例、数据库设计和测试写法。下面也列出了本次测试记录及截图的存放位置。
-
+我们主要参考了本学期的任务书和往年两份报告中的用例、数据库设计和测试写法。项目代码以 \code{c76ef37} 为准。下表所列截图和测试日志均来自仓库 \code{docs/report-assets/} 下的历史记录，按采集日期核对。
 
 {
-\footnotesize
+\wuhao\song
 \setlength{\tabcolsep}{2.8pt}
 \renewcommand{\arraystretch}{1.15}
 \begin{longtable}{L{0.22\linewidth}L{0.28\linewidth}L{0.44\linewidth}}
+\caption{参考资料与验证材料来源}\\
 \toprule
 \textbf{材料类别} & \textbf{来源位置} & \textbf{用途} \\
 \midrule
@@ -18,39 +18,38 @@
 \endhead
 \bottomrule
 \endfoot
-课程任务书 & 课程需求文档 & 四项演进要求与提交内容；开发截止 2027-\allowbreak 01-\allowbreak 03，课程结束 2027-\allowbreak 01-\allowbreak 10 \\
+课程任务书 & 26271-软件工程中级实践-任务书.pdf & 四项演进要求与提交内容；开发截止 2027-\allowbreak 01-\allowbreak 03，课程结束 2027-\allowbreak 01-\allowbreak 10 \\
+往年报告 & 《积分系统》和《虚拟钱包》实验报告 & 参考用例组织、表格结构和截图说明，业务数据均取自本项目 \\
 缓存恢复测试 & evidence/\allowbreak cache-\allowbreak recovery/\allowbreak  & 2026-\allowbreak 12-\allowbreak 13，首次失败、修改后通过以及重构后的回归记录 \\
-项目实现 & backend、frontend 与迁移 SQL & 用于核对模块职责、业务规则和数据库约束 \\
+项目实现 & backend、frontend 与迁移脚本 007 至 009 & 按 12 月 24 日版本核对金额确认、借款计息、积分奖励与告警规则 \\
 自动化测试 & evidence/\allowbreak validation-\allowbreak summary.\allowbreak json 与 junit/\allowbreak  & 2026-\allowbreak 12-\allowbreak 12：后端 398 通过 /\allowbreak  4 跳过，前端 243，脚本 3 \\
 取消退款界面 & refund-\allowbreak capture.\allowbreak json 与 evidence/\allowbreak refund-\allowbreak check.\allowbreak json & 2026-\allowbreak 12-\allowbreak 12，在独立 H2 环境通过浏览器付款、取消和查看积分明细 \\
 四端浏览器截图 & local-\allowbreak capture.\allowbreak json 与 \code{screens/\allowbreak ui-\allowbreak local-\allowbreak *.png} & 2026-\allowbreak 12-\allowbreak 07；Docker Compose 真实 My\allowbreak SQL/\allowbreak Redis/\allowbreak Rabbit\allowbreak MQ/\allowbreak Mailpit，按角色分别登录操作 \\
-H2 演示截图 & live-\allowbreak capture.\allowbreak json 与 \code{screens/\allowbreak ui-\allowbreak live-\allowbreak *.png} & 同一日期、独立 H2 与合成数据；用于展示运营配置页 \\
-改版界面复核 & redesign-\allowbreak capture.\allowbreak json、\code{screens/\allowbreak ui-\allowbreak refresh-\allowbreak *.png} 与 evidence/\allowbreak ui-\allowbreak redesign/\allowbreak  & 2026-\allowbreak 12-\allowbreak 07；当前前端连接独立 H2，真实执行充值、提现、兑换、购卡、抽奖及结算选择 \\
-截图局部与本轮记录图 & figure-\allowbreak provenance.\allowbreak json、evidence-\allowbreak cards.\allowbreak json & 局部图仅裁切；执行记录图由真实日志排版 \\
-联调记录 & evidence/\allowbreak local/\allowbreak  与 evidence/\allowbreak native-\allowbreak junit/\allowbreak  & 权限、故障与订单账本；真实服务套件 81 项，含原生核心 4 项 \\
+H2 演示截图 & live-\allowbreak capture.\allowbreak json 与 \code{screens/\allowbreak ui-\allowbreak live-\allowbreak *.png} & 2026 年 12 月 7 日，独立 H2 与合成数据；用于展示运营配置页 \\
+改版界面复核 & redesign-\allowbreak capture.\allowbreak json、\code{screens/\allowbreak ui-\allowbreak refresh-\allowbreak *.png} 与 evidence/\allowbreak ui-\allowbreak redesign/\allowbreak  & 2026-\allowbreak 12-\allowbreak 07；当时的前端连接独立 H2，真实执行充值、提现、兑换、购卡、抽奖及结算选择 \\
+历史截图与日志图 & figure-\allowbreak provenance.\allowbreak json、evidence-\allowbreak cards.\allowbreak json & 记录原图、局部裁切及日志图的来源 \\
+联调记录 & evidence/\allowbreak local/\allowbreak  与 evidence/\allowbreak native-\allowbreak junit/\allowbreak  & 12 月 7 日联调，12 月 12 日真实服务套件 81 项，含 4 项基础设施测试 \\
 \end{longtable}
 }
 
-报告中的流程图和类图可以在 diagram-sources 目录下找到源文件。订单截图分两次拍摄，所用账号和初始余额有所不同。
+本版重绘的流程图和类图源文件存放在 diagram-sources/v10 目录。下列两个环境的订单号、账号和账户余额分别核对。
 
-
+\clearpage
 12 月 7 日我们在原演示环境中完成了订单 1034 和 1035。12 月 12 日，我们回到同一个数据库，按订单号查出了这两笔订单各自用掉的积分批次。当天还在独立的测试环境中，用订单 101 重新操作了一次付款和取消。
 
-
-如果要重新运行这组测试，需要先建好三个独立的测试库。我们只导入表结构，由测试程序写入每个用例需要的数据，以免影响原来保留的演示订单。
-
+复测真实服务时，应先按开发文档准备三个独立测试库、Redis 测试库和 RabbitMQ 测试虚拟主机，再通过环境变量配置测试账号与口令。脚本会运行所选测试类，实际数量随版本变化。
 
 \needspace{6\baselineskip}
-\begin{lstlisting}[caption={在本机运行测试并保存结果}]
-bash scripts/ensure-demo-env.sh
-docker compose -f docker-compose.demo.yml up -d --build
-docker compose -f docker-compose.demo.yml ps -a
-NATIVE_DB_PASSWORD=... NATIVE_RABBIT_PASSWORD=... \
-  bash scripts/test-native-services.sh
-python scripts/report/capture_validation.py \
-  --junit-dir <默认套件 XML> --native-junit-dir <本次原生 XML> \
-  --native-log <原生日志> --backend-log <后端日志> \
-  --frontend-log <前端日志> --build-log <构建日志> --checks-log <检查日志>
+\begin{codeblock}{Shell}{独立环境准备完成后，在仓库根目录运行测试}
+\begin{lstlisting}[language=bash]
+./backend/mvnw -f backend/pom.xml test
+npm --prefix frontend test
+bash scripts/test-native-services.sh
 \end{lstlisting}
+\end{codeblock}
 
-我们把两次运行的结果分别保存在 junit 和 native-junit 目录中。这样查找同一个测试时，可以直接比较它在 H2 和 MySQL 中的运行结果。
+默认套件和真实服务套件会重复运行部分用例，应分别统计。仓库中 12 月 12 日的两份记录见 \code{evidence/junit/} 和 \code{evidence/native-junit/}。
+
+\paragraph{12 月 24 日复测材料} 复测使用的提交为 c76ef37。随报告附带的 proof 目录中，logs 保存前后端测试和构建日志，screens 保存本次演示截图。提现场景从零余额开始，积分场景使用演示账户，页面中的姓名、号码和地址均为测试数据。
+
+第 5 章最后一节的图片取自这次复测，红框只标出便于比对的数字和控件。订单 101、1034 和 1035 的截图来自前期留存的不同环境，不能按截图中的时间顺序合并计算余额。

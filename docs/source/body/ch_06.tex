@@ -1,51 +1,74 @@
 \chapter{部署与运行}
 
-\section{演示环境与启动顺序}
-
-我们用 Docker Compose 启动演示环境。第一次运行前，先在项目根目录执行下面的命令，生成本地配置，再启动数据库、消息队列和前后端。Mailpit 用来收取测试邮件，在本机就可以查看告警内容。
-
-
-\begin{figure}[htb]
-\centering
-\includegraphics[width=0.92\linewidth,height=0.54\textheight,keepaspectratio]{../report-assets/diagrams/diag-deploy-topology.pdf}
-\caption{演示环境中的服务依赖}
-\end{figure}
-
-\begin{figure}[htb]
-\centering
-\includegraphics[width=0.91\linewidth,height=0.40\textheight,keepaspectratio]{../report-assets/diagrams/ev-compose-yaml-overview.png}
-\caption{Compose 健康检查与一次性迁移配置}
-\end{figure}
+演示环境第一次启动时，浏览器已能打开点餐首页，负责更新数据库的任务却以状态码 1 退出。首页由前端容器直接提供，访问静态文件时并不需要查询订单表。此后，我们先核对数据库迁移结果，再从首页发起一次接口请求，最后用同一订单核对顾客、商家和骑手看到的状态。
 
 \needspace{6\baselineskip}
-\begin{lstlisting}[caption={仓库根目录启动与观察演示环境}]
+\section{演示环境的服务配置}
+
+\paragraph{从浏览器到数据库} 图 6-1 中，浏览器访问 localhost:18081/index 时，Nginx 返回前端页面。登录后打开订单列表，浏览器仍访问同一地址下的 /api/ 路径，Nginx 再把请求转发给容器内的 backend:8080。后端通过内部网络连接 MySQL，开发人员在宿主机查账时则使用 127.0.0.1:13306，数据库名为 elm\_v2。同一个数据库在两处使用不同的连接地址。排查连接失败时，应先确认发起连接的是容器里的后端还是宿主机上的查询工具，再检查相应端口是否可达。
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.98\linewidth,height=0.49\textheight,keepaspectratio]{../report-assets/plates/ev6-routes.png}
+\caption{演示环境的访问路径与服务边界}
+\write16{PLATE-6-1-PAGE-\thepage}
+\end{figure}
+
+\paragraph{业务请求与监控请求} 调试时可从 localhost:18080/swagger-ui/index.html 查看接口定义。独立看板使用 127.0.0.1:8888/apistat，刷新看板本身不会增加点餐接口的请求次数。RabbitMQ 的管理页面使用本机 15672 端口，测试邮件由 Mailpit 在内部端口 1025 接收，浏览器通过 localhost:18025 查阅。上述端口默认仅供本机访问。
+
+\needspace{6\baselineskip}
+\section{首次启动与数据库迁移}
+
+\needspace{6\baselineskip}
+\subsection{初始化与服务依赖}
+
+\paragraph{准备本地配置} 在安装了 Docker Compose v2、Bash 和 OpenSSL 的环境中，从仓库根目录执行代码清单 6.1。第一条命令在本地 .env 中生成登录签名密钥 JWT\_SECRET，已有有效密钥会保留。首次构建需下载镜像与项目依赖，后端使用 JDK 17，前端由 Node.js 20 构建。普通点餐和结算无需配置外部模型服务的密钥。
+
+\needspace{6\baselineskip}
+\begin{codeblock}{Shell}{仓库根目录启动与观察演示环境}
+\begin{lstlisting}[language=bash]
 bash scripts/ensure-demo-env.sh
 docker compose -f docker-compose.demo.yml up -d --build
-docker compose -f docker-compose.demo.yml ps
-docker compose -f docker-compose.demo.yml logs backend
+docker compose -f docker-compose.demo.yml ps -a
+docker compose -f docker-compose.demo.yml logs --tail=100 mysql migrate backend frontend
 \end{lstlisting}
+\end{codeblock}
 
-浏览器打开 localhost:18081 就能进入点餐页面，后端使用 18080 端口。接口监控页的地址是 127.0.0.1:8888/\allowbreak apistat，测试邮件在 localhost:18025 查看。登录所用的密钥由 ensure-demo-env.sh 在本机生成。
+\paragraph{空库初始化} MySQL 仅在数据目录为空时导入表结构，再依次载入基础演示数据、骑手数据和展示样例。migrate 等待 MySQL 通过健康检查后，按 003、005、007、008、009 的顺序执行迁移，分别补齐订单名称快照、购物车与订单备注、平台业务表、可选功能和积分事件快照。图 6-2 列出了后端启动前各项服务需要满足的条件。
 
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.98\linewidth,height=0.49\textheight,keepaspectratio]{../report-assets/plates/ev6-start.png}
+\caption{后端启动所需的五项前置条件}
+\write16{PLATE-6-2-PAGE-\thepage}
+\end{figure}
 
-第一次启动时，前端页面能打开，数据库的迁移任务却已经报错退出了。我们查看启动日志，发现这时 MySQL 还在执行初始化脚本。等它执行完再运行一次 compose up，迁移任务就正常结束了。这个任务只负责更新表结构，成功后退出码为 0，其余六个服务继续运行。
-
-
-\paragraph{四个角色怎样登录}
-
-新建演示库后，我们分别使用 demo\_user、demo\_merchant、demo\_rider 和 demo\_admin 登录顾客、商家、骑手和管理员端。各角色的初始密码见 docs/\allowbreak DEPLOYMENT.md 第 6 节。为了同时看到各端的变化，可以把顾客和商家放在两个独立的浏览器会话中，再用另外的会话完成配送和查看告警。
-
-
-第一次验收时可以先看迁移任务有没有正常退出。运行 docker compose -f docker-compose.demo.yml ps -a，确认 migrate 对应的退出码为 0。再打开监控页，刷新一次顾客端的订单列表，下一秒再看请求数。
-
-
-\section{分别启动前后端和升级旧数据库}
-
-分离开发时，我们先配置 Java 17、Node、MySQL 和环境变量，再启动前后端。数据源、JWT\_SECRET 和 APP\_DEMO\_ENABLED 按 backend/\allowbreak .env.example 设置，Maven 不会自动读取 .env 文件，需要在终端或开发工具中设置这些变量。前端和后端各用一个终端，都从项目根目录开始。Redis 或 RabbitMQ 未启用时，查询和事件处理可以回退数据库；完整联调则需要同时启用对应服务。
-
+\paragraph{检查退出状态} 后端启动前，MySQL、Redis 和 RabbitMQ 均需通过健康检查，Mailpit 需已启动，迁移任务则必须成功结束。清单 6.1 中的 ps -a 会同时列出运行中和已退出的容器。默认配置下，应看到\textbf{六项服务持续运行}，迁移任务 migrate 显示 Exited (0)。若省略 -a，迁移任务退出后便不再显示，单看其余服务难以判断脚本是否执行成功。更换数据目录后尤其要留意这一点。新目录会触发初始数据导入，旧目录则保留原有记录，同样的启动命令在两种情况下需要等待的步骤并不完全相同。
 
 \needspace{6\baselineskip}
-\begin{lstlisting}[caption={分别启动后端和前端}]
+\subsection{首次启动失败的排查}
+
+12 月 7 日首次部署时，日志显示迁移客户端开始连接时，MySQL 仍在执行初始化脚本。健康检查使用 mysqladmin ping，只能说明服务已响应探测，不能据此判断演示数据是否导入完毕。待数据库日志确认初始化结束后，我们再次执行 docker compose -f docker-compose.demo.yml up -d，迁移任务的退出码由 1 变为 0。
+
+复查时，先按时间对照 mysql 和 migrate 的日志，定位失败的脚本，再检查后端是否建立数据库连接。若迁移已经完成而页面仍取不到数据，可从浏览器查看订单列表请求的响应，并在后端日志中查找对应请求。浏览器没有发出请求时先查页面，后端没有收到请求时再查代理配置，若请求已经到达后端，则根据日志检查数据库查询。
+
+\needspace{6\baselineskip}
+\subsection{已有数据库的升级}
+
+升级前备份 MySQL 数据和上传文件，保留已有订单、账户与积分流水。旧库沿用原数据目录，按当前表结构补齐缺少的迁移，避免重复导入初始演示数据。以 009\_points\_snapshot.sql 为例，迁移为 points\_event 补充奖励数量 reward\_points、有效天数 reward\_validity\_days 和说明 reward\_description，并在 points\_operation 中增加来源字段 source。
+
+\paragraph{区分缺失值和零值} \textbf{旧事件入队时尚无奖励快照}，奖励数量为 NULL，处理时需要沿用原有计算逻辑。新事件若已记录 0 分，表示业务发生时确定不发奖励。若将两者合并处理，规则调整后重新消费一条原定为 0 分的事件，就可能多发积分。升级后应分别核对这两类待处理事件。对旧记录，如果原活动规则已经调整，升级后的计算结果未必能还原付款当时的奖励。核查这类数据时，应保留事件原先缺少快照的事实，不能按当前规则补写历史值。
+
+\needspace{6\baselineskip}
+\section{前后端分离调试}
+
+用本机进程运行时，先按 backend/.env.example 在后端终端设置 DB\_URL、DB\_USERNAME、DB\_PASSWORD 和 JWT\_SECRET。Maven 不会自动读取仓库根目录的 .env，若只在该文件填写数据源，启动的后端可能连接到其他数据库。演示功能仅在需要时设置 APP\_DEMO\_ENABLED=true。
+
+\paragraph{端口与请求地址} 前端开发服务默认占用 8080 端口，接口地址指向 localhost:18080。后端单独运行时默认也使用 8080，因此在后端终端设置 SERVER\_PORT=18080。代码清单 6.2 的两组命令分别在两个终端执行，起始位置均为仓库根目录。若已有容器占用 18080，应先释放该端口，避免前端仍在请求原容器中的服务。调试时还可以对照浏览器中实际请求的地址和本次启动的后端日志。若页面有响应而日志没有新增记录，先确认请求到了哪个进程，再检查刚刚修改的业务方法。
+
+\needspace{6\baselineskip}
+\begin{codeblock}{Shell}{分别启动后端和前端}
+\begin{lstlisting}[language=bash]
 cd backend
 ./mvnw spring-boot:run
 
@@ -53,72 +76,41 @@ cd frontend
 npm ci
 npm run serve
 \end{lstlisting}
+\end{codeblock}
 
-如果沿用上次实践的数据库，先备份，再检查已经执行过哪些迁移脚本。我们这次新增的钱包、积分和营销相关表由 007 和 008 两份脚本创建。更早的版本还要检查订单中的商品名称和购物车备注字段是否齐全。具体命令见 docs/\allowbreak DEPLOYMENT.md 和 docs/\allowbreak DEVELOPMENT.md。
+本地调试可先用数据库核对订单状态和流水。复现第五章的缓存中断与消息恢复试验时，还需连接对应的 Redis 和 RabbitMQ 实例，确认缓存与消息功能均已启用，并在中断前记录账户余额和事件状态。例如，缓存中断前应确认查询确实命中过已有快照。若本次启动从未启用缓存，中断前后都能查到积分，也无法据此判断查询能否在故障时改用数据库。
 
+\needspace{6\baselineskip}
+\section{多角色订单验收}
 
-\section{四个角色如何配合完成一次点餐}
+新建演示库后，分别用独立浏览器会话登录顾客 demo\_user、商家 demo\_merchant、骑手 demo\_rider 和管理员 demo\_admin，初始密码见 docs/DEPLOYMENT.md 第 6 节。顾客刷新订单列表后，在下一完整秒查看独立看板上的接口计数，再用当前会话创建订单，记录订单号及付款前的账户余额。各角色使用独立会话，便于在顾客端保留付款结果的同时，切换到商家端查看待接订单。对照时先确认店铺与订单编号相符，避免将另一家店铺的空列表当成下单失败。
 
-\paragraph{从付款到确认收货}
+\needspace{6\baselineskip}
+\subsection{送达与确认收货}
 
-我们分别登录顾客和商家账号。顾客先充值，再选好商品，用积分抵扣一部分，剩下的钱从钱包里付。商家在后台接单前，先到店铺钱包看一次冻结货款。等骑手送达、顾客确认收货后，再回到同一个页面刷新。
+顾客用积分抵扣部分餐费，以钱包支付余款。商家核对冻结货款后接单，骑手完成配送。图 6-3 记录了订单 1034 在顾客端的两个状态，左侧骑手已经送达，顾客仍可执行确认操作，右侧订单已完成。
 
-
-\begin{figure}[htb]
+\begin{figure}[!htbp]
 \centering
-\begin{minipage}[t]{0.48\linewidth}
-\centering
-\setlength{\fboxsep}{2pt}\setlength{\fboxrule}{0.35pt}\fcolorbox{black!22}{white}{\begin{minipage}[c][0.6097\linewidth][c]{0.97\linewidth}\centering\includegraphics[width=\linewidth]{../report-assets/screens/ui-local-order-delivered.png}\end{minipage}}
-\caption{骑手送达后待顾客确认}
-\end{minipage}\hfill
-\begin{minipage}[t]{0.48\linewidth}
-\centering
-\setlength{\fboxsep}{2pt}\setlength{\fboxrule}{0.35pt}\fcolorbox{black!22}{white}{\begin{minipage}[c][0.6097\linewidth][c]{0.97\linewidth}\centering\includegraphics[width=\linewidth]{../report-assets/screens/ui-local-order-completed.png}\end{minipage}}
-\caption{确认收货后订单完成}
-\end{minipage}
+\includegraphics[width=0.98\linewidth,height=0.49\textheight,keepaspectratio]{../report-assets/plates/group-35-36.png}
+\caption{订单 1034 从骑手送达到顾客确认收货}
+\write16{PLATE-6-3-PAGE-\thepage}
 \end{figure}
 
-图 6-3 和图 6-4 记录了顾客收到餐品前后的变化。骑手标记送达后，顾客还需要点击“确认收货”。点完以后，订单 1034 才显示为已完成，商家的 54.59 元货款和顾客的 54 分奖励也在这一步解冻。
+顾客点击“确认收货”后，商家名下的 54.59 元由冻结货款转入可用余额，顾客的 54 分奖励也从冻结转为可用。因此验收时要在\textbf{骑手送达和顾客确认收货之间}查一次钱包，才能判断商家是否提前收到可支取的货款。核对完中间状态后再刷新顾客端积分明细。若奖励已经入账，确认收货只改变积分的可用状态，不能把解冻记录再算作一次奖励。
 
+\clearpage
+\subsection{接单前取消与退款}
 
-\paragraph{取消订单和查看告警}
+另一笔订单付款后，商家暂不接单。图 6-4 左侧的 16.86 元为订单 1035 的冻结货款。我们通过 PUT /api/orders/status 提交取消请求，再刷新商家钱包，图 6-4 右侧出现了对应的退款流水。
 
-再下一单时，先让商家暂时不接单。顾客付款后回到订单列表，这时应该能看到“取消订单”。点击取消并确认，再分别查看顾客和商家的钱包。管理员可以在运营中心查看这笔订单的奖励处理记录，也可以打开监控页，观察刚才几次操作调用了哪些接口。
-
-
-\begin{figure}[htb]
+\begin{figure}[!htbp]
 \centering
-\begin{minipage}[t]{0.48\linewidth}
-\centering
-\setlength{\fboxsep}{2pt}\setlength{\fboxrule}{0.35pt}\fcolorbox{black!22}{white}{\begin{minipage}[c][0.6467\linewidth][c]{0.97\linewidth}\centering\includegraphics[width=\linewidth]{../report-assets/screens/ui-detail-cancel-frozen.png}\end{minipage}}
-\caption{取消前冻结货款 16.86 元}
-\end{minipage}\hfill
-\begin{minipage}[t]{0.48\linewidth}
-\centering
-\setlength{\fboxsep}{2pt}\setlength{\fboxrule}{0.35pt}\fcolorbox{black!22}{white}{\begin{minipage}[c][0.6467\linewidth][c]{0.97\linewidth}\centering\includegraphics[width=\linewidth]{../report-assets/screens/ui-detail-cancel-merchant.png}\end{minipage}}
-\caption{取消后的退款流水}
-\end{minipage}
+\includegraphics[width=0.98\linewidth,height=0.49\textheight,keepaspectratio]{../report-assets/plates/group-37-38.png}
+\caption{订单 1035 取消前的冻结货款与取消后的退款流水}
+\write16{PLATE-6-4-PAGE-\thepage}
 \end{figure}
 
-图 6-5 和图 6-6 是订单 1035 取消前后的商家钱包。退款完成后，原来冻结的 16.86 元退回顾客账户。顾客用掉的 300 分也退了回来，可用积分恢复到 654 分。
+顾客钱包退回 16.86 元，抵扣的 300 分退回后，可用积分恢复为 654 分，本单已冻结的 16 分奖励同时撤销。管理员可按订单号查找对应的奖励事件，再与顾客积分明细核对。页面取消按钮的实际点击过程见第五章订单 101 的记录。
 
-
-\begin{table}[htbp]
-\centering
-\caption{四端联调记录}
-\footnotesize
-\setlength{\tabcolsep}{3pt}
-\renewcommand{\arraystretch}{1.15}
-\begin{tabular}{L{0.22\linewidth}L{0.28\linewidth}L{0.44\linewidth}}
-\toprule
-\textbf{参与角色} & \textbf{操作步骤} & \textbf{核对结果} \\
-\midrule
-顾客 & 充值、积分抵扣支付、确认收货、发起取消 & 实付 54.59 元；取消后 300 分恢复，可用 654 分、冻结 0 分 \\
-商家 & 查看冻结货款、接单配送、观察解冻 & 订单 1034 的 54.59 元由冻结转为可用 \\
-骑手 & 接单、取送、标记送达 & 在订单 1036 中核对配送入口和地址 \\
-管理员 & 调整策略、查看告警与事件状态 & 规则可保存；告警与 Outbox 状态可在运营页查看 \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-重新验收时，新生成的订单号和表中不同。我们先在顾客端记下本次订单号、实际扣款和抵扣积分，再到商家端按同一个订单号查货款。只看钱包的总额，很容易把其他订单的冻结货款也算进去。
+复现时以当次新建的订单号关联各端记录。附录 H 中订单 1034 用于核对收货，1035 用于核对退款，骑手端另以订单 1036 检查配送入口，三笔订单的状态与账户变化分别记录。

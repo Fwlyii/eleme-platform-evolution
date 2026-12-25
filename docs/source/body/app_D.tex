@@ -2,14 +2,14 @@
 
 我们用两个例子说明钱包和积分的计算过程。为了看清每一步的变化，钱包从零余额开始，积分账户中只放入两批到期时间不同的积分。
 
-
 \section{术语与用例规约}
 
 {
-\footnotesize
+\wuhao\song
 \setlength{\tabcolsep}{2.8pt}
 \renewcommand{\arraystretch}{1.15}
 \begin{longtable}{L{0.20\linewidth}L{0.26\linewidth}L{0.48\linewidth}}
+\caption{领域术语与核算口径}\\
 \toprule
 \textbf{核心领域术语} & \textbf{代码字段 /\allowbreak  方法} & \textbf{核算口径} \\
 \midrule
@@ -22,7 +22,7 @@
 \endfoot
 可提现本金 & \code{balance -\allowbreak  bonus} & 奖励金与冻结货款均不可提现；还款也要求非奖励余额 \\
 冻结货款 & \code{virtual\_\allowbreak wallet.\allowbreak frozen} & 钱包支付进入商家冻结账户，确认收货后可用 \\
-账户级透支 & \code{debt} /\allowbreak  \code{debt\allowbreak Since} & 按账户债务周期和当前策略计息；借款单不是独立计息来源 \\
+透支计息 & \code{due\_\allowbreak date}、\code{daily\_\allowbreak rate} & 逐笔按未还本金、免息截止日和日利率计息，同一借款周期沿用原条款 \\
 临期优先 & \code{ORDER BY expires\_\allowbreak at,\allowbreak id} & FEFO：先到期先消耗，到期日相同时按编号 \\
 积分分摊 & \code{points\_\allowbreak allocation} & 保留消费批次与数量；退款不延长有效期 \\
 完整秒 TPS & \code{Api\allowbreak Metrics.\allowbreak Window} & 上一完整自然秒完成请求量；60 秒窗口不含当前秒 \\
@@ -30,10 +30,11 @@
 }
 
 {
-\footnotesize
+\wuhao\song
 \setlength{\tabcolsep}{2.8pt}
 \renewcommand{\arraystretch}{1.15}
 \begin{longtable}{L{0.22\linewidth}L{0.28\linewidth}L{0.44\linewidth}}
+\caption{业务用例与异常处理}\\
 \toprule
 \textbf{用例 /\allowbreak  前置条件} & \textbf{主成功路径} & \textbf{异常与后置条件} \\
 \midrule
@@ -44,22 +45,23 @@
 \endhead
 \bottomrule
 \endfoot
-充值提现：角色已登录 & 锁钱包、校验键、计算金额、落流水 & 同键同金额不重复入账；本金不足不修改状态 \\
-混合支付：待支付订单 & 用券扣分、钱包转账、冻结商家、写事件 & 余额不足整体回滚；允许取消时撤销冻结并退有效积分 \\
+充值提现：角色已登录 & 先试算，提交确认值，锁定钱包后重新计算 & 报价改变则重新确认，重复请求不重复入账 \\
+混合支付：待支付订单 & 核对实付金额，扣积分、冻结商家货款并记下奖励快照 & 报价不符或余额不足时回滚，取消时退回仍有效的积分 \\
 接单前取消：本人已付款，商家未接单 & 顾客打开订单列表，点击取消并确认。系统恢复库存、退回资金和有效积分，撤销冻结奖励 & 商家已接单时拒绝取消；订单已取消时不重复退款 \\
 确认收货：合法履约状态 & 商家货款解冻、有效奖励转可用 & 重复调用不重复结算；晚到事件检查当前订单状态 \\
-商城兑换：有效本人地址 & 核验请求、条件扣库存、扣分、保存快照 & 库存不足或积分不足整体失败 \\
-监控告警：服务运行且有规则 & 采集完整秒、超阈值且过冷却、发送通知 & HTTP 200 业务失败不计 HTTP 错误；慢通道可能延迟评估 \\
+商城兑换：本人地址有效 & 核对名称和积分价格，扣库存、扣分并保存地址 & 商品变更时重新确认，库存或积分不足时不兑换 \\
+监控告警：规则已启用 & 同一指标优先匹配指定接口，超过阈值且冷却结束后异步通知 & 禁用指定规则时使用通用规则，队列满且线程耗尽时记录丢弃数 \\
 \end{longtable}
 }
 
 \section{钱包与积分算例}
 
 {
-\footnotesize
+\wuhao\song
 \setlength{\tabcolsep}{2.8pt}
 \renewcommand{\arraystretch}{1.15}
 \begin{longtable}{L{0.22\linewidth}L{0.28\linewidth}L{0.44\linewidth}}
+\caption{钱包余额、奖励金与债务变化}\\
 \toprule
 \textbf{连续步骤} & \textbf{买家余额 /\allowbreak  奖励金 /\allowbreak  债务} & \textbf{核对说明} \\
 \midrule
@@ -80,10 +82,11 @@
 }
 
 {
-\footnotesize
+\wuhao\song
 \setlength{\tabcolsep}{2.8pt}
 \renewcommand{\arraystretch}{1.15}
 \begin{longtable}{L{0.22\linewidth}L{0.28\linewidth}L{0.44\linewidth}}
+\caption{积分批次与可用余额变化}\\
 \toprule
 \textbf{积分时序} & \textbf{批次 B1 /\allowbreak  B2} & \textbf{可用积分} \\
 \midrule
@@ -103,10 +106,11 @@ B1 到期后退款 & 0 /\allowbreak  500；B1 不恢复，B2 恢复 100 & 500 \\
 \section{原则、方案与源码位置}
 
 {
-\footnotesize
+\wuhao\song
 \setlength{\tabcolsep}{2.8pt}
 \renewcommand{\arraystretch}{1.15}
 \begin{longtable}{L{0.22\linewidth}L{0.28\linewidth}L{0.44\linewidth}}
+\caption{设计原则与源码位置}\\
 \toprule
 \textbf{设计原则 /\allowbreak  方案} & \textbf{项目位置} & \textbf{作用及限制} \\
 \midrule
@@ -118,22 +122,22 @@ B1 到期后退款 & 0 /\allowbreak  500；B1 不恢复，B2 恢复 100 & 500 \\
 \bottomrule
 \endfoot
 SRP /\allowbreak  充血模型 & \code{Virtual\allowbreak Wallet}、\code{Wallet\allowbreak Service}、\code{Wallet\allowbreak Repository} & 领域校验、事务编排与数据访问分开；DDD 不是 Go\allowbreak F 模式 \\
-OCP /\allowbreak  策略与依赖注入 & \code{Alert\allowbreak Condition} /\allowbreak  \code{Alert\allowbreak Channel} & 新指标与新通道可独立注册；发送仍同步 \\
+OCP /\allowbreak  策略与依赖注入 & \code{Alert\allowbreak Condition} /\allowbreak  \code{Alert\allowbreak Channel} & 新指标和通知通道可独立注册，由有界线程池分发告警 \\
 组合 /\allowbreak  门面 & \code{Order\allowbreak Settlement\allowbreak Service} & 统一支付、退款与收货资产操作 \\
 适配 & \code{Asset\allowbreak Service\allowbreak Impl} & 兼容原有资产接口，仍需回归验证 \\
-Cache-\allowbreak Aside & \code{Points\allowbreak Cache} & 降低查询压力；故障存在短暂陈旧窗口 \\
+Cache-\allowbreak Aside & \code{Points\allowbreak Cache} & 版本更新失败时，本进程在读取前重试，失败标记不跨进程共享 \\
 事务发件箱 & \code{Points\allowbreak Event\allowbreak Service} /\allowbreak  \code{Points\allowbreak Message\allowbreak Bridge} & 事务记录与重试；至少一次投递配合数据库幂等 \\
 \end{longtable}
 }
 
 表中列出的是程序的初始设置。管理员可以在运营中心修改会员价格、透支额度和积分倍率。我们在顾客端开通会员后，通过会员页查看到期日期和剩余抽奖次数，在钱包页查看可用的透支额度。
 
-
 {
-\footnotesize
+\wuhao\song
 \setlength{\tabcolsep}{2.8pt}
 \renewcommand{\arraystretch}{1.15}
 \begin{longtable}{L{0.22\linewidth}L{0.28\linewidth}L{0.44\linewidth}}
+\caption{会员等级与权益}\\
 \toprule
 \textbf{默认等级 /\allowbreak  月费} & \textbf{信用额度 /\allowbreak  消费倍率} & \textbf{开通礼 /\allowbreak  月抽奖 /\allowbreak  行为分 /\allowbreak  生日分} \\
 \midrule

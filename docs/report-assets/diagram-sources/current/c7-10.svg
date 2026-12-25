@@ -1,0 +1,128 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1560" height="1298" viewBox="0 0 1560 1298"><rect width="1560" height="1298" fill="white"/>
+<defs><marker id="m17365D" orient="auto" markerUnits="userSpaceOnUse" markerWidth="21" markerHeight="22" refX="20" refY="11"><path fill="#17365D" d="M0 0L21 11L0 22Z"/></marker></defs>
+<defs><marker id="m2563B8" orient="auto" markerUnits="userSpaceOnUse" markerWidth="21" markerHeight="22" refX="20" refY="11"><path fill="#2563B8" d="M0 0L21 11L0 22Z"/></marker></defs>
+<defs><marker id="m13847E" orient="auto" markerUnits="userSpaceOnUse" markerWidth="21" markerHeight="22" refX="20" refY="11"><path fill="#13847E" d="M0 0L21 11L0 22Z"/></marker></defs>
+<defs><marker id="mB9323A" orient="auto" markerUnits="userSpaceOnUse" markerWidth="21" markerHeight="22" refX="20" refY="11"><path fill="#B9323A" d="M0 0L21 11L0 22Z"/></marker></defs>
+<rect x="32.0" y="23.0" width="476" height="76" rx="9" fill="#17365D" stroke="none" stroke-width="2.5"/>
+<text x="270" y="72.55" text-anchor="middle" font-family="PingFang SC, sans-serif" font-size="33" font-weight="600" fill="#FFFFFF">订单奖励</text>
+<rect x="542.0" y="23.0" width="476" height="76" rx="9" fill="#17365D" stroke="none" stroke-width="2.5"/>
+<text x="780" y="72.55" text-anchor="middle" font-family="PingFang SC, sans-serif" font-size="33" font-weight="600" fill="#FFFFFF">积分退款</text>
+<rect x="1052.0" y="23.0" width="476" height="76" rx="9" fill="#17365D" stroke="none" stroke-width="2.5"/>
+<text x="1290" y="72.55" text-anchor="middle" font-family="PingFang SC, sans-serif" font-size="33" font-weight="600" fill="#FFFFFF">透支计息</text>
+<path d="M525 124V1270" stroke="#BAC9D6" stroke-width="2" fill="none" />
+<path d="M1035 124V1270" stroke="#BAC9D6" stroke-width="2" fill="none" />
+<path d="M270 99V131" stroke="#17365D" stroke-width="4" fill="none" marker-end="url(#m17365D)"/>
+<rect x="73.0" y="131.0" width="394" height="74" rx="9" fill="#2563B8" stroke="none" stroke-width="2.5"/>
+<text x="270" y="178.5" text-anchor="middle" font-family="PingFang SC, sans-serif" font-size="30" font-weight="600" fill="#FFFFFF">支付时保存奖励快照</text>
+<path d="M270 205V238H153V266" stroke="#17365D" stroke-width="4" fill="none" marker-end="url(#m17365D)"/>
+<rect x="49.0" y="266.0" width="208" height="68" rx="9" fill="#83CFBD" stroke="none" stroke-width="2.5"/>
+<text x="153" y="310.15" text-anchor="middle" font-family="PingFang SC, sans-serif" font-size="29" font-weight="600" fill="#000000">应发分数</text>
+<path d="M153 334V372H270" stroke="#17365D" stroke-width="4" fill="none" />
+<path d="M270 205V238H387V266" stroke="#17365D" stroke-width="4" fill="none" marker-end="url(#m17365D)"/>
+<rect x="283.0" y="266.0" width="208" height="68" rx="9" fill="#83CFBD" stroke="none" stroke-width="2.5"/>
+<text x="387" y="310.15" text-anchor="middle" font-family="PingFang SC, sans-serif" font-size="29" font-weight="600" fill="#000000">有效天数</text>
+<path d="M387 334V372H270" stroke="#17365D" stroke-width="4" fill="none" />
+<circle cx="270" cy="372" r="6" fill="#17365D"/>
+<path d="M270 372V421" stroke="#17365D" stroke-width="4" fill="none" marker-end="url(#m17365D)"/>
+<path d="M780 99V131" stroke="#17365D" stroke-width="4" fill="none" marker-end="url(#m17365D)"/>
+<rect x="583.0" y="131.0" width="394" height="74" rx="9" fill="#2563B8" stroke="none" stroke-width="2.5"/>
+<text x="780" y="178.5" text-anchor="middle" font-family="PingFang SC, sans-serif" font-size="30" font-weight="600" fill="#FFFFFF">消费时记录分摊</text>
+<path d="M780 205V238H663V266" stroke="#17365D" stroke-width="4" fill="none" marker-end="url(#m17365D)"/>
+<rect x="559.0" y="266.0" width="208" height="68" rx="9" fill="#83CFBD" stroke="none" stroke-width="2.5"/>
+<text x="663" y="310.15" text-anchor="middle" font-family="PingFang SC, sans-serif" font-size="29" font-weight="600" fill="#000000">原批次编号</text>
+<path d="M663 334V372H780" stroke="#17365D" stroke-width="4" fill="none" />
+<path d="M780 205V238H897V266" stroke="#17365D" stroke-width="4" fill="none" marker-end="url(#m17365D)"/>
+<rect x="793.0" y="266.0" width="208" height="68" rx="9" fill="#83CFBD" stroke="none" stroke-width="2.5"/>
+<text x="897" y="310.15" text-anchor="middle" font-family="PingFang SC, sans-serif" font-size="29" font-weight="600" fill="#000000">分摊数量</text>
+<path d="M897 334V372H780" stroke="#17365D" stroke-width="4" fill="none" />
+<circle cx="780" cy="372" r="6" fill="#17365D"/>
+<path d="M780 372V421" stroke="#17365D" stroke-width="4" fill="none" marker-end="url(#m17365D)"/>
+<path d="M1290 99V131" stroke="#17365D" stroke-width="4" fill="none" marker-end="url(#m17365D)"/>
+<rect x="1093.0" y="131.0" width="394" height="74" rx="9" fill="#2563B8" stroke="none" stroke-width="2.5"/>
+<text x="1290" y="178.5" text-anchor="middle" font-family="PingFang SC, sans-serif" font-size="30" font-weight="600" fill="#FFFFFF">借款时记录计息规则</text>
+<path d="M1290 205V238H1173V266" stroke="#17365D" stroke-width="4" fill="none" marker-end="url(#m17365D)"/>
+<rect x="1069.0" y="266.0" width="208" height="68" rx="9" fill="#83CFBD" stroke="none" stroke-width="2.5"/>
+<text x="1173" y="310.15" text-anchor="middle" font-family="PingFang SC, sans-serif" font-size="29" font-weight="600" fill="#000000">到期日</text>
+<path d="M1173 334V372H1290" stroke="#17365D" stroke-width="4" fill="none" />
+<path d="M1290 205V238H1407V266" stroke="#17365D" stroke-width="4" fill="none" marker-end="url(#m17365D)"/>
+<rect x="1303.0" y="266.0" width="208" height="68" rx="9" fill="#83CFBD" stroke="none" stroke-width="2.5"/>
+<text x="1407" y="310.15" text-anchor="middle" font-family="PingFang SC, sans-serif" font-size="29" font-weight="600" fill="#000000">日利率</text>
+<path d="M1407 334V372H1290" stroke="#17365D" stroke-width="4" fill="none" />
+<circle cx="1290" cy="372" r="6" fill="#17365D"/>
+<path d="M1290 372V421" stroke="#17365D" stroke-width="4" fill="none" marker-end="url(#m17365D)"/>
+<rect x="71.5" y="421.0" width="397" height="74" rx="9" fill="#17365D" stroke="none" stroke-width="2.5"/>
+<text x="270" y="468.5" text-anchor="middle" font-family="PingFang SC, sans-serif" font-size="30" font-weight="600" fill="#FFFFFF">处理正数奖励事件</text>
+<rect x="581.5" y="421.0" width="397" height="74" rx="9" fill="#17365D" stroke="none" stroke-width="2.5"/>
+<text x="780" y="468.5" text-anchor="middle" font-family="PingFang SC, sans-serif" font-size="30" font-weight="600" fill="#FFFFFF">按订单取回各批次</text>
+<rect x="1091.5" y="421.0" width="397" height="74" rx="9" fill="#17365D" stroke="none" stroke-width="2.5"/>
+<text x="1290" y="468.5" text-anchor="middle" font-family="PingFang SC, sans-serif" font-size="30" font-weight="600" fill="#FFFFFF">逐笔读取未还本金</text>
+<path d="M270 495V545" stroke="#17365D" stroke-width="4" fill="none" marker-end="url(#m17365D)"/>
+<path d="M59.0 619l211.0 -74.0l211.0 74.0l-211.0 74.0Z" fill="#FFB65C"/>
+<text x="270" y="629.15" text-anchor="middle" font-family="PingFang SC, sans-serif" font-size="29" font-weight="600" fill="#000000">已取消或退款</text>
+<path d="M270 693V730H193V820" stroke="#17365D" stroke-width="4" fill="none" marker-end="url(#m17365D)"/>
+<rect x="170.0" y="749.8" width="46.0" height="36.120000000000005" rx="9" fill="#FFFFFF" stroke="none" stroke-width="2.5"/>
+<text x="193" y="777.8" text-anchor="middle" font-family="PingFang SC, sans-serif" font-size="28" font-weight="600" fill="#17365D">否</text>
+<path d="M481 619H501V750H409V766" stroke="#B9323A" stroke-width="4" fill="none" marker-end="url(#mB9323A)"/>
+<rect x="316.5" y="766.0" width="185" height="76" rx="9" fill="#FFB65C" stroke="none" stroke-width="2.5"/>
+<text x="409" y="814.5" text-anchor="middle" font-family="PingFang SC, sans-serif" font-size="30" font-weight="600" fill="#000000">不发放</text>
+<rect x="467.0" y="678.8" width="46.0" height="36.120000000000005" rx="9" fill="#FFFFFF" stroke="none" stroke-width="2.5"/>
+<text x="490" y="706.8" text-anchor="middle" font-family="PingFang SC, sans-serif" font-size="28" font-weight="600" fill="#B9323A">是</text>
+<path d="M43.0 899l150.0 -79.0l150.0 79.0l-150.0 79.0Z" fill="#FFB65C"/>
+<text x="193" y="909.15" text-anchor="middle" font-family="PingFang SC, sans-serif" font-size="29" font-weight="600" fill="#000000">已完成</text>
+<path d="M43 899H28V1030H141V1065" stroke="#2563B8" stroke-width="4" fill="none" marker-end="url(#m2563B8)"/>
+<rect x="71.0" y="1011.8" width="46.0" height="36.120000000000005" rx="9" fill="#FFFFFF" stroke="none" stroke-width="2.5"/>
+<text x="94" y="1039.8" text-anchor="middle" font-family="PingFang SC, sans-serif" font-size="28" font-weight="600" fill="#2563B8">否</text>
+<path d="M343 899H395V1065" stroke="#13847E" stroke-width="4" fill="none" marker-end="url(#m13847E)"/>
+<rect x="372.0" y="973.8" width="46.0" height="36.120000000000005" rx="9" fill="#FFFFFF" stroke="none" stroke-width="2.5"/>
+<text x="395" y="1001.8" text-anchor="middle" font-family="PingFang SC, sans-serif" font-size="28" font-weight="600" fill="#13847E">是</text>
+<rect x="35.5" y="1065.0" width="211" height="90" rx="9" fill="#FFB65C" stroke="none" stroke-width="2.5"/>
+<text x="141" y="1120.5" text-anchor="middle" font-family="PingFang SC, sans-serif" font-size="30" font-weight="600" fill="#000000">冻结奖励</text>
+<rect x="289.5" y="1065.0" width="211" height="90" rx="9" fill="#83CFBD" stroke="none" stroke-width="2.5"/>
+<text x="395" y="1120.5" text-anchor="middle" font-family="PingFang SC, sans-serif" font-size="30" font-weight="600" fill="#000000">可用积分</text>
+<rect x="37.5" y="1179.0" width="465" height="84" rx="9" fill="#FFFFFF" stroke="#17365D" stroke-width="2.5"/>
+<text x="270" y="1231.15" text-anchor="middle" font-family="PingFang SC, sans-serif" font-size="29" font-weight="600" fill="#000000">如订单 904 直接发放 10 分</text>
+<path d="M780 495V535" stroke="#17365D" stroke-width="4" fill="none" marker-end="url(#m17365D)"/>
+<rect x="569.5" y="535.0" width="421" height="84" rx="9" fill="#2563B8" stroke="none" stroke-width="2.5"/>
+<text x="780" y="587.5" text-anchor="middle" font-family="PingFang SC, sans-serif" font-size="30" font-weight="600" fill="#FFFFFF">退款时读取原到期时间</text>
+<path d="M780 619V674" stroke="#17365D" stroke-width="4" fill="none" marker-end="url(#m17365D)"/>
+<path d="M566.5 758l213.5 -84.0l213.5 84.0l-213.5 84.0Z" fill="#FFB65C"/>
+<text x="780" y="768.15" text-anchor="middle" font-family="PingFang SC, sans-serif" font-size="29" font-weight="600" fill="#000000">仍在有效期内</text>
+<path d="M567 758H550V906H659V958" stroke="#B9323A" stroke-width="4" fill="none" marker-end="url(#mB9323A)"/>
+<rect x="587.0" y="887.8" width="46.0" height="36.120000000000005" rx="9" fill="#FFFFFF" stroke="none" stroke-width="2.5"/>
+<text x="610" y="915.8" text-anchor="middle" font-family="PingFang SC, sans-serif" font-size="28" font-weight="600" fill="#B9323A">否</text>
+<path d="M993 758H1010V906H900V958" stroke="#13847E" stroke-width="4" fill="none" marker-end="url(#m13847E)"/>
+<rect x="926.0" y="887.8" width="46.0" height="36.120000000000005" rx="9" fill="#FFFFFF" stroke="none" stroke-width="2.5"/>
+<text x="949" y="915.8" text-anchor="middle" font-family="PingFang SC, sans-serif" font-size="28" font-weight="600" fill="#13847E">是</text>
+<rect x="557.5" y="958.0" width="203" height="84" rx="9" fill="#FFB65C" stroke="none" stroke-width="2.5"/>
+<text x="659" y="1010.5" text-anchor="middle" font-family="PingFang SC, sans-serif" font-size="30" font-weight="600" fill="#000000">跳过该批</text>
+<rect x="798.5" y="958.0" width="203" height="84" rx="9" fill="#83CFBD" stroke="none" stroke-width="2.5"/>
+<text x="900" y="1010.5" text-anchor="middle" font-family="PingFang SC, sans-serif" font-size="30" font-weight="600" fill="#000000">退回原批</text>
+<path d="M659 1042V1093H900V1042" stroke="#17365D" stroke-width="4" fill="none" />
+<circle cx="780" cy="1093" r="6" fill="#17365D"/>
+<path d="M780 1093V1142" stroke="#17365D" stroke-width="4" fill="none" marker-end="url(#m17365D)"/>
+<rect x="554.5" y="1142.0" width="451" height="122" rx="9" fill="#17365D" stroke="none" stroke-width="2.5"/>
+<text x="780" y="1194.15" text-anchor="middle" font-family="PingFang SC, sans-serif" font-size="29" font-weight="600" fill="#FFFFFF">仅累计有效分摊</text>
+<text x="780" y="1232.15" text-anchor="middle" font-family="PingFang SC, sans-serif" font-size="29" font-weight="500" fill="#FFFFFF">记录实际退款积分</text>
+<path d="M1290 495V536" stroke="#17365D" stroke-width="4" fill="none" marker-end="url(#m17365D)"/>
+<rect x="1070.0" y="536.0" width="440" height="116" rx="9" fill="#2563B8" stroke="none" stroke-width="2.5"/>
+<text x="1290" y="585.0" text-anchor="middle" font-family="PingFang SC, sans-serif" font-size="30" font-weight="600" fill="#FFFFFF">起算日取两者较晚者</text>
+<text x="1290" y="624.0" text-anchor="middle" font-family="PingFang SC, sans-serif" font-size="30" font-weight="500" fill="#FFFFFF">到期日与上次结息日</text>
+<path d="M1290 652V693" stroke="#17365D" stroke-width="4" fill="none" marker-end="url(#m17365D)"/>
+<rect x="1070.0" y="693.0" width="440" height="108" rx="9" fill="#83CFBD" stroke="none" stroke-width="2.5"/>
+<text x="1290" y="738.0" text-anchor="middle" font-family="PingFang SC, sans-serif" font-size="30" font-weight="600" fill="#000000">计算计息天数</text>
+<text x="1290" y="777.0" text-anchor="middle" font-family="PingFang SC, sans-serif" font-size="30" font-weight="500" fill="#000000">从起算日到本次结息日</text>
+<path d="M1290 801V867" stroke="#17365D" stroke-width="4" fill="none" marker-end="url(#m17365D)"/>
+<path d="M1089.0 940l201.0 -73.0l201.0 73.0l-201.0 73.0Z" fill="#FFB65C"/>
+<text x="1290" y="950.15" text-anchor="middle" font-family="PingFang SC, sans-serif" font-size="29" font-weight="600" fill="#000000">天数大于零</text>
+<path d="M1089 940H1068V1082H1165V1142" stroke="#B9323A" stroke-width="4" fill="none" marker-end="url(#mB9323A)"/>
+<rect x="1087.0" y="1063.8" width="46.0" height="36.120000000000005" rx="9" fill="#FFFFFF" stroke="none" stroke-width="2.5"/>
+<text x="1110" y="1091.8" text-anchor="middle" font-family="PingFang SC, sans-serif" font-size="28" font-weight="600" fill="#B9323A">否</text>
+<path d="M1491 940H1514V1082H1405V1142" stroke="#13847E" stroke-width="4" fill="none" marker-end="url(#m13847E)"/>
+<rect x="1441.0" y="1063.8" width="46.0" height="36.120000000000005" rx="9" fill="#FFFFFF" stroke="none" stroke-width="2.5"/>
+<text x="1464" y="1091.8" text-anchor="middle" font-family="PingFang SC, sans-serif" font-size="28" font-weight="600" fill="#13847E">是</text>
+<rect x="1068.5" y="1142.0" width="193" height="124" rx="9" fill="#FFB65C" stroke="none" stroke-width="2.5"/>
+<text x="1165" y="1195.15" text-anchor="middle" font-family="PingFang SC, sans-serif" font-size="29" font-weight="600" fill="#000000">本次利息</text>
+<text x="1165" y="1233.15" text-anchor="middle" font-family="PingFang SC, sans-serif" font-size="29" font-weight="500" fill="#000000">为零</text>
+<rect x="1284.5" y="1142.0" width="241" height="124" rx="9" fill="#83CFBD" stroke="none" stroke-width="2.5"/>
+<text x="1405" y="1195.3" text-anchor="middle" font-family="PingFang SC, sans-serif" font-size="28" font-weight="600" fill="#000000">未还本金</text>
+<text x="1405" y="1232.3" text-anchor="middle" font-family="PingFang SC, sans-serif" font-size="28" font-weight="500" fill="#000000">× 日利率 × 天数</text></svg>

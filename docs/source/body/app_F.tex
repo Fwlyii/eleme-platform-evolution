@@ -1,10 +1,10 @@
 \chapter{关键源码与查阅入口}
 
-下面列出了请求编号的检查方法、告警条件和通知方式的接口，以及 TPS 的计算方法。钱包的完整实现见 backend/\allowbreak src/\allowbreak main/\allowbreak java/\allowbreak elm\_bk/\allowbreak wallet 下的 VirtualWallet、WalletService 和 WalletRepository。
-
+本附录收录请求编号校验、告警条件与通知接口，以及 TPS 的计算方法。钱包的完整实现见 backend/\allowbreak src/\allowbreak main/\allowbreak java/\allowbreak elm\_bk/\allowbreak wallet 下的 VirtualWallet、WalletService 和 WalletRepository。
 
 \needspace{6\baselineskip}
-\begin{lstlisting}[caption={backend/\allowbreak src/\allowbreak main/\allowbreak java/\allowbreak elm\_\allowbreak bk/\allowbreak evolution/\allowbreak Request\allowbreak Keys.\allowbreak java（完整源码）}]
+\begin{codeblock}{Java}{backend/\allowbreak src/\allowbreak main/\allowbreak java/\allowbreak elm\_\allowbreak bk/\allowbreak evolution/\allowbreak Request\allowbreak Keys.\allowbreak java（完整源码）}
+\begin{lstlisting}[]
 package elm_bk.evolution;
 
 import elm_bk.exception.APIException;
@@ -20,9 +20,11 @@ public final class RequestKeys {
     }
 }
 \end{lstlisting}
+\end{codeblock}
 
 \needspace{6\baselineskip}
-\begin{lstlisting}[caption={Alert\allowbreak Condition.\allowbreak java \& Alert\allowbreak Channel.\allowbreak java — 监控指标与告警通道扩展接口}]
+\begin{codeblock}{Java}{Alert\allowbreak Condition.\allowbreak java \& Alert\allowbreak Channel.\allowbreak java — 监控指标与告警通道扩展接口}
+\begin{lstlisting}[]
 package elm_bk.monitoring;
 
 public interface AlertCondition {
@@ -40,43 +42,35 @@ public interface AlertChannel {
     void send(MonitoringService.Alert alert);
 }
 \end{lstlisting}
+\end{codeblock}
 
 \needspace{6\baselineskip}
-\begin{lstlisting}[caption={Monitoring\allowbreak Configuration.\allowbreak java（TPS 策略与指标注册）}]
-package elm_bk.monitoring;
 
-import lombok.extern.slf4j.Slf4j;
-import org.springframework.context.annotation.Bean;
-import org.springframework.context.annotation.Configuration;
-import java.util.function.ToDoubleFunction;
-
-@Configuration
-@Slf4j
-public class MonitoringConfiguration {
+\begin{codeblock}{Java}{Monitoring\allowbreak Configuration.\allowbreak java（TPS 策略方法节选）}
+\begin{lstlisting}[gobble=4]
     @Bean
     public AlertCondition tpsCondition() {
         return new AlertCondition() {
-            public String metric() { return "TPS"; }
+            @Override
+            public String metric() {
+                return "TPS";
+            }
 
-            public double value(ApiMetrics.Snapshot snapshot) { return snapshot.tps(); }
+            @Override
+            public double value(ApiMetrics.Snapshot snapshot) {
+                return snapshot.tps();
+            }
 
             @Override
             public double valueSince(ApiMetrics.Snapshot snapshot, int completedSeconds) {
-                // 调度延迟时只检查尚未评估的完整秒，避免旧峰值反复触发告警。
                 var history = snapshot.history();
                 int start = Math.max(0, history.size() - completedSeconds);
-                return history.subList(start, history.size()).stream().mapToLong(Long::longValue).max().orElse(0);
+                return history.subList(start, history.size()).stream()
+                        .mapToLong(Long::longValue)
+                        .max()
+                        .orElse(0);
             }
         };
     }
-
-    @Bean
-    AlertCondition errorRateCondition() {
-        return condition("ERROR_RATE", ApiMetrics.Snapshot::errorRate);
-    }
-
-    @Bean
-    AlertCondition latencyCondition() {
-        return condition("LATENCY_MS", ApiMetrics.Snapshot::averageLatencyMs);
-    }
 \end{lstlisting}
+\end{codeblock}

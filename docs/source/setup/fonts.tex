@@ -1,0 +1,24 @@
+% Use the report fonts where available, otherwise use TeX Live fonts.
+\IfFontExistsTF{Times New Roman}{\setmainfont{Times New Roman}}{%
+  \IfFontExistsTF{TeX Gyre Termes}{\setmainfont{TeX Gyre Termes}}{\setmainfont[BoldFont=lmroman10-bold.otf,ItalicFont=lmroman10-italic.otf,BoldItalicFont=lmroman10-bolditalic.otf]{lmroman10-regular.otf}}%
+}
+\IfFileExists{/Applications/Microsoft PowerPoint.app/Contents/Resources/DFonts/Consola.ttf}{
+  \setmonofont[Path={/Applications/Microsoft PowerPoint.app/Contents/Resources/DFonts/},BoldFont=Consolab.ttf,ItalicFont=Consolai.ttf,BoldItalicFont=Consolaz.ttf]{Consola.ttf}
+  \setCJKmainfont[Path={/Applications/Microsoft PowerPoint.app/Contents/Resources/DFonts/},FontIndex=0,BoldFont=SimHei.ttf,BoldFeatures={FontIndex=0}]{Simsun.ttc}
+  \setCJKsansfont[Path={/Applications/Microsoft PowerPoint.app/Contents/Resources/DFonts/},BoldFont=SimHei.ttf]{SimHei.ttf}
+  \setCJKmonofont[Path={/Applications/Microsoft PowerPoint.app/Contents/Resources/DFonts/},FontIndex=0]{Simsun.ttc}
+}{
+  \IfFontExistsTF{Consolas}{\setmonofont{Consolas}}{\setmonofont[BoldFont=lmmonolt10-bold.otf,ItalicFont=lmmono10-italic.otf,BoldItalicFont=lmmonolt10-boldoblique.otf]{lmmono10-regular.otf}}
+  \newcommand{\reportFandol}{%
+    \setCJKmainfont[BoldFont=FandolHei-Regular.otf]{FandolSong-Regular.otf}%
+    \setCJKsansfont[BoldFont=FandolHei-Bold.otf]{FandolHei-Regular.otf}%
+    \setCJKmonofont{FandolSong-Regular.otf}%
+  }
+  \IfFontExistsTF{SimSun}{%
+    \IfFontExistsTF{SimHei}{%
+      \setCJKmainfont[BoldFont=SimHei]{SimSun}%
+      \setCJKsansfont[BoldFont=SimHei]{SimHei}%
+      \setCJKmonofont{SimSun}%
+    }{\reportFandol}%
+  }{\reportFandol}
+}

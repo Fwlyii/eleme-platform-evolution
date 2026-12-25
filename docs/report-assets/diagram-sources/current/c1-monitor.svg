@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1084" viewBox="0 0 1800 1084"><defs><marker id="open" viewBox="0 0 22 20" markerWidth="22" markerHeight="20" markerUnits="userSpaceOnUse" refX="20" refY="10" orient="auto"><path d="M2 1L20 10L2 19" fill="none" stroke="black" stroke-width="3.6"/></marker><marker id="lead" markerWidth="20" markerHeight="16" markerUnits="userSpaceOnUse" refX="19" refY="8" orient="auto"><path d="M0 0L19 8L0 16Z" fill="#CB251B"/></marker></defs><rect width="1800" height="1084" fill="white"/>
+<rect x="209" y="26" width="1382" height="944" rx="0" stroke="#000000" stroke-width="3.6" fill="white"/>
+<path d="M209 96H1591" stroke="#000000" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+<text x="242" y="74" text-anchor="start" font-size="36" fill="#000000" font-family="Arial, Source Han Sans SC, sans-serif" font-weight="400">接口统计、巡检与告警通知</text>
+<text x="1556" y="71" text-anchor="end" font-size="27" fill="#000000" font-family="Arial, Source Han Sans SC, sans-serif" font-weight="400">«include»  必含用例       «extend»  条件扩展</text>
+<path d="M148 497.0L275 182" stroke="#000000" fill="none" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M148 497.0L275 392" stroke="#000000" fill="none" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M148 497.0L275 602" stroke="#000000" fill="none" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M148 497.0L275 812" stroke="#000000" fill="none" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" />
+<circle cx="103" cy="440.0" r="25" fill="white" stroke="black" stroke-width="4"/>
+<path d="M103 465.0v92l-43 55M103 557.0l43 55M58 497.0h90" stroke="#000000" fill="none" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
+<text x="103" y="661.0" text-anchor="middle" font-size="31" fill="#000000" font-family="Arial, Source Han Sans SC, sans-serif" font-weight="400">管理员</text>
+<path d="M1652 180L1525 182" stroke="#000000" fill="none" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" />
+<circle cx="1697" cy="123" r="25" fill="white" stroke="black" stroke-width="4"/>
+<path d="M1697 148v92l-43 55M1697 240l43 55M1652 180h90" stroke="#000000" fill="none" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
+<text x="1697" y="344" text-anchor="middle" font-size="31" fill="#000000" font-family="Arial, Source Han Sans SC, sans-serif" font-weight="400">业务接口</text>
+<path d="M1652 478L1525 392" stroke="#000000" fill="none" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" />
+<circle cx="1697" cy="421" r="25" fill="white" stroke="black" stroke-width="4"/>
+<path d="M1697 446v92l-43 55M1697 538l43 55M1652 478h90" stroke="#000000" fill="none" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
+<text x="1697" y="642" text-anchor="middle" font-size="31" fill="#000000" font-family="Arial, Source Han Sans SC, sans-serif" font-weight="400">定时调度</text>
+<path d="M1652 812.0L1525 812" stroke="#000000" fill="none" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" />
+<circle cx="1697" cy="755.0" r="25" fill="white" stroke="black" stroke-width="4"/>
+<path d="M1697 780.0v92l-43 55M1697 872.0l43 55M1652 812.0h90" stroke="#000000" fill="none" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
+<text x="1697" y="976.0" text-anchor="middle" font-size="31" fill="#000000" font-family="Arial, Source Han Sans SC, sans-serif" font-weight="400">外部接收端</text>
+<path d="M581.0 182.0L744.0 182.0" stroke="#000000" fill="none" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="12 9" marker-end="url(#open)"/>
+<path d="M581.0 392.0L744.0 392.0" stroke="#000000" fill="none" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="12 9" marker-end="url(#open)"/>
+<path d="M1219.0 392.0L1056.0 392.0" stroke="#000000" fill="none" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="12 9" marker-end="url(#open)"/>
+<path d="M1372.0 544.0L1372.0 453.0" stroke="#000000" fill="none" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="12 9" marker-end="url(#open)"/>
+<path d="M1219.0 602.0L1056.0 602.0" stroke="#000000" fill="none" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="12 9" marker-end="url(#open)"/>
+<path d="M900.0 754.0L900.0 663.0" stroke="#000000" fill="none" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="12 9" marker-end="url(#open)"/>
+<path d="M581.0 602.0L744.0 602.0" stroke="#000000" fill="none" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="12 9" marker-end="url(#open)"/>
+<path d="M1253 774 L1016 637" stroke="#000000" fill="none" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="12 9" marker-end="url(#open)"/>
+<path d="M350 1011Q350 985 428 878" stroke="#CB251B" fill="none" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#lead)"/>
+<path d="M900 1011Q900 985 900 878" stroke="#CB251B" fill="none" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#lead)"/>
+<path d="M1450 1011Q1450 985 1372 878" stroke="#CB251B" fill="none" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#lead)"/>
+<ellipse cx="428" cy="182" rx="153" ry="58" stroke="black" stroke-width="3.6" fill="white"/>
+<text x="428" y="193" text-anchor="middle" font-size="32" fill="#000000" font-family="Arial, Source Han Sans SC, sans-serif" font-weight="400">保存监控规则</text>
+<ellipse cx="900" cy="182" rx="153" ry="58" stroke="black" stroke-width="3.6" fill="white"/>
+<text x="900" y="193" text-anchor="middle" font-size="32" fill="#000000" font-family="Arial, Source Han Sans SC, sans-serif" font-weight="400">校验规则配置</text>
+<ellipse cx="1372" cy="182" rx="153" ry="58" stroke="black" stroke-width="3.6" fill="white"/>
+<text x="1372" y="193" text-anchor="middle" font-size="32" fill="#000000" font-family="Arial, Source Han Sans SC, sans-serif" font-weight="400">记录请求指标</text>
+<ellipse cx="428" cy="392" rx="153" ry="58" stroke="black" stroke-width="3.6" fill="white"/>
+<text x="428" y="403" text-anchor="middle" font-size="32" fill="#000000" font-family="Arial, Source Han Sans SC, sans-serif" font-weight="400">查询监控看板</text>
+<ellipse cx="900" cy="392" rx="153" ry="58" stroke="black" stroke-width="3.6" fill="white"/>
+<text x="900" y="403" text-anchor="middle" font-size="32" fill="#000000" font-family="Arial, Source Han Sans SC, sans-serif" font-weight="400">读取窗口统计</text>
+<ellipse cx="1372" cy="392" rx="153" ry="58" stroke="black" stroke-width="3.6" fill="white"/>
+<text x="1372" y="403" text-anchor="middle" font-size="32" fill="#000000" font-family="Arial, Source Han Sans SC, sans-serif" font-weight="400">巡检接口指标</text>
+<ellipse cx="428" cy="602" rx="153" ry="58" stroke="black" stroke-width="3.6" fill="white"/>
+<text x="428" y="613" text-anchor="middle" font-size="32" fill="#000000" font-family="Arial, Source Han Sans SC, sans-serif" font-weight="400">接收站内告警</text>
+<ellipse cx="900" cy="602" rx="153" ry="58" stroke="black" stroke-width="3.6" fill="white"/>
+<text x="900" y="613" text-anchor="middle" font-size="32" fill="#000000" font-family="Arial, Source Han Sans SC, sans-serif" font-weight="400">派发告警通知</text>
+<ellipse cx="1372" cy="602" rx="153" ry="58" stroke="black" stroke-width="3.6" fill="white"/>
+<text x="1372" y="613" text-anchor="middle" font-size="32" fill="#000000" font-family="Arial, Source Han Sans SC, sans-serif" font-weight="400">生成告警记录</text>
+<ellipse cx="428" cy="812" rx="153" ry="58" stroke="black" stroke-width="3.6" fill="white"/>
+<text x="428" y="823" text-anchor="middle" font-size="32" fill="#000000" font-family="Arial, Source Han Sans SC, sans-serif" font-weight="400">查看近期告警</text>
+<ellipse cx="900" cy="812" rx="153" ry="58" stroke="black" stroke-width="3.6" fill="white"/>
+<text x="900" y="823" text-anchor="middle" font-size="32" fill="#000000" font-family="Arial, Source Han Sans SC, sans-serif" font-weight="400">发送邮件</text>
+<ellipse cx="1372" cy="812" rx="153" ry="58" stroke="black" stroke-width="3.6" fill="white"/>
+<text x="1372" y="822" text-anchor="middle" font-size="30" fill="#000000" font-family="Arial, Source Han Sans SC, sans-serif" font-weight="400">投递 Webhook</text>
+<text x="664.0" y="166" text-anchor="middle" font-size="27" fill="#000000" font-family="Arial, Source Han Sans SC, sans-serif" font-weight="400">«include»</text>
+<text x="664.0" y="376" text-anchor="middle" font-size="27" fill="#000000" font-family="Arial, Source Han Sans SC, sans-serif" font-weight="400">«include»</text>
+<text x="1136.0" y="376" text-anchor="middle" font-size="27" fill="#000000" font-family="Arial, Source Han Sans SC, sans-serif" font-weight="400">«include»</text>
+<text x="1392" y="488.0" text-anchor="start" font-size="26" fill="#000000" font-family="Arial, Source Han Sans SC, sans-serif" font-weight="400">«extend»</text>
+<text x="1392" y="524.0" text-anchor="start" font-size="25" fill="#000000" font-family="Arial, Source Han Sans SC, sans-serif" font-weight="400">[超限且非冷却期]</text>
+<text x="1136.0" y="586" text-anchor="middle" font-size="27" fill="#000000" font-family="Arial, Source Han Sans SC, sans-serif" font-weight="400">«include»</text>
+<text x="920" y="698.0" text-anchor="start" font-size="26" fill="#000000" font-family="Arial, Source Han Sans SC, sans-serif" font-weight="400">«extend»</text>
+<text x="920" y="734.0" text-anchor="start" font-size="25" fill="#000000" font-family="Arial, Source Han Sans SC, sans-serif" font-weight="400">[邮件已启用]</text>
+<text x="664.0" y="586" text-anchor="middle" font-size="27" fill="#000000" font-family="Arial, Source Han Sans SC, sans-serif" font-weight="400">«extend»</text>
+<text x="664.0" y="639" text-anchor="middle" font-size="26" fill="#000000" font-family="Arial, Source Han Sans SC, sans-serif" font-weight="400">[站内信启用]</text>
+<text x="1237" y="682" text-anchor="middle" font-size="26" fill="#000000" font-family="Arial, Source Han Sans SC, sans-serif" font-weight="400">«extend»</text>
+<text x="1265" y="715" text-anchor="middle" font-size="25" fill="#000000" font-family="Arial, Source Han Sans SC, sans-serif" font-weight="400">[通道启用]</text>
+<text x="350" y="1049" text-anchor="middle" font-size="28" fill="#CB251B" font-family="Arial, Source Han Sans SC, sans-serif" font-weight="400">首次超限可触发，冷却期内不重复</text>
+<text x="900" y="1049" text-anchor="middle" font-size="28" fill="#CB251B" font-family="Arial, Source Han Sans SC, sans-serif" font-weight="400">仅向已配置的收件地址投递</text>
+<text x="1450" y="1049" text-anchor="middle" font-size="28" fill="#CB251B" font-family="Arial, Source Han Sans SC, sans-serif" font-weight="400">默认关闭，启用后按策略投递</text>
+</svg>

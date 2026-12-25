@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="1006" viewBox="0 0 1440 1006"><title>首次兑换时的库存与积分扣减顺序</title><desc>首次兑换时先扣库存，再扣分并保存地址快照。中途失败时本次数据库事务回滚</desc>
+<rect width="1440" height="1006" fill="white"/>
+<rect x="56.0" y="25.0" width="432" height="68" rx="7" fill="#83CFBD" stroke="none" stroke-width="2"/>
+<rect x="504.0" y="25.0" width="432" height="68" rx="7" fill="#83CFBD" stroke="none" stroke-width="2"/>
+<path d="M496.0 106 L496.0 982" fill="none" stroke="#A8B4BF" stroke-width="2" stroke-linejoin="round"/>
+<rect x="952.0" y="25.0" width="432" height="68" rx="7" fill="#83CFBD" stroke="none" stroke-width="2"/>
+<path d="M944.0 106 L944.0 982" fill="none" stroke="#A8B4BF" stroke-width="2" stroke-linejoin="round"/>
+<rect x="84.0" y="140.0" width="376" height="76" rx="7" fill="#17365D" stroke="none" stroke-width="2"/>
+<path d="M272.0 216 L272.0 240 L720.0 240 L720.0 264" fill="none" stroke="#2563B8" stroke-width="4.0" stroke-linejoin="round"/>
+<path d="M720.0 264 L732.0 242 L708.0 242Z" fill="#2563B8"/>
+<rect x="532.0" y="264.0" width="376" height="76" rx="7" fill="#FFB65C" stroke="none" stroke-width="2"/>
+<path d="M720.0 340 L720.0 388" fill="none" stroke="#2563B8" stroke-width="4.0" stroke-linejoin="round"/>
+<path d="M720.0 388 L732.0 366 L708.0 366Z" fill="#2563B8"/>
+<rect x="532.0" y="388.0" width="376" height="76" rx="7" fill="#FFB65C" stroke="none" stroke-width="2"/>
+<path d="M720.0 464 L720.0 512" fill="none" stroke="#2563B8" stroke-width="4.0" stroke-linejoin="round"/>
+<path d="M720.0 512 L732.0 490 L708.0 490Z" fill="#2563B8"/>
+<rect x="532.0" y="512.0" width="376" height="76" rx="7" fill="#FFB65C" stroke="none" stroke-width="2"/>
+<path d="M720.0 588 L720.0 612 L1168.0 612 L1168.0 636" fill="none" stroke="#2563B8" stroke-width="4.0" stroke-linejoin="round"/>
+<path d="M1168.0 636 L1180.0 614 L1156.0 614Z" fill="#2563B8"/>
+<rect x="980.0" y="636.0" width="376" height="76" rx="7" fill="#FFB65C" stroke="none" stroke-width="2"/>
+<path d="M1168.0 712 L1168.0 736 L720.0 736 L720.0 760" fill="none" stroke="#2563B8" stroke-width="4.0" stroke-linejoin="round"/>
+<path d="M720.0 760 L732.0 738 L708.0 738Z" fill="#2563B8"/>
+<rect x="532.0" y="760.0" width="376" height="76" rx="7" fill="#FFB65C" stroke="none" stroke-width="2"/>
+<path d="M720.0 836 L720.0 860 L272.0 860 L272.0 884" fill="none" stroke="#13847E" stroke-width="4.0" stroke-linejoin="round"/>
+<path d="M272.0 884 L284.0 862 L260.0 862Z" fill="#13847E"/>
+<rect x="84.0" y="884.0" width="376" height="76" rx="7" fill="#83CFBD" stroke="none" stroke-width="2"/>
+<text x="272.0" y="71" text-anchor="middle" font-family="PingFang SC, sans-serif" font-weight="600" font-size="33" fill="#000000">顾客端</text>
+<text x="720.0" y="71" text-anchor="middle" font-family="PingFang SC, sans-serif" font-weight="600" font-size="33" fill="#000000">积分商城</text>
+<text x="1168.0" y="71" text-anchor="middle" font-family="PingFang SC, sans-serif" font-weight="600" font-size="33" fill="#000000">积分账户</text>
+<text x="272.0" y="189" text-anchor="middle" font-family="PingFang SC, sans-serif" font-weight="600" font-size="31" fill="#FFFFFF">确认商品与地址</text>
+<text x="720.0" y="313" text-anchor="middle" font-family="PingFang SC, sans-serif" font-weight="600" font-size="31" fill="#000000">核对请求编号</text>
+<text x="720.0" y="437" text-anchor="middle" font-family="PingFang SC, sans-serif" font-weight="600" font-size="31" fill="#000000">锁定商品并复核报价</text>
+<text x="720.0" y="561" text-anchor="middle" font-family="PingFang SC, sans-serif" font-weight="600" font-size="31" fill="#000000">校验地址并扣减库存</text>
+<text x="1168.0" y="685" text-anchor="middle" font-family="PingFang SC, sans-serif" font-weight="600" font-size="31" fill="#000000">按到期顺序扣减积分</text>
+<text x="720.0" y="809" text-anchor="middle" font-family="PingFang SC, sans-serif" font-weight="600" font-size="31" fill="#000000">保存兑换与地址快照</text>
+<text x="272.0" y="933" text-anchor="middle" font-family="PingFang SC, sans-serif" font-weight="600" font-size="31" fill="#000000">查看兑换结果</text></svg>

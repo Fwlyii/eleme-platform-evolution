@@ -1,0 +1,224 @@
+\chapter{关键回归用例与断言依据}
+\renewcommand{\thesubsection}{J.\arabic{subsection}}
+
+\renewcommand{\thelstlisting}{J.\arabic{lstlisting}}
+
+以下用例取自提交 \code{c76ef37} 的后端测试目录。代码清单保留各方法内的原始语句，行号范围指向仓库中的源文件。运行结果及其适用范围见第 5 章。
+
+\subsection{重复支付与确认收货}
+
+同一笔 35 元的付款请求发出两次，能否从余额中识别第二次扣款？ 顾客先充值 100 元，随后用同一订单号 501 连续付款。两次调用之间没有充值、退款或其他消费，可以根据顾客余额判断实际扣款次数。
+
+\begin{codeblock}{Java}{EvolutionJourneyTest.java 第 67 至 78 行}
+\begin{lstlisting}[]
+@Test
+void paymentTransfersToFrozenMerchantFundsAndConfirmationSettlesOnce() {
+    wallets.recharge(1,new BigDecimal("100.00"),"recharge_002");
+    wallets.payOrder(1,10,501,new BigDecimal("35.00"));
+    wallets.payOrder(1,10,501,new BigDecimal("35.00"));
+    assertEquals(new BigDecimal("65.00"),wallets.snapshot("USER",1).wallet().getBalance());
+    assertEquals(new BigDecimal("35.00"),wallets.snapshot("BUSINESS",10).wallet().getFrozen());
+    wallets.completeOrder(501); wallets.completeOrder(501);
+    var seller=wallets.snapshot("BUSINESS",10).wallet();
+    assertEquals(new BigDecimal("35.00"),seller.getBalance());
+    assertEquals(new BigDecimal("0.00"),seller.getFrozen());
+}
+\end{lstlisting}
+\end{codeblock}
+
+\paragraph{判定依据} 顾客余额应为 65 元，商家应有 35 元冻结货款。连续两次完成订单后，再查商家账户，可用余额应为 35 元，冻结货款应为零。
+
+如果只核对商家最终余额，无法分辨首次收款后是否曾发生重复冻结。把第一次检查放在收货前，才能分别判断付款和解冻两个步骤。
+
+\clearpage
+
+\subsection{同一钱包的并发支付}
+
+八笔付款同时到达时，账户能支持几笔交易？ 把顾客余额固定为 100 元，每笔申请扣款 30 元。八个任务使用不同订单号，由同一信号放行，这样不会把同一订单的重复请求当作余额竞争。
+
+\begin{codeblock}{Java}{EvolutionJourneyTest.java 第 279 至 297 行}
+\begin{lstlisting}[]
+@Test
+void concurrentPaymentsNeverOverdrawOrInventMerchantCredit() throws Exception {
+    wallets.recharge(1,new BigDecimal("100.00"),"concurrent_fund");
+    wallets.snapshot("BUSINESS",10);
+    var executor=Executors.newFixedThreadPool(8);
+    var gate=new CountDownLatch(1);
+    List<Future<Boolean>> results=new ArrayList<>();
+    try {
+        for(int index=0;index<8;index++) {
+            long orderId=600+index;
+            results.add(executor.submit(()->{gate.await();try{wallets.payOrder(1,10,orderId,new BigDecimal("30.00"));return true;}catch(APIException exception){return false;}}));
+        }
+        gate.countDown();int succeeded=0;
+        for(var result:results) if(result.get(20,TimeUnit.SECONDS)) succeeded++;
+        assertEquals(3,succeeded);
+        assertEquals(new BigDecimal("10.00"),wallets.snapshot("USER",1).wallet().getBalance());
+        assertEquals(new BigDecimal("90.00"),wallets.snapshot("BUSINESS",10).wallet().getFrozen());
+    }finally{executor.shutdownNow();}
+}
+\end{lstlisting}
+\end{codeblock}
+
+\paragraph{判定依据} 三笔付款成功后应剩 10 元，商家冻结 90 元。两项合计仍是最初的 100 元。
+
+线程的执行顺序并不固定，断言只限制成功笔数和两端金额。测试没有规定哪三个订单号必须成功，也没有测量并发吞吐量。
+
+\clearpage
+
+\subsection{部分还款后的订单退款}
+
+同一账户有两笔债务时，退款会不会冲抵另一笔借款？ 订单 991 透支 100 元，顾客先还 40 元，再为订单 992 透支 60 元。随后针对订单 991 连续退款两次。
+
+\begin{codeblock}{Java}{EvolutionJourneyTest.java 第 685 至 706 行}
+\begin{lstlisting}[]
+@Test
+void refundAfterPartialRepaymentOffsetsOnlyTheOutstandingPortion() {
+    checkLoanRefund("40.00", "60.00");
+}
+
+private void checkLoanRefund(String repaid, String offset) {
+    memberships.activate(1L, MembershipLevel.SILVER);
+    wallets.payOrder(1, 10, 991, new BigDecimal("100.00"));
+    wallets.recharge(1, new BigDecimal(repaid), "credit_recharge1");
+    wallets.repay(1, new BigDecimal(repaid), "credit_repay1");
+    wallets.payOrder(1, 10, 992, new BigDecimal("60.00"));
+    wallets.refundOrder(1, 991, BigDecimal.ZERO);
+    wallets.refundOrder(1, 991, BigDecimal.ZERO);
+    var wallet = wallets.snapshot("USER", 1).wallet();
+    assertEquals(new BigDecimal(repaid), wallet.getBalance());
+    assertEquals(new BigDecimal("60.00"), wallet.getDebt());
+    var loans = wallets.loans(1);
+    assertEquals("ORDER:992", loans.get(0).paymentKey());
+    assertEquals(wallet.getDebt(), loans.get(0).outstanding());
+    assertEquals("REPAID", loans.get(1).status());
+    assertEquals(new BigDecimal(offset), wallets.history("USER", 1, 10).get(0).borrowed());
+}
+\end{lstlisting}
+\end{codeblock}
+
+\paragraph{判定依据} 原借款剩余的 60 元应被冲销，已经偿还的 40 元转回余额。第二笔借款仍有 60 元未还。
+
+两笔借款在退款前恰好都剩 60 元。仅看总欠款，即使冲错订单，数值也能对上。用例因此还检查未结清借款的支付键和原借款的状态。
+
+\clearpage
+
+\subsection{奖励快照与事件重试}
+
+付款之后修改活动规则，重试时采用哪一次的奖励？ 订单 911 的事件入队后，测试修改积分比例和有效天数，再开通白银会员。重复提交事件后，把原事件设为失败并发起重试。
+
+\begin{codeblock}{Java}{EvolutionJourneyTest.java 第 140 至 158 行}
+\begin{lstlisting}[]
+@Test
+void delayedRewardsKeepOriginalRuleAndMembershipEvenAfterRetry() {
+    paidOrder(911, 1);
+    eventService.enqueue(1, "ORDER", "ORDER_REWARD:911", new BigDecimal("100"));
+    long id = events.nextId();
+    jdbc.update("UPDATE points_rule SET points_per_yuan=5, validity_days=1, name='新活动'");
+    memberships.activate(1L, MembershipLevel.SILVER);
+    eventService.enqueue(1, "ORDER", "ORDER_REWARD:911", new BigDecimal("100"));
+    jdbc.update("UPDATE points_event SET status='FAILED' WHERE id=?", id);
+    assertTrue(events.retry(id));
+    eventService.process(id);
+    eventService.process(id);
+
+    var frozen = points.snapshot(1).frozenBatches();
+    assertEquals(1, frozen.size());
+    assertEquals(10, frozen.get(0).amount());
+    assertTrue(frozen.get(0).expiresAt().isAfter(LocalDateTime.now().plusDays(29)));
+    assertTrue(points.history(1, "EARN", "ORDER", 10).get(0).description().contains("订单基础积分"));
+}
+\end{lstlisting}
+\end{codeblock}
+
+\paragraph{判定依据} 处理两次后，冻结列表应当只剩一批 10 分的奖励，其到期时间仍晚于当前时间加 29 天，流水保留原活动说明。
+
+数量验证了发放次数，积分数和到期时间用于核对规则版本。即使最终只生成一批积分，也可能按后来修改的比例发放，因此不能只数批次。
+
+\clearpage
+
+\subsection{取消订单后的库存恢复}
+
+同一商品在一张订单里出现两次，应当更新几行库存？ 订单 101 中有两行有效米饭，数量为 1 和 2，另有一行已删除的汤。订单 102 也买了米饭。只有第一张订单的有效行参与本次恢复。
+
+\begin{codeblock}{Java}{EvolutionJourneyTest.java 第 587 至 597 行}
+\begin{lstlisting}[]
+@Test
+void restoreStockSumsOnlyActiveLinesForTheCancelledOrder() {
+    jdbc.update("INSERT INTO food(id,business_id,food_name,food_price,stock) VALUES(310,10,'米饭',2,5),(311,10,'汤',3,8)");
+    jdbc.update("INSERT INTO orders(id,business_id,customer_id,address_id,order_state,order_total,delivery_price) "
+            + "VALUES(101,10,1,20,0,6,0),(102,10,1,20,0,2,0)");
+    jdbc.update("INSERT INTO orderdetailet(order_id,food_id,quantity,food_price,food_name_snapshot,is_deleted) "
+            + "VALUES(101,310,1,2,'米饭',0),(101,310,2,2,'米饭',0),(101,311,4,3,'汤',1),(102,310,1,2,'米饭',0)");
+    assertEquals(1, foodMapper.restoreStockByOrder(101L));
+    assertEquals(8, jdbc.queryForObject("SELECT stock FROM food WHERE id=310", Integer.class));
+    assertEquals(8, jdbc.queryForObject("SELECT stock FROM food WHERE id=311", Integer.class));
+}
+\end{lstlisting}
+\end{codeblock}
+
+\paragraph{判定依据} 米饭由 5 份恢复到 8 份，汤仍为 8 份。更新影响一行商品记录，恢复的是三份米饭。
+
+这里的订单编号来自单独构造的数据库用例，不能用顾客页面上的同号订单推算菜品与价格。这个用例只检查明细筛选、数量合并和写回。
+
+\clearpage
+
+\subsection{失效标记的交错更新}
+
+第一次恢复期间又发生写入失败，后一次标记能否保留下来？ 模拟用户版本递增失败，再在补增共享版本的回调中触发第二次失效。把两次调用安排在同一段回调里，能够稳定复现先读到旧标记、再出现新标记的次序。
+
+\begin{codeblock}{Java}{PointsCacheRecoveryTest.java 第 68 至 80 行}
+\begin{lstlisting}[]
+@Test
+void refreshDoesNotClearANewerInvalidation() {
+    when(values.increment("points:version:1")).thenThrow(new IllegalStateException("offline"));
+    cache.evict(1);
+    doAnswer(i -> {
+        long version = policyVersion.incrementAndGet();
+        cache.evict(1);
+        return version;
+    }).doAnswer(i -> policyVersion.incrementAndGet()).when(values).increment("points:policy:version");
+    assertEquals("0:1", cache.version(1));
+    assertEquals("0:2", cache.version(1));
+    assertEquals("0:2", cache.version(1));
+}
+\end{lstlisting}
+\end{codeblock}
+
+\paragraph{判定依据} 三次读取依次返回 0:1、0:2 和 0:2。冒号前是用户版本，后面是策略版本。第二次读取完成补偿，第三次没有再次递增。
+
+如果第一次恢复直接清空标记，第二次读取就可能沿用 0:1。该用例检验同一进程内的标记处理，不覆盖服务进程重启。
+
+\clearpage
+
+\subsection{延迟巡检与通道异常}
+
+看板上一秒的请求数已经归零，巡检还能找到此前的峰值吗？ 先在同一秒记录两次请求，再把测试时钟向前推进三秒。通知通道中，一个主动抛出异常，另一个记录调用次数。
+
+\begin{codeblock}{Java}{MonitoringTest.java 第 103 至 121 行}
+\begin{lstlisting}[]
+@Test
+void delayedEvaluationChecksSkippedSecondsAndIsolatesFailingChannels() {
+    var clock = new MutableClock();
+    var metrics = new ApiMetrics(clock);
+    AlertChannel broken = alert -> { throw new IllegalStateException("simulated channel failure"); };
+    var healthy = mock(AlertChannel.class);
+    var service = new MonitoringService(metrics, List.of(new MonitoringConfiguration().tpsCondition()),
+            List.of(broken, healthy), mock(PolicyRepository.class));
+    service.configure(List.of(new MonitoringService.Rule("*", "TPS", 1, 1, true)));
+    metrics.record("GET /api/test", 200, 1);
+    metrics.record("GET /api/test", 200, 1);
+    clock.advance(3);
+    service.evaluate();
+    assertEquals(0, service.dashboard().endpoints().get(0).tps());
+    assertEquals(2, service.dashboard().alerts().get(0).actual());
+    clock.advance(2);
+    service.evaluate();
+    verify(healthy, times(1)).send(any());
+}
+\end{lstlisting}
+\end{codeblock}
+
+\paragraph{判定依据} 看板的上一秒请求数为零，告警保留的触发值为 2。再过两秒执行下一次巡检，正常通道合计只应收到一次调用。
+
+看板展示最近一个完整秒，巡检需要回看两次检查之间的完整秒。通道调用次数只能表明分发逻辑执行过，不能由此认定外部邮件已经送达。

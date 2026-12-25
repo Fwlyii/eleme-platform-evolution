@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="930" viewBox="0 0 1440 930"><title>首次付费购卡的事务顺序</title><desc>首次付费升级时先用现有余额购卡，再激活权益并处理开通礼，最后记录购买结果</desc>
+<rect width="1440" height="930" fill="white"/>
+<path d="M180 94 L180 836" fill="none" stroke="#A8B4BF" stroke-width="2.5" stroke-linejoin="round"/>
+<rect x="35.0" y="22.0" width="290" height="72" rx="7" fill="#83CFBD" stroke="none" stroke-width="2"/>
+<rect x="35.0" y="836.0" width="290" height="72" rx="7" fill="#83CFBD" stroke="none" stroke-width="2"/>
+<path d="M540 94 L540 836" fill="none" stroke="#A8B4BF" stroke-width="2.5" stroke-linejoin="round"/>
+<rect x="395.0" y="22.0" width="290" height="72" rx="7" fill="#83CFBD" stroke="none" stroke-width="2"/>
+<rect x="395.0" y="836.0" width="290" height="72" rx="7" fill="#83CFBD" stroke="none" stroke-width="2"/>
+<path d="M900 94 L900 836" fill="none" stroke="#A8B4BF" stroke-width="2.5" stroke-linejoin="round"/>
+<rect x="755.0" y="22.0" width="290" height="72" rx="7" fill="#83CFBD" stroke="none" stroke-width="2"/>
+<rect x="755.0" y="836.0" width="290" height="72" rx="7" fill="#83CFBD" stroke="none" stroke-width="2"/>
+<path d="M1260 94 L1260 836" fill="none" stroke="#A8B4BF" stroke-width="2.5" stroke-linejoin="round"/>
+<rect x="1115.0" y="22.0" width="290" height="72" rx="7" fill="#83CFBD" stroke="none" stroke-width="2"/>
+<rect x="1115.0" y="836.0" width="290" height="72" rx="7" fill="#83CFBD" stroke="none" stroke-width="2"/>
+<rect x="529" y="179" width="22" height="616" rx="2" fill="#2563B8" stroke="none" stroke-width="2"/>
+<rect x="889" y="355" width="22" height="88" rx="2" fill="#13847E" stroke="none" stroke-width="2"/>
+<rect x="1249" y="531" width="22" height="88" rx="2" fill="#13847E" stroke="none" stroke-width="2"/>
+<path d="M180 179 L529 179" fill="none" stroke="#2563B8" stroke-width="4.5" stroke-linejoin="round"/>
+<path d="M529 179 L507 167 L507 191Z" fill="#2563B8"/>
+<rect x="231.26" y="133.47" width="245.48" height="34.22" rx="0" fill="#FFFFFF" stroke="none" stroke-width="2"/>
+<path d="M551 235 L609 235 L609 280 L551 280" fill="none" stroke="#2563B8" stroke-width="4.5" stroke-linejoin="round"/>
+<path d="M551 280 L573 292 L573 268Z" fill="#2563B8"/>
+<rect x="650.39" y="239.47" width="363.21999999999997" height="34.22" rx="0" fill="#FFFFFF" stroke="none" stroke-width="2"/>
+<path d="M551 355 L889 355" fill="none" stroke="#2563B8" stroke-width="4.5" stroke-linejoin="round"/>
+<path d="M889 355 L867 343 L867 367Z" fill="#2563B8"/>
+<rect x="626.695" y="309.47" width="186.60999999999999" height="34.22" rx="0" fill="#FFFFFF" stroke="none" stroke-width="2"/>
+<path d="M889 443 L551 443" fill="none" stroke="#13847E" stroke-width="4.5" stroke-linejoin="round" stroke-dasharray="13 9"/>
+<path d="M551 443 L573 455 L573 431Z" fill="#13847E"/>
+<rect x="626.695" y="397.47" width="186.60999999999999" height="34.22" rx="0" fill="#FFFFFF" stroke="none" stroke-width="2"/>
+<path d="M551 531 L1249 531" fill="none" stroke="#2563B8" stroke-width="4.5" stroke-linejoin="round"/>
+<path d="M1249 531 L1227 519 L1227 543Z" fill="#2563B8"/>
+<rect x="806.695" y="485.47" width="186.60999999999999" height="34.22" rx="0" fill="#FFFFFF" stroke="none" stroke-width="2"/>
+<path d="M1249 619 L551 619" fill="none" stroke="#13847E" stroke-width="4.5" stroke-linejoin="round" stroke-dasharray="13 9"/>
+<path d="M551 619 L573 631 L573 607Z" fill="#13847E"/>
+<rect x="762.5425" y="573.47" width="274.91499999999996" height="34.22" rx="0" fill="#FFFFFF" stroke="none" stroke-width="2"/>
+<path d="M551 675 L609 675 L609 720 L551 720" fill="none" stroke="#2563B8" stroke-width="4.5" stroke-linejoin="round"/>
+<path d="M551 720 L573 732 L573 708Z" fill="#2563B8"/>
+<rect x="709.26" y="679.47" width="245.48" height="34.22" rx="0" fill="#FFFFFF" stroke="none" stroke-width="2"/>
+<path d="M529 795 L180 795" fill="none" stroke="#13847E" stroke-width="4.5" stroke-linejoin="round" stroke-dasharray="13 9"/>
+<path d="M180 795 L202 807 L202 783Z" fill="#13847E"/>
+<rect x="260.695" y="749.47" width="186.60999999999999" height="34.22" rx="0" fill="#FFFFFF" stroke="none" stroke-width="2"/>
+<text x="180" y="70" text-anchor="middle" font-family="PingFang SC, sans-serif" font-weight="600" font-size="33" fill="#000000">顾客端</text>
+<text x="180" y="884" text-anchor="middle" font-family="PingFang SC, sans-serif" font-weight="600" font-size="33" fill="#000000">顾客端</text>
+<text x="540" y="70" text-anchor="middle" font-family="PingFang SC, sans-serif" font-weight="600" font-size="33" fill="#000000">购卡服务</text>
+<text x="540" y="884" text-anchor="middle" font-family="PingFang SC, sans-serif" font-weight="600" font-size="33" fill="#000000">购卡服务</text>
+<text x="900" y="70" text-anchor="middle" font-family="PingFang SC, sans-serif" font-weight="600" font-size="33" fill="#000000">钱包模块</text>
+<text x="900" y="884" text-anchor="middle" font-family="PingFang SC, sans-serif" font-weight="600" font-size="33" fill="#000000">钱包模块</text>
+<text x="1260" y="70" text-anchor="middle" font-family="PingFang SC, sans-serif" font-weight="600" font-size="33" fill="#000000">会员模块</text>
+<text x="1260" y="884" text-anchor="middle" font-family="PingFang SC, sans-serif" font-weight="600" font-size="33" fill="#000000">会员模块</text>
+<text x="354" y="160" text-anchor="middle" font-family="PingFang SC, sans-serif" font-weight="400" font-size="29" fill="#000000">确认新等级与价格</text>
+<text x="832" y="266" text-anchor="middle" font-family="PingFang SC, sans-serif" font-weight="400" font-size="29" fill="#000000">核对请求编号、级别与价格</text>
+<text x="720" y="336" text-anchor="middle" font-family="PingFang SC, sans-serif" font-weight="400" font-size="29" fill="#000000">扣除购卡费用</text>
+<text x="720" y="424" text-anchor="middle" font-family="PingFang SC, sans-serif" font-weight="400" font-size="29" fill="#000000">余额支付成功</text>
+<text x="900" y="512" text-anchor="middle" font-family="PingFang SC, sans-serif" font-weight="400" font-size="29" fill="#000000">开通所选等级</text>
+<text x="900" y="600" text-anchor="middle" font-family="PingFang SC, sans-serif" font-weight="400" font-size="29" fill="#000000">更新到期日与开通礼</text>
+<text x="832" y="706" text-anchor="middle" font-family="PingFang SC, sans-serif" font-weight="400" font-size="29" fill="#000000">保存本次购卡记录</text>
+<text x="354" y="776" text-anchor="middle" font-family="PingFang SC, sans-serif" font-weight="400" font-size="29" fill="#000000">返回会员状态</text></svg>

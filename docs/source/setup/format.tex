@@ -6,11 +6,11 @@
 %           李幼萌 Youmeng Li: liyoumeng@tju.edu.cn   天津大学软件学院软件工程系
 
 %%%%%%%%%%%%%%%%% Fonts Definition and Basics %%%%%%%%%%%%%%%%%
-\newcommand{\song}{\CJKfamily{zhsong}}  % 宋体
-\newcommand{\fs}{\CJKfamily{zhfs}}      % 仿宋体
-\newcommand{\kai}{\CJKfamily{zhkai}}    % 楷体
-\newcommand{\hei}{\CJKfamily{zhhei}}    % 黑体
-\newcommand{\li}{\CJKfamily{zhsong}}    % 隶书无对应字体时回退到宋体
+\newcommand{\song}{\CJKfamily{\CJKrmdefault}}  % 宋体
+\newcommand{\fs}{\CJKfamily{\CJKrmdefault}}      % 仿宋体
+\newcommand{\kai}{\CJKfamily{\CJKrmdefault}}    % 楷体
+\newcommand{\hei}{\CJKfamily{\CJKsfdefault}}    % 黑体
+\newcommand{\li}{\CJKfamily{\CJKrmdefault}}    % 隶书无对应字体时回退到宋体
 \newcommand{\yihao}{\fontsize{26pt}{26pt}\selectfont}       % 一号, 单倍行距
 \newcommand{\xiaoyi}{\fontsize{24pt}{24pt}\selectfont}      % 小一, 单倍行距
 \newcommand{\erhao}{\fontsize{22pt}{1.25\baselineskip}\selectfont}       % 二号, 1.25倍行距
@@ -56,9 +56,9 @@
   \setlength\belowdisplayskip{\abovedisplayskip}
   \setlength\belowdisplayshortskip{\abovedisplayshortskip}
   \let\@listi\@listI}
-\def\defaultfont{\renewcommand{\baselinestretch}{1.63}\normalsize\selectfont} % 设置行距
+\def\defaultfont{\renewcommand{\baselinestretch}{1.5}\normalfont\song\normalsize\selectfont} % 设置行距
 
-\renewcommand{\CJKglue}{\hskip -0.1 pt plus 0.08\baselineskip} % 控制字间距，使每行 34 个汉字
+\renewcommand{\CJKglue}{\hskip 0pt plus .1em minus .03em} % 控制字间距，按版心对齐
 \makeatother
 
 %%%%%%%%%%%%% Contents %%%%%%%%%%%%%%%%%
@@ -189,37 +189,37 @@
     \pdfbookmark[-1]{\@ccovertitle~\@ctitle}{ctitle}
 
     \begin{titlepage}
-      \vspace*{10pt}
+      \vspace*{0pt}
       \begin{center}
 
-      {\hei\yihao\textbf{天津大学}}\\[3pt]
+      {\hei\fontsize{30pt}{34pt}\selectfont\textbf{天津大学}}\\[3pt]
       {\rmfamily\sanhao\textbf{TIANJIN UNIVERSITY}}\\[15pt]
-      \hei\erhao{\textbf{\@ccovertitle}} \\[14pt]
-      \hei\erhao{\textbf{\@ctitle}} \\[12pt]
+      \hei\erhao{\textbf{\@ccovertitle}} \\[22pt]
+      \hei\fontsize{20pt}{26pt}\selectfont{\textbf{\@ctitle}} \\[12pt]
       \vspace*{12pt}
 
       \begin{figure}[h]
       \centering
-      \includegraphics[width=0.25\textwidth]{figures/Tjulogo}
+      \includegraphics[width=0.31\textwidth]{figures/Tjulogo}
       \end{figure}
 
-      \vspace*{14pt}
-      \renewcommand\arraystretch{1.55}
-      \setlength{\@title@width}{8cm}
+      \vspace*{18pt}
+      \renewcommand\arraystretch{1.82}
+      \setlength{\@title@width}{5.9cm}
       {
-        \xiaosi\song{
-          \begin{tabular}{lc}
-            \textbf{学\qquad 院}  &  \underline{\makebox[\@title@width][c]{\textbf{\@caffil}}} \\
-            \textbf{专\qquad 业}  &  \underline{\makebox[\@title@width][c]{\textbf{\@csubject}}} \\
-            \textbf{年\qquad 级}  &  \underline{\makebox[\@title@width][c]{\textbf{\@cgrade}}}\\
-          \end{tabular}
+        \sihao\song{%
+          \begin{tabular}{@{}c@{}}
+            \llap{\textbf{学\qquad 院}\quad}\underline{\makebox[\@title@width][c]{\textbf{\@caffil}}} \\
+            \llap{\textbf{专\qquad 业}\quad}\underline{\makebox[\@title@width][c]{\textbf{\@csubject}}} \\
+            \llap{\textbf{年\qquad 级}\quad}\underline{\makebox[\@title@width][c]{\textbf{\@cgrade}}}
+          \end{tabular}%
         }
       }
 
-      \vspace{10pt}
-      {\xiaosi\song\membertable}
+      \vspace{18pt}
+      {\wuhao\song\membertable}
 
-    \vspace*{10pt}
+    \vspace*{18pt}
 
     \song\sanhao{\textbf{\@cdate}}
     \end{center}

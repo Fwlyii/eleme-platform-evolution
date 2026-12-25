@@ -2,14 +2,14 @@
 
 \section{自动化用例与执行环境}
 
-我们把第 5 章中几项主要测试对应的方法列在下面。想复现其中一个例子，可以在测试类里找到相应的方法，查看初始数据和预期结果。
-
+第 5 章按业务场景组织测试，本附录按测试类和方法名列出相应的准备条件及断言。订单编号只在各自的测试数据中有效，不同用例可以使用相同编号。
 
 {
-\footnotesize
+\wuhao\song
 \setlength{\tabcolsep}{2.8pt}
 \renewcommand{\arraystretch}{1.15}
 \begin{longtable}{L{0.22\linewidth}L{0.28\linewidth}L{0.44\linewidth}}
+\caption{自动化测试方法与预期结果}\\
 \toprule
 \textbf{测试类} & \textbf{具体方法} & \textbf{输入 /\allowbreak  预期不变量} \\
 \midrule
@@ -20,6 +20,9 @@
 \endhead
 \bottomrule
 \endfoot
+\code{Evolution\allowbreak Journey\allowbreak Test} & \code{failed\allowbreak Cash\allowbreak Payment\allowbreak Rolls\allowbreak Back\allowbreak Previously\allowbreak Deducted\allowbreak Points} & 订单 506 付款失败后仍有 500 分，无消费记录，订单仍待付款 \\
+\code{Evolution\allowbreak Journey\allowbreak Test} & \code{concurrent\allowbreak Payments\allowbreak Never\allowbreak Overdraw\allowbreak Or\allowbreak Invent\allowbreak Merchant\allowbreak Credit} & 8 笔不同订单并发付款，3 笔成功，顾客剩 10 元，商家冻结 90 元 \\
+\code{Evolution\allowbreak Journey\allowbreak Test} & \code{restore\allowbreak Stock\allowbreak Sums\allowbreak Only\allowbreak Active\allowbreak Lines\allowbreak For\allowbreak The\allowbreak Cancelled\allowbreak Order} & 只恢复本单有效明细中的 3 份米饭，汤仍有 8 份 \\
 \code{Virtual\allowbreak Wallet\allowbreak Test} & \code{withdrawing\allowbreak Recharge\allowbreak Principal\allowbreak Recovers\allowbreak All\allowbreak Associated\allowbreak Rewards} & 充值后提现本金，检查奖励回收 \\
 \code{Virtual\allowbreak Wallet\allowbreak Test} & \code{revolving\allowbreak Debt\allowbreak Accrues\allowbreak Once\allowbreak After\allowbreak Grace\allowbreak Period\allowbreak And\allowbreak Repays\allowbreak Interest\allowbreak First} & 跨免息期计息与先息后本 \\
 \code{Virtual\allowbreak Wallet\allowbreak Test} & \code{frequent\allowbreak Queries\allowbreak Do\allowbreak Not\allowbreak Erase\allowbreak Fractional\allowbreak Accrued\allowbreak Interest} & 高频查询保留八位精度利息 \\
@@ -36,31 +39,33 @@
 \code{Evolution\allowbreak Journey\allowbreak Test} & \code{retry\allowbreak Only\allowbreak Transitions\allowbreak Failed\allowbreak Events\allowbreak Once} & 失败事件只允许重试一次后转为待处理 \\
 \code{Evolution\allowbreak Journey\allowbreak Test} & \code{restore\allowbreak Stock\allowbreak Sums\allowbreak Only\allowbreak Active\allowbreak Lines\allowbreak For\allowbreak The\allowbreak Cancelled\allowbreak Order} & 仅恢复本单有效明细对应的库存 \\
 \code{Monitoring\allowbreak Test} & \code{delayed\allowbreak Evaluation\allowbreak Checks\allowbreak Skipped\allowbreak Seconds\allowbreak And\allowbreak Isolates\allowbreak Failing\allowbreak Channels} & 延迟检查时捕获高峰，单通道异常后继续通知 \\
+\code{Evolution\allowbreak Journey\allowbreak Test} & \code{withdrawal\allowbreak Requires\allowbreak Confirmed\allowbreak Amount\allowbreak And\allowbreak Reclaimed\allowbreak Bonus\allowbreak And\allowbreak Retries\allowbreak Only\allowbreak Once} & 手续费率从 10\% 调至 20\%，提现 100 元按旧报价提交时拒绝扣款，新报价重试只记一次 \\
+\code{Evolution\allowbreak Journey\allowbreak Test} & \code{changed\allowbreak Grace\allowbreak And\allowbreak Rate\allowbreak Take\allowbreak Effect\allowbreak On\allowbreak Next\allowbreak Revolving\allowbreak Cycle} & 两笔各借 100 元，按原日利率 0.0005 计息两天共 0.20 元，结清后再借才用新规则 \\
+\code{Evolution\allowbreak Journey\allowbreak Test} & \code{delayed\allowbreak Rewards\allowbreak Keep\allowbreak Original\allowbreak Rule\allowbreak And\allowbreak Membership\allowbreak Even\allowbreak After\allowbreak Retry} & 订单 911 入队后修改规则并升级会员，重试后只冻结一批 10 分 \\
+\code{Monitoring\allowbreak Test} & \code{enabled\allowbreak Endpoint\allowbreak Rule\allowbreak Overrides\allowbreak Wildcard\allowbreak For\allowbreak The\allowbreak Same\allowbreak Metric\allowbreak In\allowbreak Either\allowbreak Order} & 专用阈值为 2，通用阈值为 1，同一秒各请求两次，仅适用通用规则的接口告警 \\
 \end{longtable}
 }
 
 另外有四项测试需要连接 MySQL、Redis 和 RabbitMQ。启动这些服务后，我们把 ELEME\_NATIVE\_TESTS 设为 true，再运行 NativeInfrastructureJourneyTest，检查消息重发、死信处理、失败重试和缓存更新。
 
-
-真实服务套件共执行 81 项，全部通过。默认环境中的测试记录保存在 evidence/\allowbreak junit，接入真实中间件后的记录保存在 evidence/\allowbreak native-junit。
-
+2026 年 12 月 12 日的真实服务套件共执行 81 项，全部通过，未包含后续新增用例。默认环境中的测试记录保存在 evidence/\allowbreak junit，接入真实中间件后的记录保存在 evidence/\allowbreak native-junit。
 
 \section{本机业务联调记录}
 
 以下观察来自 12 月 7 日的 Docker Compose 演示和 12 月 12 日的补充测试。订单 101 在独立 H2 环境运行，订单 1034 至 1036 在 MySQL 环境运行。
 
-
 {
-\footnotesize
+\wuhao\song
 \setlength{\tabcolsep}{2.8pt}
 \renewcommand{\arraystretch}{1.15}
 \begin{longtable}{L{0.22\linewidth}L{0.28\linewidth}L{0.44\linewidth}}
+\caption{本机业务联调记录}\\
 \toprule
-\textbf{场景} & \textbf{操作与核对目标} & \textbf{本轮观察} \\
+\textbf{场景} & \textbf{操作与核对目标} & \textbf{当时的观察} \\
 \midrule
 \endfirsthead
 \toprule
-\textbf{场景} & \textbf{操作与核对目标} & \textbf{本轮观察} \\
+\textbf{场景} & \textbf{操作与核对目标} & \textbf{当时的观察} \\
 \midrule
 \endhead
 \bottomrule
@@ -72,17 +77,18 @@ B4 取消退款 & 原演示订单 1035 通过接口取消，订单 101 在顾客
 B5 商城兑换 & 选择地址后兑换 200 分餐具套装 & 库存 100 $\rightarrow$ 99，新增兑换记录；兑换前 654 分，后续查询为 454 分 \\
 B6 会员权益 & 白银升级黄金，再抽奖两次 & 月度配额 1 $\rightarrow$ 2，结果为未中奖与 100 分，抽奖后剩余 0 次；第三次已无法点击抽奖按钮 \\
 B7 生日奖励 & 专用用户绑定当日生日并重复领取 & 生日保存后禁用修改，批次表保留一条 100 分生日礼遇；日期边界另由单测覆盖 \\
-M1 告警通知 & TPS 阈值 1、冷却 60 秒，向真实接口发送请求 & 14:\allowbreak 03 为 TPS 8；14:\allowbreak 06 为 TPS 2。站内消息含两条，Mailpit 打开后一次邮件 \\
+M1 告警通知 & TPS 阈值 1、冷却 60 秒，向真实接口发送请求 & 14:\allowbreak 03 为 TPS 8；14:\allowbreak 06 为 TPS 2。站内可见两条消息，Mailpit 截图对应后一次告警 \\
 \end{longtable}
 }
 
 \section{故障恢复、访问权限与订单核对}
 
 {
-\footnotesize
+\wuhao\song
 \setlength{\tabcolsep}{2.8pt}
 \renewcommand{\arraystretch}{1.15}
 \begin{longtable}{L{0.22\linewidth}L{0.28\linewidth}L{0.44\linewidth}}
+\caption{故障恢复、访问权限与订单核对}\\
 \toprule
 \textbf{项目} & \textbf{实际记录} & \textbf{结论与后续核对} \\
 \midrule
@@ -93,7 +99,7 @@ M1 告警通知 & TPS 阈值 1、冷却 60 秒，向真实接口发送请求 & 1
 \endhead
 \bottomrule
 \endfoot
-F1 Redis & 停机前 454 分，停机签到后 459 分；恢复后曾返回 454，随后记录为 459 & 停机期间可以查到新余额。恢复连接后，首次查询读到了旧值 \\
+F1 Redis & 停机前 454 分，停机签到后 459 分；恢复后曾返回 454，随后记录为 459 & 12 月 7 日恢复时曾读到旧值，12 月 13 日以模拟缓存验证修复，详见附录 G \\
 F2 Rabbit\allowbreak MQ & 订单 1036 的事件 DONE，一条 EARN 与一条 16 分冻结奖励；恢复后重新连接 & 消息服务停止期间，后台轮询任务仍能发放积分 \\
 P 身份与归属 & 未登录钱包请求 401；顾客越权及商家读取他店 403；管理员规则查询 200 & 覆盖这些具体身份与资源组合，完整请求记录见 permissions.\allowbreak txt \\
 A1 订单账务 & 按业务键查询 1034 和 1035 的分摊及奖励记录 & 抵扣分别为 1000 分和 300 分，后者取消后原额退回 \\
@@ -101,11 +107,12 @@ A1 订单账务 & 按业务键查询 1034 和 1035 的分摊及奖励记录 & �
 \end{longtable}
 }
 
-我们用以下查询取得表 5-3 的原始数据。先按订单业务键区分两次抵扣，再按到期日和批次编号排序。
-
+\clearpage
+我们用以下查询取得两笔订单的积分分摊记录。先按订单业务键区分两次抵扣，再按到期日和批次编号排序。
 
 \needspace{6\baselineskip}
-\begin{lstlisting}[caption={订单 1034 和 1035 分摊明细查询}]
+\begin{codeblock}{SQL}{订单 1034 和 1035 分摊明细查询}
+\begin{lstlisting}[language=SQL]
 SELECT allocation.reference_key, allocation.batch_id,
        allocation.amount, batch.expires_at, batch.source
 FROM points_allocation allocation
@@ -114,5 +121,10 @@ WHERE allocation.user_id = 3
   AND allocation.reference_key IN ('ORDER:1034', 'ORDER:1035')
 ORDER BY allocation.reference_key, batch.expires_at, batch.id;
 \end{lstlisting}
+\end{codeblock}
 
 我们在 12 月 12 日用原演示库复查。批次 1 和 2 的有效期相同，批次 4 的有效期最短。原始结果见 evidence/\allowbreak local/\allowbreak order-allocation-1212.txt。
+
+\paragraph{本次增加的核对项} 在 EvolutionJourneyTest 中，我们核对订单 911 的积分奖励，检查调整会员信息及活动倍率后，重试是否产生第二条奖励。另以试算后变更手续费率为例，分别检查旧确认值被拒绝、新确认值可提交和相同编号重试的结果。
+
+在 MonitoringTest 中为通用规则和指定路由分别设置每秒 1 次和 2 次的上限。同一秒各完成 2 次请求时，只有通用规则告警；指定路由在另一秒完成 3 次请求后才告警。
