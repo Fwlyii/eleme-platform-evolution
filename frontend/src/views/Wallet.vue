@@ -24,25 +24,20 @@
       <p v-if="message" class="evolution-message" role="status">{{ message }}</p>
       <button v-if="failed" @click="load" :disabled="busy">重新加载</button>
       <template v-if="snapshot">
-        <section class="evolution-hero wallet-balance">
-          <div>
-            <span class="evolution-eyebrow">可用余额</span>
-            <h2>
-              <small>¥</small>
-              {{ money(snapshot.wallet.balance) }}
-            </h2>
-            <p>
-              {{
-                merchant
-                  ? '顾客确认收货后，冻结货款转入可用余额。'
-                  : '包含可消费奖励金；提现时按规则回收关联奖励。'
-              }}
-            </p>
-          </div>
-          <span class="evolution-hero-symbol" aria-hidden="true"><i class="fa fa-credit-card"></i></span>
-          <span class="evolution-demo-tag">课程演示账户</span>
-        </section>
-        <section class="evolution-panel evolution-grid wallet-metrics" aria-label="账户明细">
+        <div class="wallet-overview" :class="{ 'is-merchant': merchant }">
+          <section class="wallet-balance">
+            <span><i class="fa fa-credit-card" aria-hidden="true"></i> 可用余额</span>
+            <h2><small>¥</small>{{ money(snapshot.wallet.balance) }}</h2>
+            <small v-if="!merchant">含可消费的奖励金，提现时按规则回收</small>
+            <span class="account-tag">课程演示账户</span>
+          </section>
+          <section v-if="merchant" class="wallet-metrics merchant-frozen" aria-label="账户明细">
+            <span><i class="fa fa-snowflake-o" aria-hidden="true"></i> 冻结货款</span>
+            <strong>¥{{ money(snapshot.wallet.frozen) }}</strong>
+            <small>顾客确认收货后转入可用余额</small>
+          </section>
+        </div>
+        <section v-if="!merchant" class="evolution-panel evolution-grid wallet-metrics" aria-label="账户明细">
           <div>
             <span>
               <i class="fa fa-snowflake-o" aria-hidden="true"></i>
@@ -51,7 +46,7 @@
             <strong>¥{{ money(snapshot.wallet.frozen) }}</strong>
             <small>待顾客确认收货</small>
           </div>
-          <div v-if="!merchant">
+          <div>
             <span>
               <i class="fa fa-gift" aria-hidden="true"></i>
               未用奖励
@@ -59,7 +54,7 @@
             <strong>¥{{ money(snapshot.wallet.bonus) }}</strong>
             <small>可消费，不可直接提现</small>
           </div>
-          <div v-if="!merchant">
+          <div>
             <span>
               <i class="fa fa-credit-card" aria-hidden="true"></i>
               可用透支
@@ -67,7 +62,7 @@
             <strong>¥{{ money(snapshot.availableCredit) }}</strong>
             <small>有效会员专属额度</small>
           </div>
-          <div v-if="!merchant">
+          <div>
             <span>
               <i class="fa fa-clock-o" aria-hidden="true"></i>
               待还本金 / 利息
@@ -79,66 +74,93 @@
             <small>还款优先偿还利息</small>
           </div>
         </section>
-        <section class="evolution-panel">
-          <div class="evolution-section-heading">
-            <h2>{{ merchant ? '提现' : '资金操作' }}</h2>
-            <span class="evolution-badge">模拟交易</span>
+        <section class="evolution-panel wallet-operation">
+          <div class="wallet-calculator">
+            <div class="evolution-section-heading">
+              <h2>{{ merchant ? '提现' : '资金操作' }}</h2>
+              <span class="evolution-badge">模拟交易</span>
+            </div>
+            <form class="evolution-form" @submit.prevent="submit">
+              <label>
+                操作
+                <select v-model="operation" aria-label="操作" :disabled="busy">
+                  <option v-if="!merchant" value="recharge">模拟充值</option>
+                  <option value="withdraw">模拟提现</option>
+                  <option v-if="!merchant" value="repay">归还透支</option>
+                </select>
+              </label>
+              <label class="wallet-amount-label">
+                金额（元）
+                <input
+                  v-model="amount"
+                  type="number"
+                  min="0.01"
+                  max="1000000"
+                  step="0.01"
+                  required
+                  :disabled="busy"
+                />
+              </label>
+              <button :disabled="busy || !readyToSubmit">
+                {{ busy ? '处理中…' : '确认' }}
+              </button>
+            </form>
+            <div class="evolution-preview" aria-live="polite" aria-atomic="true">
+              <div v-if="withdrawal" class="wallet-quote">
+                <div>
+                  <div class="quote-total">预计到账 <strong>¥{{ money(withdrawal.netReceived) }}</strong></div>
+                  <div class="quote-line">申请提现 <b>¥{{ money(withdrawal.requestedAmount) }}</b></div>
+                  <div class="quote-line">扣除手续费 <b>− ¥{{ money(withdrawal.fee) }}</b></div>
+                </div>
+                <div>
+                  <div class="quote-total">钱包合计扣减 <strong>¥{{ sumMoney(withdrawal.requestedAmount, withdrawal.reclaimedBonus) }}</strong></div>
+                  <div class="quote-line">提取本金 <b>¥{{ money(withdrawal.requestedAmount) }}</b></div>
+                  <div class="quote-line">另行回收奖励 <b>+ ¥{{ money(withdrawal.reclaimedBonus) }}</b></div>
+                </div>
+                <footer>
+                  <span>可提现本金 <b>¥{{ money(withdrawal.withdrawablePrincipal) }}</b></span>
+                  <span>预计余额 <b>¥{{ money(withdrawal.remainingBalance) }}</b></span>
+                  <span v-if="!merchant">其中剩余奖励 <b>¥{{ money(withdrawal.remainingBonus) }}</b></span>
+                </footer>
+              </div>
+              <div v-else-if="rechargeQuote?.reward != null" class="wallet-quote recharge">
+                <div>
+                  <div class="quote-total">预计入账 <strong>¥{{ sumMoney(amount, rechargeQuote.reward) }}</strong></div>
+                </div>
+                <div>
+                  <div class="quote-line">充值本金 <b>¥{{ money(amount) }}</b></div>
+                  <div class="quote-line">充值奖励 <b>¥{{ money(rechargeQuote.reward) }}</b></div>
+                </div>
+              </div>
+              <div v-else class="wallet-notice" :class="{ 'is-error': previewError || !validAmount }">
+                <i :class="previewError || !validAmount ? 'fa fa-exclamation-circle' : 'fa fa-info-circle'" aria-hidden="true"></i>
+                <span>{{ preview }}</span>
+                <button
+                  v-if="previewError"
+                  type="button"
+                  class="secondary"
+                  :disabled="busy"
+                  @click="previewRetry++"
+                >
+                  重新试算
+                </button>
+              </div>
+            </div>
           </div>
-          <form class="evolution-form" @submit.prevent="submit">
-            <label>
-              操作
-              <select v-model="operation" aria-label="操作" :disabled="busy">
-                <option v-if="!merchant" value="recharge">模拟充值</option>
-                <option value="withdraw">模拟提现</option>
-                <option v-if="!merchant" value="repay">归还透支</option>
-              </select>
-            </label>
-            <label class="wallet-amount-label">
-              金额（元）
-              <input
-                v-model="amount"
-                type="number"
-                min="0.01"
-                max="1000000"
-                step="0.01"
-                required
-                :disabled="busy"
-              />
-            </label>
-            <button :disabled="busy || !readyToSubmit">
-              {{ busy ? '处理中…' : '确认' }}
-            </button>
-          </form>
-          <p class="evolution-preview">
-            <i class="fa fa-info-circle" aria-hidden="true"></i>
-            <span role="status">{{ preview }}</span>
-            <button
-              v-if="previewError"
-              type="button"
-              class="secondary"
-              :disabled="busy"
-              @click="previewRetry++"
-            >
-              重新试算
-            </button>
-          </p>
-          <p v-if="!merchant" class="evolution-hint">
-            满 ¥{{ money(rechargeQuote?.rechargeThreshold ?? snapshot.policy.rechargeThreshold) }} 奖励
-            {{ percent(rechargeQuote?.rewardRate ?? snapshot.policy.rewardRate) }}。新透支周期免息
-            {{ snapshot.policy.graceDays }} 天，逾期日利率
-            {{ percent(snapshot.policy.dailyInterestRate) }}。奖励余额不能用于还款。
-          </p>
-          <p class="evolution-hint">
-            课程演示资金，不连接银行或第三方支付。透支限有效会员使用，支付时自动使用可用额度。
-          </p>
+          <div class="wallet-guidance">
+            <span v-if="operation === 'recharge'">
+              充值满 ¥{{ money(rechargeQuote?.rechargeThreshold ?? snapshot.policy.rechargeThreshold) }} 奖励
+              {{ percent(rechargeQuote?.rewardRate ?? snapshot.policy.rewardRate) }}。
+            </span>
+            <span v-if="operation === 'repay'">奖励余额不能用于还款。</span>
+            课程演示资金，不连接银行或第三方支付。
+          </div>
         </section>
-        <section class="evolution-panel">
+        <section class="evolution-panel wallet-history">
           <div class="evolution-section-heading">
             <h2>交易流水</h2>
-            <span class="evolution-hint">{{ history.length }} 条记录</span>
-          </div>
-          <div class="evolution-form">
-            <label>
+            <span class="wallet-count">已加载 {{ history.length }} 条</span>
+            <label class="wallet-filter">
               交易类型
               <select v-model="historyType" :disabled="busy" @change="loadHistory(false)">
                 <option value="">全部</option>
@@ -151,10 +173,10 @@
               <thead>
                 <tr>
                   <th>类型 / 时间</th>
-                  <th>金额</th>
+                  <th>交易金额</th>
                   <th>手续费</th>
                   <th>奖励 / 回收</th>
-                  <th>出账 → 入账钱包</th>
+                  <th>出账 → 入账</th>
                   <th>状态</th>
                 </tr>
               </thead>
@@ -166,8 +188,12 @@
                     <small>{{ date(item.createdAt) }}</small>
                   </td>
                   <td class="evolution-number">¥{{ money(item.amount) }}</td>
-                  <td>{{ money(item.fee) }}</td>
-                  <td>{{ money(item.bonus) }}</td>
+                  <td>¥{{ money(item.fee) }}</td>
+                  <td>
+                    <span v-if="Number(item.bonus) > 0 && item.type === 'WITHDRAW'">回收 </span>
+                    <span v-if="Number(item.bonus) > 0 && item.type === 'RECHARGE'">奖励 </span>
+                    ¥{{ money(item.bonus) }}
+                  </td>
                   <td>{{ item.fromWalletId || '外部' }} → {{ item.toWalletId || '外部' }}</td>
                   <td>
                     <span
@@ -191,19 +217,18 @@
             </button>
           </div>
         </section>
-        <section v-if="!merchant" class="evolution-panel">
-          <h2>透支借款记录</h2>
-          <label>
-            状态
-            <select v-model="loanStatus" :disabled="busy" @change="loadLoans(false)">
-              <option value="">全部</option>
-              <option v-for="(label, code) in loanLabels" :key="code" :value="code">{{ label }}</option>
-            </select>
-          </label>
-          <p class="evolution-hint">
-            同一周期追加借款沿用首次透支的免息截止日和日利率。退款只抵扣原订单未还本金，余款退回余额。还款先付利息，再按借款顺序偿还本金。
-          </p>
-          <div class="evolution-scroll">
+        <section v-if="!merchant" class="evolution-panel wallet-loans">
+          <div class="evolution-section-heading">
+            <h2>透支借款记录</h2>
+            <label class="wallet-filter">
+              状态
+              <select v-model="loanStatus" :disabled="busy" @change="loadLoans(false)">
+                <option value="">全部</option>
+                <option v-for="(label, code) in loanLabels" :key="code" :value="code">{{ label }}</option>
+              </select>
+            </label>
+          </div>
+          <div class="evolution-scroll" tabindex="0" aria-label="借款明细，可横向滚动">
             <table class="evolution-table">
               <thead>
                 <tr>
@@ -222,14 +247,24 @@
                   <td>¥{{ money(item.principal) }}</td>
                   <td>¥{{ money(item.outstanding) }}</td>
                   <td>{{ item.borrowedOn }}</td>
-                  <td>{{ item.dueDate }}</td>
+                  <td class="evolution-number">{{ item.dueDate }}</td>
                   <td>{{ percent(item.dailyRate) }}</td>
-                  <td>{{ loanLabels[item.status] }}</td>
+                  <td>
+                    <span
+                      class="evolution-status"
+                      :class="{ 'is-pending': item.status === 'PENDING', 'is-overdue': item.status === 'OVERDUE' }"
+                    >{{ loanLabels[item.status] }}</span>
+                  </td>
                 </tr>
               </tbody>
             </table>
             <p v-if="!loans.length && !loadingLoans && !loanError">暂无借款记录</p>
           </div>
+          <details class="wallet-terms">
+            <summary>透支与还款规则</summary>
+            <p>透支限有效会员，支付时自动使用可用额度。新透支周期免息 {{ snapshot.policy.graceDays }} 天，逾期日利率 {{ percent(snapshot.policy.dailyInterestRate) }}。</p>
+            <p>同一周期追加借款沿用首次透支的免息截止日和日利率。退款只抵扣原订单未还本金，余款退回余额。还款先付利息，再按借款顺序偿还本金。</p>
+          </details>
           <p v-if="loanError" role="alert">{{ loanError }}</p>
           <button
             v-if="hasMoreLoans || loanError"
@@ -284,6 +319,8 @@ const types = {
 };
 const statuses = { FROZEN: '冻结中', COMPLETED: '已完成', REFUNDED: '已退款' };
 const money = (value) => Number(value || 0).toFixed(2);
+// 只合计界面上已确认到分的两项金额，费率及净额均由服务端试算。
+const sumMoney = (a, b) => money((Math.round(Number(a) * 100) + Math.round(Number(b) * 100)) / 100);
 const percent = (value) => `${Number((Number(value) * 100).toFixed(4))}%`;
 const date = (value) => new Date(value).toLocaleString('zh-CN');
 const rechargeQuote = ref(null);
@@ -469,3 +506,107 @@ async function submit() {
 }
 onMounted(load);
 </script>
+
+<style scoped>
+.wallet-page {
+  --wallet-pad: clamp(16px, 2.6vw, 26px);
+  font-variant-numeric: tabular-nums;
+}
+.wallet-overview { display: grid; gap: 12px; }
+.wallet-overview.is-merchant { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.wallet-balance, .merchant-frozen {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 22px var(--wallet-pad);
+  border: 1px solid var(--finance-line);
+  border-radius: 15px;
+  background: var(--finance-soft);
+  color: var(--finance-ink);
+  font-size: 16px;
+  font-weight: 600;
+}
+.wallet-balance { background: linear-gradient(115deg, var(--finance-strong), var(--finance-accent)); color: var(--finance-on-accent); border-color: transparent; }
+.wallet-balance h2, .merchant-frozen strong {
+  margin: 6px 0;
+  font-size: clamp(26px, 4.6vw, 40px);
+  font-weight: 700;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+.wallet-balance > small, .merchant-frozen small { font-size: 13px; font-weight: 400; color: inherit; }
+.wallet-balance i { margin-right: 6px; }
+.account-tag { position: absolute; top: 25px; right: var(--wallet-pad); color: inherit; font-size: 12px; font-weight: 400; }
+.wallet-metrics.evolution-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.wallet-metrics.evolution-grid strong { white-space: normal; overflow-wrap: anywhere; }
+.wallet-operation, .wallet-history, .wallet-loans {
+  padding: var(--wallet-pad);
+  border-radius: 15px;
+  border-color: var(--finance-line);
+  color: var(--finance-ink);
+}
+.wallet-operation { padding: 0; overflow: hidden; }
+.wallet-calculator { padding: var(--wallet-pad); }
+.evolution-section-heading { gap: 10px; margin-bottom: 15px; }
+.evolution-section-heading h2 { border-left: 4px solid var(--finance-accent); padding-left: 10px; line-height: 1.2; font-size: 20px; }
+.wallet-calculator .evolution-badge, .wallet-count { color: var(--finance-muted); font-size: 13px; }
+.wallet-calculator .evolution-form { display: grid; grid-template-columns: 1fr 1.7fr minmax(110px,.65fr); gap: 14px; }
+.wallet-calculator label { color: var(--finance-muted); font-size: 14px; gap: 4px; }
+.wallet-calculator form :is(select, input, button) { height: 44px; padding-block: 6px; }
+.wallet-calculator form button { background: var(--finance-accent); color: var(--finance-on-accent); }
+.wallet-calculator .evolution-preview { display: block; margin: 18px 0 0; background: none; padding: 0; border: none; }
+.wallet-quote {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  overflow: hidden;
+  border-radius: 10px;
+  border: 1px solid var(--finance-line);
+}
+.wallet-quote > div { padding: 15px 20px; display: grid; align-content: center; gap: 3px; }
+.wallet-quote > div:first-child { background: var(--finance-soft); }
+.quote-total, .quote-line, .wallet-quote footer { display: flex; justify-content: space-between; align-items: baseline; gap: 4px 12px; flex-wrap: wrap; }
+.quote-total { font-size: 15px; font-weight: 600; }
+.wallet-quote:not(.recharge) .quote-total { margin-bottom: 5px; }
+.quote-total strong { font-size: clamp(23px, 3vw, 30px); line-height: 1.45; letter-spacing: -.6px; overflow-wrap: anywhere; }
+.wallet-quote > div:first-child strong { color: var(--finance-accent); }
+.quote-line { color: var(--finance-muted); font-size: 14px; }
+.wallet-quote b { font-weight: 600; color: var(--finance-ink); }
+.wallet-quote footer { grid-column: 1 / -1; padding: 10px 20px; background: var(--finance-pale); border-top: 1px solid var(--finance-line); color: var(--finance-muted); }
+.wallet-notice { display: flex; align-items: center; gap: 12px; padding: 15px 18px; background: var(--finance-soft); border-radius: 10px; }
+.wallet-notice.is-error { color: var(--finance-error); background: var(--finance-error-fill); }
+.wallet-notice i { font-size: 19px; color: inherit; }
+.wallet-notice button { margin-left: auto; flex-shrink: 0; padding: 6px 12px; min-height: 38px; }
+.wallet-guidance { padding: 12px var(--wallet-pad); border-top: 1px solid var(--finance-line); background: var(--finance-pale); color: var(--finance-muted); font-size: 13px; }
+.wallet-filter { margin-left: auto; color: var(--finance-muted); display: flex; gap: 10px; align-items: center; }
+.wallet-filter select { color: var(--finance-ink); min-height: 36px; padding: 5px 12px; min-width: 104px; }
+.evolution-scroll { border: 1px solid var(--finance-line); border-radius: 10px; }
+.evolution-table :is(th, td) { padding: 12px clamp(8px, 1.35vw, 16px); font-size: 14px; text-align: center; }
+.evolution-table th { color: var(--finance-ink); font-weight: 600; background: var(--finance-soft); padding-block: 10px; }
+.evolution-table tr > :first-child { text-align: left; }
+.evolution-table tr > :is(:nth-child(2), :nth-child(3)), .wallet-history tr > :nth-child(4) { text-align: right; }
+.evolution-table td small { color: var(--finance-muted); font-size: 12px; }
+.evolution-table .evolution-number { color: var(--finance-accent); font-size: 15px; }
+.evolution-table .evolution-status { font-size: 13px; color: var(--finance-accent); background: var(--finance-soft); font-weight: 600; }
+.evolution-table .is-pending { color: var(--finance-ink); background: var(--finance-pale); box-shadow: inset 0 0 0 1px var(--finance-line); }
+.evolution-table .is-overdue { color: var(--finance-error); background: var(--finance-error-fill); }
+.wallet-terms { margin-top: 12px; color: var(--finance-muted); font-size: 13px; }
+.wallet-terms summary { cursor: pointer; }
+@media (max-width: 929px) {
+  .wallet-metrics.evolution-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 630px) {
+  .wallet-overview.is-merchant, .wallet-quote { grid-template-columns: minmax(0, 1fr); }
+  .wallet-calculator .evolution-form { grid-template-columns: 1fr 1.3fr; gap: 10px; }
+  .wallet-calculator form button { grid-column: 1 / -1; }
+  .wallet-calculator form :is(select, input) { width: 100%; padding-inline: 8px; }
+  .wallet-notice { flex-wrap: wrap; padding: 14px; }
+  .wallet-notice span { flex: 1 1 170px; }
+  .wallet-quote > div, .wallet-quote footer { padding: 12px 14px; }
+  .wallet-quote footer span { display: flex; width: 100%; justify-content: space-between; }
+  .wallet-filter select { min-width: 82px; padding-inline: 5px; }
+  .wallet-count { display: none; }
+  .evolution-section-heading h2 { font-size: 17px; }
+}
+</style>

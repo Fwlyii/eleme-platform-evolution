@@ -1,0 +1,58 @@
+/* Shared type, surfaces and numeric alignment for points, membership and checkout. */
+.rewards-view { font-variant-numeric: tabular-nums; }
+.rewards-view .evolution-panel {
+  border: 1px solid var(--finance-line);
+  color: var(--finance-ink);
+  padding: clamp(16px, 3vw, 25px);
+  border-radius: 14px;
+  box-shadow: none;
+}
+.rewards-view .evolution-panel h2,
+.payment-page .payment-methods h3 {
+  padding-left: 11px;
+  border-left: 4px solid var(--finance-accent);
+  font-size: 19px;
+  line-height: 1.25;
+  font-weight: 700;
+}
+.rewards-view .evolution-panel .evolution-hint {
+  color: var(--finance-muted);
+  line-height: 1.6;
+  margin-block: 12px 0;
+}
+.rewards-view .evolution-content button:not(.secondary) {
+  color: var(--finance-on-accent);
+  background: var(--finance-accent);
+  border-radius: 8px;
+}
+.rewards-view .evolution-table {
+  font-size: 15px;
+  border-collapse: separate;
+  border-spacing: 0;
+  border: 1px solid var(--finance-line);
+  border-radius: 9px;
+  overflow: hidden;
+}
+.rewards-view .evolution-table :is(th,td) {
+  padding: 11px 15px;
+  border-color: var(--finance-line);
+}
+.rewards-view .evolution-table th {
+  background: var(--finance-soft);
+  color: var(--finance-ink);
+  font-size: 14px;
+  font-weight: 600;
+}
+.rewards-view .evolution-table :is(th,td):not(:first-child) { text-align: right; }
+.rewards-view .evolution-table td strong { font-size: 17px; }
+.rewards-view .evolution-table :is(td,th):last-child:not(:first-child) { width: 40%; }
+.rewards-view .evolution-table tbody tr:nth-child(even) {
+  background: color-mix(in srgb, var(--finance-soft) 38%, transparent);
+}
+.rewards-view .evolution-table caption { padding-bottom: 8px; text-align: left; font-weight: 600; }
+.rewards-view .evolution-table .positive-delta { color: var(--finance-accent); }
+@media (max-width: 520px) {
+  .rewards-view .evolution-table :is(th,td) { padding: 9px 10px; }
+  .rewards-view .evolution-table { font-size: 14px; }
+  .rewards-view .evolution-table th { font-size: 13px; }
+}

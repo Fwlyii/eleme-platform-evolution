@@ -41,7 +41,7 @@
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=0.98\linewidth,height=0.49\textheight,keepaspectratio]{../report-assets/plates/screen-03.png}
+\includegraphics[width=0.98\linewidth,height=0.49\textheight,keepaspectratio]{../report-assets/plates/ui-20261226/4-3.pdf}
 \caption{提现金额与费用预估分区展示}
 \write16{PLATE-4-3-PAGE-\thepage}
 \end{figure}
@@ -83,7 +83,7 @@
 
 回到订单 100。顾客付餐费时先用完 100 元奖励和 1000 元本金，还差 100 元。白银会员的剩余额度足够，钱包就为这笔订单记下 100 元借款。商家收到的冻结货款由这三部分组成，合计 1200 元。
 
-\begin{figure}[!htbp]
+\begin{figure}[H]
 \centering
 \includegraphics[width=0.98\linewidth,height=0.49\textheight,keepaspectratio]{../report-assets/plates/flow-04-payment.png}
 \caption{双钱包记账与冻结货款的两条结算路径}
@@ -94,9 +94,9 @@
 
 首次支付时，服务在同一事务内更新两个钱包、保存借款明细，写入一条状态为 \code{FROZEN} 的支付流水。顾客查支出、商家查收入，看到的都是这条流水。
 
-\begin{figure}[!htbp]
+\begin{figure}[H]
 \centering
-\includegraphics[width=0.98\linewidth,height=0.49\textheight,keepaspectratio]{../report-assets/plates/screen-04.png}
+\includegraphics[width=0.98\linewidth,height=0.49\textheight,keepaspectratio]{../report-assets/plates/ui-20261226/4-5.pdf}
 \caption{商家冻结货款单独呈现}
 \write16{PLATE-4-5-PAGE-\thepage}
 \end{figure}
@@ -117,11 +117,11 @@
 \Needspace{5\baselineskip}
 \subsection{循环授信与分笔计息}
 
-订单 100 支付后，我们在顾客钱包里找到了对应的借款单（图 4-7）。12 月 7 日借入 100 元，未还本金为 100 元，免息截止日为次年 1 月 6 日。借款单保存的截止日（due\_date）和日利率（daily\_rate）决定了逾期后从哪天起、按什么比例计息。
+订单 100 支付后，我们在顾客钱包里找到了对应的借款单（图 4-7）。12 月 26 日借入 100 元，未还本金为 100 元，免息截止日为次年 1 月 25 日。借款单保存的截止日（due\_date）和日利率（daily\_rate）决定了逾期后从哪天起、按什么比例计息。
 
 \begin{figure}[!htbp]
 \centering
-\includegraphics[width=0.98\linewidth,height=0.49\textheight,keepaspectratio]{../report-assets/plates/screen-05.png}
+\includegraphics[width=0.98\linewidth,height=0.49\textheight,keepaspectratio]{../report-assets/plates/ui-20261226/4-7.pdf}
 \caption{借款本金、免息日期与状态}
 \write16{PLATE-4-7-PAGE-\thepage}
 \end{figure}
@@ -164,7 +164,7 @@
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=0.98\linewidth,height=0.49\textheight,keepaspectratio]{../report-assets/plates/screen-06.png}
+\includegraphics[width=0.98\linewidth,height=0.49\textheight,keepaspectratio]{../report-assets/plates/ui-20261226/4-10.pdf}
 \caption{可用、冻结与总积分分层展示}
 \write16{PLATE-4-10-PAGE-\thepage}
 \end{figure}
@@ -215,7 +215,7 @@
 
 \begin{figure}[!htbp]
 \centering
-\includegraphics[width=0.98\linewidth,height=0.49\textheight,keepaspectratio]{../report-assets/plates/screen-07.png}
+\includegraphics[width=0.98\linewidth,height=0.49\textheight,keepaspectratio]{../report-assets/plates/ui-20261226/4-11.pdf}
 \caption{积分批次与到期时间}
 \write16{PLATE-4-11-PAGE-\thepage}
 \end{figure}
@@ -240,7 +240,7 @@
 
 \begin{figure}[!htbp]
 \centering
-\includegraphics[width=0.98\linewidth,height=0.49\textheight,keepaspectratio]{../report-assets/plates/group-08-09.png}
+\includegraphics[width=0.98\linewidth,height=0.49\textheight,keepaspectratio]{../report-assets/plates/ui-20261226/4-13.pdf}
 \caption{兑换前后同一商品的库存变化}
 \write16{PLATE-4-13-PAGE-\thepage}
 \end{figure}
@@ -253,9 +253,9 @@
 
 \subsection{购卡、续费与等级变更}
 
-订单 100 的 600 分奖励取决于付款时的白银会员身份。我们随后把这个账户升级为黄金会员，每元消费所得积分从 0.5 分提高到 1 分，之前冻结的 600 分保持原值。图 4-14 展示了买卡时的扣款和权益更新顺序。
+订单 100 的 600 分奖励取决于付款时的白银会员身份。我们又充值 100 元，将这个账户升级为黄金会员，每元消费所得积分从 0.5 分提高到 1 分，之前冻结的 600 分保持原值。图 4-14 展示了买卡时的扣款和权益更新顺序。
 
-\begin{figure}[!htbp]
+\begin{figure}[H]
 \centering
 \includegraphics[width=0.98\linewidth,height=0.49\textheight,keepaspectratio]{../report-assets/plates/flow-13-membership.png}
 \caption{首次付费购卡的事务顺序}
@@ -266,14 +266,14 @@
 
 网络超时后，顾客使用同一请求编号重试，若目标等级一致，服务端返回原购买记录，有效期不再延长。顾客主动续费则产生新的购买记录，有效期增加 30 天，但同一用户在同一等级只领取一次开通礼。
 
-\begin{figure}[!htbp]
+\begin{figure}[H]
 \centering
-\includegraphics[width=0.98\linewidth,height=0.49\textheight,keepaspectratio]{../report-assets/plates/group-10-11.png}
+\includegraphics[width=0.98\linewidth,height=0.49\textheight,keepaspectratio]{../report-assets/plates/ui-20261226/4-15.pdf}
 \caption{购卡前后的会员等级、到期日与抽奖次数}
 \write16{PLATE-4-15-PAGE-\thepage}
 \end{figure}
 
-对照图 4-15 中的两张会员卡，原白银会员的到期日为 2027 年 1 月 6 日，升级后延至 2 月 5 日，当月剩余抽奖次数由 1 次变为 2 次。两张卡片的到期日相差 30 天，说明本次升级保留了尚未使用的会员时长。若会员已经过期，新增的 30 天则从本次开通时算起（见图 4-16）。
+对照图 4-15 中的两张会员卡，原白银会员的到期日为 2027 年 1 月 25 日，升级后延至 2 月 24 日，当月剩余抽奖次数由 1 次变为 2 次。两张卡片的到期日相差 30 天，说明本次升级保留了尚未使用的会员时长。若会员已经过期，新增的 30 天则从本次开通时算起（见图 4-16）。
 
 \begin{figure}[!htbp]
 \centering
@@ -293,25 +293,25 @@
 
 \begin{figure}[!htbp]
 \centering
-\includegraphics[width=0.98\linewidth,height=0.49\textheight,keepaspectratio]{../report-assets/plates/screen-12.png}
+\includegraphics[width=0.98\linewidth,height=0.49\textheight,keepaspectratio]{../report-assets/plates/ui-20261226/4-17.pdf}
 \caption{临期积分提醒配置}
 \write16{PLATE-4-17-PAGE-\thepage}
 \end{figure}
 
 图 4-17 给出了积分到期前的提醒设置。按图中配置，后台每 60 分钟检查一次未来 3 天内即将到期的批次，同一批次只发送一次站内信。过期清理另按分钟执行，顾客在两次清理之间使用积分时，扣分方法还会再次检查有效期。因此提醒是否送达，不影响积分能否使用。
 
-\paragraph{抽奖基数与月度次数} 图 4-18 中，顾客抽中“可用积分翻倍”，本次获得 600 分，当月还可抽奖 1 次。图 4-10 拍摄后，顾客又用 200 分兑换商品，升级黄金会员时获得 200 分开通礼，抽奖前账户仍有 600 分可用积分。冻结的 600 分未参与翻倍。新增加的 600 分单独形成一个有效期为 15 天的批次，原有积分各自的到期时间保持不变。
+\paragraph{抽奖基数与月度次数} 升级后，我们试着抽了一次奖。图 4-18 显示“谢谢参与”，积分没有增加，本月剩余次数从 2 次降到 1 次。12 月 7 日第一次联调时，同样的操作抽中了“可用积分翻倍”。当时账户有 600 分可用、600 分冻结，翻倍只按可用部分计算，新增的 600 分单独形成一个有效期为 15 天的批次。
 
-\begin{figure}[!htbp]
+\begin{figure}[H]
 \centering
-\includegraphics[width=0.98\linewidth,height=0.49\textheight,keepaspectratio]{../report-assets/plates/screen-13.png}
+\includegraphics[width=0.98\linewidth,height=0.49\textheight,keepaspectratio]{../report-assets/plates/ui-20261226/4-18.pdf}
 \caption{实际抽奖结果与剩余次数}
 \write16{PLATE-4-18-PAGE-\thepage}
 \end{figure}
 
 抽奖时，服务先锁定会员资料，再按请求编号查找抽奖记录。老请求直接取回原来的奖项，新请求才检查本月剩余次数。这样，顾客抽完最后一次却没收到响应，重试时仍能看到自己的奖品。两个不同的请求同时到达，后一个请求拿到锁时，前一次使用的名额已经记入当月记录（图 4-19）。
 
-\begin{figure}[!htbp]
+\begin{figure}[H]
 \centering
 \includegraphics[width=0.98\linewidth,height=0.49\textheight,keepaspectratio]{../report-assets/plates/flow-16-draw.png}
 \caption{抽奖去重、奖池选择与积分翻倍的计算基数}
@@ -322,7 +322,7 @@
 
 \begin{figure}[!htbp]
 \centering
-\includegraphics[width=0.98\linewidth,height=0.49\textheight,keepaspectratio]{../report-assets/plates/screen-14.png}
+\includegraphics[width=0.98\linewidth,height=0.49\textheight,keepaspectratio]{../report-assets/plates/ui-20261226/4-20.pdf}
 \caption{生日绑定与年度奖励操作}
 \write16{PLATE-4-20-PAGE-\thepage}
 \end{figure}
@@ -368,7 +368,7 @@ Redis 暂时不可用时，查询改读数据库。版本更新如果失败，�
 
 \begin{figure}[!htbp]
 \centering
-\includegraphics[width=0.98\linewidth,height=0.49\textheight,keepaspectratio]{../report-assets/plates/screen-15.png}
+\includegraphics[width=0.98\linewidth,height=0.49\textheight,keepaspectratio]{../report-assets/plates/ui-20261226/4-23.pdf}
 \caption{运营端积分事件状态标签}
 \write16{PLATE-4-23-PAGE-\thepage}
 \end{figure}
@@ -445,12 +445,12 @@ Simple\allowbreak Http\allowbreak Server 通过 JDK 自带的 HttpServer 提供�
 
 \begin{figure}[!htbp]
 \centering
-\includegraphics[width=0.98\linewidth,height=0.49\textheight,keepaspectratio]{../report-assets/plates/screen-16.png}
-\caption{独立看板记录：14:03:29 的 TPS 8.00 超过阈值 1}
+\includegraphics[width=0.98\linewidth,height=0.49\textheight,keepaspectratio]{../report-assets/plates/ui-20261226/4-26.pdf}
+\caption{同一接口在冷却期前后触发的两次告警}
 \write16{PLATE-4-26-PAGE-\thepage}
 \end{figure}
 
-如图 4-26 所示，12 月 7 日的演示将 GET /\allowbreak api/\allowbreak user 的 TPS 上限设为 1，冷却时间设为 60 秒。14:03:29 记录的触发值为 8，管理员站内信中也有对应通知。14:06:09 同一接口再次告警，触发值为 2。第 5 章用于核对邮件的就是后一次告警，两次告警相隔 160 秒，已经超过冷却时间。
+我们把 GET /api/user 的阈值设为每秒 1 次，冷却时间设为 60 秒。13:33:00，看板记录了第一次告警，触发值为每秒 8 次。64 秒后，同一接口以每秒 2 次再次触发告警。图 4-26 保留了两次告警。第 5 章选用 13:34:04 的告警，核对管理员站内信和邮件中的接口、时间和触发值。
 
 \FloatBarrier
 \Needspace{5\baselineskip}
@@ -460,7 +460,7 @@ Simple\allowbreak Http\allowbreak Server 通过 JDK 自带的 HttpServer 提供�
 
 \begin{figure}[!htbp]
 \centering
-\includegraphics[width=0.98\linewidth,height=0.49\textheight,keepaspectratio]{../report-assets/plates/screen-17.png}
+\includegraphics[width=0.98\linewidth,height=0.49\textheight,keepaspectratio]{../report-assets/plates/ui-20261226/4-27.pdf}
 \caption{管理员设置充值奖励、提现和透支规则}
 \write16{PLATE-4-27-PAGE-\thepage}
 \end{figure}

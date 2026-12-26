@@ -10,7 +10,35 @@
       </form>
       <section v-if="tab==='lottery'" class="evolution-panel"><h2>会员奖池</h2><p class="evolution-hint">概率单位为万分之一，100=1%。倍数为1表示仅发固定积分；大于1时额外奖励可用积分×(倍数−1)。</p><form @submit.prevent="savePolicy"><div class="evolution-scroll"><table class="evolution-table"><thead><tr><th>等级</th><th>奖项名</th><th>固定积分</th><th>倍数</th><th>概率（万分比）</th><th>操作</th></tr></thead><tbody><tr v-for="(item,index) in settings.loyalty.prizes" :key="index"><td><select v-model="item.level"><option v-for="level in memberLevels" :key="level">{{ level }}</option></select></td><td><input v-model="item.name" maxlength="100" required></td><td><input v-model.number="item.points" type="number" min="0" max="1000000" required></td><td><input v-model.number="item.multiplier" type="number" min="1" max="10" step="0.01" required></td><td><input v-model.number="item.probabilityBps" type="number" min="1" max="10000" required></td><td><button type="button" :disabled="busy" @click="settings.loyalty.prizes.splice(index,1)">删除</button></td></tr></tbody></table></div><p v-for="level in memberLevels" :key="level">{{ level }} 当前合计 {{ probability(level)/100 }}%</p><div class="evolution-actions"><button type="button" :disabled="busy" @click="addPrize">新增奖项</button><button :disabled="busy">保存会员及奖池设置</button></div></form></section>
       <template v-if="tab==='notifications'">
-        <section class="evolution-panel"><h2>积分到期站内提醒</h2><form class="evolution-form" @submit.prevent="save('/warning-policy',settings.warning)"><label>启用<input v-model="settings.warning.enabled" type="checkbox"></label><label>提前天数<input v-model.number="settings.warning.daysAhead" type="number" min="1" max="365" required></label><label>检查间隔（分钟）<input v-model.number="settings.warning.intervalMinutes" type="number" min="1" max="1440" required></label><label>模板<input v-model="settings.warning.template" maxlength="300" required></label><button :disabled="busy">保存提醒</button></form><p class="evolution-hint">模板可使用 {points} 和 {expiresAt}，每个批次提醒一次。</p></section>
+        <section class="evolution-panel policy-panel warning-policy">
+          <form @submit.prevent="save('/warning-policy',settings.warning)">
+            <div class="evolution-section-heading">
+              <h2>积分到期站内提醒</h2>
+              <label class="policy-toggle">
+                <input v-model="settings.warning.enabled" type="checkbox" aria-label="启用">
+                {{ settings.warning.enabled ? '已启用' : '已停用' }}
+              </label>
+            </div>
+            <div class="policy-fields">
+              <label>
+                提前天数
+                <input v-model.number="settings.warning.daysAhead" type="number" min="1" max="365" required>
+              </label>
+              <label>
+                检查间隔（分钟）
+                <input v-model.number="settings.warning.intervalMinutes" type="number" min="1" max="1440" required>
+              </label>
+              <label class="message-template">
+                模板
+                <textarea v-model="settings.warning.template" rows="2" maxlength="300" required></textarea>
+              </label>
+            </div>
+            <div class="policy-actions">
+              <span>可使用 <code>{points}</code> 和 <code>{expiresAt}</code>，每个积分批次只提醒一次。</span>
+              <button :disabled="busy">保存提醒</button>
+            </div>
+          </form>
+        </section>
         <section class="evolution-panel"><h2>API告警邮件</h2><form class="evolution-form" @submit.prevent="saveEmail"><label>启用<input v-model="settings.email.enabled" type="checkbox"></label><label>发件邮箱<input v-model="settings.email.from" type="email" required></label><label>收件邮箱（逗号分隔）<input v-model="recipients" required></label><button :disabled="busy">保存邮件设置</button></form><p class="evolution-hint">演示部署默认投递至本地邮件收件箱。SMTP服务器、认证和TLS由部署环境配置。</p></section>
       </template>
       <template v-if="tab==='promotions'">
@@ -25,6 +53,7 @@ import { onMounted,ref } from 'vue';
 import PageHeader from '../components/PageHeader.vue';
 import { apiData,errorMessage } from '../services/evolutionService';
 import '../assets/styles/evolution.css';
+import '../assets/styles/operations.css';
 const base='/api/v1/admin/evolution/optional';
 const settings=ref(null),promotions=ref([]),busy=ref(false),message=ref(''),tab=ref('membership'),recipients=ref(''),foodIds=ref('');
 const levels=['NORMAL','SILVER','GOLD','DIAMOND'],memberLevels=levels.slice(1);
@@ -43,4 +72,4 @@ function resetPromotion(){promotion.value=newPromotion();foodIds.value='';}
 const removePromotion=id=>save('/promotions/'+id,undefined,'delete');
 onMounted(load);
 </script>
-<style scoped>.settings-stack{display:grid;gap:20px}.evolution-table input{width:150px}.evolution-panel button{margin-top:12px}</style>
+<style scoped>.settings-stack{display:grid;gap:20px}.evolution-table input{width:150px}.evolution-panel:not(.policy-panel) button{margin-top:12px}</style>

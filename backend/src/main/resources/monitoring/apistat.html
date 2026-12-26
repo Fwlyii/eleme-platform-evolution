@@ -4,61 +4,185 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>外卖平台 · API 运行监控</title>
 <style>
-body{margin:0;background:#f2f6fa;color:#183249;font:15px system-ui,sans-serif}main{max-width:1280px;margin:auto;padding:36px 24px}h1{font-size:30px;margin:6px 0}p{color:#60768a}.cards{display:flex;gap:16px;flex-wrap:wrap}.card,section{background:white;border:1px solid #dce5ef;border-radius:16px;padding:24px;margin:16px 0}.card{flex:1;min-width:180px}.card strong{display:block;font-size:32px;color:#087eaa}.toolbar{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin:12px 0 16px}.toolbar input,.toolbar select{padding:8px 12px;border:1px solid #c7d6e5;border-radius:8px;font:inherit}.scroll{overflow:auto}table{border-collapse:collapse;width:100%;text-align:left;white-space:nowrap}th,td{padding:12px 14px;border-bottom:1px solid #e8eef4}th{color:#60768a;font-size:13px}.bars{height:42px;display:flex;align-items:flex-end;gap:2px;min-width:180px}.bars i{background:#12a5c7;min-width:2px;flex:1}.warn{color:#b64c27;font-weight:600}li{margin:10px 0;color:#b64c27}#status{min-height:24px}small{color:#60768a}
+:root {
+  color-scheme: light dark;
+  --paper:#fff; --wash:#f1f6fc; --tint:#e4efff; --border:#cfdded;
+  --ink:#0e2039; --muted:#445e7b; --accent:#155bb5; --bar:#367bcf; --warning:#963a1b;
+}
+@media (prefers-color-scheme:dark) {
+  :root {
+    --paper:#14263b; --wash:#0b192b; --tint:#1e3d61; --border:#304b69;
+    --ink:#f1f6ff; --muted:#b6cee7; --accent:#94c6ff; --bar:#5e9bf1; --warning:#ffba9d;
+  }
+}
+* { box-sizing:border-box }
+body { margin:0; background:var(--wash); color:var(--ink); font:15px/1.5 system-ui,sans-serif; font-variant-numeric:tabular-nums }
+main { max-width:1230px; margin:auto; padding:16px 20px 32px }
+#overview { padding:14px 0 0 }
+header,.heading,.toolbar,.route,.axis,.history-head { display:flex; align-items:center; gap:12px }
+header,.heading,.axis,.history-head { justify-content:space-between; flex-wrap:wrap }
+header { margin-bottom:18px }
+h1,h2,p,ul { margin:0; padding:0 }
+h1 { display:flex; align-items:center; gap:12px; font-size:25px }
+h1 svg { color:var(--accent) }
+h2 { font-size:19px; display:flex; align-items:center; gap:10px }
+h2::before { content:""; width:4px; height:1em; border-radius:2px; background:var(--accent) }
+p,.axis { color:var(--muted); font-size:14px }
+#status { color:var(--accent) }
+#status::before { content:""; display:inline-block; width:8px; height:8px; background:currentColor; border-radius:50%; margin-right:7px }
+#status.offline { color:var(--warning) }
+section { border:1px solid var(--border); border-radius:15px; background:var(--paper); overflow:hidden; margin-top:16px }
+.cards { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:1px; background:var(--border) }
+.card { padding:14px 20px; font-size:15px; font-weight:500; background:var(--paper); border-top:4px solid var(--accent) }
+.card:nth-child(2) { border-color:var(--bar) }
+.card:nth-child(3) { border-color:#72a9e8 }
+.card:nth-child(4) { border-color:#acd1fb }
+.card strong { display:block; font-size:32px; line-height:1.3; margin-top:4px; overflow-wrap:anywhere }
+.history { padding:14px 20px; border-top:1px solid var(--border) }
+.history-head { margin-bottom:9px }
+.history-head strong { font-size:15px }
+.axis { margin-top:5px; font-size:12px }
+.bars { height:34px; display:flex; align-items:flex-end; gap:1px; min-width:126px; border-bottom:1px solid var(--border) }
+.bars i { flex:1; border-radius:2px 2px 0 0; background:var(--bar) }
+.bars i.peak { background:var(--accent) }
+#trend { height:64px; gap:3px; background:linear-gradient(var(--wash) 1px,transparent 1px) 0 0/100% 50% }
+.heading { padding:15px 20px }
+.toolbar { flex-wrap:wrap; gap:8px }
+input,select { border-radius:7px; border:1px solid var(--border); color:var(--ink); background:var(--paper); font:inherit; font-size:14px; padding:8px 10px; min-width:0 }
+input { width:240px; max-width:100% }
+:focus-visible { outline:2px solid var(--accent); outline-offset:-2px }
+.scroll { overflow:auto }
+table { width:100%; border-collapse:collapse; font-size:14px; text-align:right; white-space:nowrap }
+th,td { padding:11px 10px; border-top:1px solid var(--border) }
+th { font-weight:600; background:var(--wash); font-size:13px }
+th:first-child,td:first-child { text-align:left; padding-left:20px }
+th:last-child,td:last-child { padding-right:20px }
+tbody tr:hover { background:var(--wash) }
+.route { gap:7px; font:600 14px/1.5 ui-monospace,monospace; text-align:left; white-space:normal; overflow-wrap:anywhere }
+.method,.pill { color:var(--accent); background:var(--tint); border-radius:5px; padding:3px 7px; font:700 12px/1.4 system-ui,sans-serif; white-space:nowrap }
+.warn { font-weight:700; color:var(--warning) }
+#alerts li { display:flex; flex-wrap:wrap; gap:8px 20px; align-items:center; padding:16px 20px; border-top:1px solid var(--border) }
+#alerts time { font-size:14px; color:var(--muted) }
+#alerts .route { flex:1 1 220px }
+#alerts strong { font-size:17px; padding:4px 12px; border-radius:6px; background:var(--tint) }
+.empty { color:var(--muted); padding:18px 20px }
+@media(max-width:720px) {
+  main { padding:5px 12px 25px }
+  .cards { grid-template-columns:repeat(2,minmax(0,1fr)) }
+  .card { font-size:14px; padding:12px 14px }
+  .card strong { font-size:25px }
+  .heading,.history,#alerts li { padding:14px }
+  .toolbar { width:100% }
+  .toolbar > * { flex:1 1 145px }
+  #trend { gap:1px }
+}
 </style>
 <main>
-<small>PLATFORM OPERATIONS / SIMPLE HTTP SERVER</small>
-<h1>API 运行监控</h1>
-<p id="status" role="status">正在连接…</p>
-<div class="cards">
-  <div class="card">累计请求<strong id="total">0</strong></div>
-  <div class="card">上一完整秒 TPS<strong id="tps">0</strong></div>
-  <div class="card">累计 HTTP 错误<strong id="errors">0</strong></div>
-  <div class="card">启用规则数<strong id="ruleCount">0</strong></div>
+<div id="overview">
+  <header>
+    <h1>
+      <svg width="34" height="34" viewBox="0 0 34 34" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true">
+        <rect x="2" y="2" width="30" height="30" rx="8"/>
+        <path d="M6 18h6l3-8 5 14 3-6h5" stroke-linejoin="round"/>
+      </svg>
+      API 运行监控
+    </h1>
+    <p id="status" role="status">正在连接…</p>
+  </header>
+  <section aria-label="全部接口概览">
+    <div class="cards">
+      <div class="card">累计请求<strong id="total">0</strong></div>
+      <div class="card">上一完整秒 TPS<strong id="tps">0</strong></div>
+      <div class="card">累计 HTTP 错误<strong id="errors">0</strong></div>
+      <div class="card">启用规则数<strong id="ruleCount">0</strong></div>
+    </div>
+    <div class="history">
+      <div class="history-head">
+        <strong>全部接口 · 最近 60 秒</strong>
+        <p id="window-summary"></p>
+      </div>
+      <div class="bars" id="trend" role="img"></div>
+      <div class="axis"><span>60 秒前</span><span>30 秒前</span><span>上一完整秒</span></div>
+    </div>
+  </section>
+  <section id="traffic">
+    <div class="heading">
+      <h2>接口流量</h2>
+      <div class="toolbar">
+        <input id="filter" type="search" aria-label="筛选接口路径" placeholder="筛选接口路径，例如 /api/v1/wallet">
+        <select id="sortBy" aria-label="排序方式">
+          <option value="endpoint">按路由排序</option>
+          <option value="tps">按实时 TPS 降序</option>
+          <option value="latency">按平均延迟降序</option>
+          <option value="maxLatency">按峰值延迟降序</option>
+          <option value="errorRate">按错误率降序</option>
+        </select>
+      </div>
+    </div>
+    <div class="scroll" tabindex="0" aria-label="接口统计，可横向滚动">
+      <table>
+        <thead><tr><th>接口</th><th>TPS</th><th>窗口峰值</th><th>请求数</th><th>平均延迟</th><th>峰值延迟</th><th>错误率</th><th>最近 60 秒</th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+    <p class="empty" id="no-results" hidden>暂无匹配的接口</p>
+  </section>
 </div>
 <section>
-  <h2>接口流量</h2>
-  <p>每秒自动刷新。按路由模板聚合，支持关键词筛选与按指标排序。</p>
-  <div class="toolbar">
-    <input id="filter" type="search" placeholder="筛选接口路径，例如 /api/v1/wallet">
-    <select id="sortBy" aria-label="排序方式">
-      <option value="endpoint">按路由排序</option>
-      <option value="tps">按实时 TPS 降序</option>
-      <option value="latency">按平均延迟降序</option>
-      <option value="maxLatency">按峰值延迟降序</option>
-      <option value="errorRate">按错误率降序</option>
-    </select>
-  </div>
-  <div class="scroll">
-    <table>
-      <thead><tr><th>接口</th><th>TPS</th><th>窗口峰值</th><th>平均延迟</th><th>峰值延迟</th><th>错误率</th><th>最近60秒</th></tr></thead>
-      <tbody id="rows"></tbody>
-    </table>
-  </div>
-</section>
-<section>
-  <h2>当前告警规则</h2>
-  <div class="scroll">
+  <div class="heading"><h2>当前告警规则</h2></div>
+  <div class="scroll" tabindex="0" aria-label="告警规则，可横向滚动">
     <table>
       <thead><tr><th>接口范围</th><th>指标</th><th>阈值</th><th>冷却时间</th><th>状态</th></tr></thead>
       <tbody id="rules"></tbody>
     </table>
   </div>
 </section>
-<section>
-  <h2>告警记录</h2>
-  <p>阈值和冷却时间可在管理员运营中心调整，支持日志、站内消息、邮件与 Webhook 通道。</p>
+<section id="alert-log">
+  <div class="heading">
+    <h2>告警记录</h2>
+    <p>阈值与冷却时间可在运营中心调整</p>
+  </div>
   <ul id="alerts"></ul>
 </section>
 </main>
 <script>
-const textCell = (value, cls) => { const cell = document.createElement('td'); cell.textContent = value; if (cls) cell.className = cls; return cell; };
+const text = (tag, value, cls) => {
+  const node = document.createElement(tag);
+  node.textContent = value;
+  if (cls) node.className = cls;
+  return node;
+};
+const textCell = (value, cls) => text('td', value, cls);
+const requestCount = history => history.reduce((sum, count) => sum + count, 0);
+function route(endpoint) {
+  const label = text('span', '', 'route');
+  const split = endpoint.indexOf(' ');
+  if (split === -1) label.textContent = endpoint;
+  else label.append(text('span', endpoint.slice(0, split), 'method'), ' ', endpoint.slice(split + 1));
+  return label;
+}
+
+function drawBars(target, history) {
+  const peak = Math.max(0, ...history);
+  target.replaceChildren();
+  target.setAttribute('aria-label', '最近 60 秒请求 ' + requestCount(history) + ' 次，峰值 ' + peak + ' TPS');
+  history.forEach((count, i) => {
+    const bar = document.createElement('i');
+    if (count) {
+      bar.style.height = count / peak * 100 + '%';
+      if (count === peak) bar.className = 'peak';
+    }
+    bar.title = (history.length - i) + ' 秒前 · ' + count + ' TPS';
+    target.append(bar);
+  });
+}
+
 let latestData = null;
 function render() {
   if (!latestData) return;
-  const keyword = (document.querySelector('#filter').value || '').trim().toLowerCase();
+  const keyword = document.querySelector('#filter').value.trim().toLowerCase();
   const sortBy = document.querySelector('#sortBy').value;
-  const endpoints = (latestData.endpoints || []).filter(item => !keyword || item.endpoint.toLowerCase().includes(keyword));
+  const endpoints = latestData.endpoints.filter(item => !keyword || item.endpoint.toLowerCase().includes(keyword));
   endpoints.sort((a, b) => {
     if (sortBy === 'tps') return b.tps - a.tps;
     if (sortBy === 'latency') return b.averageLatencyMs - a.averageLatencyMs;
@@ -66,61 +190,81 @@ function render() {
     if (sortBy === 'errorRate') return b.errorRate - a.errorRate;
     return a.endpoint.localeCompare(b.endpoint);
   });
-  const rows = document.querySelector('#rows'); rows.replaceChildren();
+  document.querySelector('#no-results').hidden = endpoints.length > 0;
+  const rows = document.querySelector('#rows');
+  rows.replaceChildren();
   for (const item of endpoints) {
     const row = document.createElement('tr');
     const maxLat = item.maxLatencyMs ?? item.averageLatencyMs;
+    const endpoint = textCell('');
+    endpoint.append(route(item.endpoint));
+    const trend = textCell('');
+    const bars = text('div', '', 'bars');
+    drawBars(bars, item.history);
+    trend.append(bars);
     row.append(
-      textCell(item.endpoint),
+      endpoint,
       textCell(item.tps),
       textCell(item.peakTps),
+      textCell(requestCount(item.history)),
       textCell(item.averageLatencyMs.toFixed(1) + ' ms'),
       textCell(maxLat.toFixed(1) + ' ms', maxLat >= 500 ? 'warn' : ''),
-      textCell((item.errorRate * 100).toFixed(1) + '%', item.errorRate > 0 ? 'warn' : '')
+      textCell((item.errorRate * 100).toFixed(1) + '%', item.errorRate > 0 ? 'warn' : ''),
+      trend
     );
-    const cell = document.createElement('td'), bars = document.createElement('div'); bars.className = 'bars';
-    const maximum = Math.max(1, ...item.history);
-    for (const count of item.history) {
-      const bar = document.createElement('i');
-      bar.style.height = Math.max(1, count / maximum * 40) + 'px';
-      bar.title = count + ' TPS';
-      bars.append(bar);
-    }
-    cell.append(bars); row.append(cell); rows.append(row);
-  }
-  const rulesBody = document.querySelector('#rules'); rulesBody.replaceChildren();
-  for (const rule of (latestData.rules || [])) {
-    const row = document.createElement('tr');
-    row.append(textCell(rule.endpoint), textCell(rule.metric), textCell(rule.threshold), textCell(rule.cooldownSeconds + ' s'), textCell(rule.enabled ? '启用' : '停用'));
-    rulesBody.append(row);
+    rows.append(row);
   }
 }
 document.querySelector('#filter').addEventListener('input', render);
 document.querySelector('#sortBy').addEventListener('change', render);
+
+function renderSummary({ endpoints, rules, alerts }) {
+  document.querySelector('#total').textContent = endpoints.reduce((sum, item) => sum + item.totalRequests, 0);
+  document.querySelector('#tps').textContent = endpoints.reduce((sum, item) => sum + item.tps, 0);
+  document.querySelector('#errors').textContent = endpoints.reduce((sum, item) => sum + item.totalErrors, 0);
+  document.querySelector('#ruleCount').textContent = rules.filter(rule => rule.enabled).length;
+  // All endpoints share the same 60 complete seconds in a dashboard snapshot.
+  const history = Array(60).fill(0);
+  for (const item of endpoints) item.history.forEach((count, i) => { history[i] += count; });
+  document.querySelector('#window-summary').textContent =
+    '请求 ' + requestCount(history) + ' 次　峰值 ' + Math.max(...history) + ' TPS';
+  drawBars(document.querySelector('#trend'), history);
+  const rulesBody = document.querySelector('#rules');
+  rulesBody.replaceChildren();
+  for (const rule of rules) {
+    const row = document.createElement('tr');
+    row.append(textCell(rule.endpoint), textCell(rule.metric), textCell(rule.threshold),
+      textCell(rule.cooldownSeconds + ' s'), textCell(rule.enabled ? '启用' : '停用'));
+    rulesBody.append(row);
+  }
+  const log = document.querySelector('#alerts');
+  log.replaceChildren();
+  for (const alert of alerts) {
+    const item = document.createElement('li');
+    item.append(
+      text('time', new Date(alert.time).toLocaleString('zh-CN', { hour12: false })),
+      route(alert.endpoint),
+      text('span', alert.metric, 'pill'),
+      text('strong', '实测 ' + alert.actual.toFixed(2) + ' > 阈值 ' + alert.threshold)
+    );
+    log.append(item);
+  }
+  if (!alerts.length) log.append(text('li', '暂无告警', 'empty'));
+}
+
 async function refresh() {
+  const status = document.querySelector('#status');
   try {
     const response = await fetch('/apistat/data', { cache: 'no-store' });
     if (!response.ok) throw new Error('HTTP ' + response.status);
     latestData = await response.json();
-    document.querySelector('#status').textContent = '连接正常 · ' + new Date(latestData.time).toLocaleString();
-    document.querySelector('#total').textContent = latestData.endpoints.reduce((sum, item) => sum + item.totalRequests, 0);
-    document.querySelector('#tps').textContent = latestData.endpoints.reduce((sum, item) => sum + item.tps, 0);
-    document.querySelector('#errors').textContent = latestData.endpoints.reduce((sum, item) => sum + item.totalErrors, 0);
-    document.querySelector('#ruleCount').textContent = (latestData.rules || []).filter(r => r.enabled).length;
+    renderSummary(latestData);
     render();
-    const alerts = document.querySelector('#alerts'); alerts.replaceChildren();
-    for (const alert of latestData.alerts) {
-      const item = document.createElement('li');
-      item.textContent = new Date(alert.time).toLocaleTimeString() + ' · ' + alert.endpoint + ' · ' + alert.metric + ' ' + alert.actual.toFixed(2) + ' > ' + alert.threshold;
-      alerts.append(item);
-    }
-    if (!latestData.alerts.length) {
-      const item = document.createElement('li');
-      item.textContent = '暂无告警';
-      alerts.append(item);
-    }
+    status.classList.remove('offline');
+    status.textContent = '连接正常 · ' + new Date(latestData.time).toLocaleString('zh-CN', { hour12: false });
   } catch (error) {
-    document.querySelector('#status').textContent = '连接失败，将自动重试 · ' + error.message;
+    status.classList.add('offline');
+    status.textContent = '连接失败，将自动重试 · ' + error.message;
   }
   setTimeout(refresh, 1000);
 }

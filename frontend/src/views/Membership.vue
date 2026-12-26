@@ -1,5 +1,5 @@
 <template>
-  <div class="evolution-page membership-page">
+  <div class="evolution-page membership-page rewards-view">
     <PageHeader title="会员与抽奖" back-to="/assets" />
     <main class="evolution-content">
       <p v-if="message" class="evolution-message" role="status">{{ message }}</p>
@@ -10,27 +10,22 @@
         <button :disabled="busy" @click="load">刷新</button>
       </nav>
       <template v-if="status">
-        <section class="evolution-hero membership-pass">
-          <div>
-            <span class="evolution-eyebrow">当前等级</span>
-            <h2>{{ status.tier.name }}</h2>
-            <p>
-              {{ status.expiresAt ? '到期时间：' + date(status.expiresAt) : '开通会员后享受积分和透支权益' }}
-            </p>
-            <div class="membership-benefits">
-              <span>
-                本月剩余抽奖
-                <b>{{ status.remainingDraws }}</b>
-                次
-              </span>
-              <span>
-                每消费 1 元积
-                <b>{{ status.tier.pointsPerYuan }}</b>
-                分
-              </span>
+        <section class="membership-pass" :data-level="status.level">
+          <div class="pass-title">
+            <div>
+              <h2>{{ status.tier.name }}</h2>
+              <p>{{ status.expiresAt ? '有效期至 ' + date(status.expiresAt) : '开通会员后享受积分和透支权益' }}</p>
             </div>
+            <svg aria-hidden="true" viewBox="0 0 92 72" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M4 23 22 5H70L88 23 46 66Z" fill="currentColor" fill-opacity=".08"/>
+              <path d="M4 23H88M22 5 28 23 46 66 64 23 70 5M28 23 46 5 64 23"/>
+              <path d="M4 23 22 5 28 23ZM28 23H64L46 66Z" fill="currentColor" fill-opacity=".25" stroke="none"/>
+            </svg>
           </div>
-          <span class="evolution-hero-symbol" aria-hidden="true"><i class="fa fa-diamond"></i></span>
+          <div class="pass-benefits">
+            <span>本月剩余抽奖 <b>{{ status.remainingDraws }}</b> 次</span>
+            <span>每消费 1 元积 <b>{{ status.tier.pointsPerYuan }}</b> 分</span>
+          </div>
         </section>
         <section class="evolution-panel">
           <h2>选择会员</h2>
@@ -70,17 +65,25 @@
             </article>
           </div>
         </section>
-        <section class="evolution-panel">
-          <h2>月度会员抽奖</h2>
-          <p>
-            剩余 {{ status.remainingDraws }} 次，中奖积分有效期
-            {{ status.policy.lotteryValidityDays }} 天。翻倍以抽奖时可用积分为基数，单次奖励最多100万分。
+        <section class="evolution-panel membership-lottery">
+          <div class="evolution-section-heading">
+            <h2>月度会员抽奖</h2>
+            <span>本月剩余 <b>{{ status.remainingDraws }}</b> 次</span>
+          </div>
+          <div class="draw-feedback">
+            <div v-if="prize" role="status">
+              <span>{{ prize.prizeName }}</span>
+              <strong>获得 {{ prize.pointsAwarded }} 积分</strong>
+            </div>
+            <span v-else>{{ status.tier.name }} · {{ status.remainingDraws > 0 ? '可参与抽奖' : '本月次数已用完' }}</span>
+            <button :disabled="busy || status.remainingDraws < 1" @click="draw">
+              {{ busy ? '处理中…' : '抽一次' }}
+            </button>
+          </div>
+          <p class="evolution-hint">
+            中奖积分有效期 {{ status.policy.lotteryValidityDays }} 天。翻倍以抽奖时的可用积分为基数，单次最多奖励 100 万分。
           </p>
-          <button :disabled="busy || status.remainingDraws < 1" @click="draw">
-            {{ busy ? '处理中…' : '抽一次' }}
-          </button>
-          <p v-if="prize" role="status">{{ prize.prizeName }} · 获得 {{ prize.pointsAwarded }} 积分</p>
-          <div class="evolution-scroll">
+          <div class="evolution-scroll" tabindex="0" aria-label="会员奖池">
             <table class="evolution-table">
               <caption>当前等级奖池</caption>
               <thead>
@@ -102,12 +105,13 @@
             </table>
           </div>
         </section>
-        <section class="evolution-panel">
-          <h2>生日礼遇</h2>
-          <p class="evolution-hint">
-            生日设置后不可修改，每年生日奖励一次；2月29日生日在平年按2月28日计算。奖励有效期
-            {{ status.policy.rewardValidityDays }} 天。
-          </p>
+        <section class="evolution-panel membership-birthday">
+          <div class="evolution-section-heading">
+            <h2>生日礼遇</h2>
+            <span v-if="status.birthday" class="birthday-state">
+              <i class="fa fa-check-circle" aria-hidden="true"></i> 已绑定
+            </span>
+          </div>
           <form class="evolution-form" @submit.prevent="saveBirthday">
             <label>
               出生日期
@@ -119,9 +123,13 @@
                 required
               />
             </label>
-            <button :disabled="busy || !!status.birthday">保存生日</button>
+            <button v-if="!status.birthday" :disabled="busy">保存生日</button>
             <button type="button" :disabled="busy" @click="birthdayReward">领取今日生日奖励</button>
           </form>
+          <p class="evolution-hint">
+            绑定后不可修改。每年生日可领取一次，2 月 29 日出生的会员可在平年 2 月 28 日领取。奖励有效期
+            {{ status.policy.rewardValidityDays }} 天。
+          </p>
         </section>
         <section class="evolution-panel">
           <h2>抽奖记录</h2>
@@ -154,6 +162,7 @@ import { computed, onMounted, ref } from 'vue';
 import PageHeader from '../components/PageHeader.vue';
 import { apiData, errorMessage, requestKey } from '../services/evolutionService';
 import '../assets/styles/evolution.css';
+import '../assets/styles/rewards.css';
 const status = ref(null),
   records = ref([]),
   birthday = ref(''),
@@ -220,3 +229,104 @@ const saveBirthday = () => action('birthday', '/birthday', { birthday: birthday.
 const birthdayReward = () => action('birthday-reward', '/birthday-reward', {});
 onMounted(load);
 </script>
+<style scoped>
+.membership-pass {
+  --pass-start: var(--finance-soft);
+  --pass-end: var(--finance-line);
+  --pass-gem: var(--finance-accent);
+  color: var(--finance-ink);
+  background: var(--finance-paper);
+  border: 1px solid var(--finance-line);
+  border-radius: 16px;
+  overflow: hidden;
+}
+.membership-pass[data-level="SILVER"] { --pass-end: color-mix(in srgb, var(--finance-mid) 75%, var(--finance-paper)); }
+.membership-pass[data-level="GOLD"] {
+  --pass-start: color-mix(in srgb, var(--finance-mid) 45%, var(--finance-paper));
+  --pass-end: color-mix(in srgb, var(--finance-accent) 45%, var(--finance-mid));
+  --pass-gem: var(--finance-strong);
+}
+.membership-pass[data-level="DIAMOND"] {
+  --pass-start: var(--finance-strong);
+  --pass-end: var(--finance-accent);
+  --pass-gem: var(--finance-soft);
+}
+.membership-pass > div { max-width: none; }
+.pass-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  color: var(--finance-ink);
+  padding: 25px 28px;
+  background: linear-gradient(110deg, var(--pass-start) 12%, var(--pass-end));
+}
+.membership-pass[data-level="DIAMOND"] .pass-title { color: var(--finance-on-accent); }
+.pass-title h2 { margin: 0 0 9px; font-size: 32px; line-height: 1.2; }
+.pass-title p { margin: 0; font-size: 15px; }
+.pass-title svg { width: clamp(50px, 15vw, 96px); flex: none; color: var(--pass-gem); }
+.pass-benefits {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  padding: 16px 0;
+  text-align: center;
+  font-size: 15px;
+}
+.pass-benefits span + span { border-left: 1px solid var(--finance-line); }
+.pass-benefits b, .membership-lottery .evolution-section-heading b {
+  font-size: 22px;
+  color: var(--finance-accent);
+  margin-inline: 4px;
+  line-height: 1.4;
+}
+.draw-feedback, .draw-feedback > div {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+}
+.draw-feedback {
+  justify-content: space-between;
+  background: var(--finance-soft);
+  border-left: 4px solid var(--finance-accent);
+  padding: 16px 18px;
+  border-radius: 8px;
+  font-size: 16px;
+  gap: 12px;
+}
+.draw-feedback strong { font-size: 22px; color: var(--finance-accent); }
+.membership-lottery .evolution-scroll { margin-top: 14px; }
+.membership-lottery .evolution-table :is(td,th):last-child { width: 20%; }
+.membership-lottery .evolution-table :is(td,th) { padding-block: 8px; }
+.membership-birthday .evolution-form {
+  align-items: center;
+  background: var(--finance-soft);
+  padding: 16px 18px;
+  border-radius: 9px;
+}
+.membership-birthday .evolution-form label {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 14px;
+  font-size: 15px;
+  color: var(--finance-ink);
+}
+.membership-birthday input:disabled {
+  color: var(--finance-ink);
+  background: transparent;
+  border: none;
+  font-size: 20px;
+  font-weight: 600;
+  padding: 0;
+}
+.birthday-state { color: var(--finance-accent); font-weight: 600; }
+@media (max-width: 520px) {
+  .pass-title { padding: 19px; }
+  .pass-title h2 { font-size: 24px; }
+  .pass-title p, .pass-benefits { font-size: 13px; }
+  .pass-benefits b { display: inline; margin: 0; font-size: 18px; }
+  .membership-birthday .evolution-form { gap: 10px; padding: 12px; }
+  .membership-birthday .evolution-form button, .draw-feedback button { width: 100%; }
+}
+</style>

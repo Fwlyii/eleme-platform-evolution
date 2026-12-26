@@ -77,16 +77,16 @@ assertEquals("PENDING",jdbc.queryForObject("SELECT payment_status FROM orders WH
 
 \subsection{结算选择及接单前取消}
 
-图 5-1 中，顾客在同一个结算页先选择抵扣 600 分，再把抵扣数量改为 0。联调时，我们保持商品、会员优惠和红包不变，也切换了一次抵扣选项。应付金额从 25.87 元变成 31.87 元，正好相差 600 分所抵的 6 元。
+同一份标价 30 元的鸡腿饭，用积分和不用积分分别要付多少钱？我们打开订单 101，先选纯现金支付，再点“使用最多积分”。图 5-1 左侧用 600 分抵了 6 元，应付 24 元，右侧保留了抵扣前的 30 元报价。
 
 \begin{figure}[!htbp]
 \centering
-\includegraphics[width=0.98\linewidth,height=0.49\textheight,keepaspectratio]{../report-assets/plates/group-18-19.png}
+\includegraphics[width=0.98\linewidth,height=0.49\textheight,keepaspectratio]{../report-assets/plates/ui-20261226/5-1.pdf}
 \caption{同一结算页使用与不使用积分的对照}
 \write16{PLATE-5-1-PAGE-\thepage}
 \end{figure}
 
-接下来，我们在 H2 中从头走了一遍顾客付款后取消订单的流程。原页面曾把已付款、待接单的订单显示为“配送中”，顾客在列表里找不到取消按钮。12 月 12 日修正状态判断后，我们用一份 30 元的鸡腿饭复查。订单 101 抵扣 600 分，钱包支付 24 元。商家接单前，订单卡片上出现了“取消订单”按钮，点击并确认后，卡片随即显示“已取消”（图 5-2）。
+我们用钱包付了 24 元，然后回到订单列表。原页面曾把待接单的订单显示为“配送中”，顾客找不到取消入口。12 月 12 日修正状态判断后，商家接单前的订单卡片上出现了“取消订单”按钮。图 5-2 是当时记录的两种状态。
 
 \begin{figure}[!htbp]
 \centering
@@ -95,11 +95,11 @@ assertEquals("PENDING",jdbc.queryForObject("SELECT payment_status FROM orders WH
 \write16{PLATE-5-2-PAGE-\thepage}
 \end{figure}
 
-再打开积分明细，支付时扣去的 600 分和取消后退回的 600 分刚好相邻（图 5-3）。重新查询账户，可用积分恢复到下单前的 600 分。
+12 月 26 日，我们在 H2 中重新完成这笔支付并在接单前取消订单。积分明细中，抵扣的 600 分和退回的 600 分刚好相邻（图 5-3）。可用积分也恢复到了下单前的 600 分。
 
 \begin{figure}[!htbp]
 \centering
-\includegraphics[width=0.98\linewidth,height=0.49\textheight,keepaspectratio]{../report-assets/plates/screen-22.png}
+\includegraphics[width=0.98\linewidth,height=0.49\textheight,keepaspectratio]{../report-assets/plates/ui-20261226/5-3.pdf}
 \caption{订单 101 支付与退款对应的积分明细}
 \write16{PLATE-5-3-PAGE-\thepage}
 \end{figure}
@@ -182,16 +182,16 @@ assertEquals("PENDING",jdbc.queryForObject("SELECT payment_status FROM orders WH
 
 \reportpoint{检查延迟与通知失败} 另一个用例让接口在同一秒内完成 2 次请求，把测试时钟推进 3 秒后再执行检查。此时看板上一完整秒的请求数已是 0，告警记录保留的峰值仍为 2。将第一个通知通道设置为抛出异常，第二个通道仍收到一次通知，再次检查未对同一波请求重复提醒。
 
-\reportpoint{站内信与邮件核对} 12 月 7 日的联调中，GET /api/user 的测试上限设为每秒 1 次。图 5-6 左侧的管理员站内信保留了两次告警，北京时间 14:03:29 为每秒 8 次，14:06:09 为每秒 2 次。我们选取第二条消息，在 Mailpit 中查找同一接口的邮件。
+\reportpoint{站内信与邮件核对} 我们选取图 4-26 中 13:34:04 触发的告警，先打开管理员的站内信，再到本机 Mailpit 收件箱中查找对应邮件。两处记录的接口都是 GET /api/user，触发值均为每秒 2 次，阈值均为每秒 1 次。
 
 \begin{figure}[!htbp]
 \centering
-\includegraphics[width=0.98\linewidth,height=0.49\textheight,keepaspectratio]{../report-assets/plates/group-24-25.png}
+\includegraphics[width=0.98\linewidth,height=0.49\textheight,keepaspectratio]{../report-assets/plates/ui-20261226/5-6.pdf}
 \caption{同一接口的站内告警与邮件通知}
 \write16{PLATE-5-6-PAGE-\thepage}
 \end{figure}
 
-站内信使用北京时间，邮件正文使用协调世界时。图 5-6 右侧邮件中的 06:06:09 换算后正是北京时间 14:06:09，接口、阈值和触发值都与第二条站内信吻合。
+图 5-6 右侧邮件中的告警时间为协调世界时 05:34:04，换算成北京时间正好是 13:34:04，与左侧站内信以及独立看板上的记录一致。
 
 \FloatBarrier
 \Needspace{8\baselineskip}
@@ -277,32 +277,33 @@ RabbitMQ 恢复后，监听器重新连上了队列。重启前队列里没有�
 
 这次复测使用 JDK 21，按 Java 17 目标编译。通过的用例中有 56 项来自业务集成测试 EvolutionJourneyTest，9 项来自监控测试 MonitoringTest。
 
-前端在 Node.js 26.11.1 下运行了 273 项测试，全部通过。生产构建成功，构建日志提示部分资源和入口文件超过建议体积。我们用这次构建的页面复查了提现、积分兑换和接口监控。
+前端在 Node.js 26.11.1 下运行了 273 项测试，全部通过。生产构建成功，构建日志提示部分资源和入口文件超过建议体积。12 月 26 日，我们用新版页面重跑了提现、积分兑换和接口监控。
 
 \subsection{提现试算与正式入账}
 
 我们将前端接到使用独立 H2 数据库的 Spring Boot 服务上，在同一账户依次完成充值、小额试提和正式提现。图 5-9 至图 5-12 按操作顺序展示了页面反馈和最终流水。
 
-\reportpair{screen-26.png}{零余额账户充值}{充入 1000 元，页面提示奖励 100 元。确认后，钱包余额为 1100 元。}{5-9}
+\clearpage
+\reportpair{ui-20261226/5-9.pdf}{零余额账户充值}{充入 1000 元，页面提示奖励 100 元。确认后，钱包余额为 1100 元。}{5-9}
 
-\reportpair{screen-27.png}{小额试提被拒绝}{试提 0.01 元，手续费按 10\% 向上取整后抵掉全部金额。接口返回 HTTP 400，页面提示提高申请额。}{5-10}
+\reportpair{ui-20261226/5-10.pdf}{小额试提被拒绝}{试提 0.01 元，手续费按 10\% 向上取整后抵掉全部金额。接口返回 HTTP 400，页面提示提高申请额。}{5-10}
 
 将申请额改成 400 元后，页面列出了两个 40 元。手续费从顾客的到账额中扣除，回收奖励则从钱包余额中扣除。
 
-\reportpair{screen-28.png}{提现前的试算}{申请提取 400 元本金，扣除 40 元手续费后，预计到账金额为 360 元。}{5-11}
+\reportpair{ui-20261226/5-11.pdf}{提现前的试算}{申请提取 400 元本金，扣除 40 元手续费后，预计到账金额为 360 元。}{5-11}
 
 实际提现时，手续费和奖励回收额均与试算一致。作为对照，领域测试中按默认费率提取 0.02 元可以到账 0.01 元，免手续费时提取 0.01 元也能全额到账，拒绝条件取决于扣费后的净额。
 
-\reportpair{screen-29.png}{提现后的流水}{钱包共扣去 440 元，还剩 660 元，其中含 60 元奖励金。试提失败没有新增扣款流水。}{5-12}
+\reportpair{ui-20261226/5-12.pdf}{提现后的流水}{钱包共扣去 440 元，还剩 660 元，其中含 60 元奖励金。试提失败没有新增扣款流水。}{5-12}
 
-\Needspace{5\baselineskip}
+\clearpage
 \subsection{兑换前后的批次变化}
 
 接着，我们在积分商城兑换最后一套餐具。图 5-13 左侧的账户里有两批积分，80 分评价奖励次日到期，100 分订单奖励还有 30 天有效期。餐具恰好值 100 分。无论先扣哪一批，兑换后总会剩下 80 分，区别在于这 80 分还能用多久。
 
 \begin{figure}[!htbp]
 \centering
-\includegraphics[width=0.98\linewidth,height=0.49\textheight,keepaspectratio]{../report-assets/plates/group-30-31.png}
+\includegraphics[width=0.98\linewidth,height=0.49\textheight,keepaspectratio]{../report-assets/plates/ui-20261226/5-13.pdf}
 \caption{兑换前后评价积分与订单积分的批次余额}
 \write16{PLATE-5-13-PAGE-\thepage}
 \end{figure}
@@ -311,7 +312,7 @@ RabbitMQ 恢复后，监听器重新连上了队列。重启前队列里没有�
 
 \begin{figure}[!htbp]
 \centering
-\includegraphics[width=0.98\linewidth,height=0.49\textheight,keepaspectratio]{../report-assets/plates/group-32-33.png}
+\includegraphics[width=0.98\linewidth,height=0.49\textheight,keepaspectratio]{../report-assets/plates/ui-20261226/5-14.pdf}
 \caption{兑换最后一套餐具前后的库存与按钮状态}
 \write16{PLATE-5-14-PAGE-\thepage}
 \end{figure}
@@ -320,15 +321,15 @@ RabbitMQ 恢复后，监听器重新连上了队列。重启前队列里没有�
 \Needspace{.68\textheight}
 \subsection{同一请求在两种统计范围内的结果}
 
-关闭定时任务后，独立看板仍能记录接口请求。23:47:08，服务累计处理 37 次请求，其中 1 次返回错误状态。23:48:56，提现试算接口在最近 60 个完整秒内没有新请求，窗口错误率降为零，累计错误数仍为 1。
+首次测试时，我们关闭了定时任务，独立看板仍能记录接口请求。23:47:08，服务累计处理 37 次请求，其中 1 次返回错误状态。23:48:56，提现试算接口在最近 60 个完整秒内没有新请求，窗口错误率降为零，累计错误数仍为 1。
 
-随后依次试算 0.01 元、100 元和 200 元，三次响应的状态码分别为 400、200、200。图 5-15 记录了 23:49:24 的看板，提现试算一行的错误率为 33.3\%，即该窗口内三次请求中有一次被拒绝。看板顶部累计处理 47 次请求、2 次错误，包含前一个窗口外的拒绝记录。
+12 月 26 日重测时，我们在同一分钟内依次试算 0.01 元、100 元和 200 元，收到的状态码分别为 400、200 和 200。图 5-15 中，提现试算接口的 3 次请求有 1 次被拒绝，错误率为 33.3\%。看板顶部统计全部接口，累计收到 29 次请求，其中 2 次返回错误状态。
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=0.97\linewidth,height=0.465\textheight,keepaspectratio]{../report-assets/plates/screen-34.png}
-\caption{12 月 24 日独立监控页，三次提现试算中有一次被拒绝}
+\includegraphics[width=0.97\linewidth,height=0.465\textheight,keepaspectratio]{../report-assets/plates/ui-20261226/5-15.pdf}
+\caption{提现试算接口在最近一分钟内的请求数与错误率}
 \write16{PLATE-5-15-PAGE-\thepage}
 \end{figure}
 
-看板上新增的那一次错误，正是 0.01 元试算触发的金额校验。从这条记录查回请求参数，就能看出这次 HTTP 400 的原因是扣费后到账为零。
+我们回查第一笔请求，申请额只有 0.01 元，刚好被向上取整的手续费抵完。接口因此拒绝了这次试算，和图 5-10 中页面提示的原因一致。

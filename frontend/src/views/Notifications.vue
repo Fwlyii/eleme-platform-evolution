@@ -24,18 +24,26 @@
         <span>{{ realtimeNotice }}</span>
         <button type="button" @click="retryRealtime">重试</button>
       </div>
-      <div v-for="message in messages" :key="message.id" class="notification-item" @click="markAsRead(message)">
-        <div class="icon-wrapper" :class="{ 'unread': message.unread }">
-          <svg class="icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
-            <path d="M22 6.5C22 7.32843 21.3284 8 20.5 8H3.5C2.67157 8 2 7.32843 2 6.5V3.5C2 2.67157 2.67157 2 3.5 2H20.5C21.3284 2 22 2.67157 22 3.5V6.5ZM22 17.5C22 18.3284 21.3284 19 20.5 19H3.5C2.67157 19 2 18.3284 2 17.5V14.5C2 13.6716 2.67157 13 3.5 13H20.5C21.3284 13 22 13.6716 22 14.5V17.5ZM2 10.5C2 9.67157 2.67157 9 3.5 9H20.5C21.3284 9 22 9.67157 22 10.5V11.5C22 12.3284 21.3284 13 20.5 13H3.5C2.67157 13 2 12.3284 2 11.5V10.5Z"></path>
-          </svg>
+      <template v-for="message in messages" :key="message.id">
+        <ApiAlertNotification
+          v-if="message.alert"
+          class="notification-item"
+          :message="message"
+          @click="markAsRead(message)"
+        />
+        <div v-else class="notification-item" @click="markAsRead(message)">
+          <div class="icon-wrapper" :class="{ 'unread': message.unread }">
+            <svg class="icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M22 6.5C22 7.32843 21.3284 8 20.5 8H3.5C2.67157 8 2 7.32843 2 6.5V3.5C2 2.67157 2.67157 2 3.5 2H20.5C21.3284 2 22 2.67157 22 3.5V6.5ZM22 17.5C22 18.3284 21.3284 19 20.5 19H3.5C2.67157 19 2 18.3284 2 17.5V14.5C2 13.6716 2.67157 13 3.5 13H20.5C21.3284 13 22 13.6716 22 14.5V17.5ZM2 10.5C2 9.67157 2.67157 9 3.5 9H20.5C21.3284 9 22 9.67157 22 10.5V11.5C22 12.3284 21.3284 13 20.5 13H3.5C2.67157 13 2 12.3284 2 11.5V10.5Z"></path>
+            </svg>
+          </div>
+          <div class="content">
+            <div class="message-text" :class="{ 'bold': message.unread }">{{ message.notificationContent }}</div>
+            <div class="timestamp">{{ formatTime(message.createTime) }}</div>
+          </div>
+          <div v-if="message.unread" class="dot"></div>
         </div>
-        <div class="content">
-          <div class="message-text" :class="{ 'bold': message.unread }">{{ message.notificationContent }}</div>
-          <div class="timestamp">{{ formatTime(message.createTime) }}</div>
-        </div>
-        <div v-if="message.unread" class="dot"></div>
-      </div>
+      </template>
 
       <!-- 空状态 -->
       <div v-if="messages.length === 0" class="empty-state">
@@ -48,6 +56,7 @@
 
 <script setup>
 import PageHeader from '../components/PageHeader.vue';
+import ApiAlertNotification from '../components/ApiAlertNotification.vue';
 import { ref, onMounted, onUnmounted, computed } from 'vue';
 import { useRouter } from 'vue-router';
 import request from '@/utils/request';
@@ -98,6 +107,15 @@ onUnmounted(() => {
   realtimeConnection?.stop();
 });
 
+// SiteAlertChannel 的类型 7 采用固定文本格式，旧格式或其他通知沿用普通消息。
+function parseApiAlert(message) {
+  if (Number(message.notificationType) !== 7) return null;
+  const match = /^API告警：(.+)，([A-Z_]+)=([^，]+)，阈值=(.+)$/.exec(message.notificationContent);
+  if (!match) return null;
+  const [, endpoint, metric, actual, threshold] = match;
+  return { endpoint, metric, actual, threshold };
+}
+
 /**
  * 加载历史消息
  */
@@ -111,7 +129,7 @@ const fetchHistoryMessages = async ({ silent = false } = {}) => {
       throw new Error(res?.message || '消息加载失败');
     }
     historyError.value = '';
-    messages.value = res.data.map(msg => ({ ...msg, unread: Number(msg.isRead) !== 1 }));
+    messages.value = res.data.map(msg => ({ ...msg, unread: Number(msg.isRead) !== 1, alert: parseApiAlert(msg) }));
   } catch (err) {
     if (!disposed && requestId === historyRequest) historyError.value = '消息加载失败，请稍后重试';
   } finally {
@@ -186,7 +204,6 @@ const formatTime = (timeStr) => {
 </script>
 
 <style scoped>
-@import url('https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css');
 
 .notifications-container {
   max-width: 600px;
@@ -279,7 +296,7 @@ const formatTime = (timeStr) => {
   cursor: pointer;
 }
 
-.notification-item {
+.notification-item:not(.api-alert) {
   display: flex;
   align-items: center;
   padding: 15px 20px;
@@ -288,11 +305,11 @@ const formatTime = (timeStr) => {
   cursor: pointer;
 }
 
-.notification-item:hover {
+.notification-item:not(.api-alert):hover {
   background-color: var(--fwl-surface, #f5f8ff); /* 浅蓝色背景 */
 }
 
-.notification-item:last-child {
+.notification-item:not(.api-alert):last-child {
   border-bottom: none;
 }
 

@@ -24,72 +24,90 @@
         <button @click="load" :disabled="busy">刷新</button>
       </nav>
       <template v-if="tab === 'wallet' && policies">
-        <section class="evolution-panel">
+        <section class="evolution-panel policy-panel wallet-policy">
           <h2>钱包规则</h2>
-          <p class="evolution-hint">
-            免息天数和日利率在新的透支周期生效。未结清本金时追加借款，沿用本周期的到期日和日利率。
-          </p>
-          <form class="evolution-form" @submit.prevent="save('/wallet-policy', policies.wallet)">
-            <label>
-              充值赠送门槛（元）
-              <input
-                v-model.number="policies.wallet.rechargeThreshold"
-                type="number"
-                min="0.01"
-                max="1000000"
-                step="0.01"
-                required
-              />
-            </label>
-            <label>
-              赠送比例（0—1）
-              <input
-                v-model.number="policies.wallet.rewardRate"
-                type="number"
-                min="0"
-                max="1"
-                step="0.01"
-                required
-              />
-            </label>
-            <label>
-              提现手续费率（0—0.5）
-              <input
-                v-model.number="policies.wallet.withdrawalFeeRate"
-                type="number"
-                min="0"
-                max="0.5"
-                step="0.01"
-                required
-              />
-            </label>
-            <label>
-              免息天数（0 至 365 的整数）
-              <input
-                v-model.number="policies.wallet.graceDays"
-                type="number"
-                min="0"
-                max="365"
-                step="1"
-                required
-              />
-            </label>
-            <label>
-              逾期日利率
-              <input
-                v-model.number="policies.wallet.dailyInterestRate"
-                type="number"
-                min="0"
-                max="0.01"
-                step="0.0001"
-                required
-              />
-            </label>
-            <button :disabled="busy">保存钱包规则</button>
+          <form @submit.prevent="save('/wallet-policy', policies.wallet)">
+            <fieldset class="policy-group">
+              <legend>充值与提现</legend>
+              <div class="policy-fields">
+                <label>
+                  充值赠送门槛（元）
+                  <input
+                    v-model.number="policies.wallet.rechargeThreshold"
+                    type="number"
+                    min="0.01"
+                    max="1000000"
+                    step="0.01"
+                    required
+                  />
+                </label>
+                <label>
+                  赠送比例（0—1）
+                  <span class="rate-field">
+                    <input
+                      v-model.number="policies.wallet.rewardRate"
+                      type="number"
+                      min="0"
+                      max="1"
+                      step="0.01"
+                      required
+                    />
+                    <span aria-hidden="true">{{ percentage(policies.wallet.rewardRate) }}</span>
+                  </span>
+                </label>
+                <label>
+                  提现手续费率（0—0.5）
+                  <span class="rate-field">
+                    <input
+                      v-model.number="policies.wallet.withdrawalFeeRate"
+                      type="number"
+                      min="0"
+                      max="0.5"
+                      step="0.01"
+                      required
+                    />
+                    <span aria-hidden="true">{{ percentage(policies.wallet.withdrawalFeeRate) }}</span>
+                  </span>
+                </label>
+              </div>
+              <p>提现时按本金比例回收未用的充值奖励，手续费从提现本金中扣除。</p>
+            </fieldset>
+            <fieldset class="policy-group">
+              <legend>透支计息</legend>
+              <div class="policy-fields">
+                <label>
+                  免息天数（0 至 365 的整数）
+                  <input
+                    v-model.number="policies.wallet.graceDays"
+                    type="number"
+                    min="0"
+                    max="365"
+                    step="1"
+                    required
+                  />
+                </label>
+                <label>
+                  逾期日利率
+                  <span class="rate-field">
+                    <input
+                      v-model.number="policies.wallet.dailyInterestRate"
+                      type="number"
+                      min="0"
+                      max="0.01"
+                      step="0.0001"
+                      required
+                    />
+                    <span aria-hidden="true">{{ percentage(policies.wallet.dailyInterestRate) }}</span>
+                  </span>
+                </label>
+              </div>
+              <p>调整从新透支周期生效。未结清时追加借款，沿用本周期的到期日和日利率。</p>
+            </fieldset>
+            <div class="policy-actions">
+              <span>仅在会员有效期内可新增透支。</span>
+              <button :disabled="busy">保存钱包规则</button>
+            </div>
           </form>
-          <p class="evolution-hint">
-            提现按本金比例回收尚未使用的充值奖励，手续费另从提现本金内扣除。会员额度仅在会员有效期内可新增使用。
-          </p>
         </section>
       </template>
       <template v-if="tab === 'points' && policies">
@@ -417,21 +435,22 @@
           <p v-if="!dashboard?.alerts?.length" class="evolution-hint">暂无告警</p>
         </section>
       </template>
-      <section v-if="tab === 'events'" class="evolution-panel">
-        <h2>积分事件队列</h2>
-        <p class="evolution-hint">事件连续失败 10 次后可手动重试。选择“失败”可查找较早的失败事件。</p>
-        <div class="evolution-tabs" role="group" aria-label="按积分事件状态筛选">
-          <button
-            v-for="filter in eventFilters"
-            :key="filter.status"
-            type="button"
-            :class="{ active: eventStatus === filter.status }"
-            :aria-pressed="eventStatus === filter.status"
-            :disabled="busy"
-            @click="loadEvents(filter.status)"
-          >
-            {{ filter.label }}
-          </button>
+      <section v-if="tab === 'events'" class="evolution-panel policy-panel event-queue">
+        <div class="evolution-section-heading">
+          <h2>积分事件队列</h2>
+          <div class="evolution-tabs" role="group" aria-label="按积分事件状态筛选">
+            <button
+              v-for="filter in eventFilters"
+              :key="filter.status"
+              type="button"
+              :class="{ active: eventStatus === filter.status }"
+              :aria-pressed="eventStatus === filter.status"
+              :disabled="busy"
+              @click="loadEvents(filter.status)"
+            >
+              {{ filter.label }}
+            </button>
+          </div>
         </div>
         <div v-if="events.length" class="evolution-scroll">
           <table class="evolution-table">
@@ -446,21 +465,27 @@
             </thead>
             <tbody>
               <tr v-for="item in events" :key="item.id">
-                <td class="event-key">#{{ item.id }} · {{ item.eventKey }}</td>
+                <td class="event-key"><small>#{{ item.id }}</small> {{ item.eventKey }}</td>
                 <td>
                   <span
                     class="evolution-status"
-                    :class="{ 'is-success': item.status === 'DONE', 'is-pending': item.status === 'PENDING' }"
+                    :class="{
+                      'is-success': item.status === 'DONE',
+                      'is-pending': item.status === 'PENDING',
+                      'is-failed': item.status === 'FAILED'
+                    }"
                   >
                     {{ eventLabels[item.status] || item.status }}
                   </span>
+                  <small v-if="eventLabels[item.status]">{{ item.status }}</small>
                 </td>
                 <td>{{ item.attempts }}</td>
-                <td>{{ item.lastError }}</td>
+                <td>{{ item.lastError || '—' }}</td>
                 <td>
                   <button v-if="item.status === 'FAILED'" :disabled="busy" @click="retryEvent(item)">
                     重试
                   </button>
+                  <span v-else>—</span>
                 </td>
               </tr>
             </tbody>
@@ -473,6 +498,7 @@
             加载更早的事件
           </button>
         </div>
+        <p class="policy-note">连续失败 10 次后可手动重试。选择“失败”可查找较早的失败事件。</p>
       </section>
     </main>
     <AdminFooter />
@@ -485,6 +511,9 @@ import AdminFooter from '../components/AdminFooter.vue';
 import { apiData, errorMessage } from '../services/evolutionService';
 import { buildPageQuery, mergeCursorPage } from '../utils/pagination';
 import '../assets/styles/evolution.css';
+import '../assets/styles/operations.css';
+const rateFormat = new Intl.NumberFormat('zh-CN', { style: 'percent', maximumFractionDigits: 4 });
+const percentage = (value) => (typeof value === 'number' ? rateFormat.format(value) : '—');
 const base = '/api/v1/admin/evolution';
 const tab = ref('wallet'),
   busy = ref(false),

@@ -43,3 +43,53 @@ python3 scripts/report/verify_report.py
 ```
 
 `--java-home` 与 classpath 文件按本机环境设置。前端测试和构建日志必须来自当前代码的成功执行，截图完成后自动归档日志、源码哈希和验证摘要。截图从新建的隔离内存库生成，不连接已有业务数据库。
+
+## 按报告图号重新截图
+
+12 月 26 日的[界面图版](../report-assets/plates/ui-20261226/)按报告图号命名。[采集记录](../report-assets/screens/ui-20261226/capture.json)保存每张图的界面文本、视口、像素尺寸和 SHA-256。图 4-26 与图 5-6 取自同一次独立告警复测，其余图来自连续业务流程。
+
+在仓库根目录运行以下命令。需提供 JDK 17 或更高版本、Node.js 20、Mailpit、可供 Node 加载的 Playwright 及其 Chromium、Python 3 和 PyMuPDF。截图环境还需要安装中文字体。程序会启动隔离的 H2 数据库，并在本机使用 18091、18891、18092 和 11026 端口。测试邮件由 Mailpit 收取。
+
+```sh
+mkdir -p build/report-classes
+npm --prefix frontend ci
+npm --prefix frontend run build
+./backend/mvnw -f backend/pom.xml test-compile dependency:build-classpath \
+    -Dmdep.outputFile="$PWD/build/report-classpath.txt"
+CP="backend/target/classes:backend/target/test-classes:$(cat build/report-classpath.txt)"
+javac -proc:none -encoding UTF-8 -cp "$CP" -d build/report-classes scripts/report/PreviewApplication.java
+REVIEW_CLASSPATH="build/report-classes:$CP" MAILPIT="$(command -v mailpit)" \
+    node scripts/report/capture_review.cjs build/report-ui
+```
+
+[采集脚本](../../scripts/report/capture_review.cjs)通过真实接口完成充值、试算、提现、结算、取消订单、兑换与告警。图 1-12 按原订单金额在 H2 复演商家结算。图 4-18 使用当次随机抽奖结果。等待第二次告警至少需要一分钟。
+
+将环境变量 `REPORT_CJK_FONT` 和 `REPORT_CJK_BOLD` 分别设为常规和粗体中文字体的文件路径。红笔批注与第一章黑白图共用常规楷体和墨色 `#CB2624`。默认从常规字体所在目录读取 `simkai.ttf`，也可用 `REPORT_CJK_PEN` 指定楷体文件。以下命令生成报告所用的图版。用新日期保留以前的图版，确认结果后再同步更新 LaTeX 中的目录、采集时间、金额及抽奖结果。
+
+```sh
+python3 scripts/report/compose_review.py build/report-ui --label "ui-$(date +%Y%m%d)"
+```
+
+### 调整报告中的红框和短注
+
+[标注文件](../../scripts/report/ui-20261226-notes.json)按图号记录红框和短注。[排版脚本](../../scripts/report/compose_review.py)将它们绘制在 PDF 图版上，保留浏览器原图和图版尺寸。以图版左上角为原点，将整幅图宽度等比换算为 900 个单位。
+
+- `boxes` 依次记录左、上、右、下四条边的位置。
+- `notes` 依次记录文字中心的横坐标、纵坐标、字号与短注内容。`lines` 记录引线从起点到终点的坐标对。
+- `headers` 存放左右对照图的两段短注，直接排入原来的标题栏。
+
+如只需调整标注，设置好上述字体变量后，在仓库根目录运行下列命令。若使用新日期拍摄，按新图的数据和位置另存同名的 `ui-YYYYMMDD-notes.json`。没有对应标注文件的图版保留原始界面。
+
+```sh
+python3 scripts/report/compose_review.py docs/report-assets/screens/ui-20261226 --label ui-20261226
+make -C docs/source pdf
+```
+
+### 按需生成新旧对照
+
+在含有提交 `71eef2f` 的本地 Git 仓库中，以下命令从该提交读取旧图，将新旧图版按图号并排。对照册和单张对照图仅写入本机的 `build/` 目录。仅编译报告或调整批注时无需读取旧版。
+
+```sh
+python3 scripts/report/compose_review.py docs/report-assets/screens/ui-20261226 \
+    --comparison build/界面截图逐图对照.pdf --png-zip build/界面截图逐图对照-PNG.zip
+```

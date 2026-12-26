@@ -1,0 +1,213 @@
+/* Shared controls for the policy editor and the event queue. */
+.operations-page .policy-panel {
+  border-color: var(--finance-line);
+  color: var(--finance-ink);
+  background: var(--finance-paper);
+  padding: 22px 25px;
+  font-variant-numeric: tabular-nums;
+}
+.policy-panel h2 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 20px;
+}
+.policy-panel h2::before {
+  content: "";
+  width: 4px;
+  height: 1em;
+  background: var(--finance-accent);
+  border-radius: 2px;
+}
+.policy-group {
+  padding: 0;
+  min-width: 0;
+  margin: 0 0 16px;
+  border: 0;
+}
+.policy-group legend {
+  width: 100%;
+  padding: 1px 0 6px;
+  margin-bottom: 10px;
+  border-bottom: 1px solid var(--finance-line);
+  color: var(--finance-accent);
+  font-size: 15px;
+  font-weight: 700;
+}
+.policy-fields {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: 12px 18px;
+}
+.warning-policy .policy-fields {
+  grid-auto-flow: row;
+  grid-template-columns: 1fr 1fr;
+}
+.policy-fields label {
+  display: grid;
+  align-content: end;
+  gap: 6px;
+  min-width: 0;
+  font-size: 14px;
+  font-weight: 500;
+}
+.policy-fields .message-template { grid-column: 1 / -1; }
+.policy-panel .policy-fields :is(input,textarea) {
+  background: var(--finance-pale);
+  border: 1px solid var(--finance-line);
+  border-radius: 8px;
+  font: inherit;
+  color: inherit;
+  min-width: 0;
+  width: 100%;
+  padding: 9px 13px;
+}
+.policy-panel .policy-fields input { font-size: 17px; font-weight: 650; }
+.policy-panel .policy-fields textarea { resize: vertical; font-size: 15px; }
+.policy-panel .policy-fields textarea:focus-visible { outline: 2px solid var(--finance-accent); outline-offset: 2px; }
+.rate-field {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+.policy-panel .rate-field input {
+  border-radius: 8px 0 0 8px;
+}
+.rate-field span {
+  align-self: stretch;
+  display: grid;
+  align-items: center;
+  padding: 0 14px;
+  border: 1px solid var(--finance-line);
+  border-left: 0;
+  border-radius: 0 8px 8px 0;
+  color: var(--finance-accent);
+  background: var(--finance-soft);
+  font-size: 15px;
+  font-weight: 650;
+}
+.policy-actions,.policy-note,.policy-group p {
+  color: var(--finance-muted);
+  font-size: 14px;
+  margin: 9px 0 0;
+}
+.policy-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 16px;
+}
+.policy-actions code {
+  font-size: 14px;
+  color: var(--finance-accent);
+  font-weight: 600;
+}
+.policy-panel .policy-actions button {
+  flex: none;
+  background: var(--finance-accent);
+  color: var(--finance-on-accent);
+  border-radius: 8px;
+}
+.policy-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--finance-ink);
+  font-weight: 600;
+  cursor: pointer;
+}
+.policy-panel .policy-toggle input[type="checkbox"] {
+  appearance: none;
+  display: flex;
+  align-items: center;
+  width: 42px;
+  height: 24px;
+  padding: 3px;
+  margin: 0;
+  border-radius: 100px;
+  border: none;
+  background: var(--finance-muted);
+  cursor: pointer;
+}
+.policy-toggle input::after {
+  content: "";
+  width: 18px;
+  height: 18px;
+  background: var(--finance-on-accent);
+  border-radius: 50%;
+}
+.policy-panel .policy-toggle input[type="checkbox"]:checked {
+  background: var(--finance-accent);
+  justify-content: flex-end;
+}
+.event-queue .evolution-tabs {
+  border: none;
+  background: var(--finance-pale);
+  padding: 4px;
+  border-radius: 10px;
+  gap: 0;
+}
+.event-queue .evolution-tabs button {
+  min-height: 36px;
+  padding: 6px 14px;
+  color: var(--finance-muted);
+  font-size: 14px;
+  border-radius: 7px;
+}
+.event-queue .evolution-tabs button.active {
+  background: var(--finance-accent);
+  color: var(--finance-on-accent);
+}
+.event-queue .evolution-table {
+  font-size: 15px;
+  text-align: center;
+}
+.event-queue .evolution-table :is(th,td) {
+  border-color: var(--finance-line);
+  padding: 13px 12px;
+}
+.event-queue .evolution-table th {
+  background: var(--finance-soft);
+  color: inherit;
+  font-size: 14px;
+  font-weight: 600;
+}
+.event-queue .evolution-table :is(th,td):first-child { text-align: left; }
+.event-queue .event-key { min-width: 200px; font-size: 14px; }
+.event-queue .evolution-table small { color: var(--finance-muted); font-size: 13px; }
+.event-queue .event-key small { padding-right: 6px; color: var(--finance-accent); }
+.event-queue .evolution-table td:nth-child(4) {
+  max-width: 26em;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.event-queue .evolution-status {
+  font-size: 14px;
+  font-weight: 600;
+  margin-right: 6px;
+  background: var(--finance-soft);
+  color: var(--finance-accent);
+}
+.event-queue .evolution-status.is-pending {
+  color: var(--finance-muted);
+  background: var(--finance-pale);
+  outline: 1px solid var(--finance-line);
+}
+.event-queue .evolution-status.is-success {
+  background: var(--finance-accent);
+  color: var(--finance-on-accent);
+}
+.event-queue .evolution-status.is-failed { color: var(--finance-error); }
+.policy-note { border-top: 1px solid var(--finance-line); padding-top: 12px; margin-top: 0; }
+@media (max-width: 700px) {
+  .operations-page .policy-panel { padding: 18px 16px; }
+  .policy-fields { grid-auto-flow: row; }
+  .policy-actions { flex-direction: column; align-items: stretch; }
+  .event-queue .evolution-tabs { width: 100%; }
+  .event-queue .evolution-tabs button { flex-basis: auto; padding: 7px 5px; }
+}
+@media (max-width: 410px) {
+  .warning-policy .policy-fields { grid-template-columns: 1fr; }
+}

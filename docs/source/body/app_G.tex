@@ -1,6 +1,6 @@
 \chapter{参考资料与证据来源}
 
-课程任务书给出了本次平台演进的四项要求。撰写报告时，我们参考了往年报告组织用例、数据库设计和测试结果的方式。项目代码对应提交 \code{c76ef37}，表中各项测试和截图可按采集日期在 \code{docs/report-assets/} 下查找。
+课程任务书给出了本次平台演进的四项要求。撰写报告时，我们参考了往年报告组织用例、数据库设计和测试结果的方式。12 月 24 日的回归测试对应提交 \code{c76ef37}，表中各项测试和截图可按采集日期在 \code{docs/report-assets/} 下查找。
 
 {
 \wuhao\song
@@ -35,7 +35,7 @@ H2 演示截图 & live-\allowbreak capture.\allowbreak json 与 \code{screens/\a
 \clearpage
 \subsection*{联调记录与复查方法}
 
-插图与图源均存放在 \code{docs/report-assets/} 下。排版使用 \code{plates/} 中的文件，矢量图源位于 \code{diagram-sources/current/}，新版文件名以 \code{-v2} 结尾。原图与新版的对照稿见 \code{previews/}。
+插图与图源均存放在 \code{docs/report-assets/} 下。排版使用 \code{plates/} 中的文件，矢量图源位于 \code{diagram-sources/current/}。界面截图以图号命名，并排展示的两张截图分别用字母 a 和 b 区分。
 
 12 月 7 日，我们在 MySQL 演示库中完成了订单 1034 和 1035 的联调。12 月 12 日，我们回到同一个数据库，查出两笔订单各自用掉的积分批次。当天还在独立的 H2 环境中，用订单 101 从顾客端完成付款和取消。
 
@@ -52,4 +52,4 @@ bash scripts/test-native-services.sh
 
 12 月 12 日的默认套件和真实服务套件记录分别保存在 \code{evidence/junit/} 和 \code{evidence/native-junit/} 中。
 
-\paragraph{12 月 24 日复测} 第 5.7 节的提现、积分兑换和接口监控截图来自这次复测。图 5-9 至图 5-15 依次记录了零余额账户的充值与提现、兑换前后的积分批次和库存，以及提现试算接口的错误率。
+\paragraph{界面复测} 12 月 26 日，我们在隔离的 H2 环境重跑了钱包、积分、会员、支付和告警流程。图 1-12 按原金额复演商家结算，图 5-6 的邮件由本机 Mailpit 接收。新截图及其校验记录见 \code{screens/ui-20261226/}，12 月 24 日的测试结果和早期联调记录按原日期保留。

@@ -208,3 +208,43 @@ input, select, textarea { accent-color: var(--primary-color); }
 /* 通知库通过 JS 建立的控件也遵循当前皮肤，不覆盖成功/错误图标的语义色。 */
 .swal2-popup { --swal2-confirm-button-background-color: var(--primary-color); }
 .swal2-confirm { background-color: var(--primary-color) !important; }
+
+/* 钱包、积分、会员与运营看板共用的金额、表头和状态配色。 */
+:root {
+  --finance-accent: #155bb5;
+  --finance-strong: #103d77;
+  --finance-on-accent: #fff;
+  --finance-ink: #102743;
+  --finance-muted: #415b77;
+  --finance-line: #cddff4;
+  --finance-mid: #90bcf5;
+  --finance-soft: #eaf3ff;
+  --finance-pale: #f5f9ff;
+  --finance-paper: var(--skin-card, #fff);
+  --finance-error: #a32f19;
+  --finance-error-fill: #fff4ed;
+}
+html[data-theme="dark"] {
+  --finance-accent: #84bdff;
+  --finance-strong: #b8d8ff;
+  --finance-on-accent: var(--skin-surface);
+  --finance-ink: var(--skin-ink);
+  --finance-muted: #bccfe5;
+  --finance-line: #304b69;
+  --finance-mid: #4574a8;
+  --finance-soft: #1a3858;
+  --finance-pale: #142a41;
+  --finance-paper: var(--skin-card, #17283a);
+  --finance-error: #ffb598;
+  --finance-error-fill: #422b28;
+}
+html[data-theme="warm"], html[data-theme="mint"] {
+  --finance-accent: var(--skin-brand);
+  --finance-strong: var(--skin-brand-strong);
+  --finance-ink: var(--skin-ink);
+  --finance-muted: color-mix(in srgb, var(--skin-muted) 75%, var(--skin-ink));
+  --finance-line: var(--skin-border);
+  --finance-mid: var(--skin-brand-soft);
+  --finance-soft: color-mix(in srgb, var(--skin-brand-soft) 18%, var(--skin-surface));
+  --finance-pale: var(--skin-surface);
+}

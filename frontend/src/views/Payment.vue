@@ -1,5 +1,5 @@
 <template>
-  <main class="payment-page">
+  <main class="payment-page rewards-view">
     <header class="payment-masthead"><button type="button" aria-label="返回" @click="router.push('/orderList')">‹</button><h1>在线支付</h1></header>
     <div v-if="loading || quoteLoading" class="payment-unavailable" role="status">正在核对订单…</div>
     <div v-else-if="loadError" class="payment-unavailable" role="alert">
@@ -36,12 +36,53 @@
           <button v-for="coupon in usableCoupons" :key="coupon.id" class="coupon-option" :class="{active:selectedCouponId === coupon.id}" :disabled="paying" :aria-pressed="selectedCouponId === coupon.id" @click="selectCoupon(coupon.id)"><i class="coupon-radio" aria-hidden="true"></i><span><b>{{ coupon.name || '红包' }} - 减 <em>¥{{ Number(coupon.discountAmount || 0).toFixed(2) }}</em></b><small>满 ¥{{ Number(coupon.minOrderAmount || 0).toFixed(2) }} 可用 · {{ formatCouponExpiry(coupon.expiresAt) }}到期</small></span></button>
         </template><p v-else class="coupon-empty">本单暂无可用红包</p>
       </section>
-      <section class="section"><h3>选择支付方式</h3>
-        <div class="payment-options"><label v-for="method in [{id:'alipay',label:'支付宝'},{id:'wechat',label:'微信支付'},{id:'wallet',label:'钱包余额'}]" :key="method.id" class="payment-option" :class="{active:selectedPayment === method.id}"><span v-if="method.id !== 'wallet'" class="payment-provider"><span class="brand-mark"><img :src="method.id === 'alipay' ? require('../assets/alipay.png') : require('../assets/wechat.png')" alt=""></span><span>{{ method.label }}</span></span><span v-else class="wallet-brand"><i class="fa fa-credit-card" aria-hidden="true"></i>钱包余额</span><input type="radio" name="payment-method" :aria-label="method.label" :value="method.id" v-model="selectedPayment" :disabled="paying || (method.id === 'wallet' && !assetInfo)"></label></div>
-        <p class="payment-channel-note"><i class="fa fa-info-circle" aria-hidden="true"></i> 未接入真实支付，支付结果仅供体验</p>
-        <div v-if="assetInfo" class="asset-pay-hint"><p>钱包余额 ¥{{ Number(assetInfo.balance || 0).toFixed(2) }} · 可用透支 ¥{{ Number(availableCredit).toFixed(2) }} · 可用积分 {{ assetInfo.points || 0 }}</p><div v-if="maxPoints > 0" class="points-row"><label>积分抵扣<input v-model.number="pointsToUse" aria-label="抵扣积分" type="number" min="0" :step="pointsPolicy.pointsPerYuan" :max="maxPoints" :disabled="paying" @change="normalizePoints" @blur="normalizePoints"></label><small>本单最多可抵 {{ maxPoints }} 积分（应付金额的{{ Number(pointsPolicy.maxDiscountRate)*100 }}%）</small></div></div>
+      <section class="section payment-methods">
+        <div class="method-heading">
+          <h3>选择支付方式</h3>
+          <small>模拟支付 · 仅供体验</small>
+        </div>
+        <div class="payment-options">
+          <label
+            v-for="method in [{id:'alipay',label:'支付宝'},{id:'wechat',label:'微信支付'},{id:'wallet',label:'钱包余额'}]"
+            :key="method.id"
+            class="payment-option"
+            :class="{active:selectedPayment === method.id}"
+          >
+            <span v-if="method.id !== 'wallet'" class="payment-provider">
+              <span class="brand-mark">
+                <img :src="method.id === 'alipay' ? require('../assets/alipay.png') : require('../assets/wechat.png')" alt="">
+              </span>
+              <span>{{ method.label }}</span>
+            </span>
+            <span v-else class="wallet-brand"><i class="fa fa-credit-card" aria-hidden="true"></i>钱包余额</span>
+            <input type="radio" name="payment-method" :aria-label="method.label" :value="method.id"
+                   v-model="selectedPayment" :disabled="paying || (method.id === 'wallet' && !assetInfo)">
+          </label>
+        </div>
+        <div v-if="assetInfo" class="payment-assets">
+          <span>余额 <b>¥{{ Number(assetInfo.balance || 0).toFixed(2) }}</b></span>
+          <span>可用透支 <b>¥{{ Number(availableCredit).toFixed(2) }}</b></span>
+          <span>可用积分 <b>{{ assetInfo.points || 0 }}</b></span>
+        </div>
+        <div v-if="maxPoints > 0" class="deduction">
+          <label>积分抵扣
+            <input v-model.number="pointsToUse" aria-label="抵扣积分" type="number" min="0"
+                   :step="pointsPolicy.pointsPerYuan" :max="maxPoints" :disabled="paying"
+                   @change="normalizePoints" @blur="normalizePoints">
+          </label>
+          <div class="deduction-options">
+            <button type="button" :disabled="paying" :aria-pressed="appliedPoints === maxPoints"
+                    @click="pointsToUse=maxPoints">使用最多积分</button>
+            <button type="button" :disabled="paying" :aria-pressed="appliedPoints === 0"
+                    @click="pointsToUse=0">纯现金支付</button>
+          </div>
+          <small>本单最多可抵 {{ maxPoints }} 积分，抵扣比例上限为 {{ Number(pointsPolicy.maxDiscountRate)*100 }}%</small>
+        </div>
+        <div class="payment-quote" aria-live="polite" aria-atomic="true">
+          <span>{{ appliedPoints }} 积分抵扣 <b>¥{{ (appliedPoints / pointsPolicy.pointsPerYuan).toFixed(2) }}</b></span>
+          <span>应付金额 <strong>¥{{ payableAmount }}</strong></span>
+        </div>
       </section>
-      <div v-if="maxPoints>0" class="points-row"><button :disabled="paying" @click="pointsToUse=maxPoints">使用最多积分</button><button :disabled="paying" @click="pointsToUse=0">纯现金支付</button></div>
       <div class="payment-action"><div class="pay-total"><div>待支付 <strong>¥{{ payableAmount }}</strong></div><small>已优惠 ¥{{ (merchantDiscount + couponDiscount + appliedPoints / pointsPolicy.pointsPerYuan).toFixed(2) }}</small></div><button class="pay-button" :disabled="paying || couponLoading || quoteLoading" @click="handlePayment">{{ paying ? '正在支付…' : quoteLoading ? '核算优惠中…' : '确认支付' }}</button></div>
     </div>
   </main>
@@ -50,6 +91,7 @@
 <script>
 import { ref, onMounted, onBeforeUnmount, computed } from 'vue';
 import '../assets/styles/payment.css';
+import '../assets/styles/rewards.css';
 import { useRoute, useRouter } from 'vue-router';
 import request from '../utils/request';
 import { pointLimit, normalizePointAmount } from '../utils/pointsCheckout';
@@ -292,3 +334,76 @@ export default {
 	}
 }
 </script>
+<style scoped>
+.payment-page .payment-methods {
+  color: var(--finance-ink);
+  padding: clamp(14px, 3vw, 24px);
+  border-radius: 14px;
+  border-color: var(--finance-line);
+  line-height: 1.5;
+}
+.method-heading, .payment-assets, .deduction, .payment-quote {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.method-heading { margin-bottom: 16px; }
+.method-heading h3 { margin: 0; }
+.method-heading small, .deduction small { color: var(--finance-muted); font-size: 13px; }
+.payment-methods .payment-option {
+  border: 1px solid var(--finance-line);
+  min-height: 54px;
+  padding: 10px 12px;
+}
+.payment-methods .payment-option.active {
+  background: var(--finance-soft);
+  border-color: var(--finance-accent);
+  box-shadow: inset 0 0 0 1px var(--finance-accent);
+}
+.payment-methods .payment-option input { accent-color: var(--finance-accent); }
+.payment-methods .wallet-brand, .payment-methods .payment-provider { gap: 8px; font-size: 15px; }
+.payment-methods .wallet-brand i { background: var(--finance-accent); color: var(--finance-on-accent); font-size: 17px; }
+.payment-methods .wallet-brand i, .payment-methods .brand-mark { flex: 0 0 27px; width: 27px; height: 27px; }
+.payment-assets { margin-block: 13px; font-size: 14px; color: var(--finance-muted); }
+.payment-assets b { font-weight: 600; color: var(--finance-ink); }
+.deduction { padding: 15px 0; border-top: 1px solid var(--finance-line); }
+.deduction label { display: flex; align-items: center; gap: 12px; font-size: 15px; }
+.deduction input, .deduction-options button {
+  padding: 8px 12px;
+  min-height: 40px;
+  background: var(--finance-paper);
+  color: var(--finance-ink);
+  border: 1px solid var(--finance-line);
+  border-radius: 7px;
+}
+.deduction input { width: 108px; font-size: 17px; font-weight: 600; }
+.deduction small { width: 100%; }
+.deduction-options { display: flex; gap: 8px; }
+.deduction-options button { font-size: 14px; cursor: pointer; }
+.deduction-options button[aria-pressed="true"] {
+  background: var(--finance-accent);
+  color: var(--finance-on-accent);
+  border-color: transparent;
+}
+.payment-quote { background: var(--finance-soft); border-radius: 9px; padding: 12px 16px; font-size: 15px; }
+.payment-quote span { display: flex; align-items: baseline; gap: 8px; }
+.payment-quote strong { font-size: 26px; font-weight: 700; line-height: 1.3; }
+.payment-quote b { font-size: 18px; }
+@media (max-width: 540px) {
+  .payment-methods .payment-option { flex-direction: column; gap: 6px; padding: 8px 4px; }
+  .payment-methods .payment-option input { position: absolute; opacity: 0; }
+  .payment-methods .payment-option:has(:focus-visible) { outline: 2px solid var(--finance-accent); outline-offset: 2px; }
+  .payment-methods .payment-provider, .payment-methods .wallet-brand { flex-direction: column; font-size: 13px; gap: 5px; }
+  .method-heading small, .deduction small { font-size: 12px; }
+  .method-heading h3 { font-size: 17px; }
+  .payment-assets { font-size: 13px; gap: 6px; }
+  .payment-assets b { display: block; }
+  .deduction label, .deduction-options { width: 100%; }
+  .deduction input, .deduction-options button { flex: 1; }
+  .payment-quote { font-size: 14px; padding: 10px; gap: 6px; }
+  .payment-quote span { flex-direction: column; gap: 4px; }
+  .payment-quote strong { font-size: 21px; }
+}
+</style>

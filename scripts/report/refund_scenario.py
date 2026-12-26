@@ -18,10 +18,13 @@ def capture_refund(page, frontend_base, capture, assets):
 
     page.goto(frontend_base + "/payment?orderId=101")
     expect(button("确认支付")).to_be_enabled()
-    page.get_by_text("钱包余额", exact=True).first.click()
+    methods = page.locator("section.payment-methods")
+    methods.locator(".wallet-brand").click()
+    expect(methods.get_by_role("radio", name="钱包余额", exact=True)).to_be_checked()
     button("使用最多积分").click()
     expect(page.get_by_role("spinbutton", name="抵扣积分")).to_have_value("600")
-    expect(page.locator(".pay-total")).to_contain_text("24.00")
+    expect(methods.locator(".payment-quote strong")).to_have_text("¥24.00")
+    expect(page.locator(".pay-total strong")).to_have_text("¥24.00")
     change_status("确认支付")
     page.wait_for_url("**/successfulPayment?orderId=101")
     page.goto(frontend_base + "/orderList")
@@ -42,9 +45,9 @@ def capture_refund(page, frontend_base, capture, assets):
         page.goto(frontend_base + "/points")
     available = points.value.json()["data"]["available"]
     assert available == 600
-    expect(page.get_by_role("row").filter(has_text="订单退款")).to_contain_text("+600")
-    expect(page.get_by_role("row").filter(has_text="订单支付积分抵扣")).to_contain_text("-600")
-    ledger = page.locator("section").filter(has=page.get_by_role("heading", name="积分明细"))
+    ledger = page.locator("section.points-history")
+    expect(ledger.get_by_role("row").filter(has_text="订单退款")).to_contain_text("+600")
+    expect(ledger.get_by_role("row").filter(has_text="订单支付积分抵扣")).to_contain_text("-600")
     capture("ui-refund-ledger.png", ledger.locator("table"), "取消后积分明细与退回记录")
     (assets / "evidence/refund-check.json").write_text(json.dumps({
         "order": 101, "environment": "H2", "payment": "wallet", "payable": 24,

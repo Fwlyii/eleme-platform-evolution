@@ -37,7 +37,7 @@ public class EmailAlertChannel implements AlertChannel {
         var message = new SimpleMailMessage();
         message.setFrom(policy.from());
         message.setTo(policy.recipients().toArray(String[]::new));
-        message.setSubject("[饿了吧API告警] " + alert.metric() + " " + alert.endpoint());
+        message.setSubject("[饿了么 API 告警] " + alert.metric() + " " + alert.endpoint());
         message.setText(
                 "时间：" + alert.time()
                         + "\n接口：" + alert.endpoint()

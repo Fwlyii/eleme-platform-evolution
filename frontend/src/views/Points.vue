@@ -1,5 +1,5 @@
 <template>
-  <div class="evolution-page points-page">
+  <div class="evolution-page points-page rewards-view">
     <PageHeader title="我的积分" back-to="/assets" />
     <main class="evolution-content">
       <div class="evolution-intro">
@@ -19,28 +19,24 @@
       <section v-if="snapshot" class="evolution-panel points-overview">
         <div class="evolution-section-heading">
           <h2>积分账户</h2>
-          <span class="evolution-badge">积分余额</span>
+          <span class="balance-total">总积分 <strong>{{ snapshot.total }}</strong></span>
         </div>
-        <div class="points-summary">
-          <div class="points-primary">
+        <div class="balance-breakdown">
+          <div>
             <span>可用积分</span>
             <strong>{{ snapshot.available }}</strong>
-            <small>可用于订单抵扣与商城兑换</small>
           </div>
           <div>
             <span>冻结积分</span>
             <strong>{{ snapshot.frozen }}</strong>
-            <small>待订单完成后解冻</small>
           </div>
-          <div>
-            <span>总积分</span>
-            <strong>{{ snapshot.total }}</strong>
-            <small>可用与冻结积分合计</small>
+          <div v-if="snapshot.total > 0" class="balance-bar" aria-hidden="true">
+            <span :style="{ flexGrow: snapshot.available }"></span>
+            <span :style="{ flexGrow: snapshot.frozen }"></span>
           </div>
+          <small>可用于抵扣或兑换</small>
+          <small>确认收货后解冻</small>
         </div>
-        <p class="evolution-hint">
-          支付订单获得的奖励先冻结，确认收货后解冻，取消订单则撤销。冻结期间也会到期。
-        </p>
         <div
           v-if="snapshot.frozenBatches?.length"
           class="evolution-scroll"
@@ -50,7 +46,7 @@
           <table class="evolution-table">
             <thead>
               <tr>
-                <th>来源</th>
+                <th>冻结来源</th>
                 <th>冻结积分</th>
                 <th>到期时间</th>
               </tr>
@@ -58,12 +54,13 @@
             <tbody>
               <tr v-for="item in snapshot.frozenBatches" :key="item.id">
                 <td>{{ sources[item.source] || item.source }}</td>
-                <td>{{ item.amount }}</td>
+                <td><strong>{{ item.amount }}</strong></td>
                 <td>{{ date(item.expiresAt) }}</td>
               </tr>
             </tbody>
           </table>
         </div>
+        <p class="evolution-hint">支付订单后，奖励积分先冻结，取消订单时撤销。冻结期间积分也会到期。</p>
       </section>
       <p v-if="message" role="status" class="evolution-message">{{ message }}</p>
       <div class="evolution-actions">
@@ -93,7 +90,7 @@
           </span>
         </div>
       </section>
-      <section class="evolution-panel">
+      <section class="evolution-panel points-mall">
         <h2>积分商城</h2>
         <p class="evolution-hint">
           兑换即时扣减积分与库存，确认后不可取消。订单奖励在支付后冻结，确认收货后可用。评价和签到奖励异步到账。
@@ -109,44 +106,51 @@
         </label>
         <router-link to="/userAddress">管理地址</router-link>
         <div class="evolution-grid" style="margin-top: 18px">
-          <article v-for="product in products" :key="product.id" class="evolution-product">
-            <span class="points-product-icon" aria-hidden="true"><i class="fa fa-gift"></i></span>
-            <h3>{{ product.name }}</h3>
+          <article v-for="product in products" :key="product.id" class="evolution-product"
+                   :class="{ 'sold-out': product.stock < 1 }">
+            <div class="product-name">
+              <span class="points-product-icon" aria-hidden="true"><i class="fa fa-gift"></i></span>
+              <h3>{{ product.name }}</h3>
+            </div>
             <div class="points-product-price">
               <strong>
                 {{ product.pointsCost }}
                 <small>积分</small>
               </strong>
-              <span class="evolution-badge">库存 {{ product.stock }}</span>
+              <span class="stock-count">库存 <b>{{ product.stock }}</b> 件</span>
             </div>
             <button :disabled="busy || !addressId || product.stock < 1" @click="redeem(product)">
-              确认兑换
+              {{ product.stock < 1 ? '已售罄' : '确认兑换' }}
             </button>
           </article>
         </div>
       </section>
-      <section v-if="snapshot" class="evolution-panel">
-        <h2>积分批次 · 优先使用临近过期的积分</h2>
-        <div class="evolution-scroll">
+      <section v-if="snapshot" class="evolution-panel points-batches">
+        <div class="evolution-section-heading">
+          <h2>积分批次<span class="batch-rule"> · 优先使用临近过期的积分</span></h2>
+          <span class="balance-total">可用积分 <strong>{{ snapshot.available }}</strong></span>
+        </div>
+        <div class="evolution-scroll" tabindex="0" aria-label="可用积分批次">
           <table class="evolution-table">
             <thead>
               <tr>
                 <th>来源</th>
-                <th>剩余</th>
+                <th>剩余积分</th>
                 <th>到期时间</th>
               </tr>
             </thead>
             <tbody>
               <tr v-for="batch in snapshot.batches" :key="batch.id">
                 <td>{{ sources[batch.source] || batch.source }}</td>
-                <td>{{ batch.remaining }}</td>
+                <td><strong>{{ batch.remaining }}</strong></td>
                 <td>{{ date(batch.expiresAt) }}</td>
               </tr>
+              <tr v-if="!snapshot.batches?.length"><td colspan="3">暂无可用批次</td></tr>
             </tbody>
           </table>
         </div>
       </section>
-      <section class="evolution-panel">
+      <section class="evolution-panel points-history">
         <h2>积分明细</h2>
         <div class="evolution-form">
           <label>
@@ -169,19 +173,23 @@
             </select>
           </label>
         </div>
-        <div class="evolution-scroll">
+        <div class="evolution-scroll" tabindex="0" aria-label="积分变动流水">
           <table class="evolution-table">
             <thead>
               <tr>
                 <th>说明</th>
-                <th>变动</th>
+                <th>积分变动</th>
                 <th>时间</th>
               </tr>
             </thead>
             <tbody>
               <tr v-for="item in history" :key="item.id">
                 <td>{{ item.description }}</td>
-                <td>{{ item.pointsDelta > 0 ? '+' : '' }}{{ item.pointsDelta }}</td>
+                <td>
+                  <strong :class="{ 'positive-delta': item.pointsDelta > 0 }">
+                    {{ item.pointsDelta > 0 ? '+' : '' }}{{ item.pointsDelta }}
+                  </strong>
+                </td>
                 <td>{{ date(item.createdAt) }}</td>
               </tr>
             </tbody>
@@ -210,6 +218,7 @@ import PageHeader from '../components/PageHeader.vue';
 import { apiData, errorMessage, requestKey } from '../services/evolutionService';
 import { buildPageQuery, mergeCursorPage } from '../utils/pagination';
 import '../assets/styles/evolution.css';
+import '../assets/styles/rewards.css';
 const snapshot = ref(null),
   products = ref([]),
   addresses = ref([]),
@@ -343,3 +352,88 @@ async function redeem(product) {
 }
 onMounted(load);
 </script>
+<style scoped>
+.balance-total, .batch-rule {
+  color: var(--finance-muted);
+  font-size: 14px;
+  font-weight: 400;
+}
+.balance-total strong { margin-left: 5px; font-size: 21px; color: var(--finance-ink); }
+.balance-breakdown {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: end;
+  gap: 8px 10px;
+  padding: 15px 19px;
+  margin-bottom: 16px;
+  border-radius: 10px;
+  background: var(--finance-soft);
+}
+.balance-breakdown div:nth-child(2), .balance-breakdown small:last-child { text-align: right; }
+.balance-breakdown strong {
+  margin-left: 10px;
+  line-height: 1.2;
+  font-size: 30px;
+  letter-spacing: -.03em;
+  overflow-wrap: anywhere;
+}
+.balance-breakdown small { font-size: 13px; color: var(--finance-muted); }
+.balance-breakdown span, .balance-breakdown div { --segment: var(--finance-accent); }
+.balance-breakdown div:nth-child(2), .balance-bar span:nth-child(2) { --segment: var(--finance-mid); }
+.balance-breakdown div:not(.balance-bar)::before {
+  content: "";
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: 7px;
+  border-radius: 2px;
+  background: var(--segment);
+}
+.balance-bar { grid-column: 1 / -1; display: flex; height: 12px; border-radius: 3px; overflow: hidden; }
+.balance-bar span { background: var(--segment); }
+.points-history { display: flex; align-items: center; flex-wrap: wrap; gap: 14px; }
+.points-history h2 { margin: 0 auto 0 0; }
+.points-history .evolution-form { gap: 12px; flex-wrap: wrap; }
+.points-history .evolution-form label { display: flex; align-items: center; flex-basis: auto; color: var(--finance-muted); }
+.points-history .evolution-form select { padding: 5px 9px; min-height: 36px; }
+.points-history .evolution-scroll { flex: 1 0 100%; }
+.points-history .evolution-table :is(td,th):last-child { width: 31%; }
+.points-mall .evolution-hint { margin-bottom: 16px; }
+.points-mall .evolution-product {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 18px;
+  border-color: var(--finance-line);
+  background: linear-gradient(135deg, var(--finance-soft), transparent 70%), var(--finance-paper);
+}
+.product-name { display: flex; align-items: center; gap: 11px; }
+.product-name h3 { margin: 0; font-size: 18px; overflow-wrap: anywhere; }
+.product-name .points-product-icon {
+  flex: none;
+  width: 38px;
+  height: 38px;
+  margin: 0;
+  border-radius: 10px;
+  font-size: 21px;
+  color: var(--finance-on-accent);
+  background: var(--finance-accent);
+}
+.points-product-price { margin: auto 0 0; flex-wrap: wrap; gap: 6px; align-items: baseline; }
+.points-product-price strong { margin: 0; font-size: 27px; line-height: 1.3; color: var(--finance-ink); }
+.points-product-price small { font-size: 14px; }
+.stock-count { color: var(--finance-muted); }
+.stock-count b { color: var(--finance-ink); font-size: 20px; }
+.points-mall .evolution-product button { margin: 0; }
+.points-mall .sold-out button:disabled {
+  opacity: 1;
+  border: 1px solid var(--finance-line);
+  color: var(--finance-muted);
+  background: var(--finance-soft);
+}
+@media (max-width: 520px) {
+  .balance-breakdown { padding: 12px; }
+  .balance-breakdown strong { display: block; font-size: 24px; margin: 6px 0 0; }
+  .balance-breakdown small { font-size: 12px; }
+}
+</style>

@@ -11,7 +11,7 @@ import time
 from urllib.parse import urlsplit
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import expect, sync_playwright
 
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -130,10 +130,12 @@ def main():
                                 page.goto(frontend_base + '/points')
                                 page.get_by_role('heading', name='积分账户', exact=True).wait_for()
                                 capture('ui-live-points-account.png', page.locator('section').filter(has=page.get_by_role('heading', name='积分账户', exact=True)), '实际冻结与可用积分')
-                                capture('ui-live-points-batches.png', page.locator('section').filter(has=page.get_by_role('heading', name='积分批次 · 优先使用临近过期的积分', exact=True)), '完整批次表与到期时间')
+                                capture('ui-live-points-batches.png', page.locator('section.points-batches'), '完整批次表与到期时间')
                                 capture('ui-live-redemption.png', page.locator('section').filter(has=page.get_by_role('heading', name='兑换记录', exact=True)), '服务层实际兑换后形成的记录')
                                 page.goto(frontend_base + '/wallet')
                                 page.get_by_role('heading', name='资金操作', exact=True).wait_for()
+                                page.locator('.wallet-loans').get_by_role('row').filter(has_text='ORDER:100').wait_for()
+                                page.locator('.wallet-quote.recharge').wait_for()
                                 capture('ui-live-wallet.png', page.locator('main.evolution-content'), '实际充值、透支支付及借款记录')
                                 page.goto(frontend_base + '/membership')
                                 page.get_by_role('heading', name='月度会员抽奖', exact=True).wait_for()
@@ -145,7 +147,8 @@ def main():
                                 capture('ui-live-admin-wallet.png', page.locator('main.evolution-content'), '钱包策略完整配置')
                                 page.get_by_role('button', name='事件队列', exact=True).click()
                                 panel = page.locator('section').filter(has=page.get_by_role('heading', name='积分事件队列', exact=True))
-                                panel.wait_for()
+                                expect(panel.get_by_role('row').filter(has_text='REPORT_PENDING_EVENT')).to_contain_text('PENDING')
+                                expect(panel.get_by_role('row').filter(has_text='ORDER_REWARD:100')).to_contain_text('DONE')
                                 capture('ui-live-outbox.png', panel, '实际 DONE 与 PENDING 事件状态')
                                 page.get_by_role('button', name='监控告警', exact=True).click()
                                 page.get_by_role('heading', name='接口监控', exact=True).wait_for()
@@ -159,7 +162,8 @@ def main():
                         if args.capture_profile == 'standard':
                             page = browser.new_page(viewport={'width': 1400, 'height': 1000}, device_scale_factor=1.5)
                             page.goto(f'http://127.0.0.1:{args.monitor_port}/apistat')
-                            page.wait_for_timeout(1500)
+                            expect(page.locator('#status')).to_contain_text('连接正常')
+                            page.locator('#rows tr').first.wait_for()
                             capture('ui-live-apistat.png', page.locator('body'), '独立 SimpleHttpServer 展示本轮真实 HTTP 请求')
                     finally:
                         browser.close()
