@@ -87,6 +87,13 @@ class AssetServiceTest {
     }
 
     @Test
+    void rechargeRejectsSubCentAmountsBeforeWriting() {
+        ReflectionTestUtils.setField(service, "demoEnabled", true);
+        assertThrows(APIException.class, () -> service.recharge(new BigDecimal("1.001")));
+        verifyNoInteractions(mapper);
+    }
+
+    @Test
     void rechargeRecordsTheSameAmountAsWalletCredit() {
         ReflectionTestUtils.setField(service, "demoEnabled", true);
         BigDecimal amount = new BigDecimal("20.00");

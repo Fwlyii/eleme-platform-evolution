@@ -101,14 +101,55 @@ test('a changed amount retains coupon preference and requires a second confirmat
   assert.equal(v.navigations.length, 1);
 });
 
-test('simulated checkout still works if the basic assets endpoint is unavailable', async () => {
+test('checkout blocks payment until the asset request succeeds and restores the first quote', async () => {
   const v = view();
   const originalGet = v.request.get;
   v.request.get = path => path === '/api/v1/assets/me' ? Promise.reject(new Error('offline')) : originalGet(path);
   await v.load();
-  assert.equal(v.api.assetInfo.value, null);
-  assert.equal(v.api.maxPoints.value, 0);
+  assert.equal(v.api.loadError.value, 'offline');
+  await v.api.handlePayment();
+  assert.equal(v.calls.length, 0);
+  v.request.get = originalGet;
+  await v.api.loadCheckout();
+  assert.equal(v.api.loadError.value, '');
+  assert.equal(v.api.selectedCouponId.value, 1);
   await v.api.handlePayment();
   assert.equal(v.calls[0][2].params.paymentMethod, 'simulated');
   assert.equal(v.calls[0][2].params.expectedPayable, '45.00');
+});
+
+test('a failed account refresh never changes wallet payment to simulated payment', async () => {
+  const v = view();
+  await v.load();
+  v.api.selectPayment('wallet');
+  const originalGet = v.request.get;
+  v.request.get = async path => path === '/api/v1/assets/me'
+    ? { success: false, message: '账户读取失败' } : originalGet(path);
+  await v.api.loadCheckout();
+  assert.equal(v.api.loadError.value, '账户读取失败');
+  assert.equal(v.api.selectedPayment.value, 'wallet');
+  await v.api.handlePayment();
+  assert.equal(v.calls.length, 0);
+  v.request.get = originalGet;
+  await v.api.loadCheckout();
+  assert.equal(v.api.selectedCouponId.value, 1);
+  assert.equal(v.calls.length, 0);
+  await v.api.handlePayment();
+  assert.equal(v.calls[0][2].params.paymentMethod, 'wallet');
+  assert.equal(v.calls[0][2].params.expectedPayable, '45.00');
+});
+
+test('wallet compares balance and payable amount to the cent', async () => {
+  const v = view();
+  await v.load();
+  v.api.orderDetail.value.orderTotal = 16.12;
+  v.api.selectCoupon(null);
+  v.api.selectPayment('wallet');
+  v.api.assetInfo.value.balance = 16.11;
+  await v.api.handlePayment();
+  assert.equal(v.calls.length, 0);
+  v.api.assetInfo.value.balance = 16.12;
+  await v.api.handlePayment();
+  assert.equal(v.calls.length, 1);
+  assert.equal(v.calls[0][2].params.expectedPayable, '16.12');
 });

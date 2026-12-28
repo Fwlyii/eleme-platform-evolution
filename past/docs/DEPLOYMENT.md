@@ -163,3 +163,9 @@ npm run serve
 前端开发地址以终端输出为准，默认端口为 `8080`；默认连接本机 `18080` 的后端。如果修改后端地址，可通过 `VUE_APP_API_BASE_URL` 配置前端连接。
 
 Java与MySQL会话应使用一致的业务时区；例如同时使用UTC，或将Java的 `TZ` 和MySQL的 `default_time_zone` 同时设为亚洲上海时区。JDBC的 `serverTimezone` 表示连接使用的时区，不会自动修改MySQL服务器时区。
+
+### 10. 在独立 MySQL 上运行订单测试
+
+默认的 `./mvnw test` 使用 H2。需要用 MySQL 验证订单时，可以在 `past/` 运行 `bash scripts/test-native-services.sh`。脚本只运行 `OrderNameSnapshotJourneyTest`，不需要 Redis 或 RabbitMQ。
+
+**测试会清空专用库内的订单、用户、商品等测试数据。** 仅使用单独的 `order_snapshot_test` 库。先在空库中导入 `backend/db/schema/elm_v2.sql` 及 003、005 迁移，跳过演示种子。把专用账号的密码设为环境变量 `NATIVE_DB_PASSWORD`。默认连接 `127.0.0.1:23306`，账号为 `eleme_native`，可用 `NATIVE_MYSQL_HOST`、`NATIVE_MYSQL_PORT` 和 `NATIVE_DB_USER` 调整。

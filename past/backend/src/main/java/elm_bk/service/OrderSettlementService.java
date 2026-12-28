@@ -49,7 +49,7 @@ public class OrderSettlementService {
         BigDecimal afterCoupon = orderAmount.subtract(couponDiscount).max(BigDecimal.ZERO);
         validatePointLimit(points, afterCoupon);
 
-        assetMapper.ensure(userId);
+        lockAssets(userId);
         deductPoints(order, userId, points);
         BigDecimal pointDiscount = BigDecimal.valueOf(points)
                 .divide(POINTS_PER_YUAN, 2, RoundingMode.DOWN);
@@ -75,6 +75,7 @@ public class OrderSettlementService {
     /** 取消订单的库存、红包、积分和钱包回滚使用同一实现。 */
     @Transactional
     public void cancelOrder(Order order, boolean paid) {
+        lockAssets(order.getCustomerId());
         foodMapper.restoreStockByOrder(order.getId());
         assetMapper.releaseCouponByOrder(order.getId());
         ordersMapper.updatePaymentStatus(order.getId(), paid ? "REFUNDED" : "CANCELLED");
@@ -86,12 +87,17 @@ public class OrderSettlementService {
 
     @Transactional
     public void awardCompletionPoints(Order order, Long customerId) {
-        assetMapper.ensure(customerId);
+        lockAssets(customerId);
         int points = zero(order.getOrderTotal()).setScale(0, RoundingMode.FLOOR).intValue();
         if (points <= 0) return;
         assetMapper.addPoints(customerId, points);
         assetMapper.insertLedger(customerId, "POINT_EARN", BigDecimal.ZERO, points,
                 "完成订单奖励积分", order.getId());
+    }
+
+    private void lockAssets(Long userId) {
+        assetMapper.ensure(userId);
+        assetMapper.lockByUserId(userId);
     }
 
     private String normalizePaymentMethod(String requestedMethod) {
@@ -114,7 +120,10 @@ public class OrderSettlementService {
 
     private int normalizePoints(Integer requestedPoints) {
         int points = requestedPoints == null ? 0 : requestedPoints;
-        if (points < 0 || points % 100 != 0) {
+        if (points < 0) {
+            throw new APIException("抵扣积分不能为负数");
+        }
+        if (points % 100 != 0) {
             throw new APIException("积分抵扣必须为100的整数倍");
         }
         return points;

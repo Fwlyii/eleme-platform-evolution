@@ -194,7 +194,7 @@ export default {
 				toast.warning('订单状态已变化，无需再次支付');
 				return;
 			}
-			if (paying.value || couponLoading.value || quoteLoading.value || loadError.value) return;
+			if (paying.value || couponLoading.value || quoteLoading.value || loadError.value || !assetInfo.value) return;
 			normalizePoints();
 			const funds = cents(assetInfo.value?.balance);
 			if (selectedPayment.value === 'wallet' && (!assetInfo.value || funds < cents(payableAmount.value))) {
@@ -249,17 +249,20 @@ export default {
 			event.target.src = require('../assets/business-default.png');
 		};
 
+		const getAccountData = async path => {
+			const response = await request.get(path);
+			if (!response?.success || !response.data) throw new Error(response?.message || '账户信息加载失败，请重试');
+			return response.data;
+		};
+
 		const loadCheckout = async () => {
-			const hadQuote = canPay.value;
+			const hadQuote = !!assetInfo.value;
 			const previousCoupon = selectedCouponId.value;
 			quoteLoading.value = true;
 			try {
 				await fetchOrderDetails();
 				if (!active || loadError.value || !canPay.value) return;
-				// 旧版资产不可用时仍允许模拟支付，不使用余额或积分。
-				const response = await request.get('/api/v1/assets/me').catch(() => null);
-				assetInfo.value = response?.success ? response.data : null;
-				if (!assetInfo.value && selectedPayment.value === 'wallet') selectedPayment.value = 'alipay';
+				assetInfo.value = await getAccountData('/api/v1/assets/me');
 				if (hadQuote) {
 					// 重新核价时保留用户的选择，抵扣积分只能按新上限调低。
 					selectedCouponId.value = usableCoupons.value.some(c => c.id === previousCoupon)

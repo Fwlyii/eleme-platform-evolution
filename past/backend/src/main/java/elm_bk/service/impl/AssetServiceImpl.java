@@ -40,6 +40,7 @@ public class AssetServiceImpl implements AssetService {
     }
 
     @Override
+    @Transactional
     public AssetVO me() {
         return snapshot(current().getId());
     }
@@ -51,6 +52,9 @@ public class AssetServiceImpl implements AssetService {
         if (amount == null || amount.compareTo(BigDecimal.ONE) < 0
                 || amount.compareTo(new BigDecimal("500")) > 0) {
             throw new APIException("充值金额需在1-500元之间");
+        }
+        if (amount.scale() > 2) {
+            throw new APIException("充值金额最多两位小数");
         }
         Long userId = current().getId();
         assetMapper.ensure(userId);

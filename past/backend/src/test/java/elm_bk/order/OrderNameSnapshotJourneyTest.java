@@ -2,6 +2,7 @@ package elm_bk.order;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import elm_bk.mapper.OrdersMapper;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -20,6 +21,8 @@ import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
+import java.util.List;
 import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -47,6 +50,7 @@ class OrderNameSnapshotJourneyTest {
 
     @Autowired MockMvc mvc;
     @Autowired JdbcTemplate jdbc;
+    @Autowired OrdersMapper orders;
     @Autowired ObjectMapper json;
 
     @BeforeEach
@@ -110,6 +114,55 @@ class OrderNameSnapshotJourneyTest {
         renameFood(FOOD, NEW_NAME, "35.00");
 
         assertItem(orderFoods(orderId, view), FOOD, ORIGINAL_NAME, "20.00", 1);
+    }
+
+    @Test
+    @DisplayName("支付超时按下单时间判断，收货超时按送达更新时间判断，跳过已删除订单")
+    void timeoutQueriesUseOrderDateForPaymentAndDeliveryUpdateTimeForReceipt() {
+        LocalDateTime now = jdbc.queryForObject("SELECT CURRENT_TIMESTAMP", LocalDateTime.class);
+        String insert = """
+                INSERT INTO orders(id,business_id,customer_id,order_state,order_total,delivery_price,
+                                   order_date,update_time,is_deleted)
+                VALUES(?,101,1,?,20,0,?,?,?)
+                """;
+        jdbc.update(insert, 601, 0, now.minusMinutes(16), now, 0);
+        jdbc.update(insert, 602, 0, now.minusMinutes(14), now, 0);
+        jdbc.update(insert, 603, 6, now.minusDays(2), now.minusHours(25), 0);
+        jdbc.update(insert, 604, 6, now.minusDays(2), now.minusHours(23), 0);
+        jdbc.update(insert, 605, 0, now.minusDays(2), now.minusDays(2), 1);
+        jdbc.update(insert, 606, 6, now.minusDays(2), now.minusDays(2), 1);
+        assertEquals(List.of(601L), orders.findExpiredWaitingPaymentIds());
+        assertEquals(List.of(603L), orders.findExpiredDeliveredIds());
+    }
+
+    @Test
+    @DisplayName("消费统计只返回当前登录账号的已完成订单")
+    void spendingStatsUseTheAuthenticatedAccount() throws Exception {
+        jdbc.update("""
+                INSERT INTO orders(business_id,customer_id,order_state,order_total,delivery_price,is_deleted)
+                VALUES(101,1,7,20,0,0),(101,3,7,60,0,0),(101,1,0,35,0,0),(101,1,7,80,0,1)
+                """);
+        as("customer", get("/api/v1/assets/spending-stats").param("userId", "3"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.completedOrderCount").value(1))
+                .andExpect(jsonPath("$.data.totalSpent").value(20.0));
+    }
+
+    @Test
+    @DisplayName("余额不足时回滚已抵扣的积分、流水和支付状态")
+    void failedCashPaymentRollsBackPreviouslyDeductedPoints() throws Exception {
+        jdbc.update("INSERT INTO user_asset(user_id,balance,points) VALUES(1,18.99,500)");
+        addToCart(FOOD, 1);
+        long orderId = submit("pickup", "insufficient-balance");
+        as("customer", put("/api/orders/status").param("orderId", "" + orderId).param("orderState", "1")
+                .param("paymentMethod", "wallet").param("pointsToUse", "100").param("expectedPayable", "19.00"))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.message").value(org.hamcrest.Matchers.startsWith("钱包余额不足")));
+        assertEquals(500, jdbc.queryForObject("SELECT points FROM user_asset WHERE user_id=1", Integer.class));
+        assertEquals(new BigDecimal("18.99"), jdbc.queryForObject("SELECT balance FROM user_asset WHERE user_id=1", BigDecimal.class));
+        assertEquals(0, count("user_asset_ledger"));
+        assertEquals(0, jdbc.queryForObject("SELECT order_state FROM orders WHERE id=?", Integer.class, orderId));
+        assertEquals("PENDING", jdbc.queryForObject("SELECT payment_status FROM orders WHERE id=?", String.class, orderId));
     }
 
     @Test
