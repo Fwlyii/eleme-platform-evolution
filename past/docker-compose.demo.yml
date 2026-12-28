@@ -1,0 +1,80 @@
+services:
+  mysql:
+    image: mysql:8.0.40
+    environment:
+      MYSQL_DATABASE: elm_v2
+      MYSQL_USER: elm_demo
+      MYSQL_PASSWORD: elm_demo_password
+      MYSQL_ROOT_PASSWORD: elm_demo_root_password
+      TZ: Asia/Shanghai
+    ports:
+      - "127.0.0.1:13306:3306"
+    volumes:
+      - ./backend/db/schema/elm_v2.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+      - ./backend/db/seeds/demo-seed.sql:/docker-entrypoint-initdb.d/02-demo-seed.sql:ro
+      - ./backend/db/seeds/rider-demo-seed.sql:/docker-entrypoint-initdb.d/03-rider-demo-seed.sql:ro
+      - ./backend/db/seeds/demo-showcase-seed.sql:/docker-entrypoint-initdb.d/04-demo-showcase-seed.sql:ro
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-pelm_demo_root_password"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  migrate:
+    image: mysql:8.0.40
+    environment:
+      MYSQL_PWD: elm_demo_root_password
+    volumes:
+      - ./backend/db/migrations/003_order_name_snapshot.sql:/migrations/003_order_name_snapshot.sql:ro
+      - ./backend/db/migrations/005_cart_order_remarks.sql:/migrations/005_cart_order_remarks.sql:ro
+    command: ["sh", "-c", "mysql -hmysql -uroot --default-character-set=utf8mb4 elm_v2 < /migrations/003_order_name_snapshot.sql && mysql -hmysql -uroot --default-character-set=utf8mb4 elm_v2 < /migrations/005_cart_order_remarks.sql"]
+    depends_on:
+      mysql:
+        condition: service_healthy
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile.demo
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/elm_v2?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai
+      SPRING_DATASOURCE_USERNAME: elm_demo
+      SPRING_DATASOURCE_PASSWORD: elm_demo_password
+      JWT_SECRET: ${JWT_SECRET:?请先通过启动脚本生成或在.env中配置JWT_SECRET}
+      APP_DEMO_ENABLED: "true"
+      APP_UPLOAD_DIR: /app/uploads
+      DEEPSEEK_API_KEY: ${DEEPSEEK_API_KEY:-}
+      DASHSCOPE_API_KEY: ${DASHSCOPE_API_KEY:-}
+      DASHSCOPE_BASE_URL: ${DASHSCOPE_BASE_URL:-}
+      DASHSCOPE_VISION_MODEL: ${DASHSCOPE_VISION_MODEL:-qwen-vl-plus}
+      DASHSCOPE_SPEECH_MODEL: ${DASHSCOPE_SPEECH_MODEL:-qwen3-asr-flash}
+      TZ: Asia/Shanghai
+    volumes:
+      - ./runtime-uploads:/app/uploads
+    ports:
+      - "127.0.0.1:18080:8080"
+    depends_on:
+      mysql:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile.demo
+      args:
+        VUE_APP_AMAP_KEY: ${VUE_APP_AMAP_KEY:-}
+    ports:
+      - "127.0.0.1:18081:80"
+    depends_on:
+      - backend
+
+  tunnel:
+    image: cloudflare/cloudflared:latest
+    command: tunnel --no-autoupdate --protocol http2 --url http://frontend:80
+    profiles:
+      - share
+    depends_on:
+      - frontend
+    restart: unless-stopped

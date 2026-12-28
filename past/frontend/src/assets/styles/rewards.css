@@ -1,0 +1,8 @@
+.rewards-view { font-variant-numeric: tabular-nums; }
+.payment-page .payment-methods h3 {
+  padding-left: 11px;
+  border-left: 4px solid var(--finance-accent);
+  font-size: 19px;
+  line-height: 1.25;
+  font-weight: 700;
+}
